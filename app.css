@@ -1,0 +1,18 @@
+/* Aplikacja Infolinia – dodatki do wyglądu narzędzia */
+html{-webkit-text-size-adjust:100%}
+.ush{font-size:20px;margin:14px 0 8px}
+.ush:first-child{margin-top:4px}
+.dsform{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:end;margin:0 0 6px}
+.dsform label{display:grid;gap:3px;font-size:13px;font-weight:600;color:var(--muted)}
+.dsform input,.dsform select{min-height:32px;padding:3px 9px;border:1px solid var(--line2);border-radius:6px;font:inherit;font-size:14.5px;background:var(--bg);color:var(--ink);min-width:200px}
+.dstbl{min-width:100%}.dstbl td{vertical-align:middle}.dstbl select{min-height:30px;font:inherit;font-size:14px;border:1px solid var(--line2);border-radius:6px;background:var(--bg);color:var(--ink)}
+.lgbox label{display:grid;gap:4px;font-size:14px;font-weight:600}
+.lgbox label[hidden]{display:none!important}
+.lgbox input{min-height:42px;padding:6px 10px;border:1px solid var(--line2);border-radius:7px;font:inherit;font-size:16px;background:var(--bg);color:var(--ink)}
+.lglinks{display:grid;gap:8px;margin-top:4px}
+.lglinks [hidden]{display:none!important}
+.lglnk{font-size:14px!important}
+.lgbox .btn{min-height:44px;font-size:16px}
+#login[hidden]{display:none!important}
+.exl{margin-top:4px}
+@media(max-width:600px){.dsform label,.dsform input,.dsform select{width:100%}.topbar .tabs{overflow-x:auto}}

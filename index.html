@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Infolinia</title>
+<meta name="theme-color" content="#121212">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="ikona-192.png">
+<link rel="apple-touch-icon" href="ikona-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body class="locked">
+<header class="top">
+  <div class="topbar">
+    <span class="logo" title="Infolinia">VEN</span>
+    <nav class="tabs" role="tablist" aria-label="Zakładki">
+      <button class="tab" role="tab" id="tab-tablica" data-v="inf-tablica" aria-selected="true">Tablica</button>
+      <button class="tab" role="tab" id="tab-tabela" data-v="inf-tabela" aria-selected="false">Tabela zgłoszeń</button>
+      <button class="tab" role="tab" id="tab-pomoc" data-v="pomoc" aria-selected="false">Objaśnienia</button>
+      <button class="tab tset" role="tab" id="tab-ustawienia" data-v="ustawienia" aria-selected="false" hidden>Ustawienia</button>
+      <button class="tout" type="button" id="tabOut">Wyloguj</button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<section id="inf-tablica" role="tabpanel" aria-labelledby="tab-tablica" hidden>
+  <div class="band"><div class="wrap">
+    <div class="ibar">
+      <button class="btn pri inew" type="button" data-inew hidden>+ Nowe zgłoszenie</button>
+      <label class="search"><span class="sr">Szukaj</span><input class="infq" type="search" placeholder="Szukaj: VEN, stacja, opis, przyjmujący" autocomplete="off"></label>
+      <span class="sp"></span><span class="iwho"></span>
+    </div>
+    <p class="status infst" aria-live="polite"></p>
+    <div class="chips icolsw" role="group" aria-label="Status"></div>
+    <div class="iboard" id="iBoard"></div>
+  </div></div>
+</section>
+
+<section id="inf-tabela" role="tabpanel" aria-labelledby="tab-tabela" hidden>
+  <div class="band"><div class="wrap">
+    <div class="ibar">
+      <label class="search"><span class="sr">Szukaj</span><input class="infq" type="search" placeholder="Szukaj: VEN, stacja, opis, przyjmujący" autocomplete="off"></label>
+      <div class="chips ikind" role="group" aria-label="Rodzaj automatu"></div>
+      <div class="chips ilseg" role="group" aria-label="Lista"></div>
+      <span class="sp"></span><span class="iwho"></span>
+    </div>
+    <p class="count"></p>
+    <p class="status infst" aria-live="polite"></p>
+    <div class="scroll"><table class="tbl itab"><thead><tr></tr></thead><tbody></tbody></table></div>
+  </div></div>
+</section>
+
+<section id="ustawienia" role="tabpanel" aria-labelledby="tab-ustawienia" hidden>
+  <div class="band"><div class="wrap">
+    <h2 class="ush">Dostęp do aplikacji</h2>
+    <form class="dsform" id="dsForm" novalidate>
+      <label>E-mail<input id="ds-e" type="email" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="np. jan.kowalski@gmail.com"></label>
+      <label>Imię i nazwisko<input id="ds-i" autocomplete="off"></label>
+      <label>Poziom<select id="ds-r"><option value="infolinia">Pracownik infolinii</option><option value="admin">Administrator</option></select></label>
+      <button class="btn pri" type="submit" id="dsAdd">Dodaj</button>
+    </form>
+    <p class="status" id="dsStatus" aria-live="polite"></p>
+    <div class="scroll"><table class="tbl dstbl"><thead><tr><th>E-mail</th><th>Imię i nazwisko</th><th>Poziom</th><th></th></tr></thead><tbody id="dsRows"></tbody></table></div>
+    <h2 class="ush">Listy do formularza zgłoszenia</h2>
+    <p class="status" id="ulStatus" aria-live="polite"></p>
+    <div class="ulgrid" id="ulGrid"></div>
+    <h2 class="ush">Dane z narzędzia „Serwis i Przegląd”</h2>
+    <div class="impbox"><label class="btn" for="impFile">Wybierz plik…</label><input type="file" id="impFile" accept=".json,application/json" hidden><button class="btn pri" type="button" id="impGo" hidden>Wczytaj do aplikacji</button></div>
+    <p class="status" id="impSt" aria-live="polite"></p>
+  </div></div>
+</section>
+
+<section id="pomoc" role="tabpanel" aria-labelledby="tab-pomoc" hidden>
+  <div class="band"><div class="wrap"><div class="exl">
+    <article class="exc"><h2>Tablica</h2>
+      <p class="exw"><span class="path">Tablica</span></p>
+      <ul>
+        <li><b>Co tu jest:</b> bieżące zgłoszenia w trzech kolumnach: <b>📞 Przyjęte</b> (najstarsze na górze), <b>⌛ W realizacji</b>, <b>✅ Zakończone</b> (stoją tu 7 dni od zakończenia, potem same przechodzą do Archiwum).</li>
+        <li><b>Na telefonie</b> widać jedną kolumnę – przełącza się ją przyciskami „Przyjęte / W realizacji / Zakończone” nad kafelkami.</li>
+        <li><b>„+ Nowe zgłoszenie”</b> otwiera formularz. Obok wyszukiwarka (VEN, stacja, opis, przyjmujący, treść podbić).</li>
+        <li><b>Kafelek:</b> data, przyjmujący, VEN, stacja, przedmiot, opis, „podbite N×”. Kliknięcie kafelka otwiera Szczegóły.</li>
+        <li><b>Przyciski na kafelku (tylko administrator):</b> „Zmień status »”, „«”, „»”, „Archiwum”.</li>
+      </ul>
+    </article>
+    <article class="exc"><h2>Zgłoszenie – dodawanie i edycja</h2>
+      <p class="exw"><span class="path">Tablica → „+ Nowe zgłoszenie” albo Szczegóły → „Edytuj”</span></p>
+      <ul>
+        <li><b>Nr vendingu (VEN):</b> numer albo oznaczenie z listy automatów; inne – błąd „Nie ma VEN …”.</li>
+        <li><b>Stacja:</b> dowolny wpis, podpowiada stacje z listy. <b>Kto zgłasza?</b> i <b>Przedmiot zgłoszenia:</b> tylko z list (listy ustawia administrator).</li>
+        <li><b>Wymagane:</b> VEN, stacja, kto zgłasza, przedmiot, opis. Przyjmujący i data zgłoszenia wpisują się same. Nowe zgłoszenie ma status Przyjęte.</li>
+        <li><b>Pracownik infolinii</b> edytuje zgłoszenia z kolumny Przyjęte (otwarte z Tablicy). Pozostałe edytuje administrator.</li>
+      </ul>
+    </article>
+    <article class="exc"><h2>Podbij zgłoszenie</h2>
+      <p class="exw"><span class="path">Tablica → kafelek → Szczegóły → „Podbij zgłoszenie”</span></p>
+      <ul>
+        <li><b>Kiedy:</b> ktoś dzwoni drugi raz w tej samej sprawie – zamiast nowego zgłoszenia wpisz, co przekazał. Data, godzina i osoba zapisują się same.</li>
+        <li><b>Gdzie widać:</b> w Szczegółach (sekcja Podbicia) i na kafelku („podbite N×”). To informacja wewnętrzna – nie zmienia statusu ani dat i nie liczy się do statystyk.</li>
+        <li><b>Pracownik</b> podbija tylko z Tablicy; w Tabeli zgłoszeń nie można podbijać.</li>
+      </ul>
+    </article>
+    <article class="exc"><h2>Tabela zgłoszeń</h2>
+      <p class="exw"><span class="path">Tabela zgłoszeń</span></p>
+      <ul>
+        <li><b>Co tu jest:</b> wszystkie zgłoszenia. Przełącznik <b>VEN / Inne</b> (Inne – automaty z przedrostkiem, np. S009, K001; pod kodem ich miejsce).</li>
+        <li><b>Kolumna Lista:</b> Tablica zgłoszeń, Usprawnienia zdalne (usterka usunięta przez telefon), Archiwum, Niepotwierdzone, Kosz (usunięte – widzi tylko administrator).</li>
+        <li><b>Sortowanie:</b> kliknięcie nagłówka kolumny. Kliknięcie wiersza – Szczegóły (pracownik tylko ogląda); kliknięcie numeru VEN – karta automatu.</li>
+      </ul>
+    </article>
+    <article class="exc"><h2>Konto i dostęp</h2>
+      <p class="exw"><span class="path">Ekran logowania · Ustawienia (administrator)</span></p>
+      <ul>
+        <li><b>Konto:</b> zakłada je administrator i podaje Ci e-mail oraz hasło. Logujesz się na ekranie startowym („Zaloguj”). Nie pamiętasz hasła – poproś administratora o nowe. Dostęp masz, jeśli Twój e-mail jest w Ustawieniach → „Dostęp do aplikacji”.</li>
+        <li><b>Zapomniane hasło:</b> „Nie pamiętasz hasła?” – link do ustawienia nowego hasła przychodzi e-mailem.</li>
+        <li><b>Poziomy:</b> <b>Pracownik infolinii</b> – dodaje zgłoszenia, na Tablicy podbija i edytuje Przyjęte; <b>Administrator</b> – wszystko, także statusy, archiwum, Kosz, listy i dostęp. Uprawnień pilnuje baza – nie da się ich obejść poza aplikacją.</li>
+        <li><b>Ustawienia (administrator):</b> „Dostęp do aplikacji” – dodawanie i usuwanie e-maili; „Listy do formularza” – Przedmiot zgłoszenia, Stacje, Kto zgłasza? (×, „+ Dodaj”, „Zapisz”).</li>
+        <li><b>Ustawienia → „Dane z narzędzia „Serwis i Przegląd”” (administrator):</b> „Wybierz plik…” – plik pobrany w narzędziu (Ustawienia → Listy infolinii → „Pobierz plik z danymi”), potem „Wczytaj do aplikacji”. Wczytuje zgłoszenia (te same numery są nadpisywane), podbicia (bez powtórek), listę VEN, automaty stacjonarne i listy formularza.</li>
+      </ul>
+    </article>
+    <article class="exc"><h2>Legenda</h2>
+      <div class="legend"><span><span class="ist s1">Przyjęte</span> nikt jeszcze nie działał</span><span><span class="ist s2">W realizacji</span> podjęto działanie</span><span><span class="ist s3">Zakończone</span> serwis wykonany</span><span><span class="ist s4">Archiwum</span> w archiwum</span><span><span class="ist s5">Niepotwierdzone</span> niepotwierdzone</span></div>
+    </article>
+  </div></div></div>
+</section>
+</main>
+
+<div class="ovl iovl" id="idOvl" hidden>
+  <div class="dlg wide" role="dialog" aria-modal="true" aria-labelledby="idT">
+    <h2 id="idT">Szczegóły</h2>
+    <dl class="det idet" id="idDet"></dl>
+    <div class="ipb" id="idPodb"></div>
+    <form class="ipbf" id="idPodbF" hidden novalidate>
+      <label>Podbicie – co przekazał dzwoniący<textarea id="ipb-t" rows="3"></textarea></label>
+      <p class="err" id="ipbErr" role="alert"></p>
+      <div class="dact"><span class="sp"></span><button class="btn" type="button" id="ipbNo">Anuluj</button><button class="btn pri" type="submit" id="ipbOk">Zapisz podbicie</button></div>
+    </form>
+    <p class="status" id="idStatus" aria-live="polite"></p>
+    <div class="dact" id="idAct"></div>
+  </div>
+</div>
+<div class="ovl iovl" id="ifOvl" hidden>
+  <form class="dlg wide" id="ifForm" role="dialog" aria-modal="true" aria-labelledby="ifT" tabindex="-1" novalidate>
+    <h2 id="ifT">Nowe zgłoszenie</h2>
+    <p class="ifwho" id="ifWho"></p>
+    <div class="fg">
+      <label>Nr vendingu (VEN)<input id="if-ven" list="ifVenL" autocomplete="off" autocapitalize="characters" placeholder="np. 94"><span class="hint" id="ifVenI"></span></label>
+      <label>Stacja<input id="if-st" list="ifStL" autocomplete="off" placeholder="wpisz albo wybierz"></label>
+    </div>
+    <datalist id="ifVenL"></datalist><datalist id="ifStL"></datalist>
+    <div class="sec">Kto zgłasza?</div><div class="seg" id="if-zgl"></div>
+    <div class="sec">Przedmiot zgłoszenia</div><div class="seg" id="if-prz"></div>
+    <div class="fg ifop">
+      <label class="w2">Opis zgłoszenia<textarea id="if-opis" rows="4"></textarea></label>
+      <label>Jaki błąd automatu?<input id="if-ba" autocomplete="off"></label>
+      <label>Jaki błąd terminala?<input id="if-bt" autocomplete="off"></label>
+    </div>
+    <div class="ifyn"><span>Wyłączono maszynę?</span><div class="seg" id="if-wyl"></div><span>Usprawiono maszynę?</span><div class="seg" id="if-usp"></div></div>
+    <p class="err" id="ifErr" role="alert"></p>
+    <div class="dact"><span class="sp"></span><button class="btn" type="button" id="ifCancel">Anuluj</button><button class="btn pri" type="submit" id="ifSave">Zapisz</button></div>
+  </form>
+</div>
+<div class="ovl" id="imOvl" hidden>
+  <div class="dlg wide" role="dialog" aria-modal="true" aria-labelledby="imT">
+    <h2 id="imT">Automat</h2>
+    <dl class="det idet" id="imDet"></dl>
+    <div class="sec" id="imH"></div>
+    <div class="imlist" id="imList"></div>
+    <div class="dact"><span class="sp"></span><button class="btn" type="button" id="imClose">Zamknij</button></div>
+  </div>
+</div>
+<div class="ovl" id="icOvl" hidden>
+  <form class="dlg" id="icForm" role="dialog" aria-modal="true" aria-labelledby="icT" novalidate>
+    <h2 id="icT">Potwierdź</h2>
+    <p id="icP" style="margin:0 0 10px"></p>
+    <div class="fg" id="icDL" hidden><label>Data wykonania serwisu<input type="date" id="ic-d"></label></div>
+    <p class="err" id="icErr" role="alert"></p>
+    <div class="dact"><span class="sp"></span><button class="btn" type="button" id="icNo">Anuluj</button><button class="btn pri" type="submit" id="icOk">Tak</button></div>
+  </form>
+</div>
+
+<div id="login">
+  <form class="lgbox" id="lgForm" autocomplete="on" novalidate>
+    <div class="lghd"><span class="logo">VEN</span> Infolinia</div>
+    <h1 id="lgT">Zaloguj się</h1>
+    <p class="lgmsg" id="lgMsg" aria-live="polite"></p>
+    <label id="lgEL">E-mail<input type="email" id="lg-e" name="email" autocomplete="username" autocapitalize="off" spellcheck="false"></label>
+    <label id="lgPL">Hasło<input type="password" id="lg-p" name="password" autocomplete="current-password"></label>
+    <label id="lgP2L" hidden>Powtórz hasło<input type="password" id="lg-p2" autocomplete="new-password"></label>
+    <p class="err" id="lgErr" role="alert"></p>
+    <button class="btn pri" type="submit" id="lgBtn">Zaloguj</button>
+    <div class="lglinks" id="lgLinks">
+      <p class="lgnote" id="lgNote">Konto i hasło dostajesz od administratora. Nie pamiętasz hasła? Poproś administratora o nowe.</p>
+      <button type="button" class="lglnk" data-lgm="login" hidden>Wróć do logowania</button>
+      <button type="button" class="lglnk" id="lgOut" hidden>Wyloguj</button>
+    </div>
+  </form>
+</div>
+
+<script src="supabase.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

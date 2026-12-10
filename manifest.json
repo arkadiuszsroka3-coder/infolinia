@@ -1,0 +1,2 @@
+{"name": "Infolinia", "short_name": "Infolinia", "start_url": "./#inf-tablica", "scope": "./", "display": "standalone", "background_color": "#ffffff", "theme_color": "#121212", "lang": "pl",
+ "icons": [{"src": "ikona-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "ikona-512.png", "sizes": "512x512", "type": "image/png"}]}
