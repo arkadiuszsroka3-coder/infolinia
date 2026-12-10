@@ -30,7 +30,7 @@ window.__sb = sb;
 const INF_ST = ['Przyjęte', 'W realizacji', 'Zakończone', 'Archiwum', 'Niepotwierdzone'];
 const INF_LISTY = ['Tablica zgłoszeń', 'Usprawnienia zdalne', 'Archiwum', 'Niepotwierdzone', 'Kosz'];
 const INF_UL = [['przedmioty', 'Przedmiot zgłoszenia'], ['stacje', 'Stacje'], ['zglaszajacy', 'Kto zgłasza?']];
-const ROLA = {admin: 'Administrator', infolinia: 'Pracownik infolinii'};
+const ROLA = {admin: 'Administrator', moderator: 'Moderator', infolinia: 'Pracownik infolinii'};
 const st = {session: null, me: '', rola: '', imie: '', ready: false, loaded: false, inf: [], podb: new Map(), rows: [], stac: [], listy: null, dostep: [],
   view: 'inf-tablica', infQ: '', infK: 'ven', infL: 'all', infSort: ['data', -1], infCol: 'Przyjęte', infOpen: '', infCtx: '', infPodbOn: false, infEdit: null, imVen: '', ulEdit: {}};
 
@@ -105,6 +105,8 @@ async function setSession(s) {
   const {data, error} = await sb.from('dostep').select('rola,imie').eq('email', st.me).maybeSingle();
   if (error) { showLogin('brak', 'Nie udało się sprawdzić dostępu: ' + errText(error)); return; }
   if (!data) { st.rola = ''; showLogin('brak', `Konto ${st.me} nie ma dostępu do Infolinii. Poproś administratora o dodanie tego e-maila.`); return; }
+  /* moderator pracuje na stronie moderatora (narzędzie „Serwis i Przegląd”); administrator – gdy tam wraca po zalogowaniu */
+  if (data.rola === 'moderator' || (data.rola === 'admin' && /[?&]dalej=narzedzie\b/.test(location.search))) { location.replace('narzedzie/'); return; }
   const was = st.rola; st.rola = data.rola; st.imie = data.imie || st.me;
   hideLogin(); document.body.classList.toggle('adm', st.rola === 'admin');
   $('tab-ustawienia').hidden = st.rola !== 'admin';
@@ -475,7 +477,7 @@ document.addEventListener('keydown', e => {
 /* ── USTAWIENIA (administrator): dostęp i listy ──────────────────────────── */
 function renderDostep() {
   const me = st.me, rs = [...st.dostep].sort((a, b) => cmpS(a.rola, b.rola) || String(a.imie || a.email).localeCompare(String(b.imie || b.email), 'pl'));
-  $('dsRows').innerHTML = rs.length ? rs.map(d => `<tr><td>${esc(d.email)}</td><td>${esc(d.imie)}</td><td>${d.email === me ? esc(ROLA[d.rola]) + ' <span class="exwh">(Ty)</span>' : `<select data-dsr="${esc(d.email)}" aria-label="Poziom: ${esc(d.email)}"><option value="infolinia"${d.rola === 'infolinia' ? ' selected' : ''}>Pracownik infolinii</option><option value="admin"${d.rola === 'admin' ? ' selected' : ''}>Administrator</option></select>`}</td><td class="edit-ctl">${d.email === me ? '' : `<button class="eb" type="button" data-dsdel="${esc(d.email)}">Usuń</button>`}</td></tr>`).join('') : '<tr><td class="empty" colspan="4">Lista jest pusta.</td></tr>';
+  $('dsRows').innerHTML = rs.length ? rs.map(d => `<tr><td>${esc(d.email)}</td><td>${esc(d.imie)}</td><td>${d.email === me ? esc(ROLA[d.rola]) + ' <span class="exwh">(Ty)</span>' : `<select data-dsr="${esc(d.email)}" aria-label="Poziom: ${esc(d.email)}"><option value="infolinia"${d.rola === 'infolinia' ? ' selected' : ''}>Pracownik infolinii</option><option value="moderator"${d.rola === 'moderator' ? ' selected' : ''}>Moderator</option><option value="admin"${d.rola === 'admin' ? ' selected' : ''}>Administrator</option></select>`}</td><td class="edit-ctl">${d.email === me ? '' : `<button class="eb" type="button" data-dsdel="${esc(d.email)}">Usuń</button>`}</td></tr>`).join('') : '<tr><td class="empty" colspan="4">Lista jest pusta.</td></tr>';
 }
 $('dsForm').addEventListener('submit', async e => {
   e.preventDefault(); if (!isKier()) return;

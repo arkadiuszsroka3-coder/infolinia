@@ -10,8 +10,8 @@
 <link rel="apple-touch-icon" href="ikona-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261210-2040">
-<link rel="stylesheet" href="app.css?v=20261210-2040">
+<link rel="stylesheet" href="style.css?v=20261210-2230">
+<link rel="stylesheet" href="app.css?v=20261210-2230">
 </head>
 <body class="locked">
 <header class="top">
@@ -63,7 +63,7 @@
     <form class="dsform" id="dsForm" novalidate>
       <label>E-mail<input id="ds-e" type="email" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="np. jan.kowalski@gmail.com"></label>
       <label>Imię i nazwisko<input id="ds-i" autocomplete="off"></label>
-      <label>Poziom<select id="ds-r"><option value="infolinia">Pracownik infolinii</option><option value="admin">Administrator</option></select></label>
+      <label>Poziom<select id="ds-r"><option value="infolinia">Pracownik infolinii</option><option value="moderator">Moderator</option><option value="admin">Administrator</option></select></label>
       <button class="btn pri" type="submit" id="dsAdd">Dodaj</button>
     </form>
     <p class="status" id="dsStatus" aria-live="polite"></p>
@@ -130,7 +130,7 @@
         <li><b>Konto:</b> zakłada je administrator i podaje Ci e-mail oraz hasło. Logujesz się na ekranie startowym („Zaloguj”).</li>
         <li><b>Nie pamiętasz hasła:</b> poproś administratora o nowe.</li>
         <li class="prac-only"><b>Co możesz:</b> dodawać zgłoszenia, poprawiać zgłoszenia Przyjęte i podbijać zgłoszenia z Tablicy. Statusy, Archiwum i usuwanie zgłoszeń należą do administratora.</li>
-        <li class="adm-only"><b>Poziomy:</b> <b>Pracownik infolinii</b> – dodaje zgłoszenia, na Tablicy podbija i edytuje Przyjęte; <b>Administrator</b> – wszystko, także statusy, archiwum, Kosz, listy i dostęp. Uprawnień pilnuje baza – nie da się ich obejść poza aplikacją.</li>
+        <li class="adm-only"><b>Poziomy:</b> <b>Pracownik infolinii</b> – dodaje zgłoszenia, na Tablicy podbija i edytuje Przyjęte; <b>Moderator</b> – po zalogowaniu od razu przechodzi na stronę moderatora (narzędzie „Serwis i Przegląd” z bazą Supabase): wszystko jak administrator, bez wpisów administratora w liście dostępu; dodaje i usuwa tylko pracowników infolinii; <b>Administrator</b> – wszystko, także statusy, archiwum, Kosz, listy i dostęp. Uprawnień pilnuje baza – nie da się ich obejść poza aplikacją.</li>
         <li class="adm-only"><b>Ustawienia → „Dostęp do aplikacji”:</b> dodawanie i usuwanie e-maili, które mogą się logować. Konto z hasłem zakłada się w panelu Supabase.</li>
         <li class="adm-only"><b>Ustawienia → „Listy do formularza”:</b> Przedmiot zgłoszenia, Stacje, Kto zgłasza? (×, „+ Dodaj”, „Zapisz”). Te same listy są w narzędziu „Serwis i Przegląd” – zmiana w jednym miejscu trafia do drugiego.</li>
         <li class="adm-only"><b>Ustawienia → „Dane z narzędzia „Serwis i Przegląd””:</b> „Wybierz plik…” – plik pobrany w narzędziu (Ustawienia → Listy infolinii → „Pobierz plik z danymi”), potem „Wczytaj do aplikacji”. Zwykle niepotrzebne – zgłoszenia, podbicia i listy wymieniają się z narzędziem same.</li>
@@ -213,8 +213,8 @@
   </form>
 </div>
 
-<script src="supabase.js?v=20261210-2040"></script>
-<script src="config.js?v=20261210-2040"></script>
-<script src="app.js?v=20261210-2040"></script>
+<script src="supabase.js?v=20261210-2230"></script>
+<script src="config.js?v=20261210-2230"></script>
+<script src="app.js?v=20261210-2230"></script>
 </body>
 </html>

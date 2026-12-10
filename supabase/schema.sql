@@ -4,6 +4,8 @@
 --   pracownik infolinii: czyta zgłoszenia (bez Kosza), dodaje nowe, poprawia zgłoszenia „Przyjęte” z Tablicy
 --                        (tylko pola z formularza), podbija zgłoszenia z Tablicy; nic nie usuwa, nie zmienia statusów;
 --   administrator: wszystko; lista dostępu, listy wyboru, lista VEN i automatów stacjonarnych.
+--   moderator (moderator.sql): jak administrator, ale bez wpisów administratora w liście dostępu.
+-- Kolejność: schema.sql → narzedzie.sql → moderator.sql (moderator.sql podmienia część funkcji i reguł z tego pliku).
 
 -- ── kto ma dostęp (e-mail konta → poziom) ──────────────────────────────────────────────
 create table if not exists public.dostep (
