@@ -218,4 +218,8 @@ body{overflow-x:clip;overscroll-behavior-x:none;max-width:100%}
   .dfoot,#idOvl .dfoot{order:-9;position:sticky;top:calc(57px + env(safe-area-inset-top));bottom:auto;margin:0 -16px 12px;padding:10px 16px;border-top:0;border-bottom:1px solid var(--line);box-shadow:0 4px 10px rgb(0 0 0 / .05)}
   #idOvl #idPodbF{order:-8}
   #idOvl.podb .dfoot{display:none}
+  /* listy w Tabeli: dwie równe kolumny zamiast paska przewijanego w bok (nic nie ucięte przy prawej krawędzi) */
+  #inf-tabela .chips.ilseg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;overflow:visible;padding:0;flex-wrap:wrap}
+  #inf-tabela .ilseg .chip{justify-content:center;text-align:center;min-height:40px;white-space:normal;margin:0}
+  #inf-tabela .ilseg .chip:last-child:nth-child(odd){grid-column:1/-1}
 }
