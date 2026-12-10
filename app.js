@@ -140,15 +140,30 @@ const DLG = {id: 'idOvl', if: 'ifOvl', im: 'imOvl'};
 const navS = () => history.state || {}, navN = () => Number(navS().n) || 0, navDs = () => Array.isArray(navS().ds) ? navS().ds : [];
 let navSkip = 0, navForce = false;
 function navUi() { $('navBack').hidden = navN() < 1; }
+/* telefon: okno na cały ekran zawsze w widocznej części (nad klawiaturą), a strona pod oknem stoi w miejscu */
+const naTel = () => matchMedia('(max-width:760px)').matches;
+function vvFit() { const v = window.visualViewport, h = document.documentElement.style; if (!v) return; h.setProperty('--vvh', Math.round(v.height) + 'px'); h.setProperty('--vvt', Math.round(v.offsetTop) + 'px'); }
+let vvT = 0;
+function vvPole() { const a = document.activeElement; if (naTel() && a && a.matches && a.matches('input, textarea, select') && a.closest('.ovl .dlg')) a.scrollIntoView({block: 'center'}); }
+if (window.visualViewport) { visualViewport.addEventListener('resize', () => { vvFit(); clearTimeout(vvT); vvT = setTimeout(vvPole, 60); }); visualViewport.addEventListener('scroll', vvFit); }
+vvFit();
+let blokY = null;
+function blokuj() {
+  const otwarte = Object.values(DLG).some(id => !$(id).hidden);
+  if (otwarte && naTel() && blokY === null) { blokY = window.scrollY; document.body.style.top = -blokY + 'px'; document.body.classList.add('dlgblok'); }
+  else if ((!otwarte || !naTel()) && blokY !== null) { const y = blokY; blokY = null; document.body.classList.remove('dlgblok'); document.body.style.top = ''; window.scrollTo(0, y); }
+}
+document.addEventListener('focusin', e => { const t = e.target; if (!naTel() || !t.matches || !t.matches('input, textarea, select') || !t.closest('.ovl .dlg')) return; setTimeout(() => { vvFit(); t.scrollIntoView({block: 'center', behavior: 'smooth'}); }, 300); });
 function dlgOpen(d) {
   if (navDs()[navDs().length - 1] !== d) history.pushState({n: navN() + 1, v: st.view, ds: [...navDs().filter(x => x !== d), d]}, '', location.hash);
-  $(DLG[d]).style.zIndex = String(21 + navDs().length); navUi();
+  $(DLG[d]).style.zIndex = String(21 + navDs().length); navUi(); blokuj();
 }
 function dlgHide(d) {
   const o = $(DLG[d]); if (o.hidden) return; o.hidden = true;
   if (d === 'id') { const id = st.infOpen; st.infOpen = ''; st.infPodbOn = false; const el = document.querySelector(`[data-inf="${CSS.escape(id)}"]:not(.imr)`); if (el && el.offsetParent) el.focus({preventScroll: true}); }
   else if (d === 'if') st.infEdit = null;
   else if (d === 'im') st.imVen = '';
+  blokuj();
 }
 /* zamknięcie przyciskiem (Zamknij, Anuluj, Wróć w oknie, Esc): okno znika od razu, w historii – krok wstecz */
 function dlgClose(d) {
@@ -322,7 +337,7 @@ function infFillD() {
   $('idDet').innerHTML = D_ORD.map(f => V[f] === '' ? `<dt class="pusty">${esc(D_LBL[f])}</dt><dd class="pusty"><span class="exwh">—</span></dd>` : `<dt>${esc(D_LBL[f])}</dt><dd>${V[f]}</dd>`).join('') + (r.kosz ? `<dt>W koszu</dt><dd>od ${esc(dmyhm(r.kosz.kiedy) || r.kosz.kiedy)} · ${esc(r.kosz.kto)}</dd>` : '');
   const n = r.podb.length;
   $('idPodb').innerHTML = `<h3>Podbicia <span class="cnt">${n}</span></h3>` + (n ? `<ol class="ipbl">${r.podb.slice().reverse().map(p => `<li><div class="ipbh"><span class="d">${esc(dmyhm(p.kiedy))}</span><b>${esc(osoba(p.kto, p.ktoImie))}</b></div><p>${esc(p.tekst)}</p></li>`).join('')}</ol>` : '<p class="inone">Brak podbić.</p>');
-  $('idPodbF').hidden = !(st.infPodbOn && infCanPodb(r, st.infCtx));
+  $('idPodbF').hidden = !(st.infPodbOn && infCanPodb(r, st.infCtx)); $('idOvl').classList.toggle('podb', !$('idPodbF').hidden);
   $('idAct').innerHTML = (st.infPodbOn ? [] : infActs(r)).map(([x, l, c]) => `<button class="btn${c ? ' ' + c : ''}" type="button" data-idx="${x}">${esc(l)}</button>`).join('') + close;
 }
 $('idAct').addEventListener('click', e => {
@@ -330,7 +345,7 @@ $('idAct').addEventListener('click', e => {
   if (x === 'close') { infCloseD(); return; }
   if (!r) return;
   if (x === 'edit') { infForm(r); return; }
-  if (x === 'podb') { st.infPodbOn = true; $('ipbErr').textContent = ''; $('idStatus').textContent = ''; infFillD(); $('ipb-t').focus(); return; }
+  if (x === 'podb') { st.infPodbOn = true; $('ipbErr').textContent = ''; $('idStatus').textContent = ''; infFillD(); $('idOvl').querySelector('.dlg').scrollTop = 0; $('ipb-t').focus({preventScroll: true}); return; }
   infDo(r.id, x);
 });
 $('idOvl').addEventListener('click', e => { if (e.target === $('idOvl')) infCloseD(); });

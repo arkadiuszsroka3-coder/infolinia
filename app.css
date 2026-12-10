@@ -179,3 +179,18 @@ body{overflow-x:clip;overscroll-behavior-x:none;max-width:100%}
   .itab tr.ir td:nth-child(4){white-space:normal}
   .ich>*{min-width:0}
 }
+
+/* ── telefon: okna nad klawiaturą, strona pod oknem zablokowana, podbicie na górze okna ── */
+@media(max-width:760px){
+  body.dlgblok{position:fixed;left:0;right:0;overflow:hidden}
+  #idOvl,#ifOvl,#imOvl{top:var(--vvt,0px);bottom:auto;height:var(--vvh,100dvh)}
+  #idOvl .dlg,#ifOvl .dlg,#imOvl .dlg{height:100%}
+  #idOvl .dlg{display:flex;flex-direction:column}
+  #idOvl .dlg>*{flex:none}
+  #idOvl .dhead{order:-3}
+  #idOvl #idPodbF{order:-2;margin:0 0 12px;padding:0 0 12px;border-bottom:1px solid var(--line)}
+  #idOvl .dfoot{order:10;margin-top:auto}
+  #idOvl.podb .dfoot{display:none}
+  #idOvl #idPodbF textarea{min-height:96px}
+  #idOvl #idPodbF .dact{margin-top:10px}
+}
