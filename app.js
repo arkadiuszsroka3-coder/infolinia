@@ -345,7 +345,7 @@ $('idAct').addEventListener('click', e => {
   if (x === 'close') { infCloseD(); return; }
   if (!r) return;
   if (x === 'edit') { infForm(r); return; }
-  if (x === 'podb') { st.infPodbOn = true; $('ipbErr').textContent = ''; $('idStatus').textContent = ''; infFillD(); $('idOvl').querySelector('.dlg').scrollTop = 0; $('ipb-t').focus({preventScroll: true}); return; }
+  if (x === 'podb') { st.infPodbOn = true; $('ipbErr').textContent = ''; $('idStatus').textContent = ''; infFillD(); $('idOvl').querySelector('.dlg').scrollTop = 0; if (!naTel()) $('ipb-t').focus({preventScroll: true}); return; }
   infDo(r.id, x);
 });
 $('idOvl').addEventListener('click', e => { if (e.target === $('idOvl')) infCloseD(); });
@@ -559,3 +559,11 @@ $('impGo').addEventListener('click', async () => {
 /* start */
 if (!CFG.url && !window.__SB_MOCK) showLogin('brak', 'Aplikacja nie jest jeszcze połączona z bazą.');
 else sb.auth.getSession().then(({data}) => setSession(data && data.session)).catch(() => showLogin('login'));
+
+/* diagnostyka szerokości na telefonie: adres z ?diag pokazuje szerokość ekranu i elementy, które wystają */
+if (/[?&]diag\b/.test(location.search)) setTimeout(() => {
+  const W = document.documentElement.clientWidth, wy = [...document.querySelectorAll('body *')].filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.right > W + 1; }).slice(0, 8).map(e => `${e.tagName.toLowerCase()}${e.id ? '#' + e.id : ''}.${[...e.classList].join('.')} ${Math.round(e.getBoundingClientRect().right)}`);
+  const d = document.createElement('div'); d.style.cssText = 'position:fixed;left:8px;right:8px;top:8px;z-index:99;background:#ff0;color:#000;font:12px/1.35 monospace;padding:8px;border:2px solid #000;white-space:pre-wrap';
+  d.textContent = `ekran ${innerWidth} · strona ${document.documentElement.scrollWidth} · widok ${W}${window.visualViewport ? ' · vv ' + Math.round(visualViewport.width) + '×' + Math.round(visualViewport.height) : ''}\n${wy.join('\n') || 'nic nie wystaje'}\n(dotknij, aby zamknąć)`;
+  d.addEventListener('click', () => d.remove()); document.body.appendChild(d);
+}, 2500);

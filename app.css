@@ -194,3 +194,28 @@ body{overflow-x:clip;overscroll-behavior-x:none;max-width:100%}
   #idOvl #idPodbF textarea{min-height:96px}
   #idOvl #idPodbF .dact{margin-top:10px}
 }
+
+/* ══ TELEFON (wersja odporna na Safari w iOS 26): nic ważnego przy dolnej krawędzi, nic szerszego niż ekran ══
+   – zakładki w nagłówku (pod tytułem), nie na dole: pływający pasek Safari zasłania dół strony
+   – przyciski okien (Podbij, Edytuj, Zapisz) u góry okna, pod „Wróć”
+   – nagłówek i treść przycięte do szerokości ekranu */
+@media(max-width:760px){
+  .top{overflow-x:clip}
+  main{overflow-x:clip;padding-bottom:calc(40px + env(safe-area-inset-bottom))}
+  .topbar{grid-template-rows:54px auto;height:auto;row-gap:0;overflow:hidden}
+  .tabs,body.kbd .tabs{position:static;left:auto;right:auto;bottom:auto;grid-column:1/-1;grid-row:2;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);margin:0 -12px;padding:0;border-top:1px solid var(--line);box-shadow:none;background:var(--bg)}
+  .tab{flex-direction:row;gap:0;min-height:46px;padding:6px 4px;border-top:0;border-bottom:3px solid transparent;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tab[aria-selected=true]{border-top-color:transparent;border-bottom-color:var(--ink)}
+  .tab .ti{display:none}
+  .tab span{overflow:hidden;text-overflow:ellipsis}
+  .chips.icolsw{position:static;margin:10px 0 12px;padding:0;border:0;background:none}
+  #inf-tablica .infst:not(:empty),#inf-tabela .infst:not(:empty){top:calc(112px + env(safe-area-inset-top));bottom:auto}
+  body.kbd #inf-tablica .infst:not(:empty),body.kbd #inf-tabela .infst:not(:empty){bottom:auto}
+  /* okna: przyciski u góry, pod nagłówkiem z „Wróć”; na dole tylko zapas na pasek Safari */
+  #idOvl .dlg,#ifOvl .dlg,#imOvl .dlg{display:flex;flex-direction:column;padding-bottom:120px}
+  #idOvl .dlg>*,#ifOvl .dlg>*,#imOvl .dlg>*{flex:none}
+  .dhead,#idOvl .dhead,#ifOvl .dhead,#imOvl .dhead{order:-10;height:calc(57px + env(safe-area-inset-top))}
+  .dfoot,#idOvl .dfoot{order:-9;position:sticky;top:calc(57px + env(safe-area-inset-top));bottom:auto;margin:0 -16px 12px;padding:10px 16px;border-top:0;border-bottom:1px solid var(--line);box-shadow:0 4px 10px rgb(0 0 0 / .05)}
+  #idOvl #idPodbF{order:-8}
+  #idOvl.podb .dfoot{display:none}
+}
