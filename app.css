@@ -125,3 +125,15 @@ body.adm .prac-only{display:none !important}
   /* logowanie */
   #login{padding:16px;align-items:flex-start;padding-top:max(16px,12vh)}
 }
+
+/* ── strona przesuwa się tylko w górę i w dół (bez ruszania całego widoku w bok) ── */
+html{overflow-x:hidden;overscroll-behavior-x:none}
+body{overflow-x:clip;overscroll-behavior-x:none;max-width:100%}
+.sr{position:absolute!important;left:auto!important;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+@media(max-width:760px){
+  html,body{touch-action:pan-y}
+  #inf-tabela .ibar .chips,.ovl .dlg{touch-action:auto}
+  .ovl .dlg{overflow-x:hidden}
+  .ic,.ico,.icm,.ich,.idet dd,.itab td,.ipbl p,.exc li{overflow-wrap:anywhere}
+  .ich{flex-wrap:wrap}
+}
