@@ -182,6 +182,7 @@ create trigger podb_przed before insert on public.podbicia for each row execute 
 grant usage on schema public to anon, authenticated;
 revoke all on all tables in schema public from anon;
 grant select, insert, update, delete on all tables in schema public to authenticated;
+revoke truncate, references, trigger on all tables in schema public from authenticated;
 grant usage, select on all sequences in schema public to authenticated;
 grant execute on all functions in schema public to authenticated;
 

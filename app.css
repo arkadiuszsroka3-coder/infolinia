@@ -16,3 +16,7 @@ html{-webkit-text-size-adjust:100%}
 #login[hidden]{display:none!important}
 .exl{margin-top:4px}
 @media(max-width:600px){.dsform label,.dsform input,.dsform select{width:100%}.topbar .tabs{overflow-x:auto}}
+
+/* Objaśnienia: części tylko dla administratora albo tylko dla pracownika infolinii */
+body:not(.adm) .adm-only{display:none !important}
+body.adm .prac-only{display:none !important}
