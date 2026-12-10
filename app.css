@@ -167,3 +167,15 @@ body{overflow-x:clip;overscroll-behavior-x:none;max-width:100%}
   /* komunikat na środku */
   #inf-tablica .infst:not(:empty),#inf-tabela .infst:not(:empty){text-align:center}
 }
+
+/* ── telefon: nic nie może być szersze niż ekran (iPhone, czcionka Barlow) ── */
+@media(max-width:760px){
+  main,section,.band,.wrap,.ibar,.iboard,.icol{min-width:0;max-width:100%}
+  .chips.icolsw{gap:4px}
+  .icolsw .chip{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1 1 0;min-width:0;gap:1px;min-height:52px;padding:5px 2px;font-size:14.5px;line-height:1.15;white-space:normal;text-align:center}
+  .icolsw .cnt{margin:0;font-size:12.5px}
+  .btn{white-space:normal}
+  .itab tr.ir{grid-template-columns:auto auto minmax(0,1fr) minmax(0,auto)}
+  .itab tr.ir td:nth-child(4){white-space:normal}
+  .ich>*{min-width:0}
+}
