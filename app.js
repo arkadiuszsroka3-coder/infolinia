@@ -108,7 +108,7 @@ async function setSession(s) {
   const was = st.rola; st.rola = data.rola; st.imie = data.imie || st.me;
   hideLogin(); document.body.classList.toggle('adm', st.rola === 'admin');
   $('tab-ustawienia').hidden = st.rola !== 'admin';
-  if (!was) { showView(location.hash.slice(1) || 'inf-tablica'); loadAll(); startLive(); }
+  if (!was) { showView(location.hash.slice(1) || 'inf-tablica', 'replace'); loadAll(); startLive(); }
 }
 sb.auth.onAuthStateChange((ev, s) => {
   if (ev === 'PASSWORD_RECOVERY') { st.recovery = true; showLogin('nowe', 'Wpisz nowe hasło do swojego konta.'); return; }
@@ -118,16 +118,72 @@ sb.auth.onAuthStateChange((ev, s) => {
 
 /* ── widoki ──────────────────────────────────────────────────────────────── */
 const VIEWS = ['inf-tablica', 'inf-tabela', 'pomoc', 'ustawienia'];
-function showView(v) {
+const VTTL = {'inf-tablica': 'Tablica', 'inf-tabela': 'Tabela zgłoszeń', 'pomoc': 'Objaśnienia', 'ustawienia': 'Ustawienia'};
+/* jak: 'push' – nowy krok w historii (kliknięta zakładka), 'replace' – bez nowego kroku, 'none' – historia już ustawiona (przycisk Wróć) */
+function showView(v, jak = 'replace') {
   if (!VIEWS.includes(v) || (v === 'ustawienia' && st.rola !== 'admin')) v = 'inf-tablica';
-  st.view = v;
+  const by = st.view; st.view = v;
   VIEWS.forEach(x => { $(x).hidden = x !== v; });
   document.querySelectorAll('.tabs .tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.v === v)));
-  if (location.hash.slice(1) !== v) history.replaceState(null, '', '#' + v);
-  renderAll();
+  $('vTtl').textContent = VTTL[v] || '';
+  if (jak === 'push' && by !== v) { history.pushState({n: navN() + 1, v, ds: []}, '', '#' + v); window.scrollTo(0, 0); }
+  else if (jak === 'replace') history.replaceState({n: navN(), v, ds: []}, '', '#' + v);
+  navUi(); renderAll();
 }
-document.querySelectorAll('.tabs .tab').forEach(t => t.addEventListener('click', () => showView(t.dataset.v)));
-window.addEventListener('hashchange', () => showView(location.hash.slice(1)));
+document.querySelectorAll('.tabs .tab').forEach(t => t.addEventListener('click', () => showView(t.dataset.v, 'push')));
+window.addEventListener('hashchange', () => { if (location.hash.slice(1) !== st.view) showView(location.hash.slice(1), 'replace'); });
+
+/* ── nawigacja: „Wróć” (u góry i w oknach) oraz przycisk wstecz telefonu ──
+   Każda zakładka i każde otwarte okno (Szczegóły, formularz, karta automatu) to krok w historii przeglądarki;
+   „Wróć” cofa o jeden krok: zamyka ostatnie okno albo wraca do poprzedniej zakładki. */
+const DLG = {id: 'idOvl', if: 'ifOvl', im: 'imOvl'};
+const navS = () => history.state || {}, navN = () => Number(navS().n) || 0, navDs = () => Array.isArray(navS().ds) ? navS().ds : [];
+let navSkip = 0, navForce = false;
+function navUi() { $('navBack').hidden = navN() < 1; }
+function dlgOpen(d) {
+  if (navDs()[navDs().length - 1] !== d) history.pushState({n: navN() + 1, v: st.view, ds: [...navDs().filter(x => x !== d), d]}, '', location.hash);
+  $(DLG[d]).style.zIndex = String(21 + navDs().length); navUi();
+}
+function dlgHide(d) {
+  const o = $(DLG[d]); if (o.hidden) return; o.hidden = true;
+  if (d === 'id') { const id = st.infOpen; st.infOpen = ''; st.infPodbOn = false; const el = document.querySelector(`[data-inf="${CSS.escape(id)}"]:not(.imr)`); if (el && el.offsetParent) el.focus({preventScroll: true}); }
+  else if (d === 'if') st.infEdit = null;
+  else if (d === 'im') st.imVen = '';
+}
+/* zamknięcie przyciskiem (Zamknij, Anuluj, Wróć w oknie, Esc): okno znika od razu, w historii – krok wstecz */
+function dlgClose(d) {
+  if ($(DLG[d]).hidden) return;
+  dlgHide(d);
+  if (navDs()[navDs().length - 1] === d) { navSkip++; history.back(); }
+}
+const ifVals = () => JSON.stringify([$('if-ven').value, $('if-st').value, $('if-opis').value, $('if-ba').value, $('if-bt').value, segV('if-zgl'), segV('if-prz'), segV('if-wyl'), segV('if-usp')]);
+const ifDirty = () => !$('ifOvl').hidden && st.ifSnap !== undefined && ifVals() !== st.ifSnap;
+async function ifZamknijPytaj() {
+  if (ifDirty() && !await infAsk({t: 'Zamknąć formularz?', p: 'Wpisane dane nie zostaną zapisane.', ok: 'Zamknij bez zapisu'})) return;
+  dlgClose('if');
+}
+window.addEventListener('popstate', e => {
+  if (navSkip) { navSkip--; navUi(); return; }
+  if (!$('icOvl').hidden) infAskEnd(false);
+  const s = e.state || {}, ds = Array.isArray(s.ds) ? s.ds : [];
+  if (!$('ifOvl').hidden && !ds.includes('if') && !navForce && ifDirty()) {
+    history.pushState({n: (Number(s.n) || 0) + 1, v: st.view, ds: [...ds, 'if']}, '', location.hash);
+    infAsk({t: 'Zamknąć formularz?', p: 'Wpisane dane nie zostaną zapisane.', ok: 'Zamknij bez zapisu'}).then(ok => { if (ok) { navForce = true; history.back(); } });
+    return;
+  }
+  navForce = false;
+  Object.keys(DLG).forEach(d => { if (!ds.includes(d)) dlgHide(d); });
+  if (s.v && s.v !== st.view) showView(s.v, 'none'); else navUi();
+});
+$('navBack').addEventListener('click', () => history.back());
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-dback]'); if (!b) return;
+  const o = b.closest('.ovl'); if (!o) return;
+  if (o.id === 'ifOvl') ifZamknijPytaj(); else dlgClose(o.id === 'idOvl' ? 'id' : 'im');
+});
+/* klawiatura ekranowa: przy wpisywaniu (poza oknami) chowa dolny pasek zakładek */
+document.addEventListener('focusin', e => { if (e.target.matches && e.target.matches('input:not([type=radio]):not([type=checkbox]), textarea, select') && !e.target.closest('.ovl')) document.body.classList.add('kbd'); });
+document.addEventListener('focusout', () => setTimeout(() => { const a = document.activeElement; if (!(a && a.matches && a.matches('input:not([type=radio]):not([type=checkbox]), textarea, select') && !a.closest('.ovl'))) document.body.classList.remove('kbd'); }, 50));
 
 /* ── wspólne ─────────────────────────────────────────────────────────────── */
 const isKier = () => st.rola === 'admin';
@@ -210,7 +266,7 @@ function renderTabela() {
 function renderAll() {
   if (!st.rola) return;
   const who = `${st.imie || st.me} · ${ROLA[st.rola] || ''}`;
-  document.querySelectorAll('.iwho').forEach(e => { e.textContent = 'Ty: ' + who; });
+  document.querySelectorAll('.iwho').forEach(e => { e.textContent = 'Ty: ' + who; }); $('vWho').textContent = who;
   document.querySelectorAll('.infq').forEach(i => { if (i.value !== st.infQ) i.value = st.infQ; });
   document.querySelectorAll('[data-inew]').forEach(b => { b.hidden = !infCanAdd(); });
   renderBoard(); renderTabela();
@@ -237,8 +293,8 @@ document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === 
 /* ── SZCZEGÓŁY ───────────────────────────────────────────────────────────── */
 const D_ORD = ['lista', 'data', 'przyjal', 'status', 'dataReal', 'dataSerw', 'dataZak', 'ven', 'zglaszajacy', 'stacja', 'przedmiot', 'opis', 'bladAut', 'bladTerm', 'wyl', 'uspr'];
 const D_LBL = {lista: 'Lista', data: 'Data zgłoszenia', przyjal: 'Przyjmujący', status: 'Status', dataReal: 'Data podjęcia działania', dataSerw: 'Data wykonania serwisu', dataZak: 'Data zakończenia działania', ven: 'Nr vendingu', zglaszajacy: 'Kto zgłasza?', stacja: 'Stacja', przedmiot: 'Przedmiot zgłoszenia', opis: 'Opis zgłoszenia', bladAut: 'Jaki błąd automatu?', bladTerm: 'Jaki błąd terminala?', wyl: 'Wyłączono maszynę?', uspr: 'Usprawiono maszynę?'};
-function infOpenD(id, ctx) { st.infOpen = id; st.infCtx = ctx || ''; st.infPodbOn = false; $('ipb-t').value = ''; $('ipbErr').textContent = ''; $('idStatus').textContent = ''; infFillD(); $('idOvl').hidden = false; $('idOvl').querySelector('.dlg').scrollTop = 0; const c = $('idClose'); if (c) c.focus({preventScroll: true}); }
-function infCloseD() { $('idOvl').hidden = true; const id = st.infOpen; st.infOpen = ''; st.infPodbOn = false; const el = document.querySelector(`[data-inf="${CSS.escape(id)}"]:not(.imr)`); if (el && el.offsetParent) el.focus(); }
+function infOpenD(id, ctx) { st.infOpen = id; st.infCtx = ctx || ''; st.infPodbOn = false; $('ipb-t').value = ''; $('ipbErr').textContent = ''; $('idStatus').textContent = ''; infFillD(); $('idOvl').hidden = false; dlgOpen('id'); $('idOvl').querySelector('.dlg').scrollTop = 0; const c = $('idClose'); if (c) c.focus({preventScroll: true}); }
+function infCloseD() { dlgClose('id'); }
 function infActs(r) {
   const a = [];
   if (infCanPodb(r, st.infCtx)) a.push(['podb', 'Podbij zgłoszenie', 'pri']);
@@ -263,7 +319,7 @@ function infFillD() {
     ven: r.ven ? `<button class="lnkb" type="button" data-imv="${esc(r.ven)}" title="Pokaż automat i jego zgłoszenia">${esc(venTxt(r.ven))}</button>` + (mach ? ` <span class="exwh">${esc(mach)}</span>` : '') : '',
     zglaszajacy: esc(r.zglaszajacy), stacja: esc(r.stacja), przedmiot: esc(r.przedmiot), opis: esc(r.opis), bladAut: esc(r.bladAut), bladTerm: esc(r.bladTerm), wyl: ynTxt(r.wyl), uspr: ynTxt(r.uspr)};
   $('idT').textContent = `Szczegóły · ${r.ven ? venTxt(r.ven) : 'zgłoszenie'}`;
-  $('idDet').innerHTML = D_ORD.map(f => `<dt>${esc(D_LBL[f])}</dt><dd>${V[f] === '' ? '<span class="exwh">—</span>' : V[f]}</dd>`).join('') + (r.kosz ? `<dt>W koszu</dt><dd>od ${esc(dmyhm(r.kosz.kiedy) || r.kosz.kiedy)} · ${esc(r.kosz.kto)}</dd>` : '');
+  $('idDet').innerHTML = D_ORD.map(f => V[f] === '' ? `<dt class="pusty">${esc(D_LBL[f])}</dt><dd class="pusty"><span class="exwh">—</span></dd>` : `<dt>${esc(D_LBL[f])}</dt><dd>${V[f]}</dd>`).join('') + (r.kosz ? `<dt>W koszu</dt><dd>od ${esc(dmyhm(r.kosz.kiedy) || r.kosz.kiedy)} · ${esc(r.kosz.kto)}</dd>` : '');
   const n = r.podb.length;
   $('idPodb').innerHTML = `<h3>Podbicia <span class="cnt">${n}</span></h3>` + (n ? `<ol class="ipbl">${r.podb.slice().reverse().map(p => `<li><div class="ipbh"><span class="d">${esc(dmyhm(p.kiedy))}</span><b>${esc(osoba(p.kto, p.ktoImie))}</b></div><p>${esc(p.tekst)}</p></li>`).join('')}</ol>` : '<p class="inone">Brak podbić.</p>');
   $('idPodbF').hidden = !(st.infPodbOn && infCanPodb(r, st.infCtx));
@@ -344,9 +400,9 @@ function infForm(r) {
   $('if-prz').innerHTML = segH('ifprz', withCur(L.przedmioty, x.przedmiot), x.przedmiot || '');
   $('if-wyl').innerHTML = segH('ifwyl', ['Tak', 'Nie'], x.wyl ? 'Tak' : 'Nie');
   $('if-usp').innerHTML = segH('ifusp', ['Tak', 'Nie'], x.uspr ? 'Tak' : 'Nie');
-  ifVenInfo(); $('ifErr').textContent = ''; $('ifSave').disabled = false; $('ifOvl').hidden = false; const dl = $('ifOvl').querySelector('.dlg'); dl.scrollTop = 0; dl.focus({preventScroll: true});
+  ifVenInfo(); $('ifErr').textContent = ''; $('ifSave').disabled = false; $('ifOvl').hidden = false; dlgOpen('if'); st.ifSnap = ifVals(); const dl = $('ifOvl').querySelector('.dlg'); dl.scrollTop = 0; dl.focus({preventScroll: true});
 }
-const infCloseF = () => { $('ifOvl').hidden = true; st.infEdit = null; };
+const infCloseF = () => dlgClose('if');
 $('if-ven').addEventListener('input', ifVenInfo);
 $('ifCancel').addEventListener('click', infCloseF);
 $('ifForm').addEventListener('submit', async e => {
@@ -375,7 +431,7 @@ $('ifForm').addEventListener('submit', async e => {
 });
 
 /* karta automatu */
-function imOpen(v) { st.imVen = String(v || '').toUpperCase(); imFill(); $('imOvl').hidden = false; $('imClose').focus(); }
+function imOpen(v) { st.imVen = String(v || '').toUpperCase(); imFill(); $('imOvl').hidden = false; dlgOpen('im'); $('imOvl').querySelector('.dlg').scrollTop = 0; $('imClose').focus({preventScroll: true}); }
 function imFill() {
   const v = st.imVen, a = venRow(v), s = stacBy(v);
   $('imT').textContent = isVen(v) ? `VEN ${v}` : `Automat ${v}`;
@@ -385,8 +441,8 @@ function imFill() {
   $('imH').textContent = `Zgłoszenia tego automatu (${zs.length})`;
   $('imList').innerHTML = zs.length ? zs.map(r => `<button class="imr" type="button" data-inf="${esc(r.id)}"><span class="d">${esc(dmyhm(r.data))}</span>${istPill(r.status)}<span>${esc(r.lista)}</span><span class="op">${esc(r.opis)}</span></button>`).join('') : '<p class="inone">Brak zgłoszeń.</p>';
 }
-$('imClose').addEventListener('click', () => { $('imOvl').hidden = true; st.imVen = ''; });
-$('imOvl').addEventListener('click', e => { if (e.target === $('imOvl')) { $('imOvl').hidden = true; st.imVen = ''; return; } const r = e.target.closest('[data-inf]'); if (r) { e.stopPropagation(); $('imOvl').hidden = true; st.imVen = ''; infOpenD(r.dataset.inf, 'karta'); } });
+$('imClose').addEventListener('click', () => dlgClose('im'));
+$('imOvl').addEventListener('click', e => { if (e.target === $('imOvl')) { dlgClose('im'); return; } const r = e.target.closest('[data-inf]'); if (r) { e.stopPropagation(); infOpenD(r.dataset.inf, 'karta'); } });
 
 /* pytanie: potwierdzenie albo data wykonania serwisu */
 function infAsk(o) { return new Promise(res => { st.infAskRes = res; $('icT').textContent = o.t; $('icP').textContent = o.p; $('icDL').hidden = !o.date; $('ic-d').value = ''; $('ic-d').max = todayISO; $('icErr').textContent = ''; $('icOk').textContent = o.ok || 'Tak'; $('icOvl').hidden = false; (o.date ? $('ic-d') : $('icOk')).focus(); }); }
@@ -396,9 +452,9 @@ $('icNo').addEventListener('click', () => infAskEnd(false));
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
   if (!$('icOvl').hidden) { infAskEnd(false); return; }
-  if (!$('ifOvl').hidden) { infCloseF(); return; }
-  if (!$('imOvl').hidden) { $('imOvl').hidden = true; st.imVen = ''; return; }
-  if (!$('idOvl').hidden) infCloseD();
+  const top = navDs()[navDs().length - 1];
+  if (top && !$(DLG[top]).hidden) { dlgClose(top); return; }
+  for (const d of ['if', 'im', 'id']) if (!$(DLG[d]).hidden) { dlgClose(d); return; }
 });
 
 /* ── USTAWIENIA (administrator): dostęp i listy ──────────────────────────── */

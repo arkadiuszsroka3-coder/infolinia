@@ -15,8 +15,113 @@ html{-webkit-text-size-adjust:100%}
 .lgbox .btn{min-height:44px;font-size:16px}
 #login[hidden]{display:none!important}
 .exl{margin-top:4px}
-@media(max-width:600px){.dsform label,.dsform input,.dsform select{width:100%}.topbar .tabs{overflow-x:auto}}
+@media(max-width:600px){.dsform label,.dsform input,.dsform select{width:100%}}
 
 /* Objaśnienia: części tylko dla administratora albo tylko dla pracownika infolinii */
 body:not(.adm) .adm-only{display:none !important}
 body.adm .prac-only{display:none !important}
+
+/* ── „Wróć”, tytuł widoku, nagłówki i stopki okien ── */
+.back{display:inline-flex;align-items:center;gap:2px;align-self:center;min-height:40px;margin-left:-8px;padding:6px 10px 6px 4px;border:0;border-radius:8px;background:transparent;color:var(--ink);font:600 15px/1 Barlow,sans-serif;cursor:pointer;white-space:nowrap}
+.back:hover{background:var(--zebra)}.back[hidden]{display:none}
+.back svg,.dback svg{width:20px;height:20px;flex:none}
+.vttl{display:none}
+.tab .ti{display:none}
+.topbar .tout{margin-left:auto}
+.dhead{display:flex;align-items:center;gap:6px;margin-bottom:14px}
+.dhead h2{margin:0}
+.dback{display:none}
+.dfoot .status:empty{display:none}
+.dfoot .status{margin:12px 0 0}
+#icOvl{z-index:40}
+.idet dt.pusty,.idet dd.pusty{color:var(--muted)}
+
+/* ── TELEFON ── */
+@media(max-width:760px){
+  body{zoom:1}
+  html{scroll-padding-top:120px}
+  /* pasek u góry – zawsze widoczny */
+  .top{position:sticky;top:0;z-index:15;padding:env(safe-area-inset-top) 12px 0;box-shadow:0 1px 0 var(--line)}
+  .topbar{flex-wrap:nowrap;align-items:center;gap:8px;height:54px;min-height:0}
+  .topbar .logo{flex:none}
+  .back:not([hidden])~.logo{display:none}
+  .vttl{display:grid;flex:1;min-width:0;line-height:1.1}
+  .vttl b{font:700 21px/1.1 "Barlow Condensed",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .vttl small{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .topbar .tout{flex:none;align-self:center;min-height:40px;padding:6px 4px;font-size:14px}
+  /* zakładki – pasek na dole ekranu */
+  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:15;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:0;flex:none;background:var(--bg);border-top:1px solid var(--line);padding:0 0 env(safe-area-inset-bottom);box-shadow:0 -4px 14px rgb(0 0 0 / .06)}
+  .tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:60px;margin:0;padding:6px 2px 7px;border:0;border-top:3px solid transparent;font-size:12.5px;line-height:1.1;color:var(--muted)}
+  .tab[aria-selected=true]{color:var(--ink);border-top-color:var(--ink)}
+  .tab[hidden]{display:none}
+  .tab.tset{margin-left:0}
+  .tab .ti{display:block;width:24px;height:24px}
+  .tab .tlong{display:none}
+  main{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+  body.kbd .tabs{display:none}
+  body.kbd main{padding-bottom:16px}
+  .band{padding:12px}
+  .iwho{display:none}
+  input,select,textarea{font-size:16px!important}
+  /* Tablica */
+  .ibar{gap:8px}
+  .ibar .inew{width:100%;min-height:50px;font-size:17px;border-radius:10px}
+  .ibar .search{flex:1 1 100%}
+  .ibar .search input{width:100%;min-height:46px}
+  .chips.icolsw{position:sticky;top:calc(54px + env(safe-area-inset-top));z-index:10;margin:8px -12px 10px;padding:8px 12px;background:var(--bg);border-bottom:1px solid var(--line)}
+  #inf-tablica .ic{border-radius:12px}
+  /* Tabela zgłoszeń – karty zamiast szerokiej tabeli */
+  #inf-tabela .ibar .chips{flex-wrap:nowrap;width:100%;overflow-x:auto;scrollbar-width:none;padding:0 0 2px}
+  #inf-tabela .ibar .chips::-webkit-scrollbar{display:none}
+  #inf-tabela .ibar .chip{flex:none}
+  #inf-tabela .scroll{overflow:visible}
+  #inf-tabela .count{margin:6px 0}
+  .itab,.itab tbody{display:block;min-width:0}
+  .itab thead{display:none}
+  .itab tr.ir{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;grid-template-areas:"ven pill . data" "stac stac prz prz" "op op op op" "lista lista lista lista";gap:4px 10px;align-items:center;margin:0 0 10px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+  .itab tr.ir,.itab tr.ir:nth-child(even){background:var(--panel)!important}
+  .itab tr.ir td{display:none;padding:0;border:0;background:none!important}
+  .itab tr.ir td:nth-child(1){display:block;grid-area:ven}
+  .itab tr.ir td:nth-child(1) .lnkb{font-size:20px}
+  .itab tr.ir td:nth-child(3){display:block;grid-area:pill}
+  .itab tr.ir td:nth-child(4){display:block;grid-area:data;font-size:13px;color:var(--muted);text-align:right}
+  .itab tr.ir td:nth-child(10){display:block;grid-area:stac;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .itab tr.ir td:nth-child(11){display:block;grid-area:prz;font-size:14px;color:var(--muted);text-align:right;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .itab tr.ir td:nth-child(12){display:block;grid-area:op;font-size:14.5px}
+  .itab tr.ir td:nth-child(12) div{min-width:0;max-width:none;-webkit-line-clamp:2}
+  .itab tr.ir td:nth-child(2){display:block;grid-area:lista;font-size:12.5px;color:var(--muted)}
+  .itab tr:not(.ir){display:block}.itab tr:not(.ir) td{display:block;border:0}
+  /* okna na cały ekran: nagłówek z „Wróć” u góry, przyciski zawsze widoczne na dole */
+  #idOvl,#ifOvl,#imOvl{padding:0;place-items:stretch}
+  #idOvl .dlg,#ifOvl .dlg,#imOvl .dlg{width:100%;max-width:none;height:100vh;height:100dvh;min-height:0;max-height:none;margin:0;padding:0 16px;border:0;border-radius:0;box-shadow:none;overflow:auto;overscroll-behavior:contain}
+  .dhead{position:sticky;top:0;z-index:3;margin:0 -16px 12px;padding:calc(6px + env(safe-area-inset-top)) 12px 6px 6px;background:var(--panel);border-bottom:1px solid var(--line)}
+  .dhead h2{flex:1;min-width:0;font-size:21px;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .dback{display:inline-flex;align-items:center;gap:2px;flex:none;min-height:44px;padding:6px 10px 6px 2px;border:0;border-radius:8px;background:transparent;color:var(--ink);font:600 15px/1 Barlow,sans-serif;cursor:pointer}
+  .dfoot{position:sticky;bottom:0;z-index:3;margin:14px -16px 0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--panel);border-top:1px solid var(--line);box-shadow:0 -4px 14px rgb(0 0 0 / .06)}
+  .dfoot .dact{margin:0;gap:8px}
+  .dfoot .dact .sp{display:none}
+  .dfoot .dact .btn{flex:1 1 40%;min-height:48px;font-size:16px}
+  .dfoot .err:empty{display:none}
+  .dfoot .err,.dfoot .status{margin:0 0 8px}
+  #idAct [data-idx=close],.imfoot{display:none}
+  .idet{grid-template-columns:1fr;gap:0}
+  .idet dt{margin-top:10px;font-size:13.5px}
+  .idet dt:first-child{margin-top:0}
+  .idet dd{font-size:16px}
+  .idet .pusty{display:none}
+  .ipbf .dact .btn{flex:1 1 40%;min-height:46px}
+  /* krótkie komunikaty („Dodano zgłoszenie…”) – nad dolnym paskiem, bez przesuwania strony */
+  #inf-tablica .infst:not(:empty),#inf-tabela .infst:not(:empty){position:fixed;left:12px;right:12px;bottom:calc(72px + env(safe-area-inset-bottom));z-index:16;margin:0;padding:12px 14px;border-radius:10px;background:var(--ink);color:var(--bg);font-size:15px;box-shadow:0 8px 24px rgb(0 0 0 / .25)}
+  body.kbd #inf-tablica .infst:not(:empty),body.kbd #inf-tabela .infst:not(:empty){bottom:12px}
+  /* Ustawienia (administrator): lista dostępu jako karty */
+  .dstbl,.dstbl tbody{display:block;min-width:0}
+  .dstbl thead{display:none}
+  .dstbl tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;margin:0 0 8px;padding:10px 12px;border:1px solid var(--line);border-radius:10px}
+  .dstbl td{display:block;padding:0;border:0;min-width:0;overflow-wrap:anywhere}
+  .dstbl td:nth-child(1){grid-column:1/-1;font-weight:600}
+  .dstbl td:nth-child(2){grid-column:1/-1;color:var(--muted)}
+  .dstbl td:nth-child(3) select{width:100%;min-height:42px}
+  .dstbl td.empty{grid-column:1/-1}
+  /* logowanie */
+  #login{padding:16px;align-items:flex-start;padding-top:max(16px,12vh)}
+}

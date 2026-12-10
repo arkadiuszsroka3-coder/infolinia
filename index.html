@@ -16,14 +16,16 @@
 <body class="locked">
 <header class="top">
   <div class="topbar">
+    <button class="back" type="button" id="navBack" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 18l-6-6 6-6"/></svg>Wróć</button>
     <span class="logo" title="Infolinia">VEN</span>
+    <span class="vttl"><b id="vTtl">Tablica</b><small id="vWho"></small></span>
     <nav class="tabs" role="tablist" aria-label="Zakładki">
-      <button class="tab" role="tab" id="tab-tablica" data-v="inf-tablica" aria-selected="true">Tablica</button>
-      <button class="tab" role="tab" id="tab-tabela" data-v="inf-tabela" aria-selected="false">Tabela zgłoszeń</button>
-      <button class="tab" role="tab" id="tab-pomoc" data-v="pomoc" aria-selected="false">Objaśnienia</button>
-      <button class="tab tset" role="tab" id="tab-ustawienia" data-v="ustawienia" aria-selected="false" hidden>Ustawienia</button>
-      <button class="tout" type="button" id="tabOut">Wyloguj</button>
+      <button class="tab" role="tab" id="tab-tablica" data-v="inf-tablica" aria-selected="true"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></svg><span>Tablica</span></button>
+      <button class="tab" role="tab" id="tab-tabela" data-v="inf-tabela" aria-selected="false"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg><span>Tabela<span class="tlong"> zgłoszeń</span></span></button>
+      <button class="tab" role="tab" id="tab-pomoc" data-v="pomoc" aria-selected="false"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5M12 8h.01"/></svg><span>Objaśnienia</span></button>
+      <button class="tab tset" role="tab" id="tab-ustawienia" data-v="ustawienia" aria-selected="false" hidden><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Ustawienia</span></button>
     </nav>
+    <button class="tout" type="button" id="tabOut">Wyloguj</button>
   </div>
 </header>
 
@@ -77,6 +79,14 @@
 
 <section id="pomoc" role="tabpanel" aria-labelledby="tab-pomoc" hidden>
   <div class="band"><div class="wrap"><div class="exl">
+    <article class="exc"><h2>Poruszanie się</h2>
+      <p class="exw"><span class="path">Pasek u góry · zakładki</span></p>
+      <ul>
+        <li><b>„Wróć”</b> (u góry po lewej): cofa o jeden krok – zamyka otwarte okno (Szczegóły, formularz, karta automatu) albo wraca do poprzedniej zakładki. Tak samo działa przycisk wstecz w telefonie.</li>
+        <li><b>Formularz z wpisanymi danymi:</b> „Wróć” najpierw pyta „Zamknąć formularz?” – „Anuluj” zostawia formularz, „Zamknij bez zapisu” go zamyka.</li>
+        <li><b>Na telefonie</b> zakładki (Tablica, Tabela, Objaśnienia) są na dole ekranu, a u góry – nazwa widoku, Twoje imię i „Wyloguj”. W Szczegółach i w formularzu przyciski są zawsze na dole ekranu.</li>
+      </ul>
+    </article>
     <article class="exc"><h2>Tablica</h2>
       <p class="exw"><span class="path">Tablica</span></p>
       <ul>
@@ -135,7 +145,7 @@
 
 <div class="ovl iovl" id="idOvl" hidden>
   <div class="dlg wide" role="dialog" aria-modal="true" aria-labelledby="idT">
-    <h2 id="idT">Szczegóły</h2>
+    <div class="dhead"><button class="dback" type="button" data-dback><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 18l-6-6 6-6"/></svg>Wróć</button><h2 id="idT">Szczegóły</h2></div>
     <dl class="det idet" id="idDet"></dl>
     <div class="ipb" id="idPodb"></div>
     <form class="ipbf" id="idPodbF" hidden novalidate>
@@ -143,13 +153,12 @@
       <p class="err" id="ipbErr" role="alert"></p>
       <div class="dact"><span class="sp"></span><button class="btn" type="button" id="ipbNo">Anuluj</button><button class="btn pri" type="submit" id="ipbOk">Zapisz podbicie</button></div>
     </form>
-    <p class="status" id="idStatus" aria-live="polite"></p>
-    <div class="dact" id="idAct"></div>
+    <div class="dfoot"><p class="status" id="idStatus" aria-live="polite"></p><div class="dact" id="idAct"></div></div>
   </div>
 </div>
 <div class="ovl iovl" id="ifOvl" hidden>
   <form class="dlg wide" id="ifForm" role="dialog" aria-modal="true" aria-labelledby="ifT" tabindex="-1" novalidate>
-    <h2 id="ifT">Nowe zgłoszenie</h2>
+    <div class="dhead"><button class="dback" type="button" data-dback><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 18l-6-6 6-6"/></svg>Wróć</button><h2 id="ifT">Nowe zgłoszenie</h2></div>
     <p class="ifwho" id="ifWho"></p>
     <div class="fg">
       <label>Nr vendingu (VEN)<input id="if-ven" list="ifVenL" autocomplete="off" autocapitalize="characters" placeholder="np. 94"><span class="hint" id="ifVenI"></span></label>
@@ -164,17 +173,16 @@
       <label>Jaki błąd terminala?<input id="if-bt" autocomplete="off"></label>
     </div>
     <div class="ifyn"><span>Wyłączono maszynę?</span><div class="seg" id="if-wyl"></div><span>Usprawiono maszynę?</span><div class="seg" id="if-usp"></div></div>
-    <p class="err" id="ifErr" role="alert"></p>
-    <div class="dact"><span class="sp"></span><button class="btn" type="button" id="ifCancel">Anuluj</button><button class="btn pri" type="submit" id="ifSave">Zapisz</button></div>
+    <div class="dfoot"><p class="err" id="ifErr" role="alert"></p><div class="dact"><span class="sp"></span><button class="btn" type="button" id="ifCancel">Anuluj</button><button class="btn pri" type="submit" id="ifSave">Zapisz</button></div></div>
   </form>
 </div>
 <div class="ovl" id="imOvl" hidden>
   <div class="dlg wide" role="dialog" aria-modal="true" aria-labelledby="imT">
-    <h2 id="imT">Automat</h2>
+    <div class="dhead"><button class="dback" type="button" data-dback><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 18l-6-6 6-6"/></svg>Wróć</button><h2 id="imT">Automat</h2></div>
     <dl class="det idet" id="imDet"></dl>
     <div class="sec" id="imH"></div>
     <div class="imlist" id="imList"></div>
-    <div class="dact"><span class="sp"></span><button class="btn" type="button" id="imClose">Zamknij</button></div>
+    <div class="dfoot imfoot"><div class="dact"><span class="sp"></span><button class="btn" type="button" id="imClose">Zamknij</button></div></div>
   </div>
 </div>
 <div class="ovl" id="icOvl" hidden>
