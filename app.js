@@ -57,9 +57,13 @@ const loadSoon = (ms = 400) => { clearTimeout(loadT); loadT = setTimeout(loadAll
 let chan = null;
 function startLive() {
   if (chan || !sb.channel) return;
-  try { chan = sb.channel('infolinia').on('postgres_changes', {event: '*', schema: 'public', table: 'zgloszenia'}, () => loadSoon()).on('postgres_changes', {event: '*', schema: 'public', table: 'podbicia'}, () => loadSoon()).subscribe(); } catch (_) {}
+  try {
+    chan = sb.channel('infolinia').on('postgres_changes', {event: '*', schema: 'public', table: 'zgloszenia'}, () => loadSoon()).on('postgres_changes', {event: '*', schema: 'public', table: 'podbicia'}, () => loadSoon())
+      .on('postgres_changes', {event: '*', schema: 'public', table: 'grafik_dysp'}, () => gSoon()).on('postgres_changes', {event: '*', schema: 'public', table: 'grafik_zlozone'}, () => gSoon())
+      .on('postgres_changes', {event: '*', schema: 'public', table: 'grafik_tydzien'}, () => gSoon()).subscribe();
+  } catch (_) {}
 }
-setInterval(() => { if (st.rola && document.visibilityState === 'visible') loadAll(); }, 120000);
+setInterval(() => { if (st.rola && document.visibilityState === 'visible') { loadAll(); loadGAlert(); if (st.view === 'grafik') loadGrafik(); } }, 120000);
 document.addEventListener('visibilitychange', () => { if (st.rola && document.visibilityState === 'visible') loadSoon(100); });
 
 /* ── logowanie: e-mail i hasło; dostęp tylko dla e-maili z listy administratora ── */
@@ -110,7 +114,7 @@ async function setSession(s) {
   const was = st.rola; st.rola = data.rola; st.imie = data.imie || st.me;
   hideLogin(); document.body.classList.toggle('adm', st.rola === 'admin');
   $('tab-ustawienia').hidden = st.rola !== 'admin';
-  if (!was) { showView(location.hash.slice(1) || 'inf-tablica', 'replace'); loadAll(); startLive(); }
+  if (!was) { showView(location.hash.slice(1) || 'inf-tablica', 'replace'); loadAll(); startLive(); loadGAlert(); }
 }
 sb.auth.onAuthStateChange((ev, s) => {
   if (ev === 'PASSWORD_RECOVERY') { st.recovery = true; showLogin('nowe', 'Wpisz nowe hasło do swojego konta.'); return; }
@@ -119,8 +123,8 @@ sb.auth.onAuthStateChange((ev, s) => {
 });
 
 /* ── widoki ──────────────────────────────────────────────────────────────── */
-const VIEWS = ['inf-tablica', 'inf-tabela', 'pomoc', 'ustawienia'];
-const VTTL = {'inf-tablica': 'Tablica', 'inf-tabela': 'Tabela zgłoszeń', 'pomoc': 'Objaśnienia', 'ustawienia': 'Ustawienia'};
+const VIEWS = ['inf-tablica', 'inf-tabela', 'grafik', 'pomoc', 'ustawienia'];
+const VTTL = {'inf-tablica': 'Tablica', 'inf-tabela': 'Tabela zgłoszeń', 'grafik': 'Grafik', 'pomoc': 'Objaśnienia', 'ustawienia': 'Ustawienia'};
 /* jak: 'push' – nowy krok w historii (kliknięta zakładka), 'replace' – bez nowego kroku, 'none' – historia już ustawiona (przycisk Wróć) */
 function showView(v, jak = 'replace') {
   if (!VIEWS.includes(v) || (v === 'ustawienia' && st.rola !== 'admin')) v = 'inf-tablica';
@@ -131,6 +135,7 @@ function showView(v, jak = 'replace') {
   if (jak === 'push' && by !== v) { history.pushState({n: navN() + 1, v, ds: []}, '', '#' + v); window.scrollTo(0, 0); }
   else if (jak === 'replace') history.replaceState({n: navN(), v, ds: []}, '', '#' + v);
   navUi(); renderAll();
+  if (v === 'grafik') loadGrafik();
 }
 document.querySelectorAll('.tabs .tab').forEach(t => t.addEventListener('click', () => showView(t.dataset.v, 'push')));
 window.addEventListener('hashchange', () => { if (location.hash.slice(1) !== st.view) showView(location.hash.slice(1), 'replace'); });
@@ -569,3 +574,71 @@ if (/[?&]diag\b/.test(location.search)) setTimeout(() => {
   d.textContent = `ekran ${innerWidth} · strona ${document.documentElement.scrollWidth} · widok ${W}${window.visualViewport ? ' · vv ' + Math.round(visualViewport.width) + '×' + Math.round(visualViewport.height) : ''}\n${wy.join('\n') || 'nic nie wystaje'}\n(dotknij, aby zamknąć)`;
   d.addEventListener('click', () => d.remove()); document.body.appendChild(d);
 }, 2500);
+
+/* ── GRAFIK DYŻURÓW: dyspozycje pracowników (każdy zaznacza swoje kwadraty, widzi innych), obsada zamkniętego tygodnia,
+   godziny w miesiącach; alert „Wprowadź grafik” od soboty 18:00 do niedzieli 18:00 przed tygodniem, gdy nic nie złożono.
+   Terminów i uprawnień pilnuje baza (funkcje grafik_*). ── */
+Object.assign(st, {gT: '', gS: null, gBusy: false, gAgain: false, gMsg: '', gAlert: null});
+const terazPL = () => new Date().toLocaleString('sv-SE', {timeZone: 'Europe/Warsaw'}).replace(' ', 'T');
+async function loadGrafik() {
+  if (!st.rola) return;
+  if (st.gBusy) { st.gAgain = true; return; }
+  st.gBusy = true;
+  if (!st.gT) st.gT = GRAF.plus(GRAF.tydzienDla(terazPL()), 7);
+  const t = st.gT;
+  try { const {data, error} = await sb.rpc('grafik_stan', {od: t, do_: t}); if (error) throw error; if (t === st.gT) { st.gS = data; st.gMsg = ''; } if (data && data.alert) st.gAlert = data.alert; }
+  catch (e) { st.gMsg = 'Nie udało się wczytać grafiku: ' + errText(e); }
+  finally { st.gBusy = false; renderGrafik(); renderGAlert(); if (st.gAgain || t !== st.gT) { st.gAgain = false; loadGrafik(); } }
+}
+let gT = 0; const gSoon = () => { clearTimeout(gT); gT = setTimeout(() => { loadGAlert(); if (st.view === 'grafik') loadGrafik(); }, 300); };
+const gTel = () => matchMedia('(max-width:760px)').matches;
+function renderGrafik() {
+  if (st.view !== 'grafik' || !st.gT) return;
+  $('gTyt').textContent = 'Tydzień ' + GRAF.zakres(st.gT);
+  const ok = st.gS && (st.gS.tygodnie || st.gS.osoby);
+  if (!ok) { $('gSt').textContent = st.gMsg || 'Wczytuję…'; $('gGrid').innerHTML = ''; $('gGodz').innerHTML = ''; $('gBrak').hidden = true; return; }
+  const M = GRAF.model(st.gS, st.gT), ja = M.osoby.find(o => o.email === M.ja);
+  $('gSt').textContent = st.gMsg || GRAF.stanTyg(M);
+  $('gGrid').innerHTML = (gTel() ? GRAF.pionowo : GRAF.poziomo)(M, {obsada: false});
+  $('gGodz').innerHTML = GRAF.godziny(M);
+  const b = $('gBrak'); b.hidden = !ja || M.zamkniety;
+  b.textContent = M.brak.has(M.ja) ? 'Cofnij „W tym tygodniu nie mogę”' : 'W tym tygodniu nie mogę';
+}
+matchMedia('(max-width:760px)').addEventListener('change', () => renderGrafik());
+async function loadGAlert() {
+  if (st.rola !== 'infolinia') { st.gAlert = null; renderGAlert(); return; }
+  try { const {data, error} = await sb.rpc('grafik_alert'); if (!error) st.gAlert = data; } catch (_) {}
+  renderGAlert();
+}
+function renderGAlert() {
+  const a = st.gAlert, b = $('gAlert');
+  b.hidden = !(a && a.pokaz && st.rola === 'infolinia');
+  if (!b.hidden) b.textContent = `Wprowadź grafik na tydzień ${GRAF.zakres(String(a.tydzien).slice(0, 10))} – do niedzieli, 18:00`;
+}
+$('gAlert').addEventListener('click', () => { if (st.gAlert) st.gT = String(st.gAlert.tydzien).slice(0, 10); showView('grafik', 'push'); });
+document.addEventListener('click', async e => {
+  if (!e.target.closest) return;
+  const nav = e.target.closest('[data-gtyd]');
+  if (nav && st.gT) { st.gT = GRAF.plus(st.gT, +nav.dataset.gtyd); st.gS = st.gS && {...st.gS}; renderGrafik(); loadGrafik(); return; }
+  const k = e.target.closest('[data-gb]');
+  if (k && st.gS) {
+    const M = GRAF.model(st.gS, st.gT), b = +k.dataset.gb, em = k.dataset.ge, tak = !M.dys.has(em + '|' + b);
+    if (!GRAF.mozeDys(M, em)) return;
+    if (tak && em === st.me && st.gAlert && String(st.gAlert.tydzien).slice(0, 10) === st.gT) { st.gAlert = {...st.gAlert, pokaz: false}; renderGAlert(); }
+    const dysp = (st.gS.dysp || []).filter(x => !(String(x[0]).slice(0, 10) === st.gT && x[1] === b && x[2] === em));
+    st.gS = {...st.gS, dysp: tak ? [...dysp, [st.gT, b, em]] : dysp, zlozone: tak ? (st.gS.zlozone || []).filter(x => !(String(x[0]).slice(0, 10) === st.gT && x[1] === em)) : st.gS.zlozone};
+    renderGrafik();
+    try { const {error} = await sb.rpc('grafik_zaznacz', {t: st.gT, b, em, wart: tak}); if (error) throw error; }
+    catch (er) { st.gMsg = 'Nie zapisano: ' + errText(er); }
+    loadGrafik(); loadGAlert();
+    return;
+  }
+  if (e.target.closest('#gBrak') && st.gS) {
+    const M = GRAF.model(st.gS, st.gT), wart = !M.brak.has(M.ja);
+    if (wart && GRAF.godzDys(M, M.ja) > 0 && !await infAsk({t: 'W tym tygodniu nie mogę', p: `Wyczyścić Twoje zaznaczone kwadraty w tygodniu ${GRAF.zakres(st.gT)}?`, ok: 'Wyczyść'})) return;
+    if (wart && st.gAlert && String(st.gAlert.tydzien).slice(0, 10) === st.gT) { st.gAlert = {...st.gAlert, pokaz: false}; renderGAlert(); }
+    try { const {error} = await sb.rpc('grafik_brak', {t: st.gT, em: M.ja, wart}); if (error) throw error; }
+    catch (er) { st.gMsg = 'Nie zapisano: ' + errText(er); }
+    loadGrafik(); loadGAlert();
+  }
+});

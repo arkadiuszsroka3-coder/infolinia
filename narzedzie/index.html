@@ -2,9 +2,9 @@
 <html lang="pl">
 <head>
 <meta name="robots" content="noindex, nofollow">
-<script src="../supabase.js?v=20261210-2230"></script>
-<script src="../config.js?v=20261210-2230"></script>
-<script src="zewn.js?v=20261210-2230"></script>
+<script src="../supabase.js?v=20261212-0745"></script>
+<script src="../config.js?v=20261212-0745"></script>
+<script src="zewn.js?v=20261212-0745"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Serwis i Przegląd – moderator</title>
@@ -45,6 +45,52 @@ button,input,select{font:inherit}:focus-visible{outline:3px solid var(--focus);o
 .stab:hover{color:var(--ink)}
 .stab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--ink)}
 .src{margin-left:auto;align-self:center;font-size:12.5px;color:var(--muted)}
+</style>
+<style id="grafikCss">
+/* GRAFIK DYŻURÓW – wspólny wygląd (aplikacja infolinii i narzędzie) */
+.gr-gbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.gr-gbar .gr-gtyt{font-size:17px;min-width:0}
+.gr-gbar [data-gtyd]{min-width:44px;font-size:20px;line-height:1}
+.gr-gwrap{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;touch-action:auto;margin:8px 0 18px}
+.gr-gtab{border-collapse:collapse;font-variant-numeric:tabular-nums;background:var(--bg)}
+.gr-gtab th,.gr-gtab td{border:1px solid var(--grid);text-align:center;padding:0;font-size:14px}
+.gr-gtab thead th{font-weight:600;padding:5px 4px;white-space:nowrap}
+.gr-gtab .gr-gdn{color:var(--muted);font-weight:600}
+.gr-gtab .gr-gz{font-size:12.5px;color:var(--muted);padding:4px 6px;white-space:nowrap}
+.gr-gtab .gr-gn{text-align:left;padding:6px 10px;white-space:nowrap;font-weight:700}
+.gr-gtab .gr-gk{width:46px;min-width:46px;height:40px}
+.gr-gtab .gr-gk.gr-gt{background:var(--k-ok-bg)}
+.gr-gtab .gr-gkb,.gr-gtab .gr-gkv{display:flex;align-items:center;justify-content:center;width:100%;height:100%;min-height:40px;border:0;background:transparent;font:inherit;color:inherit;cursor:pointer;padding:0}
+.gr-gtab .gr-gkv{cursor:default}
+.gr-gtab .gr-gkb:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
+.gr-gtab .gr-gk b{font-size:15px}
+.gr-gtab tr.gr-gja .gr-gn,.gr-gtab th.gr-gn.gr-gja{text-decoration:underline;text-underline-offset:4px}
+.gr-gtab .gr-gs{padding:4px 10px;font-weight:700;white-space:nowrap}
+.gr-gtab .gr-gnm{display:block;font-size:11.5px;font-weight:600;color:var(--muted)}
+.gr-gtab tr.gr-gpus .gr-gn{font-weight:600;color:var(--muted)}
+.gr-gtab .gr-gsel{font:inherit;font-size:12.5px;max-width:110px;padding:2px}
+.gr-gtab.gr-gpion .gr-gz{text-align:left}
+.gr-gtab.gr-gpion tr.gr-gdz th,.gr-gtab.gr-gpion tr.gr-gdz td{border-top:2px solid var(--line2)}
+.gr-gtab.gr-gpion .gr-gzh{font-weight:700;color:var(--ink)}
+.gr-gtab.gr-gpion .gr-gk{width:auto;min-width:56px}
+.gr-gtab.gr-gpion thead th.gr-gn{text-align:center;padding:6px 6px}
+.gr-gtab.gr-gpion tr.gr-gsum th,.gr-gtab.gr-gpion tr.gr-gsum td{border-top:2px solid var(--line2)}
+.gr-gmies{width:auto}
+.gr-gmies .n{text-align:right}
+.gr-gh{font-size:16px;margin:6px 0 2px}
+.gr-galert{display:block;width:100%;margin:0;padding:12px 16px;border:0;border-radius:0;background:var(--k-late);color:#fff;font:700 16px/1.3 inherit;text-align:center;cursor:pointer}
+.gr-galert:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
+.gr-gkarta{border:1.5px solid var(--line2);border-radius:10px;padding:10px 14px;margin:10px 0;background:var(--panel)}
+.gr-gkarta.ok{border-color:var(--k-ok);background:var(--k-ok-bg)}
+.gr-gkarta.due{border-color:var(--k-due);background:var(--k-due-bg)}
+.gr-gkarta.late{border-color:var(--k-late);background:var(--k-late-bg)}
+.gr-gkarta p{margin:4px 0}
+.gr-gakcje{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+@media(max-width:760px){
+  .gr-gtab .gr-gk{height:44px}
+  .gr-gtab .gr-gkb,.gr-gtab .gr-gkv{min-height:44px}
+  .gr-gbar .gr-gtyt{flex:1 1 auto;text-align:center}
+}
 </style>
 <style>
 body.zewn #cDot,body.zewn #cPop,body.zewn #sbAlert,body.zewn #sbBox,body.zewn #infExpBox,body.zewn #cenBox,body.zewn #mkForm,body.zewn #mkOutAll,body.zewn .tylko-narz{display:none!important}
@@ -614,6 +660,24 @@ a.ib1{display:inline-flex;align-items:center;text-decoration:none}
     <div class="scroll"><table class="tbl itab"><thead><tr></tr></thead><tbody></tbody></table></div>
   </div></div>
 </section>
+<section id="inf-grafik" role="tabpanel" aria-labelledby="tab-infolinia" hidden>
+  <div class="band"><div class="wrap">
+    <div class="gr-gbar">
+      <button class="btn" type="button" data-grtyd="-7" aria-label="Poprzedni tydzień">‹</button>
+      <strong class="gr-gtyt" id="grTyt"></strong>
+      <button class="btn" type="button" data-grtyd="7" aria-label="Następny tydzień">›</button>
+      <span class="sp"></span>
+      <button class="btn" type="button" id="grPrzelicz" hidden>Przelicz obsadę</button>
+    </div>
+    <p class="status" id="grSt" aria-live="polite"></p>
+    <div id="grInfo"></div>
+    <div class="gr-gwrap" id="grGrid"></div>
+    <h2 class="gr-gh">Godziny w miesiącach</h2>
+    <div class="gr-gwrap" id="grGodz"></div>
+    <h2 class="gr-gh">Nazwy w info800</h2>
+    <div id="grOsoby"></div>
+  </div></div>
+</section>
 <section id="stacjonarne" role="tabpanel" aria-labelledby="tab-dane" hidden>
   <div class="band"><div class="wrap">
     <div class="ibar"><label class="search"><span class="sr">Szukaj</span><input id="stq" type="search" placeholder="Szukaj: kod, miejsce, klient" autocomplete="off"></label><button class="btn pri" type="button" id="stAdd">+ Dodaj automat</button><span class="sp"></span></div>
@@ -825,7 +889,7 @@ body.locked>*:not(#login):not(script){display:none!important}
       <span class="exg"><b>Przegląd</b><button type="button" data-ex="ex-kal">Kalendarz</button><button type="button" data-ex="ex-zap">Zaplanowane</button><button type="button" data-ex="ex-jplan">Jednorazowe</button><button type="button" data-ex="ex-chk">Sprawdź</button></span>
       <span class="exg"><b>Serwis</b><button type="button" data-ex="ex-serwis">Lista serwisów</button></span>
       <span class="exg"><b>Infolinia</b><button type="button" data-ex="ex-inft">Tablica</button><button type="button" data-ex="ex-infz">Zgłoszenie</button><button type="button" data-ex="ex-infp">Podbij zgłoszenie</button><button type="button" data-ex="ex-inf">Tabela zgłoszeń</button><button type="button" data-ex="ex-infs" class="tylko-narz">Wymiana z aplikacją</button><button type="button" data-ex="ex-infa">Przenoszenie do AppSheet</button></span>
-      <span class="exg"><b>Ustawienia</b><button type="button" data-ex="ex-konta">Logowanie i konta</button><button type="button" data-ex="ex-mod" class="tylko-zewn">Strona moderatora</button><button type="button" data-ex="ex-infl">Listy infolinii</button></span>
+      <span class="exg"><b>Ustawienia</b><button type="button" data-ex="ex-grafik">Grafik infolinii</button><button type="button" data-ex="ex-konta">Logowanie i konta</button><button type="button" data-ex="ex-mod" class="tylko-zewn">Strona moderatora</button><button type="button" data-ex="ex-infl">Listy infolinii</button></span>
       <span class="exg"><b>Pomoc</b><button type="button" data-ex="ex-leg">Legenda</button><button type="button" data-ex="ex-slow">Słowniczek</button></span>
     </div>
     <div class="exl">
@@ -1035,6 +1099,23 @@ body.locked>*:not(#login):not(script){display:none!important}
           <li><b>Sortowanie:</b> kliknięcie nagłówka kolumny (drugie – odwrotnie). Na start: najnowsze na górze. <b>Kliknięcie wiersza</b> – Szczegóły z przyciskami jak na Tablicy; <b>kliknięcie numeru VEN</b> – karta automatu.</li>
         </ul>
       </article>
+      <article class="exc" id="ex-grafik"><h2>Grafik infolinii</h2>
+        <p class="exw"><span class="path">Infolinia → Grafik</span><button type="button" class="exgo" data-go="inf-grafik">Przejdź →</button></p>
+        <ul>
+          <li><b>Co tu jest:</b> tydzień dyżurów infolinii – od poniedziałku 7:00 do następnego poniedziałku 7:00, zmiany po 12 godzin: 7–19 i 19–7. Dni w kolumnach, osoby w wierszach (na wąskim ekranie odwrotnie). Strzałki ‹ › – poprzedni i następny tydzień; na start – tydzień, który się zbliża.</li>
+          <li><b>Zielony kwadrat</b> – dyspozycja: ta osoba może mieć dyżur w tej zmianie. Kliknięcie zaznacza albo odznacza dyspozycję – administrator i moderator każdemu pracownikowi, także po zamknięciu tygodnia. Pracownicy w aplikacji infolinii zaznaczają tylko swoje, do niedzieli 18:00 przed tygodniem, i widzą dyspozycje innych.</li>
+          <li><b>„12” w kwadracie</b> – dyżur tej osoby jako pierwszego konsultanta (do niej najpierw dzwoni infolinia). Drugi konsultant (przekierowanie, gdy pierwszy nie odbierze) – zawsze Arkadiusz. Wiersz <b>„Arkadiusz (bez dyspozycji)”</b> – zmiany, w których nikt nie zgłosił dyspozycji: pierwszy Arkadiusz, drugi Kajetan.</li>
+          <li><b>Zamknięcie tygodnia – niedziela 18:00:</b> obsada układa się sama. Zmiana z jednym chętnym – dla niego; z kilkoma – dla osoby z mniejszą liczbą godzin (liczą się 4 poprzednie tygodnie i już przydzielone w tym tygodniu); na koniec zmiany przechodzą do innego chętnego, dopóki różnica godzin między nimi wynosi 24 h lub więcej.</li>
+          <li><b>Wiersz „Obsada”</b> (tydzień zamknięty) – lista w każdej zmianie: zmiana pierwszego konsultanta, także w tygodniu, który już trwa. ✓ przy imieniu – ta osoba zgłosiła dyspozycję na tę zmianę. <b>„Przelicz obsadę”</b> – układa obsadę od nowa z dyspozycji; ręczne zmiany obsady w tym tygodniu znikają.</li>
+          <li><b>Karta „info800”</b> (nad grafikiem) – czy tydzień jest w centrali telefonicznej info800: <b>zielona</b> – wpisany i sprawdzony (zgodny z obsadą, bez dziur); <b>pomarańczowa</b> – czeka na wpisanie (niedziela 18:00–24:00) albo wpisywanie trwa; <b>czerwona</b> – po niedzieli 24:00 nie wpisany, wpisywanie się nie udało (lista powodów pod spodem) albo obsadę zmieniono po wpisaniu.</li>
+          <li class="tylko-narz"><b>„Wpisz do info800” / „Aktualizuj info800”</b> (na karcie, tydzień zamknięty) – uruchamia zadanie na Surface Go. Przychodzi powiadomienie z prośbą o zalogowanie do info800: login i hasło wpisujesz Ty w okienku logowania. Zadanie usuwa wpisy tego tygodnia w info800 i wpisuje cały tydzień od nowa: kolejne zmiany tej samej osoby to jeden wpis, który zaczyna się sekundę po końcu poprzedniego (np. 07:00:01–19:00:00). Potem sprawdza: brak dziur i nakładek, zgodność z obsadą, drugi konsultant; wynik pokazuje karta. Wpisuje się w niedzielę między 18:00 a 24:00; „Aktualizuj” – po zmianie obsady w trwającym tygodniu.</li>
+          <li class="tylko-zewn"><b>Wpisanie do info800</b> uruchamia administrator w swoim narzędziu; tutaj karta pokazuje tylko, czy tydzień jest wpisany.</li>
+          <li><b>Ostatnia kolumna:</b> przed zamknięciem – „zgłoszone godziny” (ile godzin ktoś zaznaczył), po zamknięciu – „suma godzin” dyżurów; „nie może” – pracownik zgłosił „W tym tygodniu nie mogę”.</li>
+          <li><b>Godziny w miesiącach</b> (pod grafikiem) – godziny dyżurów każdej osoby w miesiącu kalendarzowym; te same widzą pracownicy. Zmiana przez północ pierwszego dnia miesiąca liczy się do obu miesięcy: 31.12 19:00 – 1.01 7:00 = 5 h w grudniu i 7 h w styczniu.</li>
+          <li><b>Nazwy w info800</b> (na dole) – jak pracownik nazywa się na liście „Konsultant” w info800. Bez nazwy tygodnia z jego dyżurem nie da się wpisać.</li>
+          <li><b>Pracownicy infolinii</b> mają tę samą zakładkę w aplikacji. Od soboty 18:00, jeśli ktoś nie zaznaczył nic na następny tydzień ani „W tym tygodniu nie mogę”, widzi u góry czerwony pasek „Wprowadź grafik”.</li>
+        </ul>
+      </article>
       <article class="exc" id="ex-konta"><h2>Logowanie i konta</h2>
         <p class="exw"><span class="path">Ekran logowania · Ustawienia → Konta / Moje konto (zakładka po prawej)</span><button type="button" class="exgo" data-go="ust-konta">Przejdź →</button></p>
         <ul>
@@ -1045,7 +1126,7 @@ body.locked>*:not(#login):not(script){display:none!important}
           <li><b>„+ Dodaj konto”:</b> e-mail, imię i nazwisko, poziom. Hasło ta osoba ustawia sama: w aplikacji infolinii „Pierwszy raz? Załóż konto”, tym samym e-mailem. <b>„Edytuj”:</b> imię i nazwisko, poziom, „Usuń konto”. Jedynego administratora nie można usunąć ani zmienić mu poziomu.</li>
           <li class="tylko-narz"><b>Ustawienia → Moje konto:</b> login do narzędzia, czy działa logowanie automatyczne, zmiana własnego hasła, „Wyloguj” i „Wyloguj na wszystkich urządzeniach”, karta „Centrala (Surface Go)”. Login i hasło do narzędzia nie trafiają do Supabase.</li>
           <li class="tylko-zewn"><b>Ustawienia → Moje konto:</b> kto jest zalogowany i przycisk „Wyloguj”.</li>
-          <li class="tylko-narz"><b>Kropka obok „Ustawienia” (u góry po prawej, tylko administrator) – czy Surface Go ma połączenie ze wszystkim, co trzeba:</b> <b>zielona</b> – Surface Go wysłał sygnał w ciągu ostatnich 15 minut, ostatnie przenoszenie do aplikacji infolinii (AppSheet) się udało <b>i</b> działa wymiana z Supabase; <b>czerwona</b> – brak sygnału z Surface Go od ponad 15 minut (wyłączony, bez internetu albo narzędzie na nim zamknięte), przenoszenie do AppSheet się nie udało / nie było go od ponad 14 godzin albo wymiana z Supabase nie działa; <b>szara</b> – centrala jeszcze nie ustawiona. Kliknięcie kropki pokazuje, co dokładnie działa, a co nie.</li>
+          <li class="tylko-narz"><b>Kropka obok „Ustawienia” (u góry po prawej, tylko administrator) – czy Surface Go ma połączenie ze wszystkim, co trzeba:</b> <b>zielona</b> – Surface Go wysłał sygnał w ciągu ostatnich 15 minut, ostatnie przenoszenie do aplikacji infolinii (AppSheet) się udało, działa wymiana z Supabase <b>i</b> grafik infolinii jest wpisany do info800 (od niedzieli 24:00 – na tydzień, który się zaczyna); <b>czerwona</b> – brak sygnału z Surface Go od ponad 15 minut (wyłączony, bez internetu albo narzędzie na nim zamknięte), przenoszenie do AppSheet się nie udało / nie było go od ponad 14 godzin albo wymiana z Supabase nie działa albo grafik na zaczynający się tydzień nie jest wpisany do info800; <b>szara</b> – centrala jeszcze nie ustawiona. Kliknięcie kropki pokazuje, co dokładnie działa, a co nie.</li>
           <li class="tylko-narz"><b>Jak często się odświeża:</b> Surface Go wysyła sygnał co 5 minut; przeglądarkę wbudowaną i AppSheet sprawdza przenoszenie (dwa razy na dobę, o 2:52 i 14:52); wymiana z Supabase – co 10 sekund; kropka na Twoim ekranie przelicza się co minutę i od razu, gdy przyjdzie nowy sygnał.</li>
           <li class="tylko-narz"><b>Karta „Centrala (Surface Go)” (Ustawienia → Moje konto):</b> na Surface Go, zalogowany jako administrator, kliknij <b>„To urządzenie jest centralą”</b> i zostaw na nim otwarte narzędzie – tylko wtedy wysyła sygnał. „To urządzenie nie jest już centralą” wyłącza sygnał. Centralą może być jedno urządzenie naraz.</li>
           <li class="tylko-narz"><b>Nie pamiętasz hasła do narzędzia?</b> Na ekranie logowania właściciel narzędzia (konto claude.ai, na którym narzędzie powstało) może ustawić nowe hasło administratora.</li>
@@ -1550,6 +1631,113 @@ body{background:var(--page)}
    a window.claude.zewn mówi, kto jest zalogowany. Wtedy nie ma kont narzędzia, centrali ani wymiany z Supabase (to robi narzędzie). */
 const ZEWN = (window.claude && window.claude.zewn) || null;
 if (ZEWN) document.body.classList.add('zewn');
+/* GRAFIK DYŻURÓW INFOLINII – wspólny widok (aplikacja infolinii i narzędzie „Serwis i Przegląd”; ten sam kod w obu).
+   Tydzień grafiku: poniedziałek 7:00 → następny poniedziałek 7:00, 14 bloków po 12 h: blok 2·d = dzień d 7–19, 2·d+1 = dzień d 19–7.
+   Kwadrat: zielony – ta osoba może mieć dyżur (dyspozycja); „12” – ma dyżur jako pierwsza osoba (obsada zamkniętego tygodnia).
+   Stan z bazy: funkcja grafik_stan (teraz, ja, rola, ust, osoby, tygodnie z obsadą, dysp, zlozone, godziny, alert). */
+const GRAF = (() => {
+  const DNI = ['pon', 'wt', 'śr', 'czw', 'pt', 'so', 'nd'];
+  const MIES = ['styczeń', 'luty', 'marzec', 'kwiecień', 'maj', 'czerwiec', 'lipiec', 'sierpień', 'wrzesień', 'październik', 'listopad', 'grudzień'];
+  const p2 = n => String(n).padStart(2, '0');
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+  const dOf = s => { const [y, m, d] = String(s).slice(0, 10).split('-').map(Number); return new Date(y, m - 1, d); };
+  const iso = d => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
+  const plus = (s, n) => { const d = dOf(s); d.setDate(d.getDate() + n); return iso(d); };
+  const dm = s => { const d = dOf(s); return `${p2(d.getDate())}.${p2(d.getMonth() + 1)}`; };
+  const ts = v => String(v || '').replace(' ', 'T').slice(0, 19);
+  /* tydzień grafiku dla chwili (czas polski RRRR-MM-DDTGG:MM:SS): poniedziałek, od którego 7:00 trwa ten tydzień */
+  const tydzienDla = v => { const s = ts(v), d = dOf(s), h = +s.slice(11, 13) || 0; if (h < 7) d.setDate(d.getDate() - 1); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return iso(d); };
+  const blokada = t => plus(t, -1) + 'T18:00:00';
+  const przypomnienie = t => plus(t, -2) + 'T18:00:00';
+  const blokStart = (t, b) => plus(t, Math.floor(b / 2)) + (b % 2 ? 'T19:00:00' : 'T07:00:00');
+  const blokNazwa = (t, b) => `${DNI[Math.floor(b / 2)]} ${dm(plus(t, Math.floor(b / 2)))} ${b % 2 ? '19–7' : '7–19'}`;
+  const zakres = t => `${dm(t)}–${dm(plus(t, 6))}`;
+  const kiedy = v => { const s = ts(v); return s ? `${s.slice(8, 10)}.${s.slice(5, 7)} ${s.slice(11, 16)}` : ''; };
+  const nazwa = o => o ? (o.info800 || String(o.imie || '').split(' ')[0] || o.email) : '';
+
+  /* model tygodnia t ze stanu z bazy */
+  function model(S, t) {
+    S = S || {};
+    const tyg = (S.tygodnie || []).find(w => String(w.tydzien).slice(0, 10) === t) || null;
+    const plan = tyg && Array.isArray(tyg.plan) ? tyg.plan : null;
+    const dys = new Set((S.dysp || []).filter(x => String(x[0]).slice(0, 10) === t).map(x => x[2] + '|' + x[1]));
+    const brak = new Set((S.zlozone || []).filter(x => String(x[0]).slice(0, 10) === t).map(x => x[1]));
+    const osoby = (S.osoby || []).filter(o => o.pracownik || (plan && plan.includes(o.email)) || [...dys].some(k => k.startsWith(o.email + '|')));
+    const teraz = ts(S.teraz);
+    const ust = S.ust || {};
+    return {t, S, tyg, plan, dys, brak, osoby, teraz, ust, zamkniety: !!teraz && teraz >= blokada(t), ja: S.ja || '',
+      kier: S.rola === 'admin' || S.rola === 'moderator', start: String(ust.start || '').slice(0, 10)};
+  }
+  const godzObs = (M, e) => M.plan ? M.plan.filter(x => x === e).length * 12 : 0;
+  const godzDys = (M, e) => { let n = 0; for (let b = 0; b < 14; b++) if (M.dys.has(e + '|' + b)) n++; return n * 12; };
+  const zlozyl = (M, e) => M.brak.has(e) || godzDys(M, e) > 0;
+  const mozeDys = (M, e) => M.kier || (e === M.ja && !M.zamkniety);
+  function kom(M, o, b) {
+    const e = o.email, tak = M.dys.has(e + '|' + b), ob = !!(M.plan && M.plan[b] === e), ed = mozeDys(M, e);
+    const opis = `${nazwa(o)}, ${blokNazwa(M.t, b)}: ${tak ? 'może' : 'nie zgłoszono'}${ob ? ', dyżur' : ''}`;
+    const in_ = ob ? '<b>12</b>' : '';
+    return `<td class="gr-gk${tak ? ' gr-gt' : ''}${e === M.ja ? ' gr-gja' : ''}">${ed ? `<button type="button" class="gr-gkb" data-gb="${b}" data-ge="${esc(e)}" aria-pressed="${tak}" aria-label="${esc(opis)}">${in_}</button>` : `<span class="gr-gkv" title="${esc(opis)}">${in_}</span>`}</td>`;
+  }
+  const sumaKom = (M, o) => `<td class="gr-gs">${M.plan ? godzObs(M, o.email) : godzDys(M, o.email)}${M.brak.has(o.email) ? '<span class="gr-gnm">nie może</span>' : ''}</td>`;
+  const nazwaKom = (M, o) => `<th class="gr-gn" scope="row">${esc(nazwa(o))}${o.email === M.ja ? ' <span class="exwh">(Ty)</span>' : ''}</th>`;
+  const pustyNazwa = M => esc(M.ust.pusty_pierwszy || 'Arkadiusz');
+  function obsSel(M, b) {
+    const cur = M.plan ? M.plan[b] : '';
+    const opc = [['', `${M.ust.pusty_pierwszy || 'Arkadiusz'} (bez dyspozycji)`], ...M.osoby.filter(o => o.pracownik || o.email === cur).map(o => [o.email, nazwa(o) + (M.dys.has(o.email + '|' + b) ? ' ✓' : '')])];
+    return `<select class="gr-gsel" data-gob="${b}" aria-label="Obsada: ${esc(blokNazwa(M.t, b))}">${opc.map(([v, n]) => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select>`;
+  }
+  /* układ jak w arkuszu: dni w kolumnach, osoby w wierszach (komputer) */
+  function poziomo(M, o) {
+    const dni = [...Array(7)].map((_, i) => plus(M.t, i));
+    let h = `<table class="gr-gtab"><thead><tr><th class="gr-gn" rowspan="2"></th>${dni.map((d, i) => `<th colspan="2" class="gr-gd">${dm(d)} <span class="gr-gdn">${DNI[i]}</span></th>`).join('')}<th rowspan="2" class="gr-gs">${M.plan ? 'suma godzin' : 'zgłoszone godziny'}</th></tr>`
+      + `<tr>${dni.map(() => '<th class="gr-gz">7–19</th><th class="gr-gz">19–7</th>').join('')}</tr></thead><tbody>`;
+    for (const x of M.osoby) h += `<tr${x.email === M.ja ? ' class="gr-gja"' : ''}>${nazwaKom(M, x)}${[...Array(14)].map((_, b) => kom(M, x, b)).join('')}${sumaKom(M, x)}</tr>`;
+    if (M.plan && M.plan.includes('')) h += `<tr class="gr-gpus"><th class="gr-gn" scope="row">${pustyNazwa(M)} <span class="exwh">(bez dyspozycji)</span></th>${M.plan.map(x => `<td class="gr-gk">${x === '' ? '<b>12</b>' : ''}</td>`).join('')}<td class="gr-gs">${M.plan.filter(x => x === '').length * 12}</td></tr>`;
+    if (o.obsada && M.plan) h += `<tr class="gr-gobs"><th class="gr-gn" scope="row">Obsada</th>${[...Array(14)].map((_, b) => `<td>${obsSel(M, b)}</td>`).join('')}<td></td></tr>`;
+    return h + '</tbody></table>';
+  }
+  /* telefon: ten sam grafik obrócony – zmiany w wierszach, osoby w kolumnach */
+  function pionowo(M, o) {
+    const pus = !!(M.plan && M.plan.includes(''));
+    let h = `<table class="gr-gtab gr-gpion"><thead><tr><th class="gr-gz">Zmiana</th>${M.osoby.map(x => `<th class="gr-gn${x.email === M.ja ? ' gr-gja' : ''}" scope="col">${esc(nazwa(x))}${x.email === M.ja ? '<span class="exwh"> (Ty)</span>' : ''}</th>`).join('')}${pus ? `<th class="gr-gn" scope="col">${pustyNazwa(M)}</th>` : ''}${o.obsada && M.plan ? '<th>Obsada</th>' : ''}</tr></thead><tbody>`;
+    for (let b = 0; b < 14; b++) {
+      const d = plus(M.t, Math.floor(b / 2));
+      h += `<tr${b % 2 ? '' : ' class="gr-gdz"'}><th class="gr-gz" scope="row">${b % 2 ? '' : `<span class="gr-gdn">${DNI[b / 2]}</span> ${dm(d)} `}<span class="gr-gzh">${b % 2 ? '19–7' : '7–19'}</span></th>${M.osoby.map(x => kom(M, x, b)).join('')}${pus ? `<td class="gr-gk">${M.plan[b] === '' ? '<b>12</b>' : ''}</td>` : ''}${o.obsada && M.plan ? `<td>${obsSel(M, b)}</td>` : ''}</tr>`;
+    }
+    h += `<tr class="gr-gsum"><th class="gr-gz" scope="row">${M.plan ? 'suma godzin' : 'zgłoszone godziny'}</th>${M.osoby.map(x => sumaKom(M, x)).join('')}${pus ? `<td class="gr-gs">${M.plan.filter(x => x === '').length * 12}</td>` : ''}${o.obsada && M.plan ? '<td></td>' : ''}</tr>`;
+    return h + '</tbody></table>';
+  }
+  /* godziny pierwszego konsultanta w miesiącach kalendarzowych (z obsady zamkniętych tygodni) */
+  function godziny(M) {
+    const G = (M.S.godziny || []).filter(x => +x.godz > 0);
+    if (!G.length) return '<p class="hint">Brak obsady w ostatnich miesiącach.</p>';
+    const mies = [...new Set(G.map(x => x.miesiac))].sort().reverse();
+    const os = [...M.osoby.map(o => [o.email, nazwa(o)]), ['', `${M.ust.pusty_pierwszy || 'Arkadiusz'} (bez dyspozycji)`]].filter(([e]) => G.some(x => x.email === e) || M.osoby.some(o => o.email === e && o.pracownik));
+    const v = (m, e) => { const x = G.find(y => y.miesiac === m && y.email === e); return x ? Math.round(+x.godz * 10) / 10 : 0; };
+    return `<table class="tbl gr-gmies"><thead><tr><th>Miesiąc</th>${os.map(([e, n]) => `<th class="n">${esc(n)}</th>`).join('')}</tr></thead><tbody>${mies.map(m => `<tr><td>${MIES[+m.slice(5, 7) - 1]} ${m.slice(0, 4)}</td>${os.map(([e]) => `<td class="n">${v(m, e)} h</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  }
+  /* jedna linia stanu tygodnia */
+  function stanTyg(M) {
+    if (M.start && M.t < M.start && !M.plan) return 'Tydzień sprzed grafiku w aplikacji – bez dyspozycji i obsady.';
+    if (!M.zamkniety) return `Zaznaczanie do niedzieli ${dm(plus(M.t, -1))}, 18:00`;
+    if (M.plan) return `Zamknięty · obsada ułożona ${kiedy(M.tyg.zamknieto && new Date(M.tyg.zamknieto).toLocaleString('sv-SE', {timeZone: 'Europe/Warsaw'}))}${M.tyg.zmieniono && M.tyg.zmieniono !== M.tyg.zamknieto ? ` · zmieniona ${kiedy(new Date(M.tyg.zmieniono).toLocaleString('sv-SE', {timeZone: 'Europe/Warsaw'}))}` : ''}`;
+    return 'Zamknięty · obsada w przygotowaniu';
+  }
+  /* odcinki do info800: kolejne bloki tej samej osoby łączą się w jeden wpis; od = start + 1 s, do = koniec (jak w info800) */
+  function odcinki(M, odBloku = 0) {
+    if (!M.plan) return [];
+    const nm = e => { if (!e) return M.ust.pusty_pierwszy || 'Arkadiusz'; const o = (M.S.osoby || []).find(x => x.email === e); return o && o.info800 ? o.info800 : ''; };
+    const drugi = e => e ? (M.ust.drugi || 'Arkadiusz') : (M.ust.pusty_drugi || 'Kajetan');
+    const out = [];
+    for (let b = odBloku; b < 14; b++) {
+      const e = M.plan[b], p = nm(e), d = drugi(e), l = out[out.length - 1];
+      if (l && l.email === e) { l.do = blokStart(M.t, b + 1 > 13 ? 14 : b + 1); l.bloki.push(b); continue; }
+      out.push({email: e, pierwszy: p, drugi: d, od: blokStart(M.t, b), do: blokStart(M.t, b + 1), bloki: [b]});
+    }
+    return out.map(x => ({...x, od: x.od.replace('T', ' ').replace(/:00$/, ':01'), do: x.do.replace('T', ' ')}));
+  }
+  return {DNI, model, poziomo, pionowo, godziny, stanTyg, odcinki, tydzienDla, blokada, przypomnienie, blokStart, blokNazwa, zakres, plus, dm, kiedy, nazwa, zlozyl, mozeDys, godzDys};
+})();
 const PROJ = ['EX-PESA', 'REMTRAK', 'ED74'];
 const PCOL = {'EX-PESA': 'var(--pesa)', 'REMTRAK': 'var(--rem)', 'ED74': 'var(--ed)'};
 const $ = id => document.getElementById(id);
@@ -1610,13 +1798,14 @@ function gCell(g, r) {
 }
 
 /* zakładki */
-const views = ['tabela-ven', 'stacjonarne', 'grupy-przegladowe', 'lista-przegladow', 'kalendarz', 'zaplanowane', 'jednorazowe-plan', 'sprawdz', 'serwis-lista', 'inf-tablica', 'inf-tabela', 'ust-konta', 'ust-inf', 'ust-moje', 'jednorazowe-przeglady', 'pracownicy-magazyny', 'objasnienia'];
+const INF_VIEWS_ALL = ['inf-tablica', 'inf-tabela'];   /* pracownik infolinii z kontem narzędzia: tylko te podzakładki */
+const views = ['tabela-ven', 'stacjonarne', 'grupy-przegladowe', 'lista-przegladow', 'kalendarz', 'zaplanowane', 'jednorazowe-plan', 'sprawdz', 'serwis-lista', 'inf-tablica', 'inf-tabela', 'inf-grafik', 'ust-konta', 'ust-inf', 'ust-moje', 'jednorazowe-przeglady', 'pracownicy-magazyny', 'objasnienia'];
 /* nawigacja: zakładka → podzakładki; podzakładka może mieć kilka widoków (Lista przeglądów: harmonogramowe / jednorazowe) */
 const NAV = {
   dane: [['tabela-ven', 'Tabela VEN'], ['stacjonarne', 'Stacjonarne'], ['pracownicy-magazyny', 'Lokalizacje'], ['grupy-przegladowe', 'Grupy przeglądowe'], ['lista-przegladow', 'Lista przeglądów', ['lista-przegladow', 'jednorazowe-przeglady']], ['objasnienia', 'Objaśnienia']],
   przeglad: [['kalendarz', 'Kalendarz'], ['zaplanowane', 'Zaplanowane'], ['jednorazowe-plan', 'Jednorazowe'], ['sprawdz', 'Sprawdź']],
   serwis: [['serwis-lista', 'Lista serwisów']],
-  infolinia: [['inf-tablica', 'Tablica'], ['inf-tabela', 'Tabela zgłoszeń']],
+  infolinia: [['inf-tablica', 'Tablica'], ['inf-tabela', 'Tabela zgłoszeń'], ['inf-grafik', 'Grafik']],
   ustawienia: [['ust-konta', 'Konta'], ['ust-inf', 'Listy infolinii'], ['ust-moje', 'Moje konto']]
 };
 const subOf = v => { for (const g in NAV) for (const sb of NAV[g]) if ((sb[2] || [sb[0]]).includes(v)) return [g, sb]; return ['', null]; };
@@ -1640,9 +1829,10 @@ function showView(v) {
   const [g, sub] = subOf(v); if (g) vSub[g] = v; if (sub && sub[2]) vLeaf[sub[0]] = v;
   for (const x of views) $(x).hidden = x !== v;
   document.querySelectorAll('.tabs .tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.g ? t.dataset.g === g : t.dataset.v === v)));
-  $('stabs').hidden = !g; $('stabs').innerHTML = g ? NAV[g].map(sb => `<button class="stab" type="button" role="tab" data-s="${sb[0]}" aria-selected="${sb === sub}">${esc(subLabel(sb))}</button>`).join('') : '';
+  $('stabs').hidden = !g; $('stabs').innerHTML = g ? NAV[g].filter(sb => !(st.konto && st.konto.rola !== 'admin' && !INF_VIEWS_ALL.includes(sb[0]))).map(sb => `<button class="stab" type="button" role="tab" data-s="${sb[0]}" aria-selected="${sb === sub}">${esc(subLabel(sb))}</button>`).join('') : '';
   document.querySelectorAll('[data-lsw]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lsw === v)));
   if (v === 'ust-konta' && typeof kontaWczytaj === 'function' && st.konto) setTimeout(() => kontaWczytaj(), 0);
+  if (v === 'inf-grafik' && typeof grWczytaj === 'function' && st.konto) setTimeout(() => grWczytaj(), 0);
   if (v === 'lista-przegladow') fitSoon('lrows'); if (v === 'kalendarz') setTimeout(() => renderKal(), 0); if (v === 'zaplanowane') setTimeout(() => renderZap(), 0); if (v === 'jednorazowe-plan') setTimeout(() => renderJp(), 0); if (v === 'sprawdz') setTimeout(() => renderChk(), 0); if (v === 'serwis-lista') setTimeout(() => renderSv(), 0); if (v.startsWith('inf-') || v === 'stacjonarne') setTimeout(() => renderInf(), 0); if (v.startsWith('ust-')) setTimeout(() => { renderKonta(); renderMoje(); renderUl(); }, 0);
 }
 const goView = v => { try { history.replaceState(null, '', '#' + v); } catch (_) {} showView(v); };
@@ -3702,8 +3892,8 @@ function cenStan() {
   const l2 = asOk ? [true, `Przeglądarka wbudowana i aplikacja infolinii (AppSheet) działają – ostatnie udane przenoszenie ${asCzas(ok)} (przenoszenie 2× na dobę: 2:52 i 14:52).`]
     : bl ? [false, `Ostatnie przenoszenie do AppSheet nie udało się (${asCzas(a.proba || a.ostatnio) || 'brak daty'}): ${Sx(a.wynik).replace(/^błąd:?\s*/i, '')}.`]
     : [false, ok ? `Od ${asCzas(ok)} nie było udanego przenoszenia do AppSheet.` : 'Nie było jeszcze udanego przenoszenia do AppSheet.'];
-  const z = sbZdrowie(), l3 = [z.ok, z.txt];
-  return {kol: !c.id ? '' : zyje && asOk && z.ok ? 'ok' : 'zle', linie: [l1, l2, l3], c, w};
+  const z = sbZdrowie(), l3 = [z.ok, z.txt], g = grKontrolka(), l4 = [g.ok, g.txt];
+  return {kol: !c.id ? '' : zyje && asOk && z.ok && g.ok ? 'ok' : 'zle', linie: [l1, l2, l3, l4], c, w};
 }
 const cenLinie = s => s.linie.map(([t, x]) => `<p class="cln"><span class="${t ? 'tak' : 'nie'}">${t ? '✓' : '✗'}</span><span>${esc(x)}</span></p>`).join('');
 function renderCDot() {
@@ -3764,6 +3954,122 @@ async function cenSygnal() {
 }
 setInterval(() => { try { cenSygnal(); renderCDot(); } catch (_) {} }, 60e3);
 window.addEventListener('online', () => { try { cenSygnal(); } catch (_) {} });
+
+/* INFOLINIA → GRAFIK: dyspozycje pracowników infolinii i obsada dyżurów (baza Supabase; narzędzie – przez łącznik Supabase,
+   strona moderatora – bezpośrednio). Administrator zmienia dyspozycje każdego, obsadę (także zaczętego tygodnia), nazwy w info800
+   i może przeliczyć obsadę. „Wpisz do info800” / „Aktualizuj info800” zapisuje zadanie w ustawieniach (ustawienia/info800)
+   i uruchamia zadanie na Surface Go (łącznik Claude Code Remote): ono loguje się do info800 (hasło wpisuje administrator),
+   wpisuje cały tydzień od nowa, sprawdza ciągłość i zapisuje wynik. Wynik – karta info800 tutaj i czwarta linia kropki centrali. */
+Object.assign(st, {grT: '', grS: null, grBusy: false, grAgain: false, grMsg: '', grInfoMsg: '', grZlecam: false});
+const grTeraz = () => new Date().toLocaleString('sv-SE', {timeZone: 'Europe/Warsaw'}).replace(' ', 'T');
+const grDoc = () => (st.ustDocs && st.ustDocs.info800) || {};
+async function grApi(a) {
+  if (ZEWN) return ZEWN.grafik(a);
+  if (!st.mcpGotowe) throw new Error('Sprawdzam połączenie z Supabase – chwila.');
+  if (!st.mcp) throw new Error('W tym widoku narzędzie nie łączy się z Supabase. Grafik otwórz w narzędziu na claude.ai w przeglądarce na komputerze.');
+  return sbSql('grafik64', a);
+}
+async function grWczytaj(a) {
+  if (!isKier()) return;
+  if (st.grBusy && !a) { st.grAgain = true; return; }
+  st.grBusy = true;
+  if (!st.grT) st.grT = GRAF.plus(GRAF.tydzienDla(grTeraz()), 7);
+  const t = st.grT;
+  try { const r = await grApi({op: 'stan', od: t, do: t, ...(a || {})}); if (t === st.grT) st.grS = r; st.grMsg = ''; }
+  catch (e) { st.grMsg = (a ? 'Nie zapisano: ' : 'Nie udało się wczytać grafiku: ') + kBlad(e); }
+  finally { st.grBusy = false; renderGrafikT(); if (st.grAgain) { st.grAgain = false; grWczytaj(); } }
+}
+setInterval(() => { if ($('inf-grafik') && !$('inf-grafik').hidden && document.visibilityState === 'visible') grWczytaj(); }, 20000);
+/* stan wpisania tygodnia t do info800: kl ok / due (czeka, trwa) / late (nie wpisano po terminie, błąd, obsada zmieniona po wpisaniu) */
+function grStatus(t, tyg) {
+  const d = grDoc(), w = (d.tygodnie || {})[t], teraz = grTeraz(), start = Sx(d.start) || '2026-12-14';
+  if (t < start) return {kl: '', txt: 'Tydzień sprzed grafiku w narzędziu – w info800 bez zmian.'};
+  if (teraz < GRAF.blokada(t)) return {kl: '', txt: `Do info800 – po zamknięciu tygodnia: niedziela ${GRAF.dm(GRAF.plus(t, -1))}, 18:00–24:00.`};
+  const z = d.zadanie && d.zadanie.tydzien === t && ['czeka', 'w_toku'].includes(Sx(d.stan)) ? d.zadanie : null;
+  if (z && Date.now() - (Date.parse(Sx(z.prosba)) || 0) < 45 * 60e3) return {kl: 'due', txt: `Wpisywanie do info800 trwa (zlecone ${asCzas(z.prosba)}). Zaloguj się do info800, gdy przyjdzie powiadomienie.`};
+  if (w && /^ok/i.test(Sx(w.wynik))) {
+    if (tyg && Sx(w.plan_zmieniono) && Sx(tyg.zmieniono) && Sx(tyg.zmieniono) !== Sx(w.plan_zmieniono)) return {kl: 'late', txt: `Obsada zmieniona po wpisaniu do info800 (${asCzas(w.sprawdzono)}) – kliknij „Aktualizuj info800”.`};
+    return {kl: 'ok', txt: `W info800: wpisany i sprawdzony ${asCzas(w.sprawdzono || w.wpisano)} – zgodny z obsadą, bez dziur.`};
+  }
+  if (w && Sx(w.wynik)) return {kl: 'late', txt: `Wpisywanie do info800 nie udało się (${asCzas(w.wpisano || w.proba)}): ${Sx(w.wynik).replace(/^błąd:?\s*/i, '')}`};
+  return teraz >= t + 'T00:00:00' ? {kl: 'late', txt: 'Grafik nie jest wpisany do info800!'} : {kl: 'due', txt: `Czeka na wpisanie do info800 – niedziela ${GRAF.dm(GRAF.plus(t, -1))}, 18:00–24:00.`};
+}
+/* kropka centrali: czy wymagany tydzień (bieżący, a od niedzieli 18:00 następny) jest w info800 */
+function grKontrolka() {
+  const teraz = grTeraz(), cur = GRAF.tydzienDla(teraz), nast = GRAF.plus(cur, 7), t = teraz >= GRAF.blokada(nast) ? nast : cur, s = grStatus(t, null);
+  const ok = s.kl === 'ok' || s.kl === '' || (s.kl === 'due' && teraz < t + 'T00:00:00');
+  return {ok, txt: `Grafik infolinii w info800 (tydzień ${GRAF.zakres(t)}): ${s.txt}`};
+}
+function grKarta(M) {
+  const s = grStatus(M.t, M.tyg), adm = !ZEWN, mozna = M.plan && M.zamkniety && M.t >= (Sx(grDoc().start) || '2026-12-14');
+  const w = (grDoc().tygodnie || {})[M.t], wpis = w && /^ok/i.test(Sx(w.wynik));
+  const bl = w && Array.isArray(w.bledy) && w.bledy.length ? `<ul style="margin:4px 0 0;padding-left:20px">${w.bledy.slice(0, 10).map(x => `<li>${esc(Sx(x.opis || x))}</li>`).join('')}</ul>` : '';
+  const btn = mozna && adm ? `<div class="gr-gakcje"><button class="btn pri" type="button" id="grWpisz" data-grz="${wpis ? 'aktualizuj' : 'wpisz'}"${st.grZlecam ? ' disabled' : ''}>${wpis ? 'Aktualizuj info800' : 'Wpisz do info800'}</button></div>` : '';
+  const mod = mozna && !adm ? '<p class="hint">Wpisanie do info800 uruchamia administrator w narzędziu.</p>' : '';
+  return `<div class="gr-gkarta${s.kl ? ' gr-' + s.kl : ''}"><p><b>info800:</b> ${esc(s.txt)}</p>${bl}${st.grInfoMsg ? `<p>${esc(st.grInfoMsg)}</p>` : ''}${btn}${mod}</div>`;
+}
+function grOsobyHtml(M) {
+  const os = (M.S.osoby || []).filter(o => o.pracownik);
+  if (!os.length) return '<p class="hint">Brak pracowników infolinii.</p>';
+  return `<table class="tbl"><thead><tr><th>Pracownik</th><th>E-mail</th><th>Nazwa w info800</th></tr></thead><tbody>${os.map(o => `<tr><td>${esc(o.imie)}</td><td>${esc(o.email)}</td><td><input class="grnz" data-gre="${esc(o.email)}" value="${esc(o.info800)}" aria-label="Nazwa w info800: ${esc(o.imie || o.email)}" style="max-width:160px"${o.info800 ? '' : ' placeholder="brak – wpisz"'}></td></tr>`).join('')}</tbody></table>`;
+}
+function renderGrafikT() {
+  if (!$('inf-grafik') || $('inf-grafik').hidden) return;
+  if (!st.grT) st.grT = GRAF.plus(GRAF.tydzienDla(grTeraz()), 7);
+  $('grTyt').textContent = 'Tydzień ' + GRAF.zakres(st.grT);
+  if (!st.grS || !st.grS.osoby) { $('grSt').textContent = st.grMsg || 'Wczytuję…'; ['grGrid', 'grGodz', 'grOsoby', 'grInfo'].forEach(i => { $(i).innerHTML = ''; }); $('grPrzelicz').hidden = true; return; }
+  const M = GRAF.model(st.grS, st.grT), act = document.activeElement, wNz = act && act.classList && act.classList.contains('grnz');
+  $('grSt').textContent = st.grMsg || GRAF.stanTyg(M);
+  $('grInfo').innerHTML = grKarta(M);
+  $('grGrid').innerHTML = (matchMedia('(max-width:760px)').matches ? GRAF.pionowo : GRAF.poziomo)(M, {obsada: true});
+  $('grGodz').innerHTML = GRAF.godziny(M);
+  if (!wNz) $('grOsoby').innerHTML = grOsobyHtml(M);
+  $('grPrzelicz').hidden = !(M.plan && M.zamkniety && canW());
+}
+matchMedia('(max-width:760px)').addEventListener('change', () => renderGrafikT());
+async function grZlec(tryb) {
+  const M = GRAF.model(st.grS, st.grT), d = grDoc(), trig = Sx(d.trigger);
+  const wpisy = GRAF.odcinki(M, 0).map(x => ({od: x.od, do: x.do, pierwszy: x.pierwszy, drugi: x.drugi}));
+  const say = t => { st.grInfoMsg = t; renderGrafikT(); };
+  const brak = GRAF.odcinki(M, 0).filter(x => !x.pierwszy).map(x => x.email);
+  if (brak.length) return say(`Brak nazwy w info800 dla: ${[...new Set(brak)].join(', ')} – uzupełnij „Nazwy w info800” niżej.`);
+  if (!trig) return say('Zadanie wpisywania do info800 na Surface Go nie jest jeszcze ustawione.');
+  if (!st.mcp) return say('W tym widoku narzędzie nie łączy się z łącznikami – użyj narzędzia na claude.ai w przeglądarce na komputerze.');
+  if (!await infAsk({t: tryb === 'wpisz' ? 'Wpisz do info800' : 'Aktualizuj info800', p: `${tryb === 'wpisz' ? 'Wpisać' : 'Wpisać od nowa'} do info800 grafik na tydzień ${GRAF.zakres(M.t)} (${wpisy.length} ${wpisy.length === 1 ? 'wpis' : wpisy.length < 5 ? 'wpisy' : 'wpisów'})? Surface Go poprosi Cię o zalogowanie do info800.`, ok: tryb === 'wpisz' ? 'Wpisz' : 'Aktualizuj'})) return;
+  st.grZlecam = true; say('Uruchamiam zadanie na Surface Go…');
+  try {
+    const zad = {tydzien: M.t, tryb, wpisy, prosba: new Date().toISOString(), kto: (st.konto && st.konto.login) || '', plan_zmieniono: Sx(M.tyg && M.tyg.zmieniono), usluga: Sx(M.ust.usluga)};
+    if (st.ustDocs.info800) await st.db.doc('ustawienia/info800').update({zadanie: zad, stan: 'czeka'});
+    else await st.db.doc('ustawienia/info800').set({zadanie: zad, stan: 'czeka', tygodnie: {}});
+    await st.mcp.callTool('Claude Code Remote', 'fire_trigger', {trigger_id: trig, text: `Grafik infolinii: tydzień ${M.t}, tryb ${tryb}, ${wpisy.length} wpisów.`}, {cache: false});
+    say('Zadanie uruchomione na Surface Go – za chwilę przyjdzie powiadomienie z prośbą o zalogowanie do info800. Wynik pojawi się tutaj.');
+  } catch (e) { say('Nie udało się uruchomić zadania: ' + kBlad(e)); }
+  finally { st.grZlecam = false; renderGrafikT(); }
+}
+document.addEventListener('click', async e => {
+  if (!e.target.closest || !$('inf-grafik') || $('inf-grafik').hidden) return;
+  const nav = e.target.closest('[data-grtyd]');
+  if (nav) { st.grT = GRAF.plus(st.grT, +nav.dataset.grtyd); st.grInfoMsg = ''; renderGrafikT(); grWczytaj(); return; }
+  const k = e.target.closest('#inf-grafik [data-gb]');
+  if (k && st.grS && canW()) {
+    const M = GRAF.model(st.grS, st.grT), b = +k.dataset.gb, em = k.dataset.ge, tak = !M.dys.has(em + '|' + b);
+    const dysp = (st.grS.dysp || []).filter(x => !(String(x[0]).slice(0, 10) === st.grT && x[1] === b && x[2] === em));
+    st.grS = {...st.grS, dysp: tak ? [...dysp, [st.grT, b, em]] : dysp}; renderGrafikT();
+    grWczytaj({op: 'zaznacz', tydzien: st.grT, blok: b, email: em, wart: tak});
+    return;
+  }
+  const z = e.target.closest('#grWpisz'); if (z && !st.grZlecam) { grZlec(z.dataset.grz); return; }
+  if (e.target.closest('#grPrzelicz') && st.grS && canW()) {
+    if (!await infAsk({t: 'Przelicz obsadę', p: `Ułożyć obsadę tygodnia ${GRAF.zakres(st.grT)} od nowa z dyspozycji? Ręczne zmiany obsady w tym tygodniu znikną.`, ok: 'Przelicz'})) return;
+    grWczytaj({op: 'przelicz', tydzien: st.grT});
+  }
+});
+document.addEventListener('change', e => {
+  const s = e.target.closest && e.target.closest('#inf-grafik [data-gob]');
+  if (s && canW()) { grWczytaj({op: 'obsada', tydzien: st.grT, blok: +s.dataset.gob, email: s.value}); return; }
+  const n = e.target.closest && e.target.closest('#inf-grafik [data-gre]');
+  if (n && canW()) grWczytaj({op: 'osoba', email: n.dataset.gre, info800: n.value.trim()});
+});
 
 /* WYMIANA Z APLIKACJĄ INFOLINII (Supabase) – w obie strony, po każdej zmianie.
    Narzędzie łączy się z bazą aplikacji przez łącznik Supabase w claude.ai (mcp → execute_sql; funkcje schematu „narzedzie” w bazie, dane jako base64 z JSON).
@@ -4215,7 +4521,7 @@ renderHead(); render();
   db.collection('pracownicy').onSnapshot(snap => { dokSnap('pracownicy', snap); st.prac = snap.docs.map(d => cleanPrac(d.id, d.data())); st.pmLoaded = true; renderPM(); renderJp(); }, err => { $('pmPrac').innerHTML = '<tr><td class="empty" colspan="5">Nie udało się wczytać pracowników. Odśwież stronę.</td></tr>'; });
   db.collection('lokalizacje').onSnapshot(snap => { dokSnap('lokalizacje', snap); st.lok = snap.docs.map(d => cleanLok(d.id, d.data())); renderPM(); }, err => {});
   db.collection('serwisy').onSnapshot(snap => { dokSnap('serwisy', snap); st.sv = snap.docs.map(d => cleanSv(d.id, d.data())); st.svLoaded = true; svSoon(); }, err => { $('svRows').innerHTML = '<tr><td class="empty" colspan="7">Nie udało się wczytać serwisów z bazy. Odśwież stronę.</td></tr>'; });
-  db.collection('ustawienia').onSnapshot(snap => { dokSnap('ustawienia', snap); const d = snap.docs.find(x => x.id === 'start'), v = d ? String((d.data() || {}).data || '') : ''; const sv0 = st.svStart, sl0 = st.svStartLoaded; st.svStart = isoOk(v) ? v : ''; st.svStartLoaded = true; if (!sl0 || sv0 !== st.svStart) svSoon(); st.ustDocs = Object.fromEntries(snap.docs.map(x => [x.id, x.data() || {}])); st.ustLoaded = true; const uk = JSON.stringify(snap.docs.filter(x => x.id !== 'centrala' && x.id !== 'supabase').map(x => [x.id, x.data()])); if (uk !== st.ustKey) { st.ustKey = uk; infSoon(); sbZmiana(); } try { cenSygnal(); renderCDot(); renderSb(); } catch (_) {} }, err => { st.svStartLoaded = true; st.ustLoaded = true; });
+  db.collection('ustawienia').onSnapshot(snap => { dokSnap('ustawienia', snap); const d = snap.docs.find(x => x.id === 'start'), v = d ? String((d.data() || {}).data || '') : ''; const sv0 = st.svStart, sl0 = st.svStartLoaded; st.svStart = isoOk(v) ? v : ''; st.svStartLoaded = true; if (!sl0 || sv0 !== st.svStart) svSoon(); st.ustDocs = Object.fromEntries(snap.docs.map(x => [x.id, x.data() || {}])); st.ustLoaded = true; const uk = JSON.stringify(snap.docs.filter(x => x.id !== 'centrala' && x.id !== 'supabase').map(x => [x.id, x.data()])); if (uk !== st.ustKey) { st.ustKey = uk; infSoon(); sbZmiana(); } try { cenSygnal(); renderCDot(); renderSb(); renderGrafikT(); } catch (_) {} }, err => { st.svStartLoaded = true; st.ustLoaded = true; });
   db.collection('konta').onSnapshot(snap => { st.konta = snap.docs.map(d => cleanKonto(d.id, d.data())).filter(k => k.login); st.kontaLoaded = true; authCheck(); renderKonta(); infSoon(); }, err => { st.kontaLoaded = true; authUi('Nie udało się wczytać kont. Odśwież stronę.'); });
   db.collection('infolinia').onSnapshot(snap => { st.infRaw = new Map(snap.docs.map(d => [d.id, d.data() || {}])); st.inf = snap.docs.map(d => cleanInf(d.id, d.data())); st.infLoaded = true; infSoon(); sbZmiana(); }, err => { if (!st.infLoaded) infSay('Nie udało się wczytać zgłoszeń z bazy. Odśwież stronę.'); });
   db.collection('stacjonarne').onSnapshot(snap => { dokSnap('stacjonarne', snap); st.stacRaw = new Map(snap.docs.map(d => [d.id, d.data() || {}])); st.stac = snap.docs.map(d => cleanStac(d.id, d.data())).filter(s => s.kod); st.stacLoaded = true; infSoon(); sbZmiana(); }, err => {});

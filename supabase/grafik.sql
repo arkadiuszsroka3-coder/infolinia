@@ -1,0 +1,349 @@
+-- GRAFIK DYŻURÓW INFOLINII (uruchom po schema.sql, narzedzie.sql i moderator.sql; można uruchamiać wielokrotnie)
+--   Tydzień grafiku: od poniedziałku 7:00 do następnego poniedziałku 7:00; 14 bloków po 12 h (7–19 i 19–7).
+--   Blok 0 = poniedziałek 7–19, blok 1 = poniedziałek 19 – wtorek 7, …, blok 13 = niedziela 19 – poniedziałek 7.
+--   Pracownik infolinii zaznacza swoją dyspozycję (dowolnie do przodu) do niedzieli 18:00 przed tygodniem; widzi dyspozycje innych.
+--   Niedziela 18:00: tydzień się zamyka i powstaje obsada (pierwszy konsultant w każdym bloku) – po równo, z wyrównaniem
+--   do godzin z 4 poprzednich tygodni; blok bez dyspozycji: pierwszy Arkadiusz, drugi Kajetan; drugi konsultant zawsze Arkadiusz.
+--   Administrator i moderator: zmieniają dyspozycje każdego i obsadę (także zaczętego tygodnia), mogą przeliczyć obsadę.
+--   Zapisy idą tylko przez funkcje grafik_* (one pilnują uprawnień i terminów); tabele są tylko do odczytu.
+
+create table if not exists public.grafik_ust (
+  id             int primary key default 1 check (id = 1),
+  usluga         text not null default '224179689',   -- numer usługi w info800
+  drugi          text not null default 'Arkadiusz',   -- drugi konsultant (przekierowanie) – zawsze
+  pusty_pierwszy text not null default 'Arkadiusz',   -- blok bez dyspozycji: pierwszy
+  pusty_drugi    text not null default 'Kajetan',     --                       drugi
+  start          date not null default '2026-12-14',  -- pierwszy tydzień, którego obsadę układa grafik (wcześniejsze – przepisane z info800)
+  zmieniono      timestamptz not null default now()
+);
+insert into public.grafik_ust (id) values (1) on conflict do nothing;
+
+-- nazwa pracownika w info800 (lista „Konsultant”)
+create table if not exists public.grafik_osoby (
+  email     text primary key check (email = lower(email)),
+  info800   text not null default '',
+  zmieniono timestamptz not null default now()
+);
+
+create table if not exists public.grafik_dysp (
+  tydzien date not null check (extract(isodow from tydzien) = 1),
+  blok    smallint not null check (blok between 0 and 13),
+  email   text not null,
+  kto     text not null default '',
+  kiedy   timestamptz not null default now(),
+  primary key (tydzien, email, blok)
+);
+-- „W tym tygodniu nie mogę” (złożone bez żadnego bloku)
+create table if not exists public.grafik_zlozone (
+  tydzien date not null check (extract(isodow from tydzien) = 1),
+  email   text not null,
+  kiedy   timestamptz not null default now(),
+  primary key (tydzien, email)
+);
+-- obsada zamkniętego tygodnia: 14 e-maili pierwszego konsultanta ('' = blok bez dyspozycji)
+create table if not exists public.grafik_tydzien (
+  tydzien   date primary key check (extract(isodow from tydzien) = 1),
+  plan      jsonb not null check (jsonb_typeof(plan) = 'array' and jsonb_array_length(plan) = 14),
+  baza      jsonb not null default '{}'::jsonb,       -- godziny z 4 poprzednich tygodni użyte przy wyrównaniu
+  zamknieto timestamptz not null default now(),
+  zmieniono timestamptz not null default now(),
+  kto       text not null default ''
+);
+
+-- ── czas ───────────────────────────────────────────────────────────────────────────────
+create or replace function public.grafik_blokada(t date) returns timestamp
+language sql immutable as $$ select (t - 1) + time '18:00' $$;                  -- niedziela 18:00 przed tygodniem
+create or replace function public.grafik_przypomnienie(t date) returns timestamp
+language sql immutable as $$ select (t - 2) + time '18:00' $$;                  -- sobota 18:00 przed tygodniem
+create or replace function public.grafik_start(t date, b int) returns timestamp
+language sql immutable as $$ select t + time '07:00' + b * interval '12 hours' $$;
+create or replace function public.grafik_tydzien_dla(ts timestamp) returns date
+language sql immutable as $$ select date_trunc('week', ts - interval '7 hours')::date $$;
+
+-- ── uprawnienia ────────────────────────────────────────────────────────────────────────
+create or replace function public.grafik_kier() returns boolean
+language sql stable security definer set search_path = public as $$ select public.systemowy() or public.jest_kier() $$;
+create or replace function public.grafik_moze(t date, em text) returns boolean
+language sql stable security definer set search_path = public as $$
+  select public.grafik_kier()
+      or (em = public.moj_email() and public.moja_rola() = 'infolinia' and public.teraz_pl() < public.grafik_blokada(t))
+$$;
+create or replace function public.grafik_kto() returns text
+language sql stable security definer set search_path = public as $$
+  select case when public.systemowy() then 'narzędzie' else coalesce(nullif(public.moje_imie(), ''), public.moj_email()) end
+$$;
+
+-- ── dyspozycje ─────────────────────────────────────────────────────────────────────────
+create or replace function public.grafik_zaznacz(t date, b int, em text, wart boolean) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  em := lower(btrim(coalesce(em, '')));
+  if extract(isodow from t) <> 1 or b not between 0 and 13 then raise exception 'Nieprawidłowy blok grafiku.' using errcode = '22023'; end if;
+  if not public.grafik_kier() and not (public.ma_dostep() and em = public.moj_email()) then
+    raise exception 'Możesz zmieniać tylko swoją dyspozycję.' using errcode = '42501';
+  end if;
+  if not public.grafik_moze(t, em) then
+    raise exception 'Grafik na ten tydzień jest już zamknięty (niedziela 18:00).' using errcode = '42501';
+  end if;
+  if not exists (select 1 from public.dostep where email = em and rola = 'infolinia') then
+    raise exception 'To nie jest pracownik infolinii.' using errcode = '22023';
+  end if;
+  if wart then
+    insert into public.grafik_dysp (tydzien, blok, email, kto) values (t, b, em, public.grafik_kto()) on conflict do nothing;
+    delete from public.grafik_zlozone where tydzien = t and email = em;
+  else
+    delete from public.grafik_dysp where tydzien = t and blok = b and email = em;
+  end if;
+end $$;
+
+-- „W tym tygodniu nie mogę” (wart = true: czyści zaznaczone bloki tej osoby w tym tygodniu)
+create or replace function public.grafik_brak(t date, em text, wart boolean) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  em := lower(btrim(coalesce(em, '')));
+  if extract(isodow from t) <> 1 then raise exception 'Nieprawidłowy tydzień.' using errcode = '22023'; end if;
+  if not public.grafik_kier() and not (public.ma_dostep() and em = public.moj_email()) then
+    raise exception 'Możesz zmieniać tylko swoją dyspozycję.' using errcode = '42501';
+  end if;
+  if not public.grafik_moze(t, em) then
+    raise exception 'Grafik na ten tydzień jest już zamknięty (niedziela 18:00).' using errcode = '42501';
+  end if;
+  if not exists (select 1 from public.dostep where email = em and rola = 'infolinia') then
+    raise exception 'To nie jest pracownik infolinii.' using errcode = '22023';
+  end if;
+  if wart then
+    delete from public.grafik_dysp where tydzien = t and email = em;
+    insert into public.grafik_zlozone (tydzien, email) values (t, em) on conflict (tydzien, email) do update set kiedy = now();
+  else
+    delete from public.grafik_zlozone where tydzien = t and email = em;
+  end if;
+end $$;
+
+-- ── obsada ─────────────────────────────────────────────────────────────────────────────
+-- godziny pierwszego konsultanta z 4 tygodni przed t ('' = blok bez dyspozycji – nie liczy się do wyrównania)
+create or replace function public.grafik_baza(t date) returns jsonb
+language sql stable security definer set search_path = public as $$
+  select coalesce(jsonb_object_agg(e, h), '{}'::jsonb) from (
+    select x.e, count(*) * 12 as h
+    from public.grafik_tydzien g, jsonb_array_elements_text(g.plan) x(e)
+    where g.tydzien >= t - 28 and g.tydzien < t and x.e <> ''
+    group by x.e) q
+$$;
+
+-- obsada tygodnia t z dyspozycji: każdy blok z dyspozycją dostaje jedną z osób, które ją złożyły;
+-- przy kilku chętnych – ta, która ma mniej godzin (4 poprzednie tygodnie + już przydzielone w tym tygodniu);
+-- potem poprawki: blok przechodzi do innego chętnego, jeśli różnica godzin między nimi to co najmniej 24 h
+create or replace function public.grafik_policz(t date) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare
+  baza jsonb := public.grafik_baza(t);
+  k jsonb := '{}'::jsonb; -- blok → lista chętnych
+  plan text[] := array_fill(''::text, array[14]);
+  tot jsonb := '{}'::jsonb;
+  ile jsonb := '{}'::jsonb; -- ile bloków zgłosił w tym tygodniu
+  b int; e text; best text; bs numeric; s numeric; c text[]; zm boolean; n int := 0; i int;
+  kol int[];
+begin
+  for b in 0..13 loop
+    select coalesce(array_agg(d.email order by d.email), '{}') into c
+    from public.grafik_dysp d join public.dostep a on a.email = d.email and a.rola = 'infolinia'
+    where d.tydzien = t and d.blok = b;
+    k := k || jsonb_build_object(b::text, to_jsonb(c));
+    foreach e in array c loop
+      ile := ile || jsonb_build_object(e, coalesce((ile->>e)::int, 0) + 1);
+      if not tot ? e then tot := tot || jsonb_build_object(e, coalesce((baza->>e)::numeric, 0)); end if;
+    end loop;
+  end loop;
+  -- kolejność: najpierw bloki z jednym chętnym, potem z coraz większą liczbą chętnych; w ramach tego – po kolei w tygodniu
+  select array_agg(bb order by jsonb_array_length(k->bb::text), bb) into kol from generate_series(0, 13) bb where jsonb_array_length(k->bb::text) > 0;
+  foreach b in array coalesce(kol, '{}') loop
+    best := null; bs := null;
+    for e in select jsonb_array_elements_text(k->b::text) loop
+      -- mniej godzin; przy remisie: sąsiedni blok już tej osoby (mniej przekazań); potem mniej zgłoszonych bloków; potem e-mail
+      s := (tot->>e)::numeric * 1000
+           - case when (b > 0 and plan[b] = e) or (b < 13 and plan[b + 2] = e) then 100 else 0 end
+           + coalesce((ile->>e)::int, 0);
+      if bs is null or s < bs then best := e; bs := s; end if;
+    end loop;
+    plan[b + 1] := best;
+    tot := tot || jsonb_build_object(best, (tot->>best)::numeric + 12);
+  end loop;
+  -- poprawki wyrównujące
+  loop
+    zm := false; n := n + 1; exit when n > 200;
+    for b in 0..13 loop
+      continue when plan[b + 1] = '' or jsonb_array_length(k->b::text) < 2;
+      for e in select jsonb_array_elements_text(k->b::text) loop
+        if e <> plan[b + 1] and (tot->>plan[b + 1])::numeric - (tot->>e)::numeric >= 24 then
+          tot := tot || jsonb_build_object(plan[b + 1], (tot->>plan[b + 1])::numeric - 12) || jsonb_build_object(e, (tot->>e)::numeric + 12);
+          plan[b + 1] := e; zm := true;
+          exit;
+        end if;
+      end loop;
+    end loop;
+    exit when not zm;
+  end loop;
+  return jsonb_build_object('plan', to_jsonb(plan), 'baza', baza);
+end $$;
+
+-- zamknięcie tygodnia: obsada liczona raz (nadpisz – na życzenie administratora / moderatora: „Przelicz obsadę”)
+create or replace function public.grafik_zamknij(t date, nadpisz boolean default false) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare r jsonb; g public.grafik_tydzien;
+begin
+  if extract(isodow from t) <> 1 then raise exception 'Nieprawidłowy tydzień.' using errcode = '22023'; end if;
+  select * into g from public.grafik_tydzien where tydzien = t;
+  if found and not nadpisz then return g.plan; end if;
+  if nadpisz and not public.grafik_kier() then raise exception 'Obsadę przelicza administrator.' using errcode = '42501'; end if;
+  if public.teraz_pl() < public.grafik_blokada(t) and not public.grafik_kier() then
+    raise exception 'Tydzień jeszcze nie jest zamknięty.' using errcode = '42501';
+  end if;
+  r := public.grafik_policz(t);
+  insert into public.grafik_tydzien (tydzien, plan, baza, zamknieto, zmieniono, kto)
+    values (t, r->'plan', r->'baza', now(), now(), public.grafik_kto())
+    on conflict (tydzien) do update set plan = excluded.plan, baza = excluded.baza, zmieniono = now(), kto = excluded.kto;
+  return r->'plan';
+end $$;
+
+-- tygodnie, których termin minął, a nie mają obsady (bieżący i następny) – woła to zadanie co godzinę i każde otwarcie grafiku
+create or replace function public.grafik_zamknij_nalezne() returns int
+language plpgsql security definer set search_path = public as $$
+declare t date; n int := 0; teraz timestamp := public.teraz_pl();
+begin
+  for t in select public.grafik_tydzien_dla(teraz) + d from unnest(array[0, 7]) d loop
+    if teraz >= public.grafik_blokada(t) and t >= (select start from public.grafik_ust where id = 1)
+       and not exists (select 1 from public.grafik_tydzien where tydzien = t) then
+      insert into public.grafik_tydzien (tydzien, plan, baza, zamknieto, zmieniono, kto)
+        select t, x->'plan', x->'baza', now(), now(), 'automatycznie' from (select public.grafik_policz(t) x) q
+        on conflict (tydzien) do nothing;
+      n := n + 1;
+    end if;
+  end loop;
+  return n;
+end $$;
+
+-- zmiana obsady jednego bloku (administrator / moderator; także zaczęty tydzień); em = '' – blok bez pracownika (Arkadiusz)
+create or replace function public.grafik_obsada(t date, b int, em text) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  em := lower(btrim(coalesce(em, '')));
+  if not public.grafik_kier() then raise exception 'Obsadę zmienia administrator.' using errcode = '42501'; end if;
+  if b not between 0 and 13 then raise exception 'Nieprawidłowy blok grafiku.' using errcode = '22023'; end if;
+  if em <> '' and not exists (select 1 from public.dostep where email = em and rola = 'infolinia') then
+    raise exception 'To nie jest pracownik infolinii.' using errcode = '22023';
+  end if;
+  update public.grafik_tydzien set plan = jsonb_set(plan, array[b::text], to_jsonb(em)), zmieniono = now(), kto = public.grafik_kto() where tydzien = t;
+  if not found then raise exception 'Ten tydzień nie ma jeszcze obsady (zamyka się w niedzielę o 18:00).' using errcode = '22023'; end if;
+end $$;
+
+-- nazwa w info800 (administrator / moderator)
+create or replace function public.grafik_osoba(em text, nazwa text) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.grafik_kier() then raise exception 'Nazwy w info800 ustawia administrator.' using errcode = '42501'; end if;
+  em := lower(btrim(coalesce(em, '')));
+  insert into public.grafik_osoby (email, info800) values (em, btrim(coalesce(nazwa, '')))
+    on conflict (email) do update set info800 = excluded.info800, zmieniono = now();
+end $$;
+
+-- godziny pierwszego konsultanta w miesiącach kalendarzowych (blok przechodzący przez północ 1. dnia miesiąca dzieli się
+-- na oba miesiące); '' = blok bez dyspozycji (Arkadiusz)
+create or replace function public.grafik_godziny(od date, do_ date) returns jsonb
+language sql stable security definer set search_path = public as $$
+  with b as (
+    select x.e, public.grafik_start(g.tydzien, (x.i - 1)::int) s
+    from public.grafik_tydzien g, jsonb_array_elements_text(g.plan) with ordinality x(e, i)
+    where g.tydzien between od - 7 and do_ + 31),
+  m as (select generate_series(date_trunc('month', od::timestamp), date_trunc('month', do_::timestamp), interval '1 month') ms)
+  select coalesce(jsonb_agg(jsonb_build_object('miesiac', to_char(ms, 'YYYY-MM'), 'email', e, 'godz', h) order by ms, e), '[]'::jsonb) from (
+    select m.ms, b.e, sum(extract(epoch from least(b.s + interval '12 hours', m.ms + interval '1 month') - greatest(b.s, m.ms)) / 3600) h
+    from b join m on b.s < m.ms + interval '1 month' and b.s + interval '12 hours' > m.ms
+    group by m.ms, b.e) q
+$$;
+
+-- czy zalogowany pracownik ma złożyć grafik (od soboty 18:00 do niedzieli 18:00 przed tygodniem, gdy nic nie złożył)
+create or replace function public.grafik_alert() returns jsonb
+language sql stable security definer set search_path = public as $$
+  with t as (select public.grafik_tydzien_dla(public.teraz_pl()) + 7 t)
+  select jsonb_build_object('tydzien', t.t, 'pokaz',
+    public.moja_rola() = 'infolinia'
+    and public.teraz_pl() >= public.grafik_przypomnienie(t.t) and public.teraz_pl() < public.grafik_blokada(t.t)
+    and not exists (select 1 from public.grafik_dysp d where d.tydzien = t.t and d.email = public.moj_email())
+    and not exists (select 1 from public.grafik_zlozone z where z.tydzien = t.t and z.email = public.moj_email()))
+  from t
+$$;
+
+-- wszystko do wyświetlenia grafiku tygodni od..do_ (poniedziałki) i godzin w miesiącach
+create or replace function public.grafik_stan(od date, do_ date) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare teraz timestamp := public.teraz_pl();
+begin
+  if not (public.systemowy() or public.ma_dostep()) then raise exception 'Brak dostępu.' using errcode = '42501'; end if;
+  perform public.grafik_zamknij_nalezne();
+  return jsonb_build_object(
+    'teraz', teraz, 'ja', public.moj_email(), 'rola', case when public.systemowy() then 'admin' else public.moja_rola() end,
+    'ust', (select to_jsonb(u) - 'id' - 'zmieniono' from public.grafik_ust u where id = 1),
+    'osoby', coalesce((select jsonb_agg(jsonb_build_object('email', e.email, 'imie', coalesce(d.imie, ''), 'info800', coalesce(o.info800, ''), 'pracownik', coalesce(d.rola = 'infolinia', false))
+                                order by coalesce(nullif(o.info800, ''), d.imie, e.email))
+                       from (select email from public.dostep where rola = 'infolinia'
+                             union select x.e from public.grafik_tydzien g, jsonb_array_elements_text(g.plan) x(e) where g.tydzien between od - 35 and do_ and x.e <> '') e
+                       left join public.dostep d on d.email = e.email left join public.grafik_osoby o on o.email = e.email), '[]'::jsonb),
+    'tygodnie', coalesce((select jsonb_agg(jsonb_build_object('tydzien', g.tydzien, 'plan', g.plan, 'zamknieto', g.zamknieto, 'zmieniono', g.zmieniono, 'kto', g.kto) order by g.tydzien)
+                          from public.grafik_tydzien g where g.tydzien between od - 35 and do_), '[]'::jsonb),
+    'dysp', coalesce((select jsonb_agg(jsonb_build_array(d.tydzien, d.blok, d.email) order by d.tydzien, d.email, d.blok)
+                      from public.grafik_dysp d where d.tydzien between od and do_), '[]'::jsonb),
+    'zlozone', coalesce((select jsonb_agg(jsonb_build_array(z.tydzien, z.email)) from public.grafik_zlozone z where z.tydzien between od and do_), '[]'::jsonb),
+    'godziny', public.grafik_godziny((date_trunc('month', od::timestamp) - interval '2 months')::date, do_),
+    'alert', case when public.systemowy() then null else public.grafik_alert() end);
+end $$;
+
+-- ── uprawnienia do tabel i funkcji ─────────────────────────────────────────────────────
+do $$ declare tb text; begin
+  foreach tb in array array['grafik_ust', 'grafik_osoby', 'grafik_dysp', 'grafik_zlozone', 'grafik_tydzien'] loop
+    execute format('alter table public.%I enable row level security', tb);
+    execute format('revoke all on public.%I from anon', tb);
+    execute format('revoke insert, update, delete, truncate, references, trigger on public.%I from authenticated', tb);
+    execute format('grant select on public.%I to authenticated', tb);
+    execute format('drop policy if exists %I on public.%I', tb || '_czytaj', tb);
+    execute format('create policy %I on public.%I for select to authenticated using (public.ma_dostep())', tb || '_czytaj', tb);
+  end loop;
+end $$;
+do $$ declare f text; begin
+  foreach f in array array['grafik_blokada(date)', 'grafik_przypomnienie(date)', 'grafik_start(date,int)', 'grafik_tydzien_dla(timestamp)',
+                           'grafik_kier()', 'grafik_moze(date,text)', 'grafik_kto()', 'grafik_zaznacz(date,int,text,boolean)', 'grafik_brak(date,text,boolean)',
+                           'grafik_baza(date)', 'grafik_policz(date)', 'grafik_zamknij(date,boolean)', 'grafik_zamknij_nalezne()', 'grafik_obsada(date,int,text)',
+                           'grafik_osoba(text,text)', 'grafik_godziny(date,date)', 'grafik_alert()', 'grafik_stan(date,date)'] loop
+    execute format('revoke all on function public.%s from public, anon', f);
+    execute format('grant execute on function public.%s to authenticated', f);
+  end loop;
+end $$;
+do $$ begin alter publication supabase_realtime add table public.grafik_dysp; exception when others then null; end $$;
+do $$ begin alter publication supabase_realtime add table public.grafik_zlozone; exception when others then null; end $$;
+do $$ begin alter publication supabase_realtime add table public.grafik_tydzien; exception when others then null; end $$;
+
+-- obsada liczy się sama w niedzielę po 18:00 (co godzinę sprawdza, czy jest tydzień do zamknięcia)
+do $$ begin
+  create extension if not exists pg_cron;
+  perform cron.unschedule(jobid) from cron.job where jobname = 'grafik-zamknij';
+  perform cron.schedule('grafik-zamknij', '2 * * * *', 'select public.grafik_zamknij_nalezne()');
+exception when others then raise notice 'Bez pg_cron – obsadę zamyka pierwsze otwarcie grafiku: %', sqlerrm; end $$;
+
+-- grafik z narzędzia (przez łącznik; dane jako base64 z JSON): {op: stan|zaznacz|brak|obsada|przelicz|osoba, …}
+create or replace function narzedzie.grafik(a jsonb) returns jsonb
+language plpgsql set search_path = public as $$
+declare op text := coalesce(a->>'op', 'stan'); t date := nullif(a->>'tydzien', '')::date;
+begin
+  if op = 'zaznacz' then perform public.grafik_zaznacz(t, (a->>'blok')::int, a->>'email', (a->>'wart')::boolean);
+  elsif op = 'brak' then perform public.grafik_brak(t, a->>'email', (a->>'wart')::boolean);
+  elsif op = 'obsada' then perform public.grafik_obsada(t, (a->>'blok')::int, a->>'email');
+  elsif op = 'przelicz' then perform public.grafik_zamknij(t, true);
+  elsif op = 'osoba' then perform public.grafik_osoba(a->>'email', a->>'info800');
+  elsif op <> 'stan' then raise exception 'Nieznana operacja grafiku.';
+  end if;
+  return public.grafik_stan(coalesce(nullif(a->>'od', '')::date, t, public.grafik_tydzien_dla(public.teraz_pl())),
+                            coalesce(nullif(a->>'do', '')::date, t, public.grafik_tydzien_dla(public.teraz_pl()) + 28));
+end $$;
+create or replace function narzedzie.grafik64(t text) returns text
+language sql set search_path = public as $$ select narzedzie.b64(narzedzie.grafik(convert_from(decode(t, 'base64'), 'UTF8')::jsonb)) $$;
+revoke all on all functions in schema narzedzie from public;
+do $$ begin execute 'revoke all on all functions in schema narzedzie from anon, authenticated'; exception when undefined_object then null; end $$;

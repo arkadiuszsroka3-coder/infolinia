@@ -18,7 +18,7 @@
     : '{' + Object.keys(v).filter(k => v[k] !== undefined).sort().map(k => JSON.stringify(k) + ':' + kan(v[k])).join(',') + '}';
   const skrot = d => h53(kan(d));
 
-  const zewn = {rola: '', email: '', imie: '', imiona: new Map(), wyloguj, konta, skrot};
+  const zewn = {rola: '', email: '', imie: '', imiona: new Map(), wyloguj, konta, grafik, skrot};
   const S = {dok: new Map(), zm: new Map(), inf: new Map(), podb: new Map(), pId: new Set(), sl: new Map(), kD: '', kZ: '', kP: 0};
   let gotoweR; const gotowe = new Promise(r => { gotoweR = r; });
 
@@ -218,6 +218,19 @@
     if (error) throw new Error(tekstBledu(error));
     for (const k of data || []) imie(k.email, k.imie);
     return {konta: data || []};
+  }
+  /* grafik dyżurów (Infolinia → Grafik) – te same funkcje bazy co aplikacja infolinii; uprawnień i terminów pilnuje baza */
+  async function grafik(a) {
+    a = a || {};
+    const op = a.op || 'stan', t = a.tydzien || null;
+    const call = async (fn, args) => { const {data, error} = await sb.rpc(fn, args); if (error) throw new Error(tekstBledu(error)); return data; };
+    if (op === 'zaznacz') await call('grafik_zaznacz', {t, b: a.blok, em: a.email, wart: !!a.wart});
+    else if (op === 'brak') await call('grafik_brak', {t, em: a.email, wart: !!a.wart});
+    else if (op === 'obsada') await call('grafik_obsada', {t, b: a.blok, em: a.email || ''});
+    else if (op === 'przelicz') await call('grafik_zamknij', {t, nadpisz: true});
+    else if (op === 'osoba') await call('grafik_osoba', {em: a.email, nazwa: a.info800 || ''});
+    else if (op !== 'stan') throw new Error('Nieznana operacja grafiku.');
+    return call('grafik_stan', {od: a.od || t, do_: a.do || t});
   }
   async function wyloguj() { try { await sb.auth.signOut(); } catch (_) {} location.replace('../'); }
 

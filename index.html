@@ -10,8 +10,9 @@
 <link rel="apple-touch-icon" href="ikona-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261210-2230">
-<link rel="stylesheet" href="app.css?v=20261210-2230">
+<link rel="stylesheet" href="style.css?v=20261212-0745">
+<link rel="stylesheet" href="app.css?v=20261212-0745">
+<link rel="stylesheet" href="grafik_ui.css?v=20261212-0745">
 </head>
 <body class="locked">
 <header class="top">
@@ -22,6 +23,7 @@
     <nav class="tabs" role="tablist" aria-label="Zakładki">
       <button class="tab" role="tab" id="tab-tablica" data-v="inf-tablica" aria-selected="true"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></svg><span>Tablica</span></button>
       <button class="tab" role="tab" id="tab-tabela" data-v="inf-tabela" aria-selected="false"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg><span>Tabela<span class="tlong"> zgłoszeń</span></span></button>
+      <button class="tab" role="tab" id="tab-grafik" data-v="grafik" aria-selected="false"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Grafik</span></button>
       <button class="tab" role="tab" id="tab-pomoc" data-v="pomoc" aria-selected="false"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5M12 8h.01"/></svg><span>Objaśnienia</span></button>
       <button class="tab tset" role="tab" id="tab-ustawienia" data-v="ustawienia" aria-selected="false" hidden><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Ustawienia</span></button>
     </nav>
@@ -30,6 +32,22 @@
 </header>
 
 <main id="main">
+<button type="button" class="gr-galert" id="gAlert" hidden></button>
+<section id="grafik" role="tabpanel" aria-labelledby="tab-grafik" hidden>
+  <div class="band"><div class="wrap">
+    <div class="gr-gbar">
+      <button class="btn" type="button" data-gtyd="-7" aria-label="Poprzedni tydzień">‹</button>
+      <strong class="gr-gtyt" id="gTyt"></strong>
+      <button class="btn" type="button" data-gtyd="7" aria-label="Następny tydzień">›</button>
+      <span class="sp"></span>
+      <button class="btn" type="button" id="gBrak" hidden></button>
+    </div>
+    <p class="status" id="gSt" aria-live="polite"></p>
+    <div class="gr-gwrap" id="gGrid"></div>
+    <h2 class="gr-gh">Godziny w miesiącach</h2>
+    <div class="gr-gwrap" id="gGodz"></div>
+  </div></div>
+</section>
 <section id="inf-tablica" role="tabpanel" aria-labelledby="tab-tablica" hidden>
   <div class="band"><div class="wrap">
     <div class="ibar">
@@ -124,6 +142,21 @@
         <li><b>Sortowanie:</b> kliknięcie nagłówka kolumny. Kliknięcie wiersza – Szczegóły<span class="prac-only"> (tylko do podglądu)</span>; kliknięcie numeru VEN – karta automatu.</li>
       </ul>
     </article>
+    <article class="exc"><h2>Grafik</h2>
+      <p class="exw"><span class="path">Grafik</span></p>
+      <ul>
+        <li><b>Zakładka Grafik</b> – tydzień dyżurów infolinii, od poniedziałku 7:00 do następnego poniedziałku 7:00, podzielony na zmiany po 12 godzin: 7–19 i 19–7. Na komputerze dni są w kolumnach, a osoby w wierszach; na telefonie zmiany są w wierszach, a osoby w kolumnach.</li>
+        <li><b>Strzałki ‹ ›</b> obok „Tydzień …” – poprzedni i następny tydzień. Dyspozycję możesz wpisywać dowolnie wiele tygodni do przodu.</li>
+        <li class="prac-only"><b>Kwadrat w Twoim wierszu (na telefonie – w Twojej kolumnie):</b> dotknięcie zaznacza, że możesz mieć dyżur w tej zmianie (kwadrat robi się <b>zielony</b>); drugie dotknięcie – odznacza. Kwadraty innych widzisz, ale ich nie zmieniasz – możesz dopasować swoją dyspozycję do reszty.</li>
+        <li class="adm-only"><b>Kwadraty:</b> zielony – ta osoba może mieć dyżur w tej zmianie. Administrator dotknięciem zaznacza i odznacza dyspozycję każdemu pracownikowi.</li>
+        <li><b>„12” w kwadracie</b> – w tej zmianie ta osoba ma dyżur jako pierwsza (do niej najpierw dzwoni infolinia). Drugą osobą, na którą idzie połączenie, gdy pierwsza nie odbierze, jest zawsze Arkadiusz. Zmiana, w której nikt nie zgłosił dyspozycji: pierwszy Arkadiusz, drugi Kajetan – to wiersz „Arkadiusz (bez dyspozycji)”.</li>
+        <li><b>Termin:</b> dyspozycję na tydzień wpisuje się do <b>niedzieli 18:00</b> przed tym tygodniem (napis nad grafikiem). Potem tydzień się zamyka: dyżury układają się same, po równo między chętnych; gdy w zmianie jest kilku chętnych, dostaje ją ta osoba, która ma mniej godzin (liczą się też 4 poprzednie tygodnie). Administrator wpisuje grafik do centrali telefonicznej w niedzielę między 18:00 a 24:00.</li>
+        <li class="prac-only"><b>„W tym tygodniu nie mogę”</b> (nad grafikiem) – gdy w danym tygodniu nie możesz mieć żadnego dyżuru. Czyści Twoje zaznaczone kwadraty; w kolumnie sumy pojawia się „nie może”. Drugie dotknięcie („Cofnij…”) – odwołuje.</li>
+        <li class="prac-only"><b>Czerwony pasek „Wprowadź grafik…”</b> (u góry ekranu) – pojawia się od soboty 18:00, jeśli na następny tydzień nie zaznaczyłeś żadnego kwadratu ani „W tym tygodniu nie mogę”. Znika po wpisaniu. Dotknięcie otwiera grafik na ten tydzień.</li>
+        <li><b>Ostatnia kolumna / wiersz:</b> przed zamknięciem tygodnia – „zgłoszone godziny” (ile godzin ktoś zaznaczył); po zamknięciu – „suma godzin” dyżurów.</li>
+        <li><b>Godziny w miesiącach</b> (pod grafikiem) – godziny dyżurów każdej osoby w miesiącu kalendarzowym. Zmiana przechodząca przez północ pierwszego dnia miesiąca liczy się do obu miesięcy, np. 31.12 19:00 – 1.01 7:00: 5 godzin w grudniu i 7 w styczniu.</li>
+      </ul>
+    </article>
     <article class="exc"><h2>Konto</h2>
       <p class="exw"><span class="path">Ekran logowania · „Wyloguj” u góry po prawej<span class="adm-only"> · Ustawienia (administrator)</span></span></p>
       <ul>
@@ -213,8 +246,9 @@
   </form>
 </div>
 
-<script src="supabase.js?v=20261210-2230"></script>
-<script src="config.js?v=20261210-2230"></script>
-<script src="app.js?v=20261210-2230"></script>
+<script src="supabase.js?v=20261212-0745"></script>
+<script src="config.js?v=20261212-0745"></script>
+<script src="grafik_ui.js?v=20261212-0745"></script>
+<script src="app.js?v=20261212-0745"></script>
 </body>
 </html>
