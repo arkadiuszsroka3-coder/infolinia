@@ -269,8 +269,8 @@ begin
     on conflict (email) do update set info800 = excluded.info800, zmieniono = now();
 end $$;
 
--- godziny pierwszego konsultanta w miesiącach kalendarzowych (blok przechodzący przez północ 1. dnia miesiąca dzieli się
--- na oba miesiące); '' = blok bez dyspozycji (Arkadiusz)
+-- godziny pierwszego konsultanta w miesiącach rozliczeniowych: miesiąc trwa od 1. dnia 7:00 do 1. dnia następnego
+-- miesiąca 7:00, więc każdy blok (12 h) liczy się w całości do miesiąca, w którym się zaczyna; '' = blok bez dyspozycji (Arkadiusz)
 create or replace function public.grafik_godziny(od date, do_ date) returns jsonb
 language sql stable security definer set search_path = public as $$
   with b as (
@@ -279,8 +279,8 @@ language sql stable security definer set search_path = public as $$
     where g.tydzien between od - 7 and do_ + 31),
   m as (select generate_series(date_trunc('month', od::timestamp), date_trunc('month', do_::timestamp), interval '1 month') ms)
   select coalesce(jsonb_agg(jsonb_build_object('miesiac', to_char(ms, 'YYYY-MM'), 'email', e, 'godz', h) order by ms, e), '[]'::jsonb) from (
-    select m.ms, b.e, sum(extract(epoch from least(b.s + interval '12 hours', m.ms + interval '1 month') - greatest(b.s, m.ms)) / 3600) h
-    from b join m on b.s < m.ms + interval '1 month' and b.s + interval '12 hours' > m.ms
+    select m.ms, b.e, count(*) * 12 h
+    from b join m on date_trunc('month', b.s - interval '7 hours') = m.ms
     group by m.ms, b.e) q
 $$;
 

@@ -3,7 +3,7 @@
    Kwadrat: zielony – ta osoba może mieć dyżur (dyspozycja); „12” – ma dyżur jako pierwsza osoba (obsada zamkniętego tygodnia).
    Stan z bazy: funkcja grafik_stan (teraz, ja, rola, ust, osoby, tygodnie z obsadą, dysp, zlozone, godziny, alert).
    Kalendarz (tylko do podglądu): miesiąc w kafelkach dni – górna połowa 7–19, dolna 19–7, w każdej pierwszy konsultant
-   z obsady zamkniętych tygodni (zmiana bez dyspozycji – Arkadiusz); pod spodem godziny w tym miesiącu. */
+   z obsady zamkniętych tygodni (zmiana bez dyspozycji – Arkadiusz); pod spodem godziny w tym miesiącu (od 1. dnia 7:00 do 1. dnia następnego miesiąca 7:00). */
 const GRAF = (() => {
   const DNI = ['pon', 'wt', 'śr', 'czw', 'pt', 'so', 'nd'];
   const MIES = ['styczeń', 'luty', 'marzec', 'kwiecień', 'maj', 'czerwiec', 'lipiec', 'sierpień', 'wrzesień', 'październik', 'listopad', 'grudzień'];
@@ -86,7 +86,7 @@ const GRAF = (() => {
     h += `<tr class="gr-gsum"><th class="gr-gz" scope="row" colspan="2">${M.plan ? 'suma godzin' : 'zgłoszone godziny'}</th>${M.osoby.map(x => sumaKom(M, x)).join('')}${pusSuma(M)}${o.obsada ? '<td></td>' : ''}</tr>`;
     return h + '</tbody></table>';
   }
-  /* godziny pierwszego konsultanta w miesiącach kalendarzowych (z obsady zamkniętych tygodni) */
+  /* godziny pierwszego konsultanta w miesiącach rozliczeniowych (od 1. dnia 7:00 do 1. dnia następnego miesiąca 7:00; z obsady zamkniętych tygodni) */
   function godziny(M) {
     const G = (M.S.godziny || []).filter(x => +x.godz > 0);
     if (!G.length) return '<p class="hint">Brak obsady w ostatnich miesiącach.</p>';
@@ -117,7 +117,8 @@ const GRAF = (() => {
   }
   /* ── KALENDARZ: miesiąc m = RRRR-MM; ewidencja od grudnia 2026 ── */
   const KAL_OD = '2026-12';
-  const miesiacDla = v => ts(v).slice(0, 7);
+  /* miesiąc zaczyna się 1. dnia o 7:00 (1. dnia przed 7:00 trwa jeszcze poprzedni) */
+  const miesiacDla = v => { const t = ts(v); return t.slice(8, 10) === '01' && t.slice(11, 13) < '07' ? miesPlus(t.slice(0, 7), -1) : t.slice(0, 7); };
   const miesPlus = (m, n) => { const d = new Date(+m.slice(0, 4), +m.slice(5, 7) - 1 + n, 1); return `${d.getFullYear()}-${p2(d.getMonth() + 1)}`; };
   const miesNazwa = m => `${MIES[+m.slice(5, 7) - 1]} ${m.slice(0, 4)}`;
   const miesOst = m => iso(new Date(+m.slice(0, 4), +m.slice(5, 7), 0));
@@ -157,7 +158,7 @@ const GRAF = (() => {
     const pelny = dni.length === +ost.slice(8, 10);
     return pelny ? '' : `Obsada znana: ${dm(dni[0])}–${dm(dni[dni.length - 1])}.`;
   }
-  /* godziny pierwszego konsultanta w miesiącu m (zmiana przez północ 1. dnia miesiąca dzieli się na oba miesiące) */
+  /* godziny pierwszego konsultanta w miesiącu m (od 1. dnia 7:00 do 1. dnia następnego miesiąca 7:00 – całe bloki) */
   function godzMies(S, m) {
     S = S || {};
     const {kto} = kalDane(S), ja = S.ja || '', G = (S.godziny || []).filter(x => x.miesiac === m && +x.godz > 0);

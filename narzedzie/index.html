@@ -2,9 +2,9 @@
 <html lang="pl">
 <head>
 <meta name="robots" content="noindex, nofollow">
-<script src="../supabase.js?v=20261212-1325"></script>
-<script src="../config.js?v=20261212-1325"></script>
-<script src="zewn.js?v=20261212-1325"></script>
+<script src="../supabase.js?v=20261212-1410"></script>
+<script src="../config.js?v=20261212-1410"></script>
+<script src="zewn.js?v=20261212-1410"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Serwis i Przegląd – moderator</title>
@@ -1179,7 +1179,7 @@ body.locked>*:not(#login):not(script){display:none!important}
           <li><b>Ostatnia kolumna:</b> przed zamknięciem – „zgłoszone godziny” (ile godzin ktoś zaznaczył), po zamknięciu – „suma godzin” dyżurów; „nie może” – pracownik zgłosił „W tym tygodniu nie mogę”.</li>
           <li><b>Przełącznik „Tydzień” / „Kalendarz”</b> (na górze widoku). „Tydzień” – grafik opisany wyżej.</li>
           <li><b>Kalendarz</b> – kto kiedy miał dyżur, tylko do podglądu (nic tu nie zmienisz); ten sam widzą moderator i pracownicy w aplikacji. Miesiąc w kafelkach: kafelek to jeden dzień, górna połowa – zmiana 7–19, dolna – 19–7; w każdej połowie osoba, która miała dyżur jako pierwszy konsultant (zmiana bez dyspozycji – Arkadiusz). „—” – dla tego dnia nie ma jeszcze obsady (tydzień niezamknięty). Kafelki dni są na przemian jaśniejsze i ciemniejsze, żeby się nie zlewały; dzisiejszy dzień ma grubą ramkę. Strzałki ‹ › – poprzedni i następny miesiąc. Kalendarz obejmuje dyżury od 1 grudnia 2026 (do 13.12 przepisane z info800). Kalendarz pokazuje obsadę z grafiku – po zmianie obsady w trwającym tygodniu pamiętaj o „Aktualizuj info800”.</li>
-          <li><b>Godziny – miesiąc</b> (pod kalendarzem) – godziny dyżurów każdej osoby w miesiącu kalendarzowym i razem – do rozliczenia; te same widzą pracownicy. Zmiana przez północ pierwszego dnia miesiąca liczy się do obu miesięcy: 31.12 19:00 – 1.01 7:00 = 5 h w grudniu i 7 h w styczniu.</li>
+          <li><b>Godziny – miesiąc</b> (pod kalendarzem) – godziny dyżurów każdej osoby w miesiącu i razem – do rozliczenia; te same widzą pracownicy. Miesiąc trwa od 1. dnia 7:00 do 1. dnia następnego miesiąca 7:00, więc liczy się całymi zmianami: 31.12 19:00 – 1.01 7:00 = 12 h w grudniu.</li>
           <li><b>Nazwy w info800</b> (na dole) – jak pracownik nazywa się na liście „Konsultant” w info800. Bez nazwy tygodnia z jego dyżurem nie da się wpisać.</li>
           <li><b>Pracownicy infolinii</b> mają tę samą zakładkę w aplikacji. Od soboty 18:00, jeśli ktoś nie zaznaczył nic na następny tydzień ani „W tym tygodniu nie mogę”, widzi u góry czerwony pasek „Wprowadź grafik”.</li>
         </ul>
@@ -1706,7 +1706,7 @@ if (ZEWN) document.body.classList.add('zewn');
    Kwadrat: zielony – ta osoba może mieć dyżur (dyspozycja); „12” – ma dyżur jako pierwsza osoba (obsada zamkniętego tygodnia).
    Stan z bazy: funkcja grafik_stan (teraz, ja, rola, ust, osoby, tygodnie z obsadą, dysp, zlozone, godziny, alert).
    Kalendarz (tylko do podglądu): miesiąc w kafelkach dni – górna połowa 7–19, dolna 19–7, w każdej pierwszy konsultant
-   z obsady zamkniętych tygodni (zmiana bez dyspozycji – Arkadiusz); pod spodem godziny w tym miesiącu. */
+   z obsady zamkniętych tygodni (zmiana bez dyspozycji – Arkadiusz); pod spodem godziny w tym miesiącu (od 1. dnia 7:00 do 1. dnia następnego miesiąca 7:00). */
 const GRAF = (() => {
   const DNI = ['pon', 'wt', 'śr', 'czw', 'pt', 'so', 'nd'];
   const MIES = ['styczeń', 'luty', 'marzec', 'kwiecień', 'maj', 'czerwiec', 'lipiec', 'sierpień', 'wrzesień', 'październik', 'listopad', 'grudzień'];
@@ -1789,7 +1789,7 @@ const GRAF = (() => {
     h += `<tr class="gr-gsum"><th class="gr-gz" scope="row" colspan="2">${M.plan ? 'suma godzin' : 'zgłoszone godziny'}</th>${M.osoby.map(x => sumaKom(M, x)).join('')}${pusSuma(M)}${o.obsada ? '<td></td>' : ''}</tr>`;
     return h + '</tbody></table>';
   }
-  /* godziny pierwszego konsultanta w miesiącach kalendarzowych (z obsady zamkniętych tygodni) */
+  /* godziny pierwszego konsultanta w miesiącach rozliczeniowych (od 1. dnia 7:00 do 1. dnia następnego miesiąca 7:00; z obsady zamkniętych tygodni) */
   function godziny(M) {
     const G = (M.S.godziny || []).filter(x => +x.godz > 0);
     if (!G.length) return '<p class="hint">Brak obsady w ostatnich miesiącach.</p>';
@@ -1820,7 +1820,8 @@ const GRAF = (() => {
   }
   /* ── KALENDARZ: miesiąc m = RRRR-MM; ewidencja od grudnia 2026 ── */
   const KAL_OD = '2026-12';
-  const miesiacDla = v => ts(v).slice(0, 7);
+  /* miesiąc zaczyna się 1. dnia o 7:00 (1. dnia przed 7:00 trwa jeszcze poprzedni) */
+  const miesiacDla = v => { const t = ts(v); return t.slice(8, 10) === '01' && t.slice(11, 13) < '07' ? miesPlus(t.slice(0, 7), -1) : t.slice(0, 7); };
   const miesPlus = (m, n) => { const d = new Date(+m.slice(0, 4), +m.slice(5, 7) - 1 + n, 1); return `${d.getFullYear()}-${p2(d.getMonth() + 1)}`; };
   const miesNazwa = m => `${MIES[+m.slice(5, 7) - 1]} ${m.slice(0, 4)}`;
   const miesOst = m => iso(new Date(+m.slice(0, 4), +m.slice(5, 7), 0));
@@ -1860,7 +1861,7 @@ const GRAF = (() => {
     const pelny = dni.length === +ost.slice(8, 10);
     return pelny ? '' : `Obsada znana: ${dm(dni[0])}–${dm(dni[dni.length - 1])}.`;
   }
-  /* godziny pierwszego konsultanta w miesiącu m (zmiana przez północ 1. dnia miesiąca dzieli się na oba miesiące) */
+  /* godziny pierwszego konsultanta w miesiącu m (od 1. dnia 7:00 do 1. dnia następnego miesiąca 7:00 – całe bloki) */
   function godzMies(S, m) {
     S = S || {};
     const {kto} = kalDane(S), ja = S.ja || '', G = (S.godziny || []).filter(x => x.miesiac === m && +x.godz > 0);
