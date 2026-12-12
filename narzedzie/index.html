@@ -4804,6 +4804,7 @@ function dzPetla() {
 /* czerwony pasek wymiany: od–do */
 function dzAlarm(z) {
   const D = st.dz; if (!st.mcp || !z.start) return;
+  if (z.ok && D.blad && !sbProwadzi()) { dzZapisz('wznowiono', {od: new Date(D.blad.od).toISOString(), s: Math.round((Date.now() - D.blad.od) / 1000), prob: D.blad.n, opis: D.blad.opis, przez: 'inne urządzenie prowadzi wymianę'}); D.blad = null; }
   if (!z.ok && !D.alarm) { D.alarm = {od: Date.now(), opis: z.txt}; dzZapisz('alarm', {opis: z.txt}); }
   else if (z.ok && D.alarm) { dzZapisz('alarm_koniec', {od: new Date(D.alarm.od).toISOString(), s: Math.round((Date.now() - D.alarm.od) / 1000), opis: D.alarm.opis}); D.alarm = null; }
 }
@@ -4826,6 +4827,8 @@ async function sbCykl(reczne, zmiana) {
       T.okres = T.start ? Math.round(T.okres ? T.okres * 0.8 + (t0 - T.start) * 0.2 : t0 - T.start) : 0; T.start = t0;
       const {patch} = await sbObieg();
       st.sbMsg = ''; st.sbTu = Date.now();
+      /* inne urządzenie wpisało się jako prowadzące (np. przy chwilowym braku sieci) – stan od nowa z dokumentu, żeby wrócił właściwy „kto” */
+      if (Sx(sbDok().kto) !== sbJa() || Sx(sbDok().nazwa) !== (sbCentrala() ? 'Surface Go' : 'inne urządzenie')) st.sbS = null;
       const d = sbStan(), p = {...patch, kto: sbJa(), nazwa: sbCentrala() ? 'Surface Go' : 'inne urządzenie', blad: '', bladStop: false, ms: T.ms, okres: T.okres,
         bledy: [...[...st.sbZle.entries()].map(([id, x]) => ({id, ven: x.ven, opis: x.opis})), ...[...st.dokZle.entries()].map(([id, x]) => ({id, dok: true, opis: x.opis}))].slice(0, 20)};
       if (sbCentrala() && Sx(d.cBlad)) p.cBlad = '';
