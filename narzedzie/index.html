@@ -2,9 +2,9 @@
 <html lang="pl">
 <head>
 <meta name="robots" content="noindex, nofollow">
-<script src="../supabase.js?v=20261212-0930"></script>
-<script src="../config.js?v=20261212-0930"></script>
-<script src="zewn.js?v=20261212-0930"></script>
+<script src="../supabase.js?v=20261212-1100"></script>
+<script src="../config.js?v=20261212-1100"></script>
+<script src="zewn.js?v=20261212-1100"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Serwis i Przegląd – moderator</title>
@@ -1091,11 +1091,13 @@ body.locked>*:not(#login):not(script){display:none!important}
       <article class="exc" id="ex-inft"><h2>Tablica</h2>
         <p class="exw"><span class="path">Infolinia → Tablica</span><button type="button" class="exgo" data-go="inf-tablica">Przejdź →</button></p>
         <ul>
-          <li><b>Co tu jest:</b> bieżące zgłoszenia infolinii w trzech kolumnach statusu: <b>📞 Przyjęte</b> (najstarsze na górze), <b>⌛ W realizacji</b> (wg daty podjęcia działania), <b>✅ Zakończone</b> (ostatnio zakończone na górze; zgłoszenie stoi tu 7 dni od zakończenia, potem samo przechodzi do Archiwum). Zgłoszenia usprawnione przez telefon, archiwalne, niepotwierdzone i usunięte nie stoją na Tablicy – są w Tabeli zgłoszeń.</li>
+          <li><b>Co tu jest:</b> bieżące zgłoszenia infolinii w trzech kolumnach statusu: <b>📞 Przyjęte</b> (najstarsze na górze), <b>⌛ W realizacji</b> (wg daty podjęcia działania), <b>✅ Zakończone</b> (ostatnio zakończone na górze).</li>
+          <li><b>Do Archiwum i do Niepotwierdzonych zgłoszenia przechodzą same</b> – ręcznie się ich tam nie przenosi. Terminy są takie jak w aplikacji infolinii (AppSheet), o 4:00 rano: <b>Zakończone</b> → Archiwum w 4. dniu po zakończeniu (zakończone 9.12 → Archiwum 13.12); <b>Przyjęte</b> z „Usprawiono maszynę?” = Nie, którym nikt się nie zajął → Niepotwierdzone w 11. dniu od zgłoszenia (zgłoszone 30.11 → Niepotwierdzone 11.12). Zgłoszeń W realizacji i usprawnionych zdalnie to nie dotyczy.</li>
+          <li> Zgłoszenia usprawnione przez telefon, archiwalne, niepotwierdzone i usunięte nie stoją na Tablicy – są w Tabeli zgłoszeń.</li>
           <li><b>Na telefonie</b> widać jedną kolumnę naraz – przełącza się ją przyciskami „Przyjęte / W realizacji / Zakończone” (z liczbą zgłoszeń) nad kafelkami.</li>
           <li><b>Przycisk „+ Nowe zgłoszenie”</b> (u góry) otwiera formularz zgłoszenia. Obok – wyszukiwarka (VEN, stacja, opis, przyjmujący, treść podbić).</li>
           <li><b>Kafelek:</b> u góry data (zgłoszenia / podjęcia działania / zakończenia – wg kolumny) i przyjmujący, dalej numer VEN, stacja, przedmiot, opis. Napis <b>„podbite N×”</b> – ile razy ktoś dzwonił ponownie w tej sprawie. Kliknięcie kafelka otwiera Szczegóły.</li>
-          <li><b>Przyciski na kafelku (tylko administrator):</b> Przyjęte – „Archiwum”, „Zmień status »” (→ W realizacji); W realizacji – „Archiwum”, „«” (cofnij do Przyjęte), „»” (→ Zakończone, pyta o datę wykonania serwisu); Zakończone – „«” (cofnij do W realizacji), „Archiwum”.</li>
+          <li><b>Przyciski na kafelku (tylko administrator):</b> Przyjęte – „Zmień status »” (→ W realizacji); W realizacji – „«” (cofnij do Przyjęte), „»” (→ Zakończone, pyta o datę wykonania serwisu); Zakończone – „«” (cofnij do W realizacji).</li>
         </ul>
       </article>
       <article class="exc" id="ex-infz"><h2>Zgłoszenie – dodawanie, Szczegóły, edycja</h2>
@@ -1104,7 +1106,7 @@ body.locked>*:not(#login):not(script){display:none!important}
           <li><b>Formularz:</b> <b>Nr vendingu (VEN)</b> – numer albo oznaczenie (także z literami), ale tylko takie, które jest w Dane → Tabela VEN; pod polem pokazuje projekt i wagon albo błąd „Nie ma VEN …”. Na telefonie formularz otwiera się bez klawiatury – pole klika się samemu; <b>Stacja</b> – dowolny wpis, podpowiada stacje z listy; <b>Kto zgłasza?</b> i <b>Przedmiot zgłoszenia</b> – tylko wybór z list (listy ustawia administrator w Ustawienia → Listy infolinii); <b>Opis zgłoszenia</b>; Jaki błąd automatu? / terminala?; Wyłączono maszynę? / Usprawiono maszynę? (domyślnie Nie). Wymagane: VEN, stacja, kto zgłasza, przedmiot, opis.</li>
           <li><b>Przyjmujący i data zgłoszenia</b> wpisują się same – zalogowana osoba i chwila zapisu. Nowe zgłoszenie dostaje status Przyjęte. Z „Usprawiono maszynę? Tak” trafia do listy Usprawnienia zdalne (widać je w Tabeli zgłoszeń), bez – na Tablicę.</li>
           <li><b>Szczegóły:</b> wszystkie pola zgłoszenia (puste jako „—”), lista podbić i przyciski. Kliknięcie numeru VEN otwiera kartę automatu z jego zgłoszeniami.</li>
-          <li><b>Kto co może:</b> <b>pracownik infolinii</b> – dodaje zgłoszenia; na Tablicy podbija każde zgłoszenie i edytuje zgłoszenia z kolumny Przyjęte (także cudze); W realizacji, Zakończone i Archiwum edytuje tylko administrator; w Tabeli zgłoszeń pracownik tylko ogląda; <b>administrator</b> – do tego edytuje każde zgłoszenie, zmienia status („» W realizacji”, „» Zakończone”, „« …” cofnij), przenosi do archiwum i z powrotem („Cofnij z archiwum”), usuwa („Usuń” – zgłoszenie idzie do Kosza) i przywraca z Kosza („Przywróć z kosza”).</li>
+          <li><b>Kto co może:</b> <b>pracownik infolinii</b> – dodaje zgłoszenia; na Tablicy podbija każde zgłoszenie i edytuje zgłoszenia z kolumny Przyjęte (także cudze); W realizacji, Zakończone i Archiwum edytuje tylko administrator; w Tabeli zgłoszeń pracownik tylko ogląda; <b>administrator</b> – do tego edytuje każde zgłoszenie, zmienia status („» W realizacji”, „» Zakończone”, „« …” cofnij), usuwa („Usuń” – zgłoszenie idzie do Kosza) i przywraca z Kosza („Przywróć z kosza”).</li>
         </ul>
       </article>
       <article class="exc" id="ex-infp"><h2>Podbij zgłoszenie</h2>
@@ -1134,12 +1136,12 @@ body.locked>*:not(#login):not(script){display:none!important}
       <article class="exc" id="ex-infa"><h2>Przenoszenie do aplikacji infolinii (AppSheet)</h2>
         <p class="exw"><span class="path">Infolinia → ostrzeżenie nad Tablicą i Tabelą zgłoszeń (tylko administrator)</span><button type="button" class="exgo" data-go="inf-tablica">Przejdź →</button></p>
         <ul>
-          <li><b>Dwa razy na dobę (ok. 2:52 i 14:52)</b> zmiany zgłoszeń z narzędzia trafiają do aplikacji infolinii w AppSheet: nowe zgłoszenia, zmiany pól (VEN, kto zgłasza, stacja, przedmiot, opis, błędy, Wyłączono? / Usprawiono?), zmiany statusu i archiwum. Zgłoszenie usunięte do Kosza jest w AppSheet usuwane na stałe; przywrócone z Kosza – dodawane od nowa.</li>
+          <li><b>Dwa razy na dobę – gotowe przed 5:00 i przed 23:00</b> (start 4:52 i 22:52) do aplikacji infolinii w AppSheet trafiają tylko trzy rzeczy: <b>nowe zgłoszenie</b> (ze wszystkimi polami), zmiana statusu <b>Przyjęte → W realizacji</b> i <b>W realizacji → Zakończone</b> (z datą wykonania serwisu). Poprawki pól, cofnięcia statusu i Kosz zostają tylko w narzędziu; do Archiwum i do Niepotwierdzonych AppSheet przenosi sam.</li>
           <li><b>Nie są przenoszone</b> funkcje, których AppSheet nie ma: podbicia, lista Kosz, listy z Ustawień.</li>
-          <li><b>W AppSheet</b> data zgłoszenia, przyjmujący i godziny zmian statusu to chwila przeniesienia i konto, na którym działa przenoszenie – tych pól nie da się tam wpisać.</li>
+          <li><b>W AppSheet</b> data zgłoszenia, przyjmujący i godziny zmian statusu to chwila przeniesienia i konto, na którym działa przenoszenie – tych pól nie da się tam wpisać (da się tylko datę wykonania serwisu). Dzięki przenoszeniu przed 23:00 zmiany z danego dnia mają w AppSheet datę tego samego dnia.</li>
           <li><b>Tylko w jedną stronę:</b> z AppSheet nic nie jest pobierane. Gdy ktoś zmieni coś bezpośrednio w AppSheet, administrator widzi nad Tablicą i Tabelą zgłoszeń ostrzeżenie <b>„Nieproszone zmiany w aplikacji infolinii”</b> (VEN, co zmieniono, kiedy wykryto) i dostaje powiadomienie na telefon. Tam też widać, czego nie udało się przenieść. Przycisk <b>„Widziałem – ukryj”</b> chowa ostrzeżenie.</li>
-          <li><b>Automatyczne przeniesienia w AppSheet</b> nie są nieproszonymi zmianami – nie pojawiają się w ostrzeżeniu i przenoszenie ich nie cofa. AppSheet sam przenosi: <b>Zakończone → Archiwum</b> ok. 3 doby po zakończeniu oraz <b>Przyjęte → Niepotwierdzone</b>, gdy w zgłoszeniu „Usprawiono maszynę?” = Nie i nikt nie podjął działania – w 11. dniu od zgłoszenia. W narzędziu Zakończone przechodzą do Archiwum po 7 dniach, więc przez kilka dni status w AppSheet może być inny niż w narzędziu – to normalne.</li>
-          <li><b>Alert na górze każdej zakładki (administrator):</b> pasek <b>„⚠ Przenoszenie do aplikacji infolinii (AppSheet)”</b> pojawia się, gdy ostatnie przenoszenie się nie udało, przerwało się w trakcie, gdy od ponad 14 godzin nie było udanego przenoszenia (np. wyłączony komputer) albo gdy jakieś zmiany nie zostały przeniesione. „Pokaż w Infolinii” – szczegóły nad Tablicą. Pasek znika, gdy kolejne przenoszenie się uda, a lista błędów zostanie ukryta. Przy nieudanym przenoszeniu przychodzi też powiadomienie na telefon.</li>
+          <li><b>Automatyczne przeniesienia w AppSheet</b> nie są nieproszonymi zmianami – nie pojawiają się w ostrzeżeniu i przenoszenie ich nie cofa. AppSheet sam przenosi wcześnie rano: <b>Zakończone → Archiwum</b> w 4. dniu po zakończeniu oraz <b>Przyjęte → Niepotwierdzone</b>, gdy „Usprawiono maszynę?” = Nie i nikt nie podjął działania – w 11. dniu od zgłoszenia. Narzędzie przenosi w tych samych terminach; różnica między narzędziem a AppSheet wynosi najwyżej dobę.</li>
+          <li><b>Alert na górze każdej zakładki (administrator):</b> pasek <b>„⚠ Przenoszenie do aplikacji infolinii (AppSheet)”</b> pojawia się, gdy ostatnie przenoszenie się nie udało, przerwało się w trakcie, gdy od ponad 20 godzin nie było udanego przenoszenia (np. wyłączony komputer) albo gdy jakieś zmiany nie zostały przeniesione. „Pokaż w Infolinii” – szczegóły nad Tablicą. Pasek znika, gdy kolejne przenoszenie się uda, a lista błędów zostanie ukryta. Przy nieudanym przenoszeniu przychodzi też powiadomienie na telefon.</li>
           <li><b>Zgłoszenia z aplikacji infolinii dla pracowników</b> (nowe i poprawione) najpierw trafiają do narzędzia, a stąd przy najbliższym przenoszeniu do AppSheet.</li>
           <li><b>Warunek:</b> komputer z aplikacją Claude włączony, w przeglądarce wbudowanej zalogowane AppSheet.</li>
         </ul>
@@ -1183,8 +1185,8 @@ body.locked>*:not(#login):not(script){display:none!important}
           <li><b>„+ Dodaj konto”:</b> e-mail, imię i nazwisko, poziom. Hasło ta osoba ustawia sama: w aplikacji infolinii „Pierwszy raz? Załóż konto”, tym samym e-mailem. <b>„Edytuj”:</b> imię i nazwisko, poziom, „Usuń konto”. Jedynego administratora nie można usunąć ani zmienić mu poziomu.</li>
           <li class="tylko-narz"><b>Ustawienia → Moje konto:</b> login do narzędzia, czy działa logowanie automatyczne, zmiana własnego hasła, „Wyloguj” i „Wyloguj na wszystkich urządzeniach”, karta „Centrala (Surface Go)”. Login i hasło do narzędzia nie trafiają do Supabase.</li>
           <li class="tylko-zewn"><b>Ustawienia → Moje konto:</b> kto jest zalogowany i przycisk „Wyloguj”.</li>
-          <li class="tylko-narz"><b>Kropka obok „Ustawienia” (u góry po prawej, tylko administrator) – czy Surface Go ma połączenie ze wszystkim, co trzeba:</b> <b>zielona</b> – Surface Go wysłał sygnał w ciągu ostatnich 15 minut, ostatnie przenoszenie do aplikacji infolinii (AppSheet) się udało, działa wymiana z Supabase <b>i</b> grafik infolinii jest wpisany do info800 (od niedzieli 24:00 – na tydzień, który się zaczyna); <b>czerwona</b> – brak sygnału z Surface Go od ponad 15 minut (wyłączony, bez internetu albo narzędzie na nim zamknięte), przenoszenie do AppSheet się nie udało / nie było go od ponad 14 godzin albo wymiana z Supabase nie działa albo grafik na zaczynający się tydzień nie jest wpisany do info800; <b>szara</b> – centrala jeszcze nie ustawiona. Kliknięcie kropki pokazuje, co dokładnie działa, a co nie.</li>
-          <li class="tylko-narz"><b>Jak często się odświeża:</b> Surface Go wysyła sygnał co 5 minut; przeglądarkę wbudowaną i AppSheet sprawdza przenoszenie (dwa razy na dobę, o 2:52 i 14:52); wymiana z Supabase – co 10 sekund; kropka na Twoim ekranie przelicza się co minutę i od razu, gdy przyjdzie nowy sygnał.</li>
+          <li class="tylko-narz"><b>Kropka obok „Ustawienia” (u góry po prawej, tylko administrator) – czy Surface Go ma połączenie ze wszystkim, co trzeba:</b> <b>zielona</b> – Surface Go wysłał sygnał w ciągu ostatnich 15 minut, ostatnie przenoszenie do aplikacji infolinii (AppSheet) się udało, działa wymiana z Supabase <b>i</b> grafik infolinii jest wpisany do info800 (od niedzieli 24:00 – na tydzień, który się zaczyna); <b>czerwona</b> – brak sygnału z Surface Go od ponad 15 minut (wyłączony, bez internetu albo narzędzie na nim zamknięte), przenoszenie do AppSheet się nie udało / nie było go od ponad 20 godzin albo wymiana z Supabase nie działa albo grafik na zaczynający się tydzień nie jest wpisany do info800; <b>szara</b> – centrala jeszcze nie ustawiona. Kliknięcie kropki pokazuje, co dokładnie działa, a co nie.</li>
+          <li class="tylko-narz"><b>Jak często się odświeża:</b> Surface Go wysyła sygnał co 5 minut; przeglądarkę wbudowaną i AppSheet sprawdza przenoszenie (dwa razy na dobę, przed 5:00 i przed 23:00); wymiana z Supabase – co 10 sekund; kropka na Twoim ekranie przelicza się co minutę i od razu, gdy przyjdzie nowy sygnał.</li>
           <li class="tylko-narz"><b>Karta „Centrala (Surface Go)” (Ustawienia → Moje konto):</b> na Surface Go, zalogowany jako administrator, kliknij <b>„To urządzenie jest centralą”</b> i zostaw na nim otwarte narzędzie – tylko wtedy wysyła sygnał. „To urządzenie nie jest już centralą” wyłącza sygnał. Centralą może być jedno urządzenie naraz.</li>
           <li class="tylko-narz"><b>Nie pamiętasz hasła do narzędzia?</b> Na ekranie logowania właściciel narzędzia (konto claude.ai, na którym narzędzie powstało) może ustawić nowe hasło administratora.</li>
         </ul>
@@ -3348,14 +3350,18 @@ const infListy = () => { const d = st.ustDocs.infolinia_listy || {}; return {prz
 
 const itMatch = r => { const q = norm(st.infQ.trim()); if (!q) return true; const s = stacBy(r.ven); return norm([r.ven, isVen(r.ven) ? 'VEN ' + r.ven : '', s ? s.miejsce : '', r.lista, r.status, r.stacja, r.przedmiot, r.opis, r.bladAut, r.bladTerm, r.zglaszajacy, osoba(r.przyjal, r.przyjalOs), r.przyjal, dmyhm(r.data), ...r.podb.map(p => p.tekst)].join(' ')).includes(q); };
 
-/* Zakończone stoją na Tablicy 7 dni od zakończenia, potem same przechodzą do Archiwum */
-const ZAK_DNI = 7;
-const zakStare = r => r.status === 'Zakończone' && r.lista === 'Tablica zgłoszeń' && !!r.dataZak && Date.now() - new Date(r.dataZak).getTime() > ZAK_DNI * 864e5;
+/* Do Archiwum i Niepotwierdzonych tylko samo – w tych samych terminach co aplikacja infolinii (AppSheet), od 4:00 rano (czas polski):
+   Zakończone → Archiwum w 4. dniu po zakończeniu; Przyjęte bez usprawnienia → Niepotwierdzone w 11. dniu od zgłoszenia */
+const AUTO_GODZ = 'T04:00:00', AUTO_DNI = {'Zakończone': 4, 'Przyjęte': 11}, AUTO_NA = {'Zakończone': 'Archiwum', 'Przyjęte': 'Niepotwierdzone'};
+const plTeraz = () => new Date().toLocaleString('sv-SE', {timeZone: 'Europe/Warsaw'}).replace(' ', 'T');
+const dzienPlus = (d, n) => new Date(Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10) + n)).toISOString().slice(0, 10);
+const autoTermin = r => { const n = r.lista === 'Tablica zgłoszeń' ? AUTO_DNI[r.status] : 0, d = Sx(r.status === 'Zakończone' ? r.dataZak : r.data); return n && /^\d{4}-\d\d-\d\d/.test(d) ? dzienPlus(d, n) + AUTO_GODZ : ''; };
+const zakStare = r => { const t = autoTermin(r); return !!t && plTeraz() >= t; };
 async function infAutoArch() {
   if (st.infArchBusy || !st.infLoaded || !infCanAdd()) return;
   const done = st.infArchIds || (st.infArchIds = new Set()), rs = st.inf.filter(r => zakStare(r) && !done.has(r.id)); if (!rs.length) return;
   st.infArchBusy = true;
-  try { const now = new Date().toISOString(); for (const r of rs) { done.add(r.id); await st.db.doc('infolinia/' + r.id).update({status: 'Archiwum', lista: 'Archiwum', zmieniono: now}); } }
+  try { const now = new Date().toISOString(); for (const r of rs) { done.add(r.id); const na = AUTO_NA[r.status]; await st.db.doc('infolinia/' + r.id).update({status: na, lista: na, zmieniono: now}); } }
   catch (_) {} finally { st.infArchBusy = false; }
 }
 setInterval(() => { try { infAutoArch(); } catch (_) {} }, 10 * 60 * 1000);
@@ -3365,9 +3371,9 @@ const IA = (act, id, txt, cls, title) => `<button class="ib1${cls ? ' ' + cls : 
 function infCard(r, s) {
   const a = [], top = s === 'W realizacji' ? r.dataReal : s === 'Zakończone' ? r.dataZak : r.data;
   if (infAdm()) {
-    if (s === 'Przyjęte') a.push(IA('arch', r.id, 'Archiwum', 't'), IA('next', r.id, 'Zmień status »', 't'));
-    if (s === 'W realizacji') a.push(IA('arch', r.id, 'Archiwum', 't'), IA('prev', r.id, '«', '', 'Cofnij status do „Przyjęte”'), IA('next', r.id, '»', 'big', 'Zmień status na „Zakończone”'));
-    if (s === 'Zakończone') a.push(IA('prev', r.id, '«', '', 'Cofnij status do „W realizacji”'), IA('arch', r.id, 'Archiwum', 't'));
+    if (s === 'Przyjęte') a.push(IA('next', r.id, 'Zmień status »', 't'));
+    if (s === 'W realizacji') a.push(IA('prev', r.id, '«', '', 'Cofnij status do „Przyjęte”'), IA('next', r.id, '»', 'big', 'Zmień status na „Zakończone”'));
+    if (s === 'Zakończone') a.push(IA('prev', r.id, '«', '', 'Cofnij status do „W realizacji”'));
   }
   const n = r.podb.length, pb = n ? `<span class="ipbn" title="Podbite ${n}×, ostatnio ${esc(dmyhm(r.podb[n - 1].kiedy))}">podbite ${n}×</span>` : '';
   return `<article class="ic" data-inf="${esc(r.id)}" tabindex="0"><div class="ich"><span>${esc(dmyhm(top))}</span><span>${esc(osoba(r.przyjal, r.przyjalOs))}</span></div><div class="icv"><b>${esc(venTxt(r.ven))}</b><span class="ics">${esc(r.stacja)}</span>${pb}</div><div class="icm">${esc(r.przedmiot)}${r.wyl ? ' · maszyna wyłączona' : ''}</div><p class="ico">${esc(r.opis)}</p>${a.length ? `<div class="ica">${a.join('')}</div>` : ''}</article>`;
@@ -3420,8 +3426,8 @@ function renderAsw() {
 }
 /* alert dla administratora na każdej zakładce: przenoszenie do AppSheet nie udało się, przerwało się albo nie działa */
 const asCzas = v => { const t = typeof v === 'number' ? v : Date.parse(Sx(v)); if (!t) return ''; const x = new Date(t), p = n => String(n).padStart(2, '0'); return `${p(x.getDate())}.${p(x.getMonth() + 1)}.${x.getFullYear()} ${p(x.getHours())}:${p(x.getMinutes())}`; };
-/* przenoszenie do AppSheet 2× na dobę (2:52 i 14:52) – alert, gdy udanego nie było dłużej niż 14 h */
-const AS_PRZERWA = 14 * 3600e3;
+/* przenoszenie do AppSheet 2× na dobę (4:52 i 22:52, najdłuższa przerwa 18 h) – alert, gdy udanego nie było dłużej niż 20 h */
+const AS_PRZERWA = 20 * 3600e3;
 /* ostatnie udane przenoszenie: pole udane albo – gdy zadanie go nie zapisuje – ostatnio przy wyniku bez błędu */
 /* błąd całego przenoszenia (bez zgłoszenia) – w odróżnieniu od błędu jednej zmiany */
 const asOgolny = x => !!x && !x.id && !x.ven;
@@ -3490,7 +3496,6 @@ function infActs(r) {
       if (r.status === 'Przyjęte') a.push(['next', '» W realizacji', '']);
       if (r.status === 'W realizacji') a.push(['prev', '« Przyjęte', ''], ['next', '» Zakończone', '']);
       if (r.status === 'Zakończone') a.push(['prev', '« W realizacji', '']);
-      a.push(r.status === 'Archiwum' ? ['unarch', 'Cofnij z archiwum', ''] : ['arch', 'Archiwum', '']);
       a.push(['del', 'Usuń', 'del']);
     }
   }
@@ -3552,12 +3557,6 @@ async function infDo(id, act) {
   } else if (act === 'prev') {
     const p = prevOf(r); if (!p) return;
     ch = p === 'Przyjęte' ? {status: p, dataReal: ''} : {status: p, dataSerw: '', dataZak: ''}; msg = `${vt}: cofnięto do „${p}”.`;
-  } else if (act === 'arch') {
-    if (r.status === 'Archiwum' || !await infAsk({t: 'Archiwum', p: 'Czy na pewno chcesz dodać zgłoszenie do archiwum?'})) return;
-    ch = {status: 'Archiwum'}; msg = `${vt}: przeniesiono do archiwum.`;
-  } else if (act === 'unarch') {
-    if (r.status !== 'Archiwum') return;
-    ch = {status: r.dataZak ? 'Zakończone' : r.dataReal ? 'W realizacji' : 'Przyjęte'}; msg = `${vt}: cofnięto z archiwum („${ch.status}”).`;
   } else return;
   ch.lista = listaOf({...r, ...ch});
   try { await st.db.doc('infolinia/' + id).update({...ch, zmieniono: new Date().toISOString()}); infSay(msg); if (st.infOpen === id) $('idStatus').textContent = msg; }
@@ -4006,7 +4005,7 @@ function cenStan() {
   const l1 = !c.id ? [false, 'Centrala nie jest ustawiona. Na Surface Go: Ustawienia → Moje konto → „To urządzenie jest centralą”.']
     : zyje ? [true, `Surface Go jest połączony z narzędziem – ostatni sygnał ${asCzas(w)} (wysyła co 5 min).`]
     : [false, w ? `Brak sygnału z Surface Go od ${asCzas(w)}. Sprawdź, czy jest włączony, ma internet i czy narzędzie jest na nim otwarte.` : 'Surface Go nie wysłał jeszcze sygnału – otwórz na nim narzędzie.'];
-  const l2 = asOk ? [true, `Przeglądarka wbudowana i aplikacja infolinii (AppSheet) działają – ostatnie udane przenoszenie ${asCzas(ok)} (przenoszenie 2× na dobę: 2:52 i 14:52).`]
+  const l2 = asOk ? [true, `Przeglądarka wbudowana i aplikacja infolinii (AppSheet) działają – ostatnie udane przenoszenie ${asCzas(ok)} (przenoszenie 2× na dobę: przed 5:00 i przed 23:00).`]
     : bl ? [false, `Ostatnie przenoszenie do AppSheet nie udało się (${asCzas(a.proba || a.ostatnio) || 'brak daty'}): ${Sx(a.wynik).replace(/^błąd:?\s*/i, '')}.`]
     : [false, ok ? `Od ${asCzas(ok)} nie było udanego przenoszenia do AppSheet.` : 'Nie było jeszcze udanego przenoszenia do AppSheet.'];
   const z = sbZdrowie(), l3 = [z.ok, z.txt], g = grKontrolka(), l4 = [g.ok, g.txt];

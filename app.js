@@ -229,16 +229,20 @@ const itMatch = r => { const q = norm(st.infQ.trim()); if (!q) return true; cons
 async function zapisz(q, pusto) { const {data, error} = await q; if (error) throw error; if (pusto !== true && Array.isArray(data) && !data.length) throw new Error('Brak uprawnień albo zgłoszenie zmieniło się w międzyczasie – odśwież.'); return data; }
 
 /* ── TABLICA ─────────────────────────────────────────────────────────────── */
-const ZAK_DNI = 7;
-const zakStare = r => r.status === 'Zakończone' && r.lista === 'Tablica zgłoszeń' && !!r.dataZak && Date.now() - new Date(r.dataZak).getTime() > ZAK_DNI * 864e5;
+/* do Archiwum i Niepotwierdzonych tylko samo – jak w narzędziu i w AppSheet, od 4:00 rano: Zakończone → Archiwum w 4. dniu po zakończeniu,
+   Przyjęte bez usprawnienia → Niepotwierdzone w 11. dniu od zgłoszenia (to samo robi co godzinę baza) */
+const AUTO_GODZ = 'T04:00:00', AUTO_DNI = {'Zakończone': 4, 'Przyjęte': 11}, AUTO_NA = {'Zakończone': 'Archiwum', 'Przyjęte': 'Niepotwierdzone'};
+const dzienPlus = (d, n) => new Date(Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10) + n)).toISOString().slice(0, 10);
+const autoTermin = r => { const n = r.lista === 'Tablica zgłoszeń' ? AUTO_DNI[r.status] : 0, d = Sx(r.status === 'Zakończone' ? r.dataZak : r.data); return n && /^\d{4}-\d\d-\d\d/.test(d) ? dzienPlus(d, n) + AUTO_GODZ : ''; };
+const zakStare = r => { const t = autoTermin(r); return !!t && new Date().toLocaleString('sv-SE', {timeZone: 'Europe/Warsaw'}).replace(' ', 'T') >= t; };
 const BOARD = [['Przyjęte', '📞 Przyjęte', 'c1', (a, b) => cmpS(a.data, b.data)], ['W realizacji', '⌛ W realizacji', 'c2', (a, b) => cmpS(a.dataReal, b.dataReal) || cmpS(a.data, b.data)], ['Zakończone', '✅ Zakończone', 'c3', (a, b) => cmpS(b.dataZak, a.dataZak)]];
 const IA = (act, id, txt, cls, title) => `<button class="ib1${cls ? ' ' + cls : ''}" type="button" data-ia="${act}" data-id="${esc(id)}"${title ? ` title="${esc(title)}" aria-label="${esc(title)}"` : ''}>${txt}</button>`;
 function infCard(r, s) {
   const a = [], top = s === 'W realizacji' ? r.dataReal : s === 'Zakończone' ? r.dataZak : r.data;
   if (infAdm()) {
-    if (s === 'Przyjęte') a.push(IA('arch', r.id, 'Archiwum', 't'), IA('next', r.id, 'Zmień status »', 't'));
-    if (s === 'W realizacji') a.push(IA('arch', r.id, 'Archiwum', 't'), IA('prev', r.id, '«', '', 'Cofnij status do „Przyjęte”'), IA('next', r.id, '»', 'big', 'Zmień status na „Zakończone”'));
-    if (s === 'Zakończone') a.push(IA('prev', r.id, '«', '', 'Cofnij status do „W realizacji”'), IA('arch', r.id, 'Archiwum', 't'));
+    if (s === 'Przyjęte') a.push(IA('next', r.id, 'Zmień status »', 't'));
+    if (s === 'W realizacji') a.push(IA('prev', r.id, '«', '', 'Cofnij status do „Przyjęte”'), IA('next', r.id, '»', 'big', 'Zmień status na „Zakończone”'));
+    if (s === 'Zakończone') a.push(IA('prev', r.id, '«', '', 'Cofnij status do „W realizacji”'));
   }
   const n = r.podb.length, pb = n ? `<span class="ipbn" title="Podbite ${n}×, ostatnio ${esc(dmyhm(r.podb[n - 1].kiedy))}">podbite ${n}×</span>` : '';
   return `<article class="ic" data-inf="${esc(r.id)}" tabindex="0"><div class="ich"><span>${esc(dmyhm(top))}</span><span>${esc(osoba(r.przyjal, r.przyjalImie))}</span></div><div class="icv"><b>${esc(venTxt(r.ven))}</b><span class="ics">${esc(r.stacja)}</span>${pb}</div><div class="icm">${esc(r.przedmiot)}${r.wyl ? ' · maszyna wyłączona' : ''}</div><p class="ico">${esc(r.opis)}</p>${a.length ? `<div class="ica">${a.join('')}</div>` : ''}</article>`;
@@ -254,7 +258,7 @@ async function infAutoArch() {
   if (st.archBusy || !st.loaded || !infAdm()) return;
   const done = st.archIds || (st.archIds = new Set()), rs = st.inf.filter(r => zakStare(r) && !done.has(r.id)); if (!rs.length) return;
   st.archBusy = true;
-  try { for (const r of rs) { done.add(r.id); await sb.from('zgloszenia').update({status: 'Archiwum'}).eq('id', r.id).eq('status', 'Zakończone'); } loadSoon(); } catch (_) {} finally { st.archBusy = false; }
+  try { for (const r of rs) { done.add(r.id); await sb.from('zgloszenia').update({status: AUTO_NA[r.status]}).eq('id', r.id).eq('status', r.status); } loadSoon(); } catch (_) {} finally { st.archBusy = false; }
 }
 
 /* ── TABELA ZGŁOSZEŃ ─────────────────────────────────────────────────────── */
@@ -327,7 +331,6 @@ function infActs(r) {
       if (r.status === 'Przyjęte') a.push(['next', '» W realizacji', '']);
       if (r.status === 'W realizacji') a.push(['prev', '« Przyjęte', ''], ['next', '» Zakończone', '']);
       if (r.status === 'Zakończone') a.push(['prev', '« W realizacji', '']);
-      a.push(r.status === 'Archiwum' ? ['unarch', 'Cofnij z archiwum', ''] : ['arch', 'Archiwum', '']);
       a.push(['del', 'Usuń', 'del']);
     }
   }
@@ -390,12 +393,6 @@ async function infDo(id, act) {
   } else if (act === 'prev') {
     const p = prevOf(r); if (!p) return;
     ch = p === 'Przyjęte' ? {status: p, data_real: null} : {status: p, data_serw: null, data_zak: null}; msg = `${vt}: cofnięto do „${p}”.`;
-  } else if (act === 'arch') {
-    if (r.status === 'Archiwum' || !await infAsk({t: 'Archiwum', p: 'Czy na pewno chcesz dodać zgłoszenie do archiwum?'})) return;
-    ch = {status: 'Archiwum'}; msg = `${vt}: przeniesiono do archiwum.`;
-  } else if (act === 'unarch') {
-    if (r.status !== 'Archiwum') return;
-    ch = {status: r.dataZak ? 'Zakończone' : r.dataReal ? 'W realizacji' : 'Przyjęte'}; msg = `${vt}: cofnięto z archiwum („${ch.status}”).`;
   } else return;
   try { await zapisz(sb.from('zgloszenia').update(ch).eq('id', id).select('id')); infSay(msg); if (st.infOpen === id) $('idStatus').textContent = msg; await loadAll(); }
   catch (er) { infSay('Nie udało się zapisać: ' + errText(er)); if (st.infOpen === id) $('idStatus').textContent = 'Nie udało się zapisać: ' + errText(er); }

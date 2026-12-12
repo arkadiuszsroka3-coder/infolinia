@@ -244,12 +244,22 @@ do $$ begin
   alter publication supabase_realtime add table public.podbicia;
 exception when others then null; end $$;
 
--- ── Zakończone stoją na Tablicy 7 dni, potem Archiwum (co godzinę) ──────────────────────
+-- ── Do Archiwum i Niepotwierdzonych tylko samo (jak w AppSheet, od 4:00 rano): Zakończone → Archiwum w 4. dniu
+--    po zakończeniu, Przyjęte bez usprawnienia → Niepotwierdzone w 11. dniu od zgłoszenia; zadanie co godzinę ─────────
+create or replace function public.infolinia_przedawnij() returns integer
+language plpgsql security definer set search_path = public as $f$
+declare n integer;
+begin
+  update public.zgloszenia set status = case status when 'Zakończone' then 'Archiwum' else 'Niepotwierdzone' end
+   where not uspr and kosz_kiedy is null and (
+     (status = 'Zakończone' and data_zak is not null and public.teraz_pl() >= date_trunc('day', data_zak) + interval '4 days 4 hours')
+     or (status = 'Przyjęte' and public.teraz_pl() >= date_trunc('day', data) + interval '11 days 4 hours'));
+  get diagnostics n = row_count;
+  return n;
+end $f$;
+revoke all on function public.infolinia_przedawnij() from public, anon, authenticated;
 do $$ begin
   create extension if not exists pg_cron;
   perform cron.unschedule(jobid) from cron.job where jobname = 'infolinia-archiwum';
-  perform cron.schedule('infolinia-archiwum', '7 * * * *',
-    $j$update public.zgloszenia set status = 'Archiwum'
-       where status = 'Zakończone' and not uspr and kosz_kiedy is null
-         and data_zak < public.teraz_pl() - interval '7 days'$j$);
+  perform cron.schedule('infolinia-archiwum', '7 * * * *', $j$select public.infolinia_przedawnij()$j$);
 exception when others then raise notice 'Bez pg_cron – archiwizuje aplikacja administratora: %', sqlerrm; end $$;
