@@ -575,13 +575,15 @@ if (/[?&]diag\b/.test(location.search)) setTimeout(() => {
   d.addEventListener('click', () => d.remove()); document.body.appendChild(d);
 }, 2500);
 
-/* ── GRAFIK DYŻURÓW: dyspozycje pracowników (każdy zaznacza swoje kwadraty, widzi innych), obsada zamkniętego tygodnia,
-   godziny w miesiącach; alert „Wprowadź grafik” od soboty 18:00 do niedzieli 18:00 przed tygodniem, gdy nic nie złożono.
+/* ── GRAFIK DYŻURÓW: dyspozycje pracowników (każdy zaznacza swoje kwadraty, widzi innych), obsada zamkniętego tygodnia;
+   Kalendarz – kto kiedy miał dyżur (miesiąc w kafelkach, tylko do podglądu) i godziny w miesiącu;
+   alert „Wprowadź grafik” od soboty 18:00 do niedzieli 18:00 przed tygodniem, gdy nic nie złożono.
    Terminów i uprawnień pilnuje baza (funkcje grafik_*). ── */
-Object.assign(st, {gT: '', gS: null, gBusy: false, gAgain: false, gMsg: '', gAlert: null});
+Object.assign(st, {gT: '', gS: null, gBusy: false, gAgain: false, gMsg: '', gAlert: null, gWid: 'tydzien', gK: '', gKS: null, gKBusy: false, gKAgain: false, gKMsg: ''});
 const terazPL = () => new Date().toLocaleString('sv-SE', {timeZone: 'Europe/Warsaw'}).replace(' ', 'T');
 async function loadGrafik() {
   if (!st.rola) return;
+  if (st.gWid === 'kalendarz') return loadGKal();
   if (st.gBusy) { st.gAgain = true; return; }
   st.gBusy = true;
   if (!st.gT) st.gT = GRAF.plus(GRAF.tydzienDla(terazPL()), 7);
@@ -593,18 +595,43 @@ async function loadGrafik() {
 let gT = 0; const gSoon = () => { clearTimeout(gT); gT = setTimeout(() => { loadGAlert(); if (st.view === 'grafik') loadGrafik(); }, 300); };
 const gTel = () => matchMedia('(max-width:760px)').matches;
 function renderGrafik() {
-  if (st.view !== 'grafik' || !st.gT) return;
+  if (st.view !== 'grafik') return;
+  $('gTydz').hidden = st.gWid !== 'tydzien'; $('gKal').hidden = st.gWid !== 'kalendarz';
+  document.querySelectorAll('[data-gwid]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.gwid === st.gWid)));
+  if (st.gWid === 'kalendarz') return renderGKal();
+  if (!st.gT) return;
   $('gTyt').textContent = 'Tydzień ' + GRAF.zakres(st.gT);
   const ok = st.gS && (st.gS.tygodnie || st.gS.osoby);
-  if (!ok) { $('gSt').textContent = st.gMsg || 'Wczytuję…'; $('gGrid').innerHTML = ''; $('gGodz').innerHTML = ''; $('gBrak').hidden = true; return; }
+  if (!ok) { $('gSt').textContent = st.gMsg || 'Wczytuję…'; $('gGrid').innerHTML = ''; $('gBrak').hidden = true; return; }
   const M = GRAF.model(st.gS, st.gT), ja = M.osoby.find(o => o.email === M.ja);
   $('gSt').textContent = st.gMsg || GRAF.stanTyg(M);
   $('gGrid').innerHTML = (gTel() ? GRAF.pionowo : GRAF.poziomo)(M, {obsada: false});
-  $('gGodz').innerHTML = GRAF.godziny(M);
   const b = $('gBrak'); b.hidden = !ja || M.zamkniety;
   b.textContent = M.brak.has(M.ja) ? 'Cofnij „W tym tygodniu nie mogę”' : 'W tym tygodniu nie mogę';
 }
 matchMedia('(max-width:760px)').addEventListener('change', () => renderGrafik());
+/* Kalendarz: miesiąc w kafelkach (tylko do podglądu) i godziny w tym miesiącu */
+async function loadGKal() {
+  if (!st.rola) return;
+  if (st.gKBusy) { st.gKAgain = true; return; }
+  st.gKBusy = true;
+  if (!st.gK || st.gK < GRAF.KAL_OD) st.gK = [GRAF.miesiacDla(terazPL()), GRAF.KAL_OD].sort().pop();
+  const m = st.gK, z = GRAF.miesZakres(m);
+  try { const {data, error} = await sb.rpc('grafik_stan', {od: z.od, do_: z.do}); if (error) throw error; if (m === st.gK) { st.gKS = data; st.gKMsg = ''; } }
+  catch (e) { st.gKMsg = 'Nie udało się wczytać kalendarza: ' + errText(e); }
+  finally { st.gKBusy = false; renderGrafik(); if (st.gKAgain || m !== st.gK) { st.gKAgain = false; loadGKal(); } }
+}
+function renderGKal() {
+  if (!st.gK || st.gK < GRAF.KAL_OD) st.gK = [GRAF.miesiacDla(terazPL()), GRAF.KAL_OD].sort().pop();
+  const m = st.gK;
+  document.querySelector('#gKal [data-gkm="-1"]').disabled = m <= GRAF.KAL_OD;
+  $('gKTyt').textContent = GRAF.miesNazwa(m).replace(/^./, c => c.toUpperCase());
+  $('gKGh').textContent = 'Godziny – ' + GRAF.miesNazwa(m);
+  if (!st.gKS) { $('gKSt').textContent = st.gKMsg || 'Wczytuję…'; $('gKGrid').innerHTML = ''; $('gKGodz').innerHTML = ''; return; }
+  $('gKSt').textContent = st.gKMsg || GRAF.kalStan(st.gKS, m);
+  $('gKGrid').innerHTML = GRAF.kalendarz(st.gKS, m);
+  $('gKGodz').innerHTML = GRAF.godzMies(st.gKS, m);
+}
 async function loadGAlert() {
   if (st.rola !== 'infolinia') { st.gAlert = null; renderGAlert(); return; }
   try { const {data, error} = await sb.rpc('grafik_alert'); if (!error) st.gAlert = data; } catch (_) {}
@@ -615,9 +642,13 @@ function renderGAlert() {
   b.hidden = !(a && a.pokaz && st.rola === 'infolinia');
   if (!b.hidden) b.textContent = `Wprowadź grafik na tydzień ${GRAF.zakres(String(a.tydzien).slice(0, 10))} – do niedzieli, 18:00`;
 }
-$('gAlert').addEventListener('click', () => { if (st.gAlert) st.gT = String(st.gAlert.tydzien).slice(0, 10); showView('grafik', 'push'); });
+$('gAlert').addEventListener('click', () => { if (st.gAlert) st.gT = String(st.gAlert.tydzien).slice(0, 10); st.gWid = 'tydzien'; showView('grafik', 'push'); });
 document.addEventListener('click', async e => {
   if (!e.target.closest) return;
+  const wid = e.target.closest('[data-gwid]');
+  if (wid) { st.gWid = wid.dataset.gwid; renderGrafik(); loadGrafik(); return; }
+  const km = e.target.closest('[data-gkm]');
+  if (km) { if (km.disabled || (+km.dataset.gkm < 0 && st.gK <= GRAF.KAL_OD)) return; st.gK = GRAF.miesPlus(st.gK || GRAF.miesiacDla(terazPL()), +km.dataset.gkm); st.gKS = null; renderGrafik(); loadGKal(); return; }
   const nav = e.target.closest('[data-gtyd]');
   if (nav && st.gT) { st.gT = GRAF.plus(st.gT, +nav.dataset.gtyd); st.gS = st.gS && {...st.gS}; renderGrafik(); loadGrafik(); return; }
   const k = e.target.closest('[data-gb]');

@@ -10,9 +10,9 @@
 <link rel="apple-touch-icon" href="ikona-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261212-0745">
-<link rel="stylesheet" href="app.css?v=20261212-0745">
-<link rel="stylesheet" href="grafik_ui.css?v=20261212-0745">
+<link rel="stylesheet" href="style.css?v=20261212-0930">
+<link rel="stylesheet" href="app.css?v=20261212-0930">
+<link rel="stylesheet" href="grafik_ui.css?v=20261212-0930">
 </head>
 <body class="locked">
 <header class="top">
@@ -35,17 +35,29 @@
 <button type="button" class="gr-galert" id="gAlert" hidden></button>
 <section id="grafik" role="tabpanel" aria-labelledby="tab-grafik" hidden>
   <div class="band"><div class="wrap">
-    <div class="gr-gbar">
-      <button class="btn" type="button" data-gtyd="-7" aria-label="Poprzedni tydzień">‹</button>
-      <strong class="gr-gtyt" id="gTyt"></strong>
-      <button class="btn" type="button" data-gtyd="7" aria-label="Następny tydzień">›</button>
-      <span class="sp"></span>
-      <button class="btn" type="button" id="gBrak" hidden></button>
+    <div class="gr-gprz" role="group" aria-label="Widok grafiku"><button type="button" data-gwid="tydzien" aria-pressed="true">Tydzień</button><button type="button" data-gwid="kalendarz" aria-pressed="false">Kalendarz</button></div>
+    <div id="gTydz">
+      <div class="gr-gbar">
+        <button class="btn" type="button" data-gtyd="-7" aria-label="Poprzedni tydzień">‹</button>
+        <strong class="gr-gtyt" id="gTyt"></strong>
+        <button class="btn" type="button" data-gtyd="7" aria-label="Następny tydzień">›</button>
+        <span class="sp"></span>
+        <button class="btn" type="button" id="gBrak" hidden></button>
+      </div>
+      <p class="status" id="gSt" aria-live="polite"></p>
+      <div class="gr-gwrap" id="gGrid"></div>
     </div>
-    <p class="status" id="gSt" aria-live="polite"></p>
-    <div class="gr-gwrap" id="gGrid"></div>
-    <h2 class="gr-gh">Godziny w miesiącach</h2>
-    <div class="gr-gwrap" id="gGodz"></div>
+    <div id="gKal" hidden>
+      <div class="gr-gbar">
+        <button class="btn" type="button" data-gkm="-1" aria-label="Poprzedni miesiąc">‹</button>
+        <strong class="gr-gtyt" id="gKTyt"></strong>
+        <button class="btn" type="button" data-gkm="1" aria-label="Następny miesiąc">›</button>
+      </div>
+      <p class="status" id="gKSt" aria-live="polite"></p>
+      <div class="gr-gwrap" id="gKGrid"></div>
+      <h2 class="gr-gh" id="gKGh"></h2>
+      <div class="gr-gwrap" id="gKGodz"></div>
+    </div>
   </div></div>
 </section>
 <section id="inf-tablica" role="tabpanel" aria-labelledby="tab-tablica" hidden>
@@ -154,7 +166,9 @@
         <li class="prac-only"><b>„W tym tygodniu nie mogę”</b> (nad grafikiem) – gdy w danym tygodniu nie możesz mieć żadnego dyżuru. Czyści Twoje zaznaczone kwadraty; w kolumnie sumy pojawia się „nie może”. Drugie dotknięcie („Cofnij…”) – odwołuje.</li>
         <li class="prac-only"><b>Czerwony pasek „Wprowadź grafik…”</b> (u góry ekranu) – pojawia się od soboty 18:00, jeśli na następny tydzień nie zaznaczyłeś żadnego kwadratu ani „W tym tygodniu nie mogę”. Znika po wpisaniu. Dotknięcie otwiera grafik na ten tydzień.</li>
         <li><b>Ostatnia kolumna / wiersz:</b> przed zamknięciem tygodnia – „zgłoszone godziny” (ile godzin ktoś zaznaczył); po zamknięciu – „suma godzin” dyżurów.</li>
-        <li><b>Godziny w miesiącach</b> (pod grafikiem) – godziny dyżurów każdej osoby w miesiącu kalendarzowym. Zmiana przechodząca przez północ pierwszego dnia miesiąca liczy się do obu miesięcy, np. 31.12 19:00 – 1.01 7:00: 5 godzin w grudniu i 7 w styczniu.</li>
+        <li><b>Przełącznik „Tydzień” / „Kalendarz”</b> (na górze zakładki Grafik). „Tydzień” – grafik opisany wyżej.</li>
+        <li><b>Kalendarz</b> – kto kiedy miał dyżur, tylko do podglądu (nic tu nie zmienisz). Miesiąc w kafelkach: kafelek to jeden dzień, górna połowa – zmiana 7–19, dolna – 19–7; w każdej połowie imię osoby, która miała dyżur jako pierwsza. „—” – dla tego dnia nie ma jeszcze obsady (tydzień niezamknięty). Dzisiejszy dzień ma grubą ramkę<span class="prac-only">, Twoje dyżury są podkreślone</span>. Strzałki ‹ › – poprzedni i następny miesiąc. Kalendarz obejmuje dyżury od 1 grudnia 2026.</li>
+        <li><b>Godziny – miesiąc</b> (pod kalendarzem) – ile godzin dyżurów miała każda osoba w tym miesiącu i razem. Zmiana przechodząca przez północ pierwszego dnia miesiąca liczy się do obu miesięcy, np. 31.12 19:00 – 1.01 7:00: 5 godzin w grudniu i 7 w styczniu.</li>
       </ul>
     </article>
     <article class="exc"><h2>Konto</h2>
@@ -246,9 +260,9 @@
   </form>
 </div>
 
-<script src="supabase.js?v=20261212-0745"></script>
-<script src="config.js?v=20261212-0745"></script>
-<script src="grafik_ui.js?v=20261212-0745"></script>
-<script src="app.js?v=20261212-0745"></script>
+<script src="supabase.js?v=20261212-0930"></script>
+<script src="config.js?v=20261212-0930"></script>
+<script src="grafik_ui.js?v=20261212-0930"></script>
+<script src="app.js?v=20261212-0930"></script>
 </body>
 </html>

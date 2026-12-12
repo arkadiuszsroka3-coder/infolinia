@@ -1,10 +1,13 @@
 /* GRAFIK DYŻURÓW INFOLINII – wspólny widok (aplikacja infolinii i narzędzie „Serwis i Przegląd”; ten sam kod w obu).
    Tydzień grafiku: poniedziałek 7:00 → następny poniedziałek 7:00, 14 bloków po 12 h: blok 2·d = dzień d 7–19, 2·d+1 = dzień d 19–7.
    Kwadrat: zielony – ta osoba może mieć dyżur (dyspozycja); „12” – ma dyżur jako pierwsza osoba (obsada zamkniętego tygodnia).
-   Stan z bazy: funkcja grafik_stan (teraz, ja, rola, ust, osoby, tygodnie z obsadą, dysp, zlozone, godziny, alert). */
+   Stan z bazy: funkcja grafik_stan (teraz, ja, rola, ust, osoby, tygodnie z obsadą, dysp, zlozone, godziny, alert).
+   Kalendarz (tylko do podglądu): miesiąc w kafelkach dni – górna połowa 7–19, dolna 19–7, w każdej pierwszy konsultant
+   z obsady zamkniętych tygodni (zmiana bez dyspozycji – Arkadiusz); pod spodem godziny w tym miesiącu. */
 const GRAF = (() => {
   const DNI = ['pon', 'wt', 'śr', 'czw', 'pt', 'so', 'nd'];
   const MIES = ['styczeń', 'luty', 'marzec', 'kwiecień', 'maj', 'czerwiec', 'lipiec', 'sierpień', 'wrzesień', 'październik', 'listopad', 'grudzień'];
+  const MIES_D = ['stycznia', 'lutego', 'marca', 'kwietnia', 'maja', 'czerwca', 'lipca', 'sierpnia', 'września', 'października', 'listopada', 'grudnia'];
   const p2 = n => String(n).padStart(2, '0');
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
   const dOf = s => { const [y, m, d] = String(s).slice(0, 10).split('-').map(Number); return new Date(y, m - 1, d); };
@@ -50,28 +53,33 @@ const GRAF = (() => {
   const pustyNazwa = M => esc(M.ust.pusty_pierwszy || 'Arkadiusz');
   function obsSel(M, b) {
     const cur = M.plan ? M.plan[b] : '';
-    const opc = [['', `${M.ust.pusty_pierwszy || 'Arkadiusz'} (bez dyspozycji)`], ...M.osoby.filter(o => o.pracownik || o.email === cur).map(o => [o.email, nazwa(o) + (M.dys.has(o.email + '|' + b) ? ' ✓' : '')])];
+    const opc = [['', M.ust.pusty_pierwszy || 'Arkadiusz'], ...M.osoby.filter(o => o.pracownik || o.email === cur).map(o => [o.email, nazwa(o) + (M.dys.has(o.email + '|' + b) ? ' ✓' : '')])];
     return `<select class="gr-gsel" data-gob="${b}" aria-label="Obsada: ${esc(blokNazwa(M.t, b))}">${opc.map(([v, n]) => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select>`;
   }
-  /* układ jak w arkuszu: dni w kolumnach, osoby w wierszach (komputer) */
+  /* zmiany bez dyspozycji (Arkadiusz) i suma ich godzin – pusto, gdy tydzień nie ma jeszcze obsady */
+  const pusKom = (M, b) => `<td class="gr-gk">${M.plan && M.plan[b] === '' ? '<b>12</b>' : ''}</td>`;
+  const pusSuma = M => `<td class="gr-gs">${M.plan ? M.plan.filter(x => x === '').length * 12 : ''}</td>`;
+  const obsKom = (M, b) => `<td class="gr-gob">${M.plan ? obsSel(M, b) : ''}</td>`;
+  /* układ jak w arkuszu: dni w kolumnach, osoby w wierszach (komputer). Zawsze te same wiersze i kolumny o stałej szerokości –
+     tydzień bez obsady i z obsadą wyglądają tak samo, różni je tylko wypełnienie */
   function poziomo(M, o) {
     const dni = [...Array(7)].map((_, i) => plus(M.t, i));
-    let h = `<table class="gr-gtab"><thead><tr><th class="gr-gn" rowspan="2"></th>${dni.map((d, i) => `<th colspan="2" class="gr-gd">${dm(d)} <span class="gr-gdn">${DNI[i]}</span></th>`).join('')}<th rowspan="2" class="gr-gs">${M.plan ? 'suma godzin' : 'zgłoszone godziny'}</th></tr>`
+    let h = `<table class="gr-gtab gr-gpoz${o.obsada ? ' gr-gzob' : ''}"><colgroup><col class="gr-cn">${'<col class="gr-cb">'.repeat(14)}<col class="gr-cs"></colgroup>`
+      + `<thead><tr><th class="gr-gn" rowspan="2"></th>${dni.map((d, i) => `<th colspan="2" class="gr-gd">${dm(d)} <span class="gr-gdn">${DNI[i]}</span></th>`).join('')}<th rowspan="2" class="gr-gs">${M.plan ? 'suma godzin' : 'zgłoszone godziny'}</th></tr>`
       + `<tr>${dni.map(() => '<th class="gr-gz">7–19</th><th class="gr-gz">19–7</th>').join('')}</tr></thead><tbody>`;
     for (const x of M.osoby) h += `<tr${x.email === M.ja ? ' class="gr-gja"' : ''}>${nazwaKom(M, x)}${[...Array(14)].map((_, b) => kom(M, x, b)).join('')}${sumaKom(M, x)}</tr>`;
-    if (M.plan && M.plan.includes('')) h += `<tr class="gr-gpus"><th class="gr-gn" scope="row">${pustyNazwa(M)} <span class="exwh">(bez dyspozycji)</span></th>${M.plan.map(x => `<td class="gr-gk">${x === '' ? '<b>12</b>' : ''}</td>`).join('')}<td class="gr-gs">${M.plan.filter(x => x === '').length * 12}</td></tr>`;
-    if (o.obsada && M.plan) h += `<tr class="gr-gobs"><th class="gr-gn" scope="row">Obsada</th>${[...Array(14)].map((_, b) => `<td>${obsSel(M, b)}</td>`).join('')}<td></td></tr>`;
+    h += `<tr class="gr-gpus"><th class="gr-gn" scope="row">${pustyNazwa(M)} <span class="exwh">(bez dyspozycji)</span></th>${[...Array(14)].map((_, b) => pusKom(M, b)).join('')}${pusSuma(M)}</tr>`;
+    if (o.obsada) h += `<tr class="gr-gobs"><th class="gr-gn" scope="row">Obsada</th>${[...Array(14)].map((_, b) => obsKom(M, b)).join('')}<td></td></tr>`;
     return h + '</tbody></table>';
   }
   /* telefon: ten sam grafik obrócony – zmiany w wierszach, osoby w kolumnach */
   function pionowo(M, o) {
-    const pus = !!(M.plan && M.plan.includes(''));
-    let h = `<table class="gr-gtab gr-gpion"><thead><tr><th class="gr-gz">Zmiana</th>${M.osoby.map(x => `<th class="gr-gn${x.email === M.ja ? ' gr-gja' : ''}" scope="col">${esc(nazwa(x))}${x.email === M.ja ? '<span class="exwh"> (Ty)</span>' : ''}</th>`).join('')}${pus ? `<th class="gr-gn" scope="col">${pustyNazwa(M)}</th>` : ''}${o.obsada && M.plan ? '<th>Obsada</th>' : ''}</tr></thead><tbody>`;
+    let h = `<table class="gr-gtab gr-gpion"><thead><tr><th class="gr-gz gr-gzk">Zmiana</th>${M.osoby.map(x => `<th class="gr-gn${x.email === M.ja ? ' gr-gja' : ''}" scope="col">${esc(nazwa(x))}${x.email === M.ja ? '<span class="exwh"> (Ty)</span>' : ''}</th>`).join('')}<th class="gr-gn" scope="col">${pustyNazwa(M)}</th>${o.obsada ? '<th class="gr-gn gr-gobk">Obsada</th>' : ''}</tr></thead><tbody>`;
     for (let b = 0; b < 14; b++) {
       const d = plus(M.t, Math.floor(b / 2));
-      h += `<tr${b % 2 ? '' : ' class="gr-gdz"'}><th class="gr-gz" scope="row">${b % 2 ? '' : `<span class="gr-gdn">${DNI[b / 2]}</span> ${dm(d)} `}<span class="gr-gzh">${b % 2 ? '19–7' : '7–19'}</span></th>${M.osoby.map(x => kom(M, x, b)).join('')}${pus ? `<td class="gr-gk">${M.plan[b] === '' ? '<b>12</b>' : ''}</td>` : ''}${o.obsada && M.plan ? `<td>${obsSel(M, b)}</td>` : ''}</tr>`;
+      h += `<tr${b % 2 ? '' : ' class="gr-gdz"'}><th class="gr-gz" scope="row">${b % 2 ? '' : `<span class="gr-gdn">${DNI[b / 2]}</span> ${dm(d)} `}<span class="gr-gzh">${b % 2 ? '19–7' : '7–19'}</span></th>${M.osoby.map(x => kom(M, x, b)).join('')}${pusKom(M, b)}${o.obsada ? obsKom(M, b) : ''}</tr>`;
     }
-    h += `<tr class="gr-gsum"><th class="gr-gz" scope="row">${M.plan ? 'suma godzin' : 'zgłoszone godziny'}</th>${M.osoby.map(x => sumaKom(M, x)).join('')}${pus ? `<td class="gr-gs">${M.plan.filter(x => x === '').length * 12}</td>` : ''}${o.obsada && M.plan ? '<td></td>' : ''}</tr>`;
+    h += `<tr class="gr-gsum"><th class="gr-gz" scope="row">${M.plan ? 'suma godzin' : 'zgłoszone godziny'}</th>${M.osoby.map(x => sumaKom(M, x)).join('')}${pusSuma(M)}${o.obsada ? '<td></td>' : ''}</tr>`;
     return h + '</tbody></table>';
   }
   /* godziny pierwszego konsultanta w miesiącach kalendarzowych (z obsady zamkniętych tygodni) */
@@ -103,5 +111,57 @@ const GRAF = (() => {
     }
     return out.map(x => ({...x, od: x.od.replace('T', ' ').replace(/:00$/, ':01'), do: x.do.replace('T', ' ')}));
   }
-  return {DNI, model, poziomo, pionowo, godziny, stanTyg, odcinki, tydzienDla, blokada, przypomnienie, blokStart, blokNazwa, zakres, plus, dm, kiedy, nazwa, zlozyl, mozeDys, godzDys};
+  /* ── KALENDARZ: miesiąc m = RRRR-MM; ewidencja od grudnia 2026 ── */
+  const KAL_OD = '2026-12';
+  const miesiacDla = v => ts(v).slice(0, 7);
+  const miesPlus = (m, n) => { const d = new Date(+m.slice(0, 4), +m.slice(5, 7) - 1 + n, 1); return `${d.getFullYear()}-${p2(d.getMonth() + 1)}`; };
+  const miesNazwa = m => `${MIES[+m.slice(5, 7) - 1]} ${m.slice(0, 4)}`;
+  const miesOst = m => iso(new Date(+m.slice(0, 4), +m.slice(5, 7), 0));
+  /* tygodnie grafiku, które obejmują dni miesiąca (do pobrania stanu z bazy) */
+  const miesZakres = m => ({od: tydzienDla(m + '-01T07:00:00'), do: tydzienDla(miesOst(m) + 'T07:00:00')});
+  function kalDane(S) {
+    const ust = S.ust || {}, os = new Map((S.osoby || []).map(o => [o.email, o]));
+    const plany = new Map((S.tygodnie || []).filter(w => Array.isArray(w.plan) && w.plan.length === 14).map(w => [String(w.tydzien).slice(0, 10), w.plan]));
+    const kto = e => e === '' ? (ust.pusty_pierwszy || 'Arkadiusz') : nazwa(os.get(e)) || e;
+    /* pierwszy konsultant: dzień d, zmiana 0 = 7–19, 1 = 19–7 (undefined – brak obsady) */
+    const kt = (d, z) => { const t = tydzienDla(d + 'T07:00:00'), p = plany.get(t); return p ? p[Math.round((dOf(d) - dOf(t)) / 864e5) * 2 + z] : undefined; };
+    return {kto, kt};
+  }
+  function kalendarz(S, m) {
+    S = S || {};
+    const {kto, kt} = kalDane(S), ja = S.ja || '', dzis = ts(S.teraz).slice(0, 10), ost = miesOst(m), d1 = m + '-01';
+    const md = d => `${+d.slice(8, 10)} ${MIES_D[+d.slice(5, 7) - 1]}`;
+    let h = `<table class="gr-kal"><thead><tr>${DNI.map(d => `<th scope="col">${d}</th>`).join('')}</tr></thead><tbody>`;
+    for (let w = plus(d1, -((dOf(d1).getDay() + 6) % 7)); w <= ost; w = plus(w, 7)) {
+      h += '<tr>';
+      for (let i = 0; i < 7; i++) {
+        const d = plus(w, i);
+        if (d < d1 || d > ost) { h += '<td class="gr-kx"></td>'; continue; }
+        const z = [kt(d, 0), kt(d, 1)], n = z.map(e => e === undefined ? '' : kto(e));
+        const pol = (j, lab) => `<div class="gr-kp${z[j] !== undefined && z[j] !== '' && z[j] === ja ? ' gr-kja' : ''}"><span class="gr-kg">${lab}</span><span class="gr-kn${n[j] ? n[j].length > 7 ? ' gr-kl' : '' : ' gr-k0'}">${n[j] ? esc(n[j]) : '—'}</span></div>`;
+        h += `<td class="gr-kd${d === dzis ? ' gr-kdz' : ''}" aria-label="${esc(`${md(d)}: 7–19 ${n[0] || 'brak obsady'}, 19–7 ${n[1] || 'brak obsady'}`)}"><div class="gr-kdn" aria-hidden="true">${+d.slice(8, 10)}</div>${pol(0, '7–19')}${pol(1, '19–7')}</td>`;
+      }
+      h += '</tr>';
+    }
+    return h + '</tbody></table>';
+  }
+  /* jedna linia stanu miesiąca: do kiedy obsada jest znana */
+  function kalStan(S, m) {
+    const {kt} = kalDane(S || {}), ost = miesOst(m), dni = [];
+    for (let d = m + '-01'; d <= ost; d = plus(d, 1)) if (kt(d, 0) !== undefined) dni.push(d);
+    if (!dni.length) return 'Brak obsady w tym miesiącu.';
+    const pelny = dni.length === +ost.slice(8, 10);
+    return pelny ? '' : `Obsada znana: ${dm(dni[0])}–${dm(dni[dni.length - 1])}.`;
+  }
+  /* godziny pierwszego konsultanta w miesiącu m (zmiana przez północ 1. dnia miesiąca dzieli się na oba miesiące) */
+  function godzMies(S, m) {
+    S = S || {};
+    const {kto} = kalDane(S), ja = S.ja || '', G = (S.godziny || []).filter(x => x.miesiac === m && +x.godz > 0);
+    if (!G.length) return '<p class="hint">Brak dyżurów w tym miesiącu.</p>';
+    const rows = G.map(x => [kto(x.email), Math.round(+x.godz * 10) / 10, x.email !== '' && x.email === ja]).sort((a, b) => a[0].localeCompare(b[0], 'pl'));
+    const suma = Math.round(rows.reduce((a, r) => a + r[1], 0) * 10) / 10;
+    return `<table class="tbl gr-gmies"><thead><tr><th>Osoba</th><th class="gr-gr">Godziny</th></tr></thead><tbody>${rows.map(([n, g, my]) => `<tr><td>${esc(n)}${my ? ' <span class="exwh">(Ty)</span>' : ''}</td><td class="n gr-gr">${g} h</td></tr>`).join('')}</tbody><tfoot><tr><td><b>Razem</b></td><td class="n gr-gr">${suma} h</td></tr></tfoot></table>`;
+  }
+  return {DNI, model, poziomo, pionowo, godziny, stanTyg, odcinki, tydzienDla, blokada, przypomnienie, blokStart, blokNazwa, zakres, plus, dm, kiedy, nazwa, zlozyl, mozeDys, godzDys,
+    KAL_OD, miesiacDla, miesPlus, miesNazwa, miesZakres, kalendarz, kalStan, godzMies};
 })();

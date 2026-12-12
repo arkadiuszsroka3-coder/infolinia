@@ -2,9 +2,9 @@
 <html lang="pl">
 <head>
 <meta name="robots" content="noindex, nofollow">
-<script src="../supabase.js?v=20261212-0745"></script>
-<script src="../config.js?v=20261212-0745"></script>
-<script src="zewn.js?v=20261212-0745"></script>
+<script src="../supabase.js?v=20261212-0930"></script>
+<script src="../config.js?v=20261212-0930"></script>
+<script src="zewn.js?v=20261212-0930"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Serwis i Przegląd – moderator</title>
@@ -68,11 +68,23 @@ button,input,select{font:inherit}:focus-visible{outline:3px solid var(--focus);o
 .gr-gtab .gr-gs{padding:4px 10px;font-weight:700;white-space:nowrap}
 .gr-gtab .gr-gnm{display:block;font-size:11.5px;font-weight:600;color:var(--muted)}
 .gr-gtab tr.gr-gpus .gr-gn{font-weight:600;color:var(--muted)}
-.gr-gtab .gr-gsel{font:inherit;font-size:12.5px;max-width:110px;padding:2px}
+.gr-gtab .gr-gsel{font:inherit;font-size:12px;width:100%;max-width:100%;padding:1px 0;box-sizing:border-box}
+/* stały układ tabeli tygodnia (komputer): te same kolumny i wiersze z obsadą i bez niej */
+.gr-gtab.gr-gpoz{table-layout:fixed;width:1018px}
+.gr-gtab.gr-gpoz col.gr-cn{width:170px}
+.gr-gtab.gr-gpoz col.gr-cb{width:54px}
+.gr-gtab.gr-gpoz col.gr-cs{width:92px}
+.gr-gtab.gr-gpoz .gr-gn{overflow:hidden;text-overflow:ellipsis}
+.gr-gtab.gr-gpoz thead th.gr-gs{white-space:normal;line-height:1.15}
+.gr-gtab.gr-gpoz .gr-gk{width:auto;min-width:0}
+.gr-gtab .gr-gob{padding:2px 1px;height:40px}
 .gr-gtab.gr-gpion .gr-gz{text-align:left}
 .gr-gtab.gr-gpion tr.gr-gdz th,.gr-gtab.gr-gpion tr.gr-gdz td{border-top:2px solid var(--line2)}
 .gr-gtab.gr-gpion .gr-gzh{font-weight:700;color:var(--ink)}
-.gr-gtab.gr-gpion .gr-gk{width:auto;min-width:56px}
+.gr-gtab.gr-gpion{table-layout:fixed;width:100%;min-width:340px}
+.gr-gtab.gr-gpion .gr-gzk{width:92px}
+.gr-gtab.gr-gpion .gr-gk{width:auto;min-width:0}
+.gr-gtab.gr-gpion thead th.gr-gn{overflow:hidden;text-overflow:ellipsis}
 .gr-gtab.gr-gpion thead th.gr-gn{text-align:center;padding:6px 6px}
 .gr-gtab.gr-gpion tr.gr-gsum th,.gr-gtab.gr-gpion tr.gr-gsum td{border-top:2px solid var(--line2)}
 .gr-gmies{width:auto}
@@ -86,6 +98,36 @@ button,input,select{font:inherit}:focus-visible{outline:3px solid var(--focus);o
 .gr-gkarta.late{border-color:var(--k-late);background:var(--k-late-bg)}
 .gr-gkarta p{margin:4px 0}
 .gr-gakcje{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+/* przełącznik Tydzień / Kalendarz */
+.gr-gprz{display:inline-flex;border:1.5px solid var(--ink);border-radius:10px;overflow:hidden;margin:2px 0 10px}
+.gr-gprz button{border:0;background:var(--bg);color:var(--ink);font:600 15px/1 inherit;padding:9px 18px;min-height:40px;cursor:pointer}
+.gr-gprz button+button{border-left:1.5px solid var(--ink)}
+.gr-gprz button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.gr-gprz button:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
+/* kalendarz grafiku: kafelek dnia – górna połowa 7–19, dolna 19–7 */
+.gr-kal{width:100%;max-width:720px;table-layout:fixed;border-collapse:collapse;background:var(--bg);font-variant-numeric:tabular-nums}
+.gr-kal thead th{font-size:12.5px;color:var(--muted);font-weight:600;padding:4px 2px;text-align:center}
+.gr-kal td{border:1px solid var(--grid);vertical-align:top;padding:0}
+.gr-kal td.gr-kx{border:0;background:transparent}
+.gr-kal td.gr-kdz{outline:2.5px solid var(--ink);outline-offset:-2px}
+.gr-kal .gr-kdn{font-size:12px;font-weight:700;padding:2px 5px 0}
+.gr-kal .gr-kp{display:flex;flex-direction:column;min-width:0;padding:1px 5px 3px;line-height:1.15}
+.gr-kal .gr-kp+.gr-kp{border-top:1px dashed var(--grid)}
+.gr-kal .gr-kg{font-size:10.5px;color:var(--muted)}
+.gr-kal .gr-kn{font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gr-kal .gr-kn.gr-k0{color:var(--muted);font-weight:400}
+.gr-kal .gr-kp.gr-kja .gr-kn{text-decoration:underline;text-underline-offset:3px}
+.gr-gmies{width:auto;min-width:240px}
+.gr-gmies thead th{padding:8px 12px}
+.gr-gmies .gr-gr{text-align:right}
+.gr-gmies tfoot td{border-top:2px solid var(--ink);border-bottom:0}
+@media(max-width:520px){
+  .gr-kal .gr-kdn{font-size:11px;padding:1px 3px 0}
+  .gr-kal .gr-kp{padding:1px 2px 2px}
+  .gr-kal .gr-kg{font-size:9px}
+  .gr-kal .gr-kn{font-size:11px;letter-spacing:-.1px}
+  .gr-kal .gr-kn.gr-kl{font-size:9.5px;letter-spacing:-.3px}
+}
 @media(max-width:760px){
   .gr-gtab .gr-gk{height:44px}
   .gr-gtab .gr-gkb,.gr-gtab .gr-gkv{min-height:44px}
@@ -662,20 +704,32 @@ a.ib1{display:inline-flex;align-items:center;text-decoration:none}
 </section>
 <section id="inf-grafik" role="tabpanel" aria-labelledby="tab-infolinia" hidden>
   <div class="band"><div class="wrap">
-    <div class="gr-gbar">
-      <button class="btn" type="button" data-grtyd="-7" aria-label="Poprzedni tydzień">‹</button>
-      <strong class="gr-gtyt" id="grTyt"></strong>
-      <button class="btn" type="button" data-grtyd="7" aria-label="Następny tydzień">›</button>
-      <span class="sp"></span>
-      <button class="btn" type="button" id="grPrzelicz" hidden>Przelicz obsadę</button>
+    <div class="gr-gprz" role="group" aria-label="Widok grafiku"><button type="button" data-gwid="tydzien" aria-pressed="true">Tydzień</button><button type="button" data-gwid="kalendarz" aria-pressed="false">Kalendarz</button></div>
+    <div id="grTydz">
+      <div class="gr-gbar">
+        <button class="btn" type="button" data-grtyd="-7" aria-label="Poprzedni tydzień">‹</button>
+        <strong class="gr-gtyt" id="grTyt"></strong>
+        <button class="btn" type="button" data-grtyd="7" aria-label="Następny tydzień">›</button>
+        <span class="sp"></span>
+        <button class="btn" type="button" id="grPrzelicz" hidden>Przelicz obsadę</button>
+      </div>
+      <p class="status" id="grSt" aria-live="polite"></p>
+      <div id="grInfo"></div>
+      <div class="gr-gwrap" id="grGrid"></div>
+      <h2 class="gr-gh">Nazwy w info800</h2>
+      <div id="grOsoby"></div>
     </div>
-    <p class="status" id="grSt" aria-live="polite"></p>
-    <div id="grInfo"></div>
-    <div class="gr-gwrap" id="grGrid"></div>
-    <h2 class="gr-gh">Godziny w miesiącach</h2>
-    <div class="gr-gwrap" id="grGodz"></div>
-    <h2 class="gr-gh">Nazwy w info800</h2>
-    <div id="grOsoby"></div>
+    <div id="grKal" hidden>
+      <div class="gr-gbar">
+        <button class="btn" type="button" data-gkm="-1" aria-label="Poprzedni miesiąc">‹</button>
+        <strong class="gr-gtyt" id="grKTyt"></strong>
+        <button class="btn" type="button" data-gkm="1" aria-label="Następny miesiąc">›</button>
+      </div>
+      <p class="status" id="grKSt" aria-live="polite"></p>
+      <div class="gr-gwrap" id="grKGrid"></div>
+      <h2 class="gr-gh" id="grKGh"></h2>
+      <div class="gr-gwrap" id="grKGodz"></div>
+    </div>
   </div></div>
 </section>
 <section id="stacjonarne" role="tabpanel" aria-labelledby="tab-dane" hidden>
@@ -1084,6 +1138,7 @@ body.locked>*:not(#login):not(script){display:none!important}
           <li><b>Nie są przenoszone</b> funkcje, których AppSheet nie ma: podbicia, lista Kosz, listy z Ustawień.</li>
           <li><b>W AppSheet</b> data zgłoszenia, przyjmujący i godziny zmian statusu to chwila przeniesienia i konto, na którym działa przenoszenie – tych pól nie da się tam wpisać.</li>
           <li><b>Tylko w jedną stronę:</b> z AppSheet nic nie jest pobierane. Gdy ktoś zmieni coś bezpośrednio w AppSheet, administrator widzi nad Tablicą i Tabelą zgłoszeń ostrzeżenie <b>„Nieproszone zmiany w aplikacji infolinii”</b> (VEN, co zmieniono, kiedy wykryto) i dostaje powiadomienie na telefon. Tam też widać, czego nie udało się przenieść. Przycisk <b>„Widziałem – ukryj”</b> chowa ostrzeżenie.</li>
+          <li><b>Automatyczne przeniesienia w AppSheet</b> nie są nieproszonymi zmianami – nie pojawiają się w ostrzeżeniu i przenoszenie ich nie cofa. AppSheet sam przenosi: <b>Zakończone → Archiwum</b> ok. 3 doby po zakończeniu oraz <b>Przyjęte → Niepotwierdzone</b>, gdy w zgłoszeniu „Usprawiono maszynę?” = Nie i nikt nie podjął działania – w 11. dniu od zgłoszenia. W narzędziu Zakończone przechodzą do Archiwum po 7 dniach, więc przez kilka dni status w AppSheet może być inny niż w narzędziu – to normalne.</li>
           <li><b>Alert na górze każdej zakładki (administrator):</b> pasek <b>„⚠ Przenoszenie do aplikacji infolinii (AppSheet)”</b> pojawia się, gdy ostatnie przenoszenie się nie udało, przerwało się w trakcie, gdy od ponad 14 godzin nie było udanego przenoszenia (np. wyłączony komputer) albo gdy jakieś zmiany nie zostały przeniesione. „Pokaż w Infolinii” – szczegóły nad Tablicą. Pasek znika, gdy kolejne przenoszenie się uda, a lista błędów zostanie ukryta. Przy nieudanym przenoszeniu przychodzi też powiadomienie na telefon.</li>
           <li><b>Zgłoszenia z aplikacji infolinii dla pracowników</b> (nowe i poprawione) najpierw trafiają do narzędzia, a stąd przy najbliższym przenoszeniu do AppSheet.</li>
           <li><b>Warunek:</b> komputer z aplikacją Claude włączony, w przeglądarce wbudowanej zalogowane AppSheet.</li>
@@ -1108,10 +1163,12 @@ body.locked>*:not(#login):not(script){display:none!important}
           <li><b>Zamknięcie tygodnia – niedziela 18:00:</b> obsada układa się sama. Zmiana z jednym chętnym – dla niego; z kilkoma – dla osoby z mniejszą liczbą godzin (liczą się 4 poprzednie tygodnie i już przydzielone w tym tygodniu); na koniec zmiany przechodzą do innego chętnego, dopóki różnica godzin między nimi wynosi 24 h lub więcej.</li>
           <li><b>Wiersz „Obsada”</b> (tydzień zamknięty) – lista w każdej zmianie: zmiana pierwszego konsultanta, także w tygodniu, który już trwa. ✓ przy imieniu – ta osoba zgłosiła dyspozycję na tę zmianę. <b>„Przelicz obsadę”</b> – układa obsadę od nowa z dyspozycji; ręczne zmiany obsady w tym tygodniu znikają.</li>
           <li><b>Karta „info800”</b> (nad grafikiem) – czy tydzień jest w centrali telefonicznej info800: <b>zielona</b> – wpisany i sprawdzony (zgodny z obsadą, bez dziur); <b>pomarańczowa</b> – czeka na wpisanie (niedziela 18:00–24:00) albo wpisywanie trwa; <b>czerwona</b> – po niedzieli 24:00 nie wpisany, wpisywanie się nie udało (lista powodów pod spodem) albo obsadę zmieniono po wpisaniu.</li>
-          <li class="tylko-narz"><b>„Wpisz do info800” / „Aktualizuj info800”</b> (na karcie, tydzień zamknięty) – uruchamia zadanie na Surface Go. Przychodzi powiadomienie z prośbą o zalogowanie do info800: login i hasło wpisujesz Ty w okienku logowania. Zadanie usuwa wpisy tego tygodnia w info800 i wpisuje cały tydzień od nowa: kolejne zmiany tej samej osoby to jeden wpis, który zaczyna się sekundę po końcu poprzedniego (np. 07:00:01–19:00:00). Potem sprawdza: brak dziur i nakładek, zgodność z obsadą, drugi konsultant; wynik pokazuje karta. Wpisuje się w niedzielę między 18:00 a 24:00; „Aktualizuj” – po zmianie obsady w trwającym tygodniu.</li>
+          <li class="tylko-narz"><b>„Wpisz do info800” / „Aktualizuj info800”</b> (na karcie, tydzień zamknięty) – uruchamia zadanie na Surface Go. Zadanie korzysta z info800 w przeglądarce w aplikacji Claude na komputerze, na którym działa: zaloguj się tam do info800 przed kliknięciem (sesja trwa ok. 20 minut). Gdy nie jesteś zalogowany, przychodzi powiadomienie – zaloguj się wtedy w tej przeglądarce; zadanie czeka do 15 minut. Zadanie usuwa wpisy tego tygodnia w info800 i wpisuje cały tydzień od nowa: kolejne zmiany tej samej osoby to jeden wpis, który zaczyna się sekundę po końcu poprzedniego (np. 07:00:01–19:00:00). Potem sprawdza: brak dziur i nakładek, zgodność z obsadą, drugi konsultant; wynik pokazuje karta. Wpisuje się w niedzielę między 18:00 a 24:00; „Aktualizuj” – po zmianie obsady w trwającym tygodniu.</li>
           <li class="tylko-zewn"><b>Wpisanie do info800</b> uruchamia administrator w swoim narzędziu; tutaj karta pokazuje tylko, czy tydzień jest wpisany.</li>
           <li><b>Ostatnia kolumna:</b> przed zamknięciem – „zgłoszone godziny” (ile godzin ktoś zaznaczył), po zamknięciu – „suma godzin” dyżurów; „nie może” – pracownik zgłosił „W tym tygodniu nie mogę”.</li>
-          <li><b>Godziny w miesiącach</b> (pod grafikiem) – godziny dyżurów każdej osoby w miesiącu kalendarzowym; te same widzą pracownicy. Zmiana przez północ pierwszego dnia miesiąca liczy się do obu miesięcy: 31.12 19:00 – 1.01 7:00 = 5 h w grudniu i 7 h w styczniu.</li>
+          <li><b>Przełącznik „Tydzień” / „Kalendarz”</b> (na górze widoku). „Tydzień” – grafik opisany wyżej.</li>
+          <li><b>Kalendarz</b> – kto kiedy miał dyżur, tylko do podglądu (nic tu nie zmienisz); ten sam widzą moderator i pracownicy w aplikacji. Miesiąc w kafelkach: kafelek to jeden dzień, górna połowa – zmiana 7–19, dolna – 19–7; w każdej połowie osoba, która miała dyżur jako pierwszy konsultant (zmiana bez dyspozycji – Arkadiusz). „—” – dla tego dnia nie ma jeszcze obsady (tydzień niezamknięty). Dzisiejszy dzień ma grubą ramkę. Strzałki ‹ › – poprzedni i następny miesiąc. Kalendarz obejmuje dyżury od 1 grudnia 2026 (do 13.12 przepisane z info800). Kalendarz pokazuje obsadę z grafiku – po zmianie obsady w trwającym tygodniu pamiętaj o „Aktualizuj info800”.</li>
+          <li><b>Godziny – miesiąc</b> (pod kalendarzem) – godziny dyżurów każdej osoby w miesiącu kalendarzowym i razem – do rozliczenia; te same widzą pracownicy. Zmiana przez północ pierwszego dnia miesiąca liczy się do obu miesięcy: 31.12 19:00 – 1.01 7:00 = 5 h w grudniu i 7 h w styczniu.</li>
           <li><b>Nazwy w info800</b> (na dole) – jak pracownik nazywa się na liście „Konsultant” w info800. Bez nazwy tygodnia z jego dyżurem nie da się wpisać.</li>
           <li><b>Pracownicy infolinii</b> mają tę samą zakładkę w aplikacji. Od soboty 18:00, jeśli ktoś nie zaznaczył nic na następny tydzień ani „W tym tygodniu nie mogę”, widzi u góry czerwony pasek „Wprowadź grafik”.</li>
         </ul>
@@ -1634,10 +1691,13 @@ if (ZEWN) document.body.classList.add('zewn');
 /* GRAFIK DYŻURÓW INFOLINII – wspólny widok (aplikacja infolinii i narzędzie „Serwis i Przegląd”; ten sam kod w obu).
    Tydzień grafiku: poniedziałek 7:00 → następny poniedziałek 7:00, 14 bloków po 12 h: blok 2·d = dzień d 7–19, 2·d+1 = dzień d 19–7.
    Kwadrat: zielony – ta osoba może mieć dyżur (dyspozycja); „12” – ma dyżur jako pierwsza osoba (obsada zamkniętego tygodnia).
-   Stan z bazy: funkcja grafik_stan (teraz, ja, rola, ust, osoby, tygodnie z obsadą, dysp, zlozone, godziny, alert). */
+   Stan z bazy: funkcja grafik_stan (teraz, ja, rola, ust, osoby, tygodnie z obsadą, dysp, zlozone, godziny, alert).
+   Kalendarz (tylko do podglądu): miesiąc w kafelkach dni – górna połowa 7–19, dolna 19–7, w każdej pierwszy konsultant
+   z obsady zamkniętych tygodni (zmiana bez dyspozycji – Arkadiusz); pod spodem godziny w tym miesiącu. */
 const GRAF = (() => {
   const DNI = ['pon', 'wt', 'śr', 'czw', 'pt', 'so', 'nd'];
   const MIES = ['styczeń', 'luty', 'marzec', 'kwiecień', 'maj', 'czerwiec', 'lipiec', 'sierpień', 'wrzesień', 'październik', 'listopad', 'grudzień'];
+  const MIES_D = ['stycznia', 'lutego', 'marca', 'kwietnia', 'maja', 'czerwca', 'lipca', 'sierpnia', 'września', 'października', 'listopada', 'grudnia'];
   const p2 = n => String(n).padStart(2, '0');
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
   const dOf = s => { const [y, m, d] = String(s).slice(0, 10).split('-').map(Number); return new Date(y, m - 1, d); };
@@ -1683,28 +1743,33 @@ const GRAF = (() => {
   const pustyNazwa = M => esc(M.ust.pusty_pierwszy || 'Arkadiusz');
   function obsSel(M, b) {
     const cur = M.plan ? M.plan[b] : '';
-    const opc = [['', `${M.ust.pusty_pierwszy || 'Arkadiusz'} (bez dyspozycji)`], ...M.osoby.filter(o => o.pracownik || o.email === cur).map(o => [o.email, nazwa(o) + (M.dys.has(o.email + '|' + b) ? ' ✓' : '')])];
+    const opc = [['', M.ust.pusty_pierwszy || 'Arkadiusz'], ...M.osoby.filter(o => o.pracownik || o.email === cur).map(o => [o.email, nazwa(o) + (M.dys.has(o.email + '|' + b) ? ' ✓' : '')])];
     return `<select class="gr-gsel" data-gob="${b}" aria-label="Obsada: ${esc(blokNazwa(M.t, b))}">${opc.map(([v, n]) => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select>`;
   }
-  /* układ jak w arkuszu: dni w kolumnach, osoby w wierszach (komputer) */
+  /* zmiany bez dyspozycji (Arkadiusz) i suma ich godzin – pusto, gdy tydzień nie ma jeszcze obsady */
+  const pusKom = (M, b) => `<td class="gr-gk">${M.plan && M.plan[b] === '' ? '<b>12</b>' : ''}</td>`;
+  const pusSuma = M => `<td class="gr-gs">${M.plan ? M.plan.filter(x => x === '').length * 12 : ''}</td>`;
+  const obsKom = (M, b) => `<td class="gr-gob">${M.plan ? obsSel(M, b) : ''}</td>`;
+  /* układ jak w arkuszu: dni w kolumnach, osoby w wierszach (komputer). Zawsze te same wiersze i kolumny o stałej szerokości –
+     tydzień bez obsady i z obsadą wyglądają tak samo, różni je tylko wypełnienie */
   function poziomo(M, o) {
     const dni = [...Array(7)].map((_, i) => plus(M.t, i));
-    let h = `<table class="gr-gtab"><thead><tr><th class="gr-gn" rowspan="2"></th>${dni.map((d, i) => `<th colspan="2" class="gr-gd">${dm(d)} <span class="gr-gdn">${DNI[i]}</span></th>`).join('')}<th rowspan="2" class="gr-gs">${M.plan ? 'suma godzin' : 'zgłoszone godziny'}</th></tr>`
+    let h = `<table class="gr-gtab gr-gpoz${o.obsada ? ' gr-gzob' : ''}"><colgroup><col class="gr-cn">${'<col class="gr-cb">'.repeat(14)}<col class="gr-cs"></colgroup>`
+      + `<thead><tr><th class="gr-gn" rowspan="2"></th>${dni.map((d, i) => `<th colspan="2" class="gr-gd">${dm(d)} <span class="gr-gdn">${DNI[i]}</span></th>`).join('')}<th rowspan="2" class="gr-gs">${M.plan ? 'suma godzin' : 'zgłoszone godziny'}</th></tr>`
       + `<tr>${dni.map(() => '<th class="gr-gz">7–19</th><th class="gr-gz">19–7</th>').join('')}</tr></thead><tbody>`;
     for (const x of M.osoby) h += `<tr${x.email === M.ja ? ' class="gr-gja"' : ''}>${nazwaKom(M, x)}${[...Array(14)].map((_, b) => kom(M, x, b)).join('')}${sumaKom(M, x)}</tr>`;
-    if (M.plan && M.plan.includes('')) h += `<tr class="gr-gpus"><th class="gr-gn" scope="row">${pustyNazwa(M)} <span class="exwh">(bez dyspozycji)</span></th>${M.plan.map(x => `<td class="gr-gk">${x === '' ? '<b>12</b>' : ''}</td>`).join('')}<td class="gr-gs">${M.plan.filter(x => x === '').length * 12}</td></tr>`;
-    if (o.obsada && M.plan) h += `<tr class="gr-gobs"><th class="gr-gn" scope="row">Obsada</th>${[...Array(14)].map((_, b) => `<td>${obsSel(M, b)}</td>`).join('')}<td></td></tr>`;
+    h += `<tr class="gr-gpus"><th class="gr-gn" scope="row">${pustyNazwa(M)} <span class="exwh">(bez dyspozycji)</span></th>${[...Array(14)].map((_, b) => pusKom(M, b)).join('')}${pusSuma(M)}</tr>`;
+    if (o.obsada) h += `<tr class="gr-gobs"><th class="gr-gn" scope="row">Obsada</th>${[...Array(14)].map((_, b) => obsKom(M, b)).join('')}<td></td></tr>`;
     return h + '</tbody></table>';
   }
   /* telefon: ten sam grafik obrócony – zmiany w wierszach, osoby w kolumnach */
   function pionowo(M, o) {
-    const pus = !!(M.plan && M.plan.includes(''));
-    let h = `<table class="gr-gtab gr-gpion"><thead><tr><th class="gr-gz">Zmiana</th>${M.osoby.map(x => `<th class="gr-gn${x.email === M.ja ? ' gr-gja' : ''}" scope="col">${esc(nazwa(x))}${x.email === M.ja ? '<span class="exwh"> (Ty)</span>' : ''}</th>`).join('')}${pus ? `<th class="gr-gn" scope="col">${pustyNazwa(M)}</th>` : ''}${o.obsada && M.plan ? '<th>Obsada</th>' : ''}</tr></thead><tbody>`;
+    let h = `<table class="gr-gtab gr-gpion"><thead><tr><th class="gr-gz gr-gzk">Zmiana</th>${M.osoby.map(x => `<th class="gr-gn${x.email === M.ja ? ' gr-gja' : ''}" scope="col">${esc(nazwa(x))}${x.email === M.ja ? '<span class="exwh"> (Ty)</span>' : ''}</th>`).join('')}<th class="gr-gn" scope="col">${pustyNazwa(M)}</th>${o.obsada ? '<th class="gr-gn gr-gobk">Obsada</th>' : ''}</tr></thead><tbody>`;
     for (let b = 0; b < 14; b++) {
       const d = plus(M.t, Math.floor(b / 2));
-      h += `<tr${b % 2 ? '' : ' class="gr-gdz"'}><th class="gr-gz" scope="row">${b % 2 ? '' : `<span class="gr-gdn">${DNI[b / 2]}</span> ${dm(d)} `}<span class="gr-gzh">${b % 2 ? '19–7' : '7–19'}</span></th>${M.osoby.map(x => kom(M, x, b)).join('')}${pus ? `<td class="gr-gk">${M.plan[b] === '' ? '<b>12</b>' : ''}</td>` : ''}${o.obsada && M.plan ? `<td>${obsSel(M, b)}</td>` : ''}</tr>`;
+      h += `<tr${b % 2 ? '' : ' class="gr-gdz"'}><th class="gr-gz" scope="row">${b % 2 ? '' : `<span class="gr-gdn">${DNI[b / 2]}</span> ${dm(d)} `}<span class="gr-gzh">${b % 2 ? '19–7' : '7–19'}</span></th>${M.osoby.map(x => kom(M, x, b)).join('')}${pusKom(M, b)}${o.obsada ? obsKom(M, b) : ''}</tr>`;
     }
-    h += `<tr class="gr-gsum"><th class="gr-gz" scope="row">${M.plan ? 'suma godzin' : 'zgłoszone godziny'}</th>${M.osoby.map(x => sumaKom(M, x)).join('')}${pus ? `<td class="gr-gs">${M.plan.filter(x => x === '').length * 12}</td>` : ''}${o.obsada && M.plan ? '<td></td>' : ''}</tr>`;
+    h += `<tr class="gr-gsum"><th class="gr-gz" scope="row">${M.plan ? 'suma godzin' : 'zgłoszone godziny'}</th>${M.osoby.map(x => sumaKom(M, x)).join('')}${pusSuma(M)}${o.obsada ? '<td></td>' : ''}</tr>`;
     return h + '</tbody></table>';
   }
   /* godziny pierwszego konsultanta w miesiącach kalendarzowych (z obsady zamkniętych tygodni) */
@@ -1736,7 +1801,59 @@ const GRAF = (() => {
     }
     return out.map(x => ({...x, od: x.od.replace('T', ' ').replace(/:00$/, ':01'), do: x.do.replace('T', ' ')}));
   }
-  return {DNI, model, poziomo, pionowo, godziny, stanTyg, odcinki, tydzienDla, blokada, przypomnienie, blokStart, blokNazwa, zakres, plus, dm, kiedy, nazwa, zlozyl, mozeDys, godzDys};
+  /* ── KALENDARZ: miesiąc m = RRRR-MM; ewidencja od grudnia 2026 ── */
+  const KAL_OD = '2026-12';
+  const miesiacDla = v => ts(v).slice(0, 7);
+  const miesPlus = (m, n) => { const d = new Date(+m.slice(0, 4), +m.slice(5, 7) - 1 + n, 1); return `${d.getFullYear()}-${p2(d.getMonth() + 1)}`; };
+  const miesNazwa = m => `${MIES[+m.slice(5, 7) - 1]} ${m.slice(0, 4)}`;
+  const miesOst = m => iso(new Date(+m.slice(0, 4), +m.slice(5, 7), 0));
+  /* tygodnie grafiku, które obejmują dni miesiąca (do pobrania stanu z bazy) */
+  const miesZakres = m => ({od: tydzienDla(m + '-01T07:00:00'), do: tydzienDla(miesOst(m) + 'T07:00:00')});
+  function kalDane(S) {
+    const ust = S.ust || {}, os = new Map((S.osoby || []).map(o => [o.email, o]));
+    const plany = new Map((S.tygodnie || []).filter(w => Array.isArray(w.plan) && w.plan.length === 14).map(w => [String(w.tydzien).slice(0, 10), w.plan]));
+    const kto = e => e === '' ? (ust.pusty_pierwszy || 'Arkadiusz') : nazwa(os.get(e)) || e;
+    /* pierwszy konsultant: dzień d, zmiana 0 = 7–19, 1 = 19–7 (undefined – brak obsady) */
+    const kt = (d, z) => { const t = tydzienDla(d + 'T07:00:00'), p = plany.get(t); return p ? p[Math.round((dOf(d) - dOf(t)) / 864e5) * 2 + z] : undefined; };
+    return {kto, kt};
+  }
+  function kalendarz(S, m) {
+    S = S || {};
+    const {kto, kt} = kalDane(S), ja = S.ja || '', dzis = ts(S.teraz).slice(0, 10), ost = miesOst(m), d1 = m + '-01';
+    const md = d => `${+d.slice(8, 10)} ${MIES_D[+d.slice(5, 7) - 1]}`;
+    let h = `<table class="gr-kal"><thead><tr>${DNI.map(d => `<th scope="col">${d}</th>`).join('')}</tr></thead><tbody>`;
+    for (let w = plus(d1, -((dOf(d1).getDay() + 6) % 7)); w <= ost; w = plus(w, 7)) {
+      h += '<tr>';
+      for (let i = 0; i < 7; i++) {
+        const d = plus(w, i);
+        if (d < d1 || d > ost) { h += '<td class="gr-kx"></td>'; continue; }
+        const z = [kt(d, 0), kt(d, 1)], n = z.map(e => e === undefined ? '' : kto(e));
+        const pol = (j, lab) => `<div class="gr-kp${z[j] !== undefined && z[j] !== '' && z[j] === ja ? ' gr-kja' : ''}"><span class="gr-kg">${lab}</span><span class="gr-kn${n[j] ? n[j].length > 7 ? ' gr-kl' : '' : ' gr-k0'}">${n[j] ? esc(n[j]) : '—'}</span></div>`;
+        h += `<td class="gr-kd${d === dzis ? ' gr-kdz' : ''}" aria-label="${esc(`${md(d)}: 7–19 ${n[0] || 'brak obsady'}, 19–7 ${n[1] || 'brak obsady'}`)}"><div class="gr-kdn" aria-hidden="true">${+d.slice(8, 10)}</div>${pol(0, '7–19')}${pol(1, '19–7')}</td>`;
+      }
+      h += '</tr>';
+    }
+    return h + '</tbody></table>';
+  }
+  /* jedna linia stanu miesiąca: do kiedy obsada jest znana */
+  function kalStan(S, m) {
+    const {kt} = kalDane(S || {}), ost = miesOst(m), dni = [];
+    for (let d = m + '-01'; d <= ost; d = plus(d, 1)) if (kt(d, 0) !== undefined) dni.push(d);
+    if (!dni.length) return 'Brak obsady w tym miesiącu.';
+    const pelny = dni.length === +ost.slice(8, 10);
+    return pelny ? '' : `Obsada znana: ${dm(dni[0])}–${dm(dni[dni.length - 1])}.`;
+  }
+  /* godziny pierwszego konsultanta w miesiącu m (zmiana przez północ 1. dnia miesiąca dzieli się na oba miesiące) */
+  function godzMies(S, m) {
+    S = S || {};
+    const {kto} = kalDane(S), ja = S.ja || '', G = (S.godziny || []).filter(x => x.miesiac === m && +x.godz > 0);
+    if (!G.length) return '<p class="hint">Brak dyżurów w tym miesiącu.</p>';
+    const rows = G.map(x => [kto(x.email), Math.round(+x.godz * 10) / 10, x.email !== '' && x.email === ja]).sort((a, b) => a[0].localeCompare(b[0], 'pl'));
+    const suma = Math.round(rows.reduce((a, r) => a + r[1], 0) * 10) / 10;
+    return `<table class="tbl gr-gmies"><thead><tr><th>Osoba</th><th class="gr-gr">Godziny</th></tr></thead><tbody>${rows.map(([n, g, my]) => `<tr><td>${esc(n)}${my ? ' <span class="exwh">(Ty)</span>' : ''}</td><td class="n gr-gr">${g} h</td></tr>`).join('')}</tbody><tfoot><tr><td><b>Razem</b></td><td class="n gr-gr">${suma} h</td></tr></tfoot></table>`;
+  }
+  return {DNI, model, poziomo, pionowo, godziny, stanTyg, odcinki, tydzienDla, blokada, przypomnienie, blokStart, blokNazwa, zakres, plus, dm, kiedy, nazwa, zlozyl, mozeDys, godzDys,
+    KAL_OD, miesiacDla, miesPlus, miesNazwa, miesZakres, kalendarz, kalStan, godzMies};
 })();
 const PROJ = ['EX-PESA', 'REMTRAK', 'ED74'];
 const PCOL = {'EX-PESA': 'var(--pesa)', 'REMTRAK': 'var(--rem)', 'ED74': 'var(--ed)'};
@@ -3958,9 +4075,10 @@ window.addEventListener('online', () => { try { cenSygnal(); } catch (_) {} });
 /* INFOLINIA → GRAFIK: dyspozycje pracowników infolinii i obsada dyżurów (baza Supabase; narzędzie – przez łącznik Supabase,
    strona moderatora – bezpośrednio). Administrator zmienia dyspozycje każdego, obsadę (także zaczętego tygodnia), nazwy w info800
    i może przeliczyć obsadę. „Wpisz do info800” / „Aktualizuj info800” zapisuje zadanie w ustawieniach (ustawienia/info800)
-   i uruchamia zadanie na Surface Go (łącznik Claude Code Remote): ono loguje się do info800 (hasło wpisuje administrator),
-   wpisuje cały tydzień od nowa, sprawdza ciągłość i zapisuje wynik. Wynik – karta info800 tutaj i czwarta linia kropki centrali. */
-Object.assign(st, {grT: '', grS: null, grBusy: false, grAgain: false, grMsg: '', grInfoMsg: '', grZlecam: false});
+   i uruchamia zadanie (łącznik Claude Code Remote): ono otwiera info800 w przeglądarce w aplikacji Claude (zalogowanym przez
+   administratora), wpisuje cały tydzień od nowa, sprawdza ciągłość i zapisuje wynik. Wynik – karta info800 tutaj i czwarta linia kropki centrali.
+   Kalendarz – kto kiedy miał dyżur (miesiąc w kafelkach, tylko do podglądu) i godziny w miesiącu. */
+Object.assign(st, {grT: '', grS: null, grBusy: false, grAgain: false, grMsg: '', grInfoMsg: '', grZlecam: false, grWid: 'tydzien', grK: '', grKS: null, grKBusy: false, grKAgain: false, grKMsg: '', grKT: 0});
 const grTeraz = () => new Date().toLocaleString('sv-SE', {timeZone: 'Europe/Warsaw'}).replace(' ', 'T');
 const grDoc = () => (st.ustDocs && st.ustDocs.info800) || {};
 async function grApi(a) {
@@ -3971,6 +4089,7 @@ async function grApi(a) {
 }
 async function grWczytaj(a) {
   if (!isKier()) return;
+  if (st.grWid === 'kalendarz' && !a) return grKWczytaj();
   if (st.grBusy && !a) { st.grAgain = true; return; }
   st.grBusy = true;
   if (!st.grT) st.grT = GRAF.plus(GRAF.tydzienDla(grTeraz()), 7);
@@ -3979,14 +4098,29 @@ async function grWczytaj(a) {
   catch (e) { st.grMsg = (a ? 'Nie zapisano: ' : 'Nie udało się wczytać grafiku: ') + kBlad(e); }
   finally { st.grBusy = false; renderGrafikT(); if (st.grAgain) { st.grAgain = false; grWczytaj(); } }
 }
-setInterval(() => { if ($('inf-grafik') && !$('inf-grafik').hidden && document.visibilityState === 'visible') grWczytaj(); }, 20000);
+/* kalendarz: miesiąc w kafelkach (tylko do podglądu) */
+async function grKWczytaj() {
+  if (!isKier()) return;
+  if (st.grKBusy) { st.grKAgain = true; return; }
+  st.grKBusy = true;
+  if (!st.grK || st.grK < GRAF.KAL_OD) st.grK = [GRAF.miesiacDla(grTeraz()), GRAF.KAL_OD].sort().pop();
+  const m = st.grK, z = GRAF.miesZakres(m);
+  try { const r = await grApi({op: 'stan', od: z.od, do: z.do}); if (m === st.grK) { st.grKS = r; st.grKT = Date.now(); } st.grKMsg = ''; }
+  catch (e) { st.grKMsg = 'Nie udało się wczytać kalendarza: ' + kBlad(e); }
+  finally { st.grKBusy = false; renderGrafikT(); if (st.grKAgain || m !== st.grK) { st.grKAgain = false; grKWczytaj(); } }
+}
+setInterval(() => {
+  if (!$('inf-grafik') || $('inf-grafik').hidden || document.visibilityState !== 'visible') return;
+  if (st.grWid === 'kalendarz') { if (!st.grKBusy && Date.now() - st.grKT > 60e3) grKWczytaj(); }
+  else if (!st.grBusy) grWczytaj();
+}, 5000);
 /* stan wpisania tygodnia t do info800: kl ok / due (czeka, trwa) / late (nie wpisano po terminie, błąd, obsada zmieniona po wpisaniu) */
 function grStatus(t, tyg) {
   const d = grDoc(), w = (d.tygodnie || {})[t], teraz = grTeraz(), start = Sx(d.start) || '2026-12-14';
   if (t < start) return {kl: '', txt: 'Tydzień sprzed grafiku w narzędziu – w info800 bez zmian.'};
   if (teraz < GRAF.blokada(t)) return {kl: '', txt: `Do info800 – po zamknięciu tygodnia: niedziela ${GRAF.dm(GRAF.plus(t, -1))}, 18:00–24:00.`};
   const z = d.zadanie && d.zadanie.tydzien === t && ['czeka', 'w_toku'].includes(Sx(d.stan)) ? d.zadanie : null;
-  if (z && Date.now() - (Date.parse(Sx(z.prosba)) || 0) < 45 * 60e3) return {kl: 'due', txt: `Wpisywanie do info800 trwa (zlecone ${asCzas(z.prosba)}). Zaloguj się do info800, gdy przyjdzie powiadomienie.`};
+  if (z && Date.now() - (Date.parse(Sx(z.prosba)) || 0) < 45 * 60e3) return {kl: 'due', txt: `Wpisywanie do info800 trwa (zlecone ${asCzas(z.prosba)}). Gdy przyjdzie powiadomienie, zaloguj się do info800 w przeglądarce w aplikacji Claude na komputerze z zadaniem.`};
   if (w && /^ok/i.test(Sx(w.wynik))) {
     if (tyg && Sx(w.plan_zmieniono) && Sx(tyg.zmieniono) && Sx(tyg.zmieniono) !== Sx(w.plan_zmieniono)) return {kl: 'late', txt: `Obsada zmieniona po wpisaniu do info800 (${asCzas(w.sprawdzono)}) – kliknij „Aktualizuj info800”.`};
     return {kl: 'ok', txt: `W info800: wpisany i sprawdzony ${asCzas(w.sprawdzono || w.wpisano)} – zgodny z obsadą, bez dziur.`};
@@ -4015,14 +4149,27 @@ function grOsobyHtml(M) {
 }
 function renderGrafikT() {
   if (!$('inf-grafik') || $('inf-grafik').hidden) return;
+  $('grTydz').hidden = st.grWid !== 'tydzien'; $('grKal').hidden = st.grWid !== 'kalendarz';
+  document.querySelectorAll('#inf-grafik [data-gwid]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.gwid === st.grWid)));
+  if (st.grWid === 'kalendarz') {
+    if (!st.grK || st.grK < GRAF.KAL_OD) st.grK = [GRAF.miesiacDla(grTeraz()), GRAF.KAL_OD].sort().pop();
+    const m = st.grK;
+    document.querySelector('#grKal [data-gkm="-1"]').disabled = m <= GRAF.KAL_OD;
+    $('grKTyt').textContent = GRAF.miesNazwa(m).replace(/^./, c => c.toUpperCase());
+    $('grKGh').textContent = 'Godziny – ' + GRAF.miesNazwa(m);
+    if (!st.grKS) { $('grKSt').textContent = st.grKMsg || 'Wczytuję…'; $('grKGrid').innerHTML = ''; $('grKGodz').innerHTML = ''; return; }
+    $('grKSt').textContent = st.grKMsg || GRAF.kalStan(st.grKS, m);
+    $('grKGrid').innerHTML = GRAF.kalendarz(st.grKS, m);
+    $('grKGodz').innerHTML = GRAF.godzMies(st.grKS, m);
+    return;
+  }
   if (!st.grT) st.grT = GRAF.plus(GRAF.tydzienDla(grTeraz()), 7);
   $('grTyt').textContent = 'Tydzień ' + GRAF.zakres(st.grT);
-  if (!st.grS || !st.grS.osoby) { $('grSt').textContent = st.grMsg || 'Wczytuję…'; ['grGrid', 'grGodz', 'grOsoby', 'grInfo'].forEach(i => { $(i).innerHTML = ''; }); $('grPrzelicz').hidden = true; return; }
+  if (!st.grS || !st.grS.osoby) { $('grSt').textContent = st.grMsg || 'Wczytuję…'; ['grGrid', 'grOsoby', 'grInfo'].forEach(i => { $(i).innerHTML = ''; }); $('grPrzelicz').hidden = true; return; }
   const M = GRAF.model(st.grS, st.grT), act = document.activeElement, wNz = act && act.classList && act.classList.contains('grnz');
   $('grSt').textContent = st.grMsg || GRAF.stanTyg(M);
   $('grInfo').innerHTML = grKarta(M);
   $('grGrid').innerHTML = (matchMedia('(max-width:760px)').matches ? GRAF.pionowo : GRAF.poziomo)(M, {obsada: true});
-  $('grGodz').innerHTML = GRAF.godziny(M);
   if (!wNz) $('grOsoby').innerHTML = grOsobyHtml(M);
   $('grPrzelicz').hidden = !(M.plan && M.zamkniety && canW());
 }
@@ -4035,19 +4182,23 @@ async function grZlec(tryb) {
   if (brak.length) return say(`Brak nazwy w info800 dla: ${[...new Set(brak)].join(', ')} – uzupełnij „Nazwy w info800” niżej.`);
   if (!trig) return say('Zadanie wpisywania do info800 na Surface Go nie jest jeszcze ustawione.');
   if (!st.mcp) return say('W tym widoku narzędzie nie łączy się z łącznikami – użyj narzędzia na claude.ai w przeglądarce na komputerze.');
-  if (!await infAsk({t: tryb === 'wpisz' ? 'Wpisz do info800' : 'Aktualizuj info800', p: `${tryb === 'wpisz' ? 'Wpisać' : 'Wpisać od nowa'} do info800 grafik na tydzień ${GRAF.zakres(M.t)} (${wpisy.length} ${wpisy.length === 1 ? 'wpis' : wpisy.length < 5 ? 'wpisy' : 'wpisów'})? Surface Go poprosi Cię o zalogowanie do info800.`, ok: tryb === 'wpisz' ? 'Wpisz' : 'Aktualizuj'})) return;
-  st.grZlecam = true; say('Uruchamiam zadanie na Surface Go…');
+  if (!await infAsk({t: tryb === 'wpisz' ? 'Wpisz do info800' : 'Aktualizuj info800', p: `${tryb === 'wpisz' ? 'Wpisać' : 'Wpisać od nowa'} do info800 grafik na tydzień ${GRAF.zakres(M.t)} (${wpisy.length} ${wpisy.length === 1 ? 'wpis' : wpisy.length < 5 ? 'wpisy' : 'wpisów'})? Zadanie użyje info800 w przeglądarce w aplikacji Claude na komputerze z zadaniem – bądź tam zalogowany (sesja info800 trwa ok. 20 min).`, ok: tryb === 'wpisz' ? 'Wpisz' : 'Aktualizuj'})) return;
+  st.grZlecam = true; say('Uruchamiam zadanie…');
   try {
     const zad = {tydzien: M.t, tryb, wpisy, prosba: new Date().toISOString(), kto: (st.konto && st.konto.login) || '', plan_zmieniono: Sx(M.tyg && M.tyg.zmieniono), usluga: Sx(M.ust.usluga)};
     if (st.ustDocs.info800) await st.db.doc('ustawienia/info800').update({zadanie: zad, stan: 'czeka'});
     else await st.db.doc('ustawienia/info800').set({zadanie: zad, stan: 'czeka', tygodnie: {}});
     await st.mcp.callTool('Claude Code Remote', 'fire_trigger', {trigger_id: trig, text: `Grafik infolinii: tydzień ${M.t}, tryb ${tryb}, ${wpisy.length} wpisów.`}, {cache: false});
-    say('Zadanie uruchomione na Surface Go – za chwilę przyjdzie powiadomienie z prośbą o zalogowanie do info800. Wynik pojawi się tutaj.');
+    say('Zadanie uruchomione – wynik pojawi się tutaj. Gdy przyjdzie powiadomienie o logowaniu, zaloguj się do info800 w przeglądarce w aplikacji Claude na komputerze z zadaniem.');
   } catch (e) { say('Nie udało się uruchomić zadania: ' + kBlad(e)); }
   finally { st.grZlecam = false; renderGrafikT(); }
 }
 document.addEventListener('click', async e => {
   if (!e.target.closest || !$('inf-grafik') || $('inf-grafik').hidden) return;
+  const wid = e.target.closest('#inf-grafik [data-gwid]');
+  if (wid) { st.grWid = wid.dataset.gwid; renderGrafikT(); grWczytaj(); return; }
+  const km = e.target.closest('#inf-grafik [data-gkm]');
+  if (km) { if (km.disabled || (+km.dataset.gkm < 0 && st.grK <= GRAF.KAL_OD)) return; st.grK = GRAF.miesPlus(st.grK || GRAF.miesiacDla(grTeraz()), +km.dataset.gkm); st.grKS = null; renderGrafikT(); grKWczytaj(); return; }
   const nav = e.target.closest('[data-grtyd]');
   if (nav) { st.grT = GRAF.plus(st.grT, +nav.dataset.grtyd); st.grInfoMsg = ''; renderGrafikT(); grWczytaj(); return; }
   const k = e.target.closest('#inf-grafik [data-gb]');
@@ -4070,7 +4221,6 @@ document.addEventListener('change', e => {
   const n = e.target.closest && e.target.closest('#inf-grafik [data-gre]');
   if (n && canW()) grWczytaj({op: 'osoba', email: n.dataset.gre, info800: n.value.trim()});
 });
-
 /* WYMIANA Z APLIKACJĄ INFOLINII (Supabase) – w obie strony, po każdej zmianie.
    Narzędzie łączy się z bazą aplikacji przez łącznik Supabase w claude.ai (mcp → execute_sql; funkcje schematu „narzedzie” w bazie, dane jako base64 z JSON).
    Wymianę prowadzi jedno urządzenie: centrala (Surface Go; ostC – jej ostatnia wymiana); gdy centrala i żadne inne urządzenie nie wymieniały danych od 5 min – każde otwarte narzędzie administratora.
