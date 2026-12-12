@@ -136,6 +136,8 @@ create table if not exists public.dokumenty (
   constraint dokumenty_bez_stanu_wymiany check (not (kolekcja = 'ustawienia' and id in ('centrala', 'supabase')))
 );
 create index if not exists dokumenty_zmieniono on public.dokumenty (zmieniono, kolekcja, id);
+-- skróty pól wersji, którą ma narzędzie (podstawa scalania po polach, gdy dokument zmieniono w obu miejscach; ustawia tylko wymiana)
+alter table public.dokumenty add column if not exists pola_n jsonb;
 
 create or replace function public.dok_przed() returns trigger
 language plpgsql security definer set search_path = public as $$
@@ -187,52 +189,63 @@ begin
       d := r.dane; b := b + octet_length(r.dane::text);
     end if;
     wyn := wyn || jsonb_build_array(jsonb_build_object('k', r.kolekcja, 'id', r.id, 's', r.skrot, 'n', r.skrot_n, 'u', r.usuniety, 'z', r.zmieniono)
-                                    || case when d is null then '{}'::jsonb else jsonb_build_object('d', d) end);
+                                    || case when d is null then '{}'::jsonb else jsonb_build_object('d', d, 'pn', r.pola_n) end);
     n := n + 1;
   end loop;
   return jsonb_build_object('teraz', now(), 'dok', wyn, 'dalej', dal or n >= lim);
 end $$;
 
--- zapis z narzędzia: dok = [{k, id, s (skrót), d (dane) albo u: true (usunięcie), o (skrót w bazie znany narzędziu, null = brak wpisu), ou (czy znany jako usunięty)}]
---   wynik: dodano | zapisano | usunieto | bez_zmian | baza_nowsza (w bazie jest nowsza zmiana – zostaje, narzędzie pobierze ją) | blad
--- potw = [{k, id, s}]: narzędzie ma już wersję o tym skrócie (po pobraniu zmiany z bazy)
+-- zapis z narzędzia: dok = [{k, id, s (skrót), d (dane) albo u: true (usunięcie), o (skrót w bazie znany narzędziu, null = brak wpisu),
+--   ou (czy znany jako usunięty), pn (skróty pól zapisywanej wersji – podstawa scalania po polach)}]
+--   wynik: dodano | zapisano | usunieto | bez_zmian (w bazie już jest ta wersja) | baza_nowsza (w bazie jest inna zmiana – zostaje;
+--   wynik niesie wersję z bazy: s, n, u, z, a gdy dokument nie jest usunięty – także d i pn, żeby narzędzie scaliło zmiany) | blad
+-- potw = [{k, id, s, pn, nowy}]: narzędzie ma już wersję o skrócie s (po pobraniu zmiany z bazy); pn – skróty jej pól;
+--   nowy – skrót policzony przez narzędzie, gdy w bazie go brakowało (zapis ze strony moderatora scalony po polach)
 create or replace function narzedzie.dok_zapisz(a jsonb) returns jsonb
 language plpgsql set search_path = public as $$
-declare it jsonb; r public.dokumenty; w text; wyn jsonb := '[]'::jsonb; k text; i text; s text; np int := 0;
+declare it jsonb; r public.dokumenty; w text; wyn jsonb := '[]'::jsonb; k text; i text; s text; np int := 0; u boolean; pn jsonb; nw text;
 begin
+  -- najpierw potwierdzenia (wysłanie scalonej wersji w tym samym wywołaniu opiera się na potwierdzonej)
+  for it in select value from jsonb_array_elements(coalesce(a->'potw', '[]'::jsonb)) loop
+    pn := case when jsonb_typeof(it->'pn') = 'object' then it->'pn' end;
+    nw := coalesce(nullif(it->>'nowy', ''), it->>'s');
+    update public.dokumenty set skrot = nw, skrot_n = nw, pola_n = coalesce(pn, pola_n)
+      where kolekcja = it->>'k' and id = it->>'id' and skrot = it->>'s' and usuniety is null
+        and (skrot is distinct from nw or skrot_n is distinct from nw or (pn is not null and pola_n is distinct from pn));
+    if found then np := np + 1; end if;
+  end loop;
   for it in select value from jsonb_array_elements(coalesce(a->'dok', '[]'::jsonb)) loop
     begin
-      k := it->>'k'; i := it->>'id'; s := coalesce(it->>'s', '');
+      k := it->>'k'; i := it->>'id'; s := coalesce(it->>'s', ''); u := coalesce((it->>'u')::boolean, false);
+      pn := case when jsonb_typeof(it->'pn') = 'object' then it->'pn' end;
       select * into r from public.dokumenty where kolekcja = k and id = i for update;
       if not found then
-        if coalesce((it->>'u')::boolean, false) then w := 'bez_zmian';
+        if u then w := 'bez_zmian';
         elsif it->>'o' is not null then w := 'baza_nowsza';
         else
-          insert into public.dokumenty (kolekcja, id, dane, skrot, skrot_n, kto) values (k, i, it->'d', s, s, 'narzędzie') returning * into r;
+          insert into public.dokumenty (kolekcja, id, dane, skrot, skrot_n, pola_n, kto) values (k, i, it->'d', s, s, pn, 'narzędzie') returning * into r;
           w := 'dodano';
         end if;
+      elsif not u and r.usuniety is null and s <> '' and r.skrot = s and r.dane = it->'d' then
+        update public.dokumenty set skrot_n = s, pola_n = coalesce(pn, pola_n)
+          where kolekcja = k and id = i and (skrot_n is distinct from s or (pn is not null and pola_n is distinct from pn));
+        w := 'bez_zmian';
+      elsif u and r.usuniety is not null then w := 'bez_zmian';
       elsif r.skrot is distinct from (it->>'o') or (r.usuniety is not null) <> coalesce((it->>'ou')::boolean, false) then
         w := 'baza_nowsza';
-      elsif coalesce((it->>'u')::boolean, false) then
-        if r.usuniety is not null then w := 'bez_zmian';
-        else update public.dokumenty set usuniety = now(), skrot_n = skrot, kto = 'narzędzie' where kolekcja = k and id = i returning * into r; w := 'usunieto';
-        end if;
-      elsif r.usuniety is null and r.skrot = s and r.dane = it->'d' then
-        update public.dokumenty set skrot_n = s where kolekcja = k and id = i and skrot_n is distinct from s; w := 'bez_zmian';
+      elsif u then
+        update public.dokumenty set usuniety = now(), skrot_n = skrot, kto = 'narzędzie' where kolekcja = k and id = i returning * into r; w := 'usunieto';
       else
-        update public.dokumenty set dane = it->'d', skrot = s, skrot_n = s, usuniety = null, kto = 'narzędzie' where kolekcja = k and id = i returning * into r;
+        update public.dokumenty set dane = it->'d', skrot = s, skrot_n = s, pola_n = pn, usuniety = null, kto = 'narzędzie' where kolekcja = k and id = i returning * into r;
         w := 'zapisano';
       end if;
       wyn := wyn || jsonb_build_array(jsonb_build_object('k', k, 'id', i, 'w', w)
-                 || case when w = 'baza_nowsza' and r.kolekcja is not null then jsonb_build_object('s', r.skrot, 'n', r.skrot_n, 'u', r.usuniety, 'z', r.zmieniono) else '{}'::jsonb end);
+                 || case when w = 'baza_nowsza' and r.kolekcja is not null then jsonb_build_object('s', r.skrot, 'n', r.skrot_n, 'u', r.usuniety, 'z', r.zmieniono)
+                           || case when r.usuniety is null then jsonb_build_object('d', r.dane, 'pn', r.pola_n) else '{}'::jsonb end
+                    else '{}'::jsonb end);
     exception when others then
       wyn := wyn || jsonb_build_array(jsonb_build_object('k', coalesce(it->>'k', ''), 'id', coalesce(it->>'id', ''), 'w', 'blad', 'opis', sqlerrm));
     end;
-  end loop;
-  for it in select value from jsonb_array_elements(coalesce(a->'potw', '[]'::jsonb)) loop
-    update public.dokumenty set skrot_n = it->>'s'
-      where kolekcja = it->>'k' and id = it->>'id' and skrot = it->>'s' and usuniety is null and skrot_n is distinct from it->>'s';
-    if found then np := np + 1; end if;
   end loop;
   return jsonb_build_object('teraz', now(), 'dok', wyn, 'potw', np);
 end $$;

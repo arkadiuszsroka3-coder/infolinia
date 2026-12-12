@@ -71,12 +71,14 @@ $$;
 -- zapis zmian z narzędzia; późniejsza zmiana wygrywa:
 --   z_bazy – czas zmiany w bazie przy ostatniej wymianie (brak: pierwsza wymiana), zm – czas zmiany w narzędziu
 --   wynik: dodano | zapisano | bez_zmian | nadpisano (w bazie też była zmiana, ale wcześniejsza) | baza_nowsza (zostaje wersja z bazy) | blad
+--   tryb „scal” (wymiana na bieżąco, wymiana.sql): gdy zgłoszenie zmieniono też w bazie, baza nie rozstrzyga – zawsze baza_nowsza
+--   z wersją z bazy; narzędzie scala zmiany po polach i wysyła wynik
 create or replace function narzedzie.zapisz(d jsonb) returns jsonb
 language plpgsql set search_path = public as $$
 declare
   it jsonb; n public.zgloszenia; r public.zgloszenia; l public.listy;
   zb timestamptz; zm timestamptz; w text; wyn jsonb := '[]'::jsonb; out jsonb := '{}'::jsonb;
-  lp text[]; ls text[]; lz text[];
+  lp text[]; ls text[]; lz text[]; scal boolean := coalesce(d->>'tryb', '') = 'scal';
 begin
   for it in select value from jsonb_array_elements(coalesce(d->'zgloszenia', '[]'::jsonb)) loop
     begin
@@ -96,7 +98,7 @@ begin
         n.data := coalesce(n.data, r.data);
         if narzedzie.pola(r) = narzedzie.pola(n) then w := 'bez_zmian';
         elsif zb is not null and r.zmieniono = zb then w := 'zapisano';
-        elsif zm is not null and zm > r.zmieniono then w := case when zb is null then 'zapisano' else 'nadpisano' end;
+        elsif zm is not null and zm > r.zmieniono and not (scal and zb is not null) then w := case when zb is null then 'zapisano' else 'nadpisano' end;
         else w := 'baza_nowsza';
         end if;
         if w in ('zapisano', 'nadpisano') then

@@ -2,9 +2,9 @@
 <html lang="pl">
 <head>
 <meta name="robots" content="noindex, nofollow">
-<script src="../supabase.js?v=20261212-1130"></script>
-<script src="../config.js?v=20261212-1130"></script>
-<script src="zewn.js?v=20261212-1130"></script>
+<script src="../supabase.js?v=20261212-1300"></script>
+<script src="../config.js?v=20261212-1300"></script>
+<script src="zewn.js?v=20261212-1300"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Serwis i Przegląd – moderator</title>
@@ -118,6 +118,7 @@ button,input,select{font:inherit}:focus-visible{outline:3px solid var(--focus);o
 .gr-kal thead th{font-size:12.5px;color:var(--muted);font-weight:600;padding:4px 2px;text-align:center}
 .gr-kal td{border:1px solid var(--grid);vertical-align:top;padding:0}
 .gr-kal td.gr-kx{border:0;background:transparent}
+.gr-kal td.gr-kalt{background:color-mix(in srgb, var(--ink) 8%, var(--bg))}
 .gr-kal td.gr-kdz{outline:2.5px solid var(--ink);outline-offset:-2px}
 .gr-kal .gr-kdn{font-size:12px;font-weight:700;padding:2px 5px 0}
 .gr-kal .gr-kp{display:flex;flex-direction:column;min-width:0;padding:1px 5px 3px;line-height:1.15}
@@ -893,7 +894,7 @@ body.locked>*:not(#login):not(script){display:none!important}
   <div class="band"><div class="wrap">
     <p class="status" id="ulStatus" aria-live="polite"></p>
     <div class="ulgrid" id="ulGrid"></div>
-    <div class="ustc" id="sbBox" style="margin-top:12px;max-width:520px"><h2>Wymiana z aplikacją infolinii</h2><div id="sbInfo"></div><div class="row"><button class="btn" type="button" id="sbGo">Wymień teraz</button></div><p class="status" id="sbSt" aria-live="polite"></p></div>
+    <div class="ustc" id="sbBox" style="margin-top:12px;max-width:520px"><h2>Wymiana z Supabase</h2><div id="sbInfo"></div><div class="row"><button class="btn" type="button" id="sbGo">Wymień teraz</button></div><p class="status" id="sbSt" aria-live="polite"></p></div>
     <div class="ustc" id="infExpBox" style="margin-top:12px;max-width:520px"><h2>Dane dla aplikacji infolinii</h2><div class="row"><button class="btn" type="button" id="infExpBtn">Pobierz plik z danymi</button></div><p class="status" id="infExpSt" aria-live="polite"></p></div>
   </div></div>
 </section>
@@ -1127,19 +1128,18 @@ body.locked>*:not(#login):not(script){display:none!important}
           <li><b>Kto:</b> pracownik infolinii – tylko na Tablicy (kliknięcie kafelka), każde zgłoszenie z trzech kolumn; w Tabeli zgłoszeń podbijać nie może. Administrator – każde zgłoszenie oprócz tych w Koszu.</li>
         </ul>
       </article>
-      <article class="exc tylko-narz" id="ex-infs"><h2>Wymiana z aplikacją infolinii (Supabase)</h2>
-        <p class="exw"><span class="path">Ustawienia → Listy infolinii → karta „Wymiana z aplikacją infolinii” (tylko administrator)</span><button type="button" class="exgo" data-go="ust-inf">Przejdź →</button></p>
+      <article class="exc tylko-narz" id="ex-infs"><h2>Wymiana z Supabase (aplikacja infolinii i strona moderatora)</h2>
+        <p class="exw"><span class="path">Ustawienia → Listy infolinii → karta „Wymiana z Supabase” (tylko administrator)</span><button type="button" class="exgo" data-go="ust-inf">Przejdź →</button></p>
         <ul>
-          <li><b>Narzędzie i aplikacja infolinii dla pracowników mają te same zgłoszenia.</b> Wymiana idzie w obie strony.</li>
-          <li><b>Z narzędzia do aplikacji – od razu po kliknięciu:</b> nowe zgłoszenie, edycja, zmiana statusu, Archiwum, Kosz i przywrócenie z Kosza, podbicie, listy z Ustawienia → Listy infolinii, Tabela VEN i automaty stacjonarne.</li>
-          <li><b>Z aplikacji do narzędzia – co 10 sekund:</b> nowe zgłoszenia pracowników, ich poprawki i podbicia, zmiany list wyboru.</li>
-          <li><b>Kto wymienia dane:</b> centrala (Surface Go) – narzędzie musi być na niej otwarte. Gdy przez 5 minut żadne urządzenie nie wymienia danych, robi to każde otwarte narzędzie administratora. Gdy narzędzie nigdzie nie jest otwarte, zmiany czekają i wymienią się po jego otwarciu.</li>
-          <li><b>To samo zgłoszenie zmienione w obu miejscach:</b> zostaje późniejsza zmiana. Nad Tablicą i Tabelą zgłoszeń pojawia się ostrzeżenie <b>„Zmieniono to samo w narzędziu i w aplikacji infolinii”</b> (VEN, czyja zmiana została, kiedy). Przycisk <b>„Widziałem – ukryj”</b> chowa ostrzeżenie. Podbicia się nie gubią – zostają wszystkie z obu miejsc.</li>
-          <li><b>Karta „Wymiana z aplikacją infolinii”:</b> ✓ – wymiana działa (godzina ostatniej wymiany i urządzenie, które ją prowadzi); ✗ – co nie działa. Lista „Nie przeniesiono do aplikacji” – zgłoszenia, których baza aplikacji nie przyjęła (z powodem). <b>„Wymień teraz”</b> – wymienia dane od razu na tym urządzeniu.</li>
-          <li><b>Pierwsze uruchomienie na urządzeniu:</b> po kliknięciu „Wymień teraz” claude.ai pyta o zgodę na łącznik Supabase – kliknij zezwolenie. Bez tej zgody wymiana na tym urządzeniu nie ruszy.</li>
-          <li><b>Alert na górze każdej zakładki (administrator):</b> pasek <b>„⚠ Wymiana z aplikacją infolinii”</b> pojawia się, gdy wymiana nie działa od ponad 10 minut albo czeka na Twoją zgodę. „Pokaż” – przechodzi do karty w Ustawieniach.</li>
+          <li><b>Narzędzie, aplikacja infolinii dla pracowników i strona moderatora mają te same dane.</b> Wymiana idzie w obie strony, w ciągu kilku sekund.</li>
+          <li><b>Z narzędzia do Supabase – od razu po kliknięciu</b> (zwykle 1–3 sekundy): urządzenie, na którym klikasz, wysyła zmianę samo. Idą zgłoszenia (nowe, edycja, status, Archiwum, Kosz, podbicia), listy z Ustawienia → Listy infolinii, Tabela VEN, automaty stacjonarne i wszystkie pozostałe dane narzędzia.</li>
+          <li><b>Z Supabase do narzędzia – co około 3 sekundy:</b> nowe zgłoszenia pracowników, ich poprawki i podbicia, zmiany list wyboru i zmiany moderatora. Pyta jedno urządzenie – centrala (Surface Go). Gdy jej sygnał jest starszy niż 30 sekund, pytanie przejmuje otwarte narzędzie administratora. Gdy narzędzie nigdzie nie jest otwarte, zmiany czekają w Supabase i przejdą po jego otwarciu.</li>
+          <li><b>To samo zgłoszenie albo te same dane zmienione w obu miejscach:</b> zmiany różnych pól łączą się – zostają obie. Gdy zmieniono to samo pole, zostaje późniejsza zmiana, a nad Tablicą i Tabelą zgłoszeń pojawia się ostrzeżenie <b>„Zmieniono to samo w narzędziu i w Supabase”</b> (co, które pole, czyja zmiana została, kiedy). Przycisk <b>„Widziałem – ukryj”</b> chowa ostrzeżenie. Podbicia się nie gubią – zostają wszystkie z obu miejsc.</li>
+          <li><b>Karta „Wymiana z Supabase”:</b> ✓ – wymiana działa (godzina ostatniej wymiany, urządzenie, które pyta o zmiany, średni czas jednego zapytania); ✗ – co nie działa. Lista „Nie przeniesiono do Supabase” – zgłoszenia i dane, których baza nie przyjęła (z powodem). <b>„Wymień teraz”</b> – wymienia dane od razu na tym urządzeniu.</li>
+          <li><b>Pierwsze uruchomienie na urządzeniu:</b> claude.ai pyta o zgodę na łącznik Supabase – kliknij zezwolenie. Bez tej zgody to urządzenie nie wysyła i nie pobiera zmian.</li>
+          <li><b>Alert na górze każdej zakładki (administrator):</b> pasek <b>„⚠ Wymiana z Supabase”</b> pojawia się, gdy wymiana stoi dłużej niż 10 sekund, gdy któraś zmiana czeka na przeniesienie dłużej niż 10 sekund albo gdy łącznik czeka na Twoją zgodę. Błąd nie zatrzymuje wymiany – narzędzie samo próbuje znów po minucie. Gdy centrala przestała wymieniać dane, pasek mówi od kiedy i dlaczego. „Pokaż” – przechodzi do karty w Ustawieniach.</li>
           <li><b>AppSheet bez zmian:</b> do AppSheet zgłoszenia idą tylko z narzędzia, 2× na dobę – także te, które przyszły z aplikacji infolinii.</li>
-          <li><b>Kopia danych dla strony moderatora:</b> ta sama wymiana przenosi w obie strony wszystkie pozostałe dane narzędzia (Dane, Przegląd, Serwis, pracownicy i magazyny, grupy, automaty stacjonarne, listy infolinii) – bez kont i haseł narzędzia. Zmiana tutaj idzie od razu, zmiana moderatora przychodzi w ciągu 10 sekund. To samo zmienione w obu miejscach – zostaje późniejsza zmiana. Usunięcie przenosi się w obie strony. Na karcie, w liście „Nie przeniesiono do Supabase”, pojawiają się też dane narzędzia, których baza nie przyjęła („dane narzędzia: …”).</li>
+          <li><b>Kopia danych dla strony moderatora:</b> wymiana przenosi wszystkie dane narzędzia (Dane, Przegląd, Serwis, pracownicy i magazyny, grupy, automaty stacjonarne, listy infolinii) – bez kont i haseł narzędzia. Usunięcie przenosi się w obie strony.</li>
         </ul>
       </article>
       <article class="exc" id="ex-infa"><h2>Przenoszenie do aplikacji infolinii (AppSheet)</h2>
@@ -1171,14 +1171,14 @@ body.locked>*:not(#login):not(script){display:none!important}
           <li><b>Co tu jest:</b> tydzień dyżurów infolinii – od poniedziałku 7:00 do następnego poniedziałku 7:00, zmiany po 12 godzin: 7–19 i 19–7. Dni w kolumnach, osoby w wierszach (na wąskim ekranie odwrotnie: po lewej kolumna z dniem, obok kolumna ze zmianą 7–19 / 19–7). Strzałki ‹ › – poprzedni i następny tydzień; na start – tydzień, który się zbliża.</li>
           <li><b>Zielony kwadrat</b> – dyspozycja: ta osoba może mieć dyżur w tej zmianie. Kliknięcie zaznacza albo odznacza dyspozycję – administrator i moderator każdemu pracownikowi, także po zamknięciu tygodnia. Pracownicy w aplikacji infolinii zaznaczają tylko swoje, do niedzieli 18:00 przed tygodniem, i widzą dyspozycje innych.</li>
           <li><b>„12” w kwadracie</b> – dyżur tej osoby jako pierwszego konsultanta (do niej najpierw dzwoni infolinia). Drugi konsultant (przekierowanie, gdy pierwszy nie odbierze) – zawsze Arkadiusz. Wiersz <b>„Arkadiusz (automatycznie)”</b> – Arkadiusz nie zgłasza dyspozycji; system sam daje mu zmiany, na które nikt się nie zgłosił (pierwszy Arkadiusz, drugi Kajetan). Przed zamknięciem tygodnia „auto” pokazuje zmiany, na które jeszcze nikt się nie zgłosił; po zamknięciu „12” – jego dyżury.</li>
-          <li><b>Zamknięcie tygodnia – niedziela 18:00:</b> obsada układa się sama. Zmiana z jednym chętnym – dla niego; z kilkoma – dla osoby z mniejszą liczbą godzin (liczą się 4 poprzednie tygodnie i już przydzielone w tym tygodniu); na koniec zmiany przechodzą do innego chętnego, dopóki różnica godzin między nimi wynosi 24 h lub więcej.</li>
+          <li><b>Zamknięcie tygodnia – niedziela 18:00:</b> obsada układa się sama. Każda zmiana trafia do kogoś, kto ją zgłosił. Najważniejsze: godziny w tym tygodniu jak najbardziej po równo między chętnych (kto zgłosił mało zmian, dostaje wszystkie swoje). Gdy po równo się nie da (np. 14 zmian na 3 osoby: 5, 5 i 4), więcej dostaje ten, kto miał mniej godzin w 4 poprzednich tygodniach.</li>
           <li><b>Wiersz „Obsada”</b> (tydzień zamknięty) – lista w każdej zmianie: zmiana pierwszego konsultanta, także w tygodniu, który już trwa. ✓ przy imieniu – ta osoba zgłosiła dyspozycję na tę zmianę. <b>„Przelicz obsadę”</b> – układa obsadę od nowa z dyspozycji; ręczne zmiany obsady w tym tygodniu znikają.</li>
           <li><b>Karta „info800”</b> (nad grafikiem) – czy tydzień jest w centrali telefonicznej info800: <b>zielona</b> – wpisany i sprawdzony (zgodny z obsadą, bez dziur); <b>pomarańczowa</b> – czeka na wpisanie (niedziela 18:00–24:00) albo wpisywanie trwa; <b>czerwona</b> – po niedzieli 24:00 nie wpisany, wpisywanie się nie udało (lista powodów pod spodem) albo obsadę zmieniono po wpisaniu.</li>
-          <li class="tylko-narz"><b>„Wpisz do info800” / „Aktualizuj info800”</b> (na karcie, tydzień zamknięty) – uruchamia zadanie w aplikacji Claude na komputerze, do którego zadanie jest przypięte (teraz MacBook). Zadanie korzysta z info800 w przeglądarce w aplikacji Claude na komputerze, na którym działa: zaloguj się tam do info800 przed kliknięciem (sesja trwa ok. 20 minut). Gdy nie jesteś zalogowany, przychodzi powiadomienie – zaloguj się wtedy w tej przeglądarce; zadanie czeka do 15 minut. Zadanie usuwa wpisy tego tygodnia w info800 i wpisuje cały tydzień od nowa: kolejne zmiany tej samej osoby to jeden wpis, który zaczyna się sekundę po końcu poprzedniego (np. 07:00:01–19:00:00). Potem sprawdza: brak dziur i nakładek, zgodność z obsadą, drugi konsultant; wynik pokazuje karta. Wpisuje się w niedzielę między 18:00 a 24:00; „Aktualizuj” – po zmianie obsady w trwającym tygodniu.</li>
+          <li class="tylko-narz"><b>„Wpisz do info800” / „Aktualizuj info800”</b> (na karcie, tydzień zamknięty) – uruchamia zadanie w aplikacji Claude na MacBooku. Zadanie korzysta z info800 w przeglądarce w aplikacji Claude na komputerze, na którym działa: zaloguj się tam do info800 przed kliknięciem (sesja trwa ok. 20 minut). Gdy nie jesteś zalogowany, przychodzi powiadomienie – zaloguj się wtedy w tej przeglądarce; zadanie czeka do 15 minut. Zadanie usuwa wpisy tego tygodnia w info800 i wpisuje cały tydzień od nowa: kolejne zmiany tej samej osoby to jeden wpis, który zaczyna się sekundę po końcu poprzedniego (np. 07:00:01–19:00:00). Potem sprawdza: brak dziur i nakładek, zgodność z obsadą, drugi konsultant; wynik pokazuje karta. Wpisuje się w niedzielę między 18:00 a 24:00; „Aktualizuj” – po zmianie obsady w trwającym tygodniu.</li>
           <li class="tylko-zewn"><b>Wpisanie do info800</b> uruchamia administrator w swoim narzędziu; tutaj karta pokazuje tylko, czy tydzień jest wpisany.</li>
           <li><b>Ostatnia kolumna:</b> przed zamknięciem – „zgłoszone godziny” (ile godzin ktoś zaznaczył), po zamknięciu – „suma godzin” dyżurów; „nie może” – pracownik zgłosił „W tym tygodniu nie mogę”.</li>
           <li><b>Przełącznik „Tydzień” / „Kalendarz”</b> (na górze widoku). „Tydzień” – grafik opisany wyżej.</li>
-          <li><b>Kalendarz</b> – kto kiedy miał dyżur, tylko do podglądu (nic tu nie zmienisz); ten sam widzą moderator i pracownicy w aplikacji. Miesiąc w kafelkach: kafelek to jeden dzień, górna połowa – zmiana 7–19, dolna – 19–7; w każdej połowie osoba, która miała dyżur jako pierwszy konsultant (zmiana bez dyspozycji – Arkadiusz). „—” – dla tego dnia nie ma jeszcze obsady (tydzień niezamknięty). Dzisiejszy dzień ma grubą ramkę. Strzałki ‹ › – poprzedni i następny miesiąc. Kalendarz obejmuje dyżury od 1 grudnia 2026 (do 13.12 przepisane z info800). Kalendarz pokazuje obsadę z grafiku – po zmianie obsady w trwającym tygodniu pamiętaj o „Aktualizuj info800”.</li>
+          <li><b>Kalendarz</b> – kto kiedy miał dyżur, tylko do podglądu (nic tu nie zmienisz); ten sam widzą moderator i pracownicy w aplikacji. Miesiąc w kafelkach: kafelek to jeden dzień, górna połowa – zmiana 7–19, dolna – 19–7; w każdej połowie osoba, która miała dyżur jako pierwszy konsultant (zmiana bez dyspozycji – Arkadiusz). „—” – dla tego dnia nie ma jeszcze obsady (tydzień niezamknięty). Kafelki dni są na przemian jaśniejsze i ciemniejsze, żeby się nie zlewały; dzisiejszy dzień ma grubą ramkę. Strzałki ‹ › – poprzedni i następny miesiąc. Kalendarz obejmuje dyżury od 1 grudnia 2026 (do 13.12 przepisane z info800). Kalendarz pokazuje obsadę z grafiku – po zmianie obsady w trwającym tygodniu pamiętaj o „Aktualizuj info800”.</li>
           <li><b>Godziny – miesiąc</b> (pod kalendarzem) – godziny dyżurów każdej osoby w miesiącu kalendarzowym i razem – do rozliczenia; te same widzą pracownicy. Zmiana przez północ pierwszego dnia miesiąca liczy się do obu miesięcy: 31.12 19:00 – 1.01 7:00 = 5 h w grudniu i 7 h w styczniu.</li>
           <li><b>Nazwy w info800</b> (na dole) – jak pracownik nazywa się na liście „Konsultant” w info800. Bez nazwy tygodnia z jego dyżurem nie da się wpisać.</li>
           <li><b>Pracownicy infolinii</b> mają tę samą zakładkę w aplikacji. Od soboty 18:00, jeśli ktoś nie zaznaczył nic na następny tydzień ani „W tym tygodniu nie mogę”, widzi u góry czerwony pasek „Wprowadź grafik”.</li>
@@ -1204,9 +1204,11 @@ body.locked>*:not(#login):not(script){display:none!important}
         <p class="exw"><span class="path">Cała strona</span></p>
         <ul>
           <li><b>To samo narzędzie co u administratora</b> – te same zakładki, widoki i przyciski. Dane są w bazie Supabase.</li>
-          <li><b>Zgłoszenia infolinii</b> (Infolinia → Tablica, Tabela zgłoszeń) – wspólne z aplikacją infolinii dla pracowników: zmiana moderatora i pracownika widać od razu w obu miejscach.</li>
-          <li><b>Pozostałe dane</b> (Dane, Przegląd, Serwis, pracownicy, grupy, listy infolinii) – zmiana zapisana tutaj trafia do narzędzia administratora w ciągu kilkunastu sekund, a zmiana administratora – tutaj. Przenosi je centrala (Surface Go) – gdy jest wyłączona, zmiany czekają i przeniosą się po jej włączeniu.</li>
-          <li><b>To samo zmienione tutaj i u administratora w tej samej chwili:</b> zostaje późniejsza zmiana.</li>
+          <li><b>Zgłoszenia infolinii</b> (Infolinia → Tablica, Tabela zgłoszeń) – wspólne z aplikacją infolinii dla pracowników: zmianę moderatora i pracownika widać od razu w obu miejscach.</li>
+          <li><b>Pozostałe dane</b> (Dane, Przegląd, Serwis, pracownicy, grupy, listy infolinii) – zmiana zapisana tutaj trafia do narzędzia administratora w ciągu kilku sekund, a zmiana administratora – tutaj. Przenosi je centrala (Surface Go) – gdy jest wyłączona, zmiany czekają w Supabase i przeniosą się po jej włączeniu.</li>
+          <li><b>To samo zmienione tutaj i u administratora w tej samej chwili:</b> zmiany różnych pól łączą się – zostają obie; to samo pole – zostaje późniejsza zmiana.</li>
+          <li><b>Bez internetu:</b> zmiana zostaje na ekranie i czeka w tej przeglądarce; wyśle się sama, gdy wróci połączenie.</li>
+          <li><b>Pasek „⚠ Wymiana z narzędziem” na górze:</b> pojawia się tylko, gdy coś nie działa – brak internetu i zmiany czekające na wysłanie, zmiana, której baza nie przyjęła, narzędzie (centrala) nie odbiera zmian albo któraś zmiana czeka na przeniesienie dłużej niż 10 sekund.</li>
           <li><b>Czego tu nie ma:</b> kont administratora, loginu i hasła do narzędzia, karty centrali i wymiany z Supabase – to sprawy administratora.</li>
         </ul>
       </article>
@@ -1216,7 +1218,7 @@ body.locked>*:not(#login):not(script){display:none!important}
           <li><b>Trzy listy do formularza zgłoszenia:</b> <b>Przedmiot zgłoszenia</b> i <b>Kto zgłasza?</b> – w formularzu można wybrać tylko pozycję z listy; <b>Stacje</b> – podpowiedzi przy wpisywaniu stacji (można wpisać też inną).</li>
           <li><b>Zmiana listy:</b> popraw wpis w polu, „×” usuwa pozycję, „+ Dodaj” dodaje pustą pozycję na końcu, „Zapisz” zapisuje listę (puste pozycje i powtórki znikają, stacje układają się alfabetycznie), „Cofnij zmiany” – wraca do zapisanej listy.</li>
           <li><b>Stare zgłoszenia</b> zostają bez zmian – usunięcie pozycji z listy nie zmienia zgłoszeń, w których już jest.</li>
-          <li><b>Listy są wspólne z aplikacją infolinii</b> – zmiana zapisana tutaj od razu trafia do aplikacji, a zmiana w aplikacji – tutaj (karta „Wymiana z aplikacją infolinii” pod listami, szczegóły w objaśnieniu „Wymiana z aplikacją”).</li>
+          <li><b>Listy są wspólne z aplikacją infolinii</b> – zmiana zapisana tutaj od razu trafia do aplikacji, a zmiana w aplikacji – tutaj (karta „Wymiana z Supabase” pod listami, szczegóły w objaśnieniu „Wymiana z aplikacją”).</li>
           <li class="tylko-narz"><b>„Pobierz plik z danymi” (karta „Dane dla aplikacji infolinii”, pod listami):</b> zapisuje na komputerze plik .json ze wszystkimi zgłoszeniami (także z Kosza), podbiciami, listą VEN, automatami stacjonarnymi i tymi trzema listami. Ten plik wczytuje się w aplikacji infolinii dla pracowników: Ustawienia → „Dane z narzędzia „Serwis i Przegląd”” → „Wybierz plik…” → „Wczytaj do aplikacji”.</li>
         </ul>
       </article>
@@ -1750,7 +1752,7 @@ const GRAF = (() => {
     return `<td class="gr-gk${tak ? ' gr-gt' : ''}${e === M.ja ? ' gr-gja' : ''}">${ed ? `<button type="button" class="gr-gkb" data-gb="${b}" data-ge="${esc(e)}" aria-pressed="${tak}" aria-label="${esc(opis)}">${in_}</button>` : `<span class="gr-gkv" title="${esc(opis)}">${in_}</span>`}</td>`;
   }
   const sumaKom = (M, o) => `<td class="gr-gs">${M.plan ? godzObs(M, o.email) : godzDys(M, o.email)}${M.brak.has(o.email) ? '<span class="gr-gnm">nie może</span>' : ''}</td>`;
-  const nazwaKom = (M, o) => `<th class="gr-gn" scope="row">${esc(nazwa(o))}${o.email === M.ja ? ' <span class="exwh">(Ty)</span>' : ''}</th>`;
+  const nazwaKom = (M, o) => `<th class="gr-gn" scope="row">${esc(nazwa(o))}</th>`;
   const pustyNazwa = M => esc(M.ust.pusty_pierwszy || 'Arkadiusz');
   function obsSel(M, b) {
     const cur = M.plan ? M.plan[b] : '';
@@ -1779,7 +1781,7 @@ const GRAF = (() => {
   /* telefon: ten sam grafik obrócony – zmiany w wierszach, osoby w kolumnach; dzień w osobnej kolumnie, obok zmiana */
   function pionowo(M, o) {
     let h = `<table class="gr-gtab gr-gpion"><colgroup><col class="gr-cd"><col class="gr-cz">${'<col>'.repeat(M.osoby.length + 1 + (o.obsada ? 1 : 0))}</colgroup>`
-      + `<thead><tr><th class="gr-gz">Dzień</th><th class="gr-gz">Zmiana</th>${M.osoby.map(x => `<th class="gr-gn${x.email === M.ja ? ' gr-gja' : ''}" scope="col">${esc(nazwa(x))}${x.email === M.ja ? '<span class="exwh gr-gsub">(Ty)</span>' : ''}</th>`).join('')}<th class="gr-gn gr-gpn" scope="col">${pustyNazwa(M)}<span class="exwh gr-gsub">auto</span></th>${o.obsada ? '<th class="gr-gn gr-gobk">Obsada</th>' : ''}</tr></thead><tbody>`;
+      + `<thead><tr><th class="gr-gz">Dzień</th><th class="gr-gz">Zmiana</th>${M.osoby.map(x => `<th class="gr-gn${x.email === M.ja ? ' gr-gja' : ''}" scope="col">${esc(nazwa(x))}</th>`).join('')}<th class="gr-gn gr-gpn" scope="col">${pustyNazwa(M)}<span class="exwh gr-gsub">auto</span></th>${o.obsada ? '<th class="gr-gn gr-gobk">Obsada</th>' : ''}</tr></thead><tbody>`;
     for (let b = 0; b < 14; b++) {
       const d = plus(M.t, Math.floor(b / 2));
       h += `<tr${b % 2 ? '' : ' class="gr-gdz"'}>${b % 2 ? '' : `<th class="gr-gz gr-gdt" scope="rowgroup" rowspan="2"><span class="gr-gdn">${DNI[b / 2]}</span><br>${dm(d)}</th>`}<th class="gr-gz" scope="row"><span class="gr-gzh">${b % 2 ? '19–7' : '7–19'}</span></th>${M.osoby.map(x => kom(M, x, b)).join('')}${pusKom(M, b)}${o.obsada ? obsKom(M, b) : ''}</tr>`;
@@ -1844,7 +1846,7 @@ const GRAF = (() => {
         if (d < d1 || d > ost) { h += '<td class="gr-kx"></td>'; continue; }
         const z = [kt(d, 0), kt(d, 1)], n = z.map(e => e === undefined ? '' : kto(e));
         const pol = (j, lab) => `<div class="gr-kp${z[j] !== undefined && z[j] !== '' && z[j] === ja ? ' gr-kja' : ''}"><span class="gr-kg">${lab}</span><span class="gr-kn${n[j] ? n[j].length > 7 ? ' gr-kl' : '' : ' gr-k0'}">${n[j] ? esc(n[j]) : '—'}</span></div>`;
-        h += `<td class="gr-kd${d === dzis ? ' gr-kdz' : ''}" aria-label="${esc(`${md(d)}: 7–19 ${n[0] || 'brak obsady'}, 19–7 ${n[1] || 'brak obsady'}`)}"><div class="gr-kdn" aria-hidden="true">${+d.slice(8, 10)}</div>${pol(0, '7–19')}${pol(1, '19–7')}</td>`;
+        h += `<td class="gr-kd${+d.slice(8, 10) % 2 ? '' : ' gr-kalt'}${d === dzis ? ' gr-kdz' : ''}" aria-label="${esc(`${md(d)}: 7–19 ${n[0] || 'brak obsady'}, 19–7 ${n[1] || 'brak obsady'}`)}"><div class="gr-kdn" aria-hidden="true">${+d.slice(8, 10)}</div>${pol(0, '7–19')}${pol(1, '19–7')}</td>`;
       }
       h += '</tr>';
     }
@@ -1865,7 +1867,7 @@ const GRAF = (() => {
     if (!G.length) return '<p class="hint">Brak dyżurów w tym miesiącu.</p>';
     const rows = G.map(x => [kto(x.email), Math.round(+x.godz * 10) / 10, x.email !== '' && x.email === ja]).sort((a, b) => a[0].localeCompare(b[0], 'pl'));
     const suma = Math.round(rows.reduce((a, r) => a + r[1], 0) * 10) / 10;
-    return `<table class="tbl gr-gmies"><thead><tr><th>Osoba</th><th class="gr-gr">Godziny</th></tr></thead><tbody>${rows.map(([n, g, my]) => `<tr><td>${esc(n)}${my ? ' <span class="exwh">(Ty)</span>' : ''}</td><td class="n gr-gr">${g} h</td></tr>`).join('')}</tbody><tfoot><tr><td><b>Razem</b></td><td class="n gr-gr">${suma} h</td></tr></tfoot></table>`;
+    return `<table class="tbl gr-gmies"><thead><tr><th>Osoba</th><th class="gr-gr">Godziny</th></tr></thead><tbody>${rows.map(([n, g, my]) => `<tr><td>${esc(n)}</td><td class="n gr-gr">${g} h</td></tr>`).join('')}</tbody><tfoot><tr><td><b>Razem</b></td><td class="n gr-gr">${suma} h</td></tr></tfoot></table>`;
   }
   return {DNI, model, poziomo, pionowo, godziny, stanTyg, odcinki, tydzienDla, blokada, przypomnienie, blokStart, blokNazwa, zakres, plus, dm, kiedy, nazwa, zlozyl, mozeDys, godzDys,
     KAL_OD, miesiacDla, miesPlus, miesNazwa, miesZakres, kalendarz, kalStan, godzMies};
@@ -4233,24 +4235,34 @@ document.addEventListener('change', e => {
   const n = e.target.closest && e.target.closest('#inf-grafik [data-gre]');
   if (n && canW()) grWczytaj({op: 'osoba', email: n.dataset.gre, info800: n.value.trim()});
 });
-/* WYMIANA Z APLIKACJĄ INFOLINII (Supabase) – w obie strony, po każdej zmianie.
-   Narzędzie łączy się z bazą aplikacji przez łącznik Supabase w claude.ai (mcp → execute_sql; funkcje schematu „narzedzie” w bazie, dane jako base64 z JSON).
-   Wymianę prowadzi jedno urządzenie: centrala (Surface Go; ostC – jej ostatnia wymiana); gdy centrala i żadne inne urządzenie nie wymieniały danych od 5 min – każde otwarte narzędzie administratora.
-   Urządzenie, które nie jest centralą, ustępuje, gdy centrala albo inne urządzenie zapisało świeży stan, i wtedy nie nadpisuje stanu.
-   Zmiana w narzędziu idzie do aplikacji od razu; zmiany z aplikacji narzędzie pobiera co 10 s.
-   Stan (ustawienia/supabase): kt – czas bazy przy ostatnim pobraniu, kp – ostatni numer podbicia, hl/lz – listy wyboru, hv/hs – lista VEN i automaty stacjonarne.
-   W każdym zgłoszeniu pole sb = {z: czas zmiany w bazie przy ostatniej wymianie, hp: skrót pól, pk: skrót podbić znanych w bazie}.
-   Ta sama wymiana przenosi też kopię pozostałych danych narzędzia dla strony moderatora (niżej: KOPIA DANYCH NARZĘDZIA).
-   Pierwsza wymiana: przy różnicy zostaje wersja narzędzia (aplikacja dostała kopię z pliku narzędzia). Potem późniejsza zmiana wygrywa; gdy to samo zmieniono w obu miejscach – ostrzeżenie (ustawienia/supabase_uwagi). Stan wymiany: ustawienia/supabase. */
+/* WYMIANA Z SUPABASE (aplikacja infolinii i strona moderatora) – na bieżąco, w obie strony.
+   Narzędzie łączy się z bazą przez łącznik Supabase w claude.ai (mcp → execute_sql; jedno wywołanie funkcji narzedzie.wymiana64 na obieg,
+   dane jako base64 z JSON): najpierw wysyła swoje zmiany, potem pobiera zmiany z bazy od poprzedniego pytania.
+   O zmiany z bazy pyta jedno urządzenie – prowadzące wymianę: centrala (Surface Go), a gdy jej sygnał jest starszy niż 30 s – otwarte
+   narzędzie administratora, które zapisało się ostatnie. Pyta co ok. 3 s. Każde urządzenie od razu wysyła też samo swoje zmiany.
+   Gdy to samo zgłoszenie albo dokument zmieniono w obu miejscach, urządzenie prowadzące scala zmiany po polach; gdy to samo pole –
+   zostaje późniejsza zmiana i ostrzeżenie (ustawienia/supabase_uwagi). Błąd połączenia nie zatrzymuje wymiany – kolejna próba po minucie.
+   Stan (ustawienia/supabase): kt – czas bazy przy ostatnim pobraniu zgłoszeń, kp – ostatni numer podbicia, hl/lz – listy wyboru,
+   hv/hs – lista VEN i automaty stacjonarne, ostatnio/ostC – sygnał urządzenia prowadzącego (co 15 s), cBlad – błąd na centrali,
+   ms/okres – średni czas wywołania i odstęp między pytaniami.
+   W każdym zgłoszeniu pole sb = {z: czas zmiany w bazie przy ostatniej wymianie, hp: skrót pól, f: skróty poszczególnych pól, pk: skrót podbić}.
+   Alarm (na każdej zakładce i w kropce centrali): wymiana stoi albo któraś zmiana czeka na przeniesienie dłużej niż 10 s. */
 const SB_SRV = 'Supabase', SB_TOOL = 'execute_sql', SB_PROJ = 'womjbkorfhfmggkauxge';
-const SB_CO = 10e3, SB_LIM = 100, SB_PART = 25, SB_ZYJE = 5 * 60e3, SB_STARY = 10 * 60e3, SB_ZNAK = 2 * 60e3;
+const SB_CO = 3e3, SB_LIM = 100, SB_PART = 25, SB_ZYJE = 30e3, SB_ZNAK = 15e3, SB_OKNO = 5e3, SB_ALARM = 10e3, SB_PAUZA = 60e3, SB_MOJE = 120e3;
 const SB_STOP = ['needs_reauth', 'server_not_connected', 'selection_required', 'server_not_found', 'not_in_manifest', 'blocked_by_policy', 'approval_required', 'consent_required', 'not_granted', 'capability_disabled', 'capability_removed', 'self_only', 'bad_request', 'transform_error', 'user_changed'];
-Object.assign(st, {mcp: null, mcpGotowe: false, sbJaId: 'p' + Math.random().toString(36).slice(2, 10), sbS: null, sbBusy: false, sbAgain: 0, sbStop: '', sbPauza: 0, sbPend: new Map(), sbZle: new Map(), sbMsg: '', sbTu: 0, sbLp: null});
+Object.assign(st, {mcp: null, mcpGotowe: false, sbJaId: 'p' + Math.random().toString(36).slice(2, 10), sbS: null, sbBusy: false, sbAgain: false, sbStopDo: 0, sbPauza: 0,
+  sbPend: new Map(), sbZle: new Map(), sbMsg: '', sbTu: 0, sbLp: null, sbOd: new Map(), mojeZm: new Map(), potwQ: [], sbT: {n: 0, ms: 0, okres: 0, start: 0}, sbPT: 0, dbRaw: null});
 const h53 = s => { let a = 0xdeadbeef, b = 0x41c6ce57; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); } a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909); b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909); return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36); };
 const sbDT = v => Sx(v).slice(0, 19);
 const sbIso = v => { const t = Date.parse(Sx(v)); return t ? new Date(t).toISOString() : null; };
 const sbPola = r => [r.data, r.przyjal, r.status, r.dataReal, r.dataZak, r.dataSerw, r.ven, r.stacja, r.przedmiot, r.opis, r.bladAut, r.bladTerm, r.zglaszajacy, r.wyl, r.uspr, r.kosz ? r.kosz.kiedy.slice(0, 19) : '', r.kosz ? r.kosz.kto : ''];
 const sbHp = r => h53(JSON.stringify(sbPola(r)));
+/* pola zgłoszenia osobno – do scalania, gdy zgłoszenie zmieniono w narzędziu i w bazie */
+const SB_FP = ['data', 'przyjal', 'status', 'dataReal', 'dataZak', 'dataSerw', 'ven', 'stacja', 'przedmiot', 'opis', 'bladAut', 'bladTerm', 'zglaszajacy', 'wyl', 'uspr', 'kosz'];
+const SB_FN = {data: 'data zgłoszenia', przyjal: 'przyjmujący', status: 'status', dataReal: 'data podjęcia', dataZak: 'data zakończenia', dataSerw: 'data serwisu', ven: 'nr automatu', stacja: 'stacja', przedmiot: 'przedmiot', opis: 'opis', bladAut: 'błąd automatu', bladTerm: 'błąd terminala', zglaszajacy: 'kto zgłasza', wyl: 'wyłączono maszynę', uspr: 'usprawniono', kosz: 'kosz'};
+const sbFw = (r, k) => k === 'kosz' ? (r.kosz ? sbDT(r.kosz.kiedy) + '|' + Sx(r.kosz.kto) : '') : r[k] ?? null;
+const sbFh = (r, k) => h53(JSON.stringify(sbFw(r, k)));
+const sbF = r => SB_FP.map(k => sbFh(r, k));
 const sbKl = p => sbDT(p.kiedy) + '|' + String(p.tekst).trim();
 const sbPk = a => h53(a.map(sbKl).sort().join('\n'));
 const sbUnia = (...ls) => { const m = new Map(); for (const l of ls) for (const p of l) { const k = sbKl(p); if (!m.has(k)) m.set(k, p); } return [...m.values()].sort((x, y) => cmpS(x.kiedy, y.kiedy)); };
@@ -4273,24 +4285,54 @@ const sbDoBazy = ({r, raw, zP}) => ({id: r.id, data: r.data || null, przyjal: r.
 const sbVen = () => st.rows.map(v => ({ven: String(v.ven), projekt: Sx(v.projekt), wagon: Sx(v.wagon), klient: Sx(v.klient), miejsce: Sx(v.miejsce), odbior: isoOk(v.odbior) ? v.odbior : null})).sort((a, b) => cmpS(a.ven, b.ven));
 const sbStac = () => st.stac.map(x => ({kod: x.kod, miejsce: x.miejsce, klient: x.klient, odbior: x.odbior || null})).sort((a, b) => cmpS(a.kod, b.kod));
 
-/* stan wymiany: dokument ustawienia/supabase; urządzenie prowadzące trzyma jego kopię w pamięci */
+/* ZAPISY W NARZĘDZIU: baza narzędzia z zapamiętywaniem, co zmieniono na tym urządzeniu (to urządzenie wysyła to od razu samo).
+   Zapisy samej wymiany idą bezpośrednio do bazy (st.dbRaw). */
+function sbMoje(path, nowy) {
+  const p = String(path), i = p.indexOf('/'), col = p.slice(0, i), id = p.slice(i + 1);
+  if (col !== 'infolinia' && !DOK_KOL.includes(col)) return;
+  if (DOK_POMIN.has(p)) return;
+  const e = st.mojeZm.get(p), now = Date.now();
+  if (e) e.t = now;
+  else {
+    const d = col === 'infolinia' || nowy ? undefined : (st.dokL[col] || new Map()).get(id);
+    st.mojeZm.set(p, {t: now, t0: now, h0: d === undefined ? null : dokH(d)});
+  }
+  sbZmiana();
+}
+function sbOwin(db) {
+  const ref = (r, p) => ({id: r && r.id, path: p,
+    set: (...a) => { sbMoje(p); return r.set(...a); }, update: (...a) => { sbMoje(p); return r.update(...a); }, delete: (...a) => { sbMoje(p); return r.delete(...a); },
+    get: (...a) => r.get(...a), onSnapshot: (...a) => r.onSnapshot(...a)});
+  return {
+    doc: p => ref(db.doc(p), String(p)),
+    collection: c => { const col = db.collection(c); return {
+      onSnapshot: (...a) => col.onSnapshot(...a), get: (...a) => col.get(...a), doc: id => ref(col.doc(id), c + '/' + id),
+      add: async d => { const r = await col.add(d); if (r && r.id) sbMoje(c + '/' + r.id, true); return r; }}; }
+  };
+}
+const sbDb = () => st.dbRaw || st.db;
+
+/* stan wymiany: dokument ustawienia/supabase; urządzenie prowadzące trzyma jego kopię w pamięci i zapisuje tylko zmienione pola */
 const sbDok = () => st.ustDocs.supabase || {};
 const sbStan = () => st.sbS || (st.sbS = {...sbDok()});
-const sbSwiezy = v => Date.now() - (Date.parse(Sx(v)) || 0) <= SB_ZYJE;
+const sbSwiezy = (v, ms = SB_ZYJE) => Date.now() - (Date.parse(Sx(v)) || 0) <= ms;
 /* inne urządzenie wymienia teraz dane (centrala albo urządzenie, które zapisało się ostatnie) – wtedy to urządzenie ustępuje */
 const sbInnyProwadzi = () => { const d = sbDok(); return sbSwiezy(d.ostC) || (!!d.kto && d.kto !== sbJa() && sbSwiezy(d.ostatnio)); };
+const SB_CICHE = new Set(['kt', 'kp', 'ms', 'okres']);   /* zapisują się razem z sygnałem (co 15 s), same nie powodują zapisu */
 async function sbStanZapisz(patch) {
-  const s = sbStan(); let zm = false;
-  for (const [k, v] of Object.entries(patch)) if (JSON.stringify(s[k]) !== JSON.stringify(v)) { s[k] = v; if (k !== 'kt') zm = true; }   /* sam czas pobrania zapisuje się razem z „ostatnio” (co 2 min) */
-  if (!zm) return;
-  if (!sbCentrala() && sbInnyProwadzi()) { st.sbS = null; return; }   /* nie nadpisuje stanu urządzenia, które właśnie przejęło wymianę */
-  await st.db.doc('ustawienia/supabase').set({...s});
+  const s = sbStan(), zm = {}; let wazne = false;
+  for (const [k, v] of Object.entries(patch)) if (JSON.stringify(s[k]) !== JSON.stringify(v)) { s[k] = v; zm[k] = v; if (!SB_CICHE.has(k)) wazne = true; }
+  if (!wazne) return;
+  if (!sbCentrala() && sbInnyProwadzi() && !('cBlad' in patch)) { st.sbS = null; return; }   /* nie nadpisuje stanu urządzenia, które właśnie przejęło wymianę */
+  for (const k of SB_CICHE) if (s[k] !== undefined) zm[k] = s[k];
+  const ref = sbDb().doc('ustawienia/supabase');
+  if (st.ustDocs.supabase) await ref.update(zm); else await ref.set({...s});
 }
 const sbJa = () => cenTu() || st.sbJaId;
 const sbCentrala = () => { const c = st.ustDocs.centrala || {}; return !!c.id && c.id === cenTu(); };
 const sbMoze = () => !!st.mcp && !!st.db && isKier() && canW() && st.loaded && st.infLoaded && st.stacLoaded && st.ustLoaded;
 function sbProwadzi() {
-  if (!sbMoze() || st.sbStop) return false;
+  if (!sbMoze() || Date.now() < st.sbStopDo) return false;
   if (sbCentrala()) return true;
   const d = sbDok();
   if (sbSwiezy(d.ostC)) return false;   /* centrala wymienia dane */
@@ -4300,7 +4342,9 @@ function sbProwadzi() {
 /* zapytanie do bazy aplikacji: jedna funkcja schematu „narzedzie”, argument i wynik jako base64 z JSON */
 const sbB64 = o => { const b = new TextEncoder().encode(JSON.stringify(o)); let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000)); return btoa(s); };
 async function sbSql(fn, arg) {
+  const t0 = Date.now();
   const res = await st.mcp.callTool(SB_SRV, SB_TOOL, {project_id: SB_PROJ, query: `select narzedzie.${fn}('${sbB64(arg)}') as w`}, {cache: false});
+  const T = st.sbT; T.n++; T.ms = T.n === 1 ? Date.now() - t0 : Math.round(T.ms * 0.8 + (Date.now() - t0) * 0.2);
   const p = res ? res.payload : null;
   let t = typeof p === 'string' ? p : p && typeof p === 'object' && typeof p.result === 'string' ? p.result : JSON.stringify(p ?? '');
   if (res && Array.isArray(res.content)) t += '\n' + res.content.filter(c => c && c.type === 'text').map(c => String(c.text)).join('\n');
@@ -4317,52 +4361,115 @@ function sbBladTxt(er) {
   if (c === 'not_in_manifest' || c === 'consent_required') return 'Narzędzie nie ma zgody na łącznik Supabase. Kliknij „Wymień teraz” i zezwól.';
   if (c === 'approval_required') return 'claude.ai czeka na zgodę na zapytanie do Supabase. Kliknij „Wymień teraz” i zezwól.';
   if (c === 'blocked_by_policy') return 'Łącznik Supabase jest zablokowany w ustawieniach claude.ai.';
-  if (c === 'server_unavailable' || c === 'upstream_error' || c === 'rate_limited' || c === 'cancelled') return 'Supabase chwilowo nie odpowiada – kolejna próba za kilka sekund.';
+  if (c === 'rate_limited') return 'Supabase chwilowo ogranicza liczbę zapytań – kolejna próba za minutę.';
+  if (c === 'server_unavailable' || c === 'upstream_error' || c === 'cancelled') return 'Supabase chwilowo nie odpowiada – kolejna próba za kilka sekund.';
   if (c === 'response_too_large') return 'Odpowiedź z Supabase była za duża.';
   if (c && SB_STOP.includes(c)) return 'W tym widoku narzędzie nie może łączyć się z Supabase.';
   return 'Błąd wymiany: ' + String((er && er.message) || er || '').replace(/\s+/g, ' ').slice(0, 160);
 }
 
-/* zapis do zgłoszeń narzędzia; przed zapisem sprawdza, czy zgłoszenie nie zmieniło się w międzyczasie (wtedy pomija – następna wymiana zrobi to od nowa) */
+/* zapis do zgłoszeń narzędzia; przed zapisem sprawdza, czy zgłoszenie nie zmieniło się w międzyczasie (wtedy pomija – następny obieg zrobi to od nowa) */
 const sbStanT = id => { const raw = st.infRaw.get(id); if (!raw) return 'brak'; const r = cleanInf(id, raw); return sbHp(r) + '|' + sbPk(r.podb); };
 const sbPendOk = (id, raw) => { const p = st.sbPend.get(id); if (!p) return true; if (JSON.stringify(sbSb(raw)) === JSON.stringify(p.sb) || Date.now() - p.t > 60e3) { st.sbPend.delete(id); return true; } return false; };
 async function sbPisz(ops) {
-  const ok = ops.filter(o => sbStanT(o.id) === o.h0);
-  for (let i = 0; i < ok.length; i += 40) await Promise.all(ok.slice(i, i + 40).map(o => { st.sbPend.set(o.id, {sb: o.d.sb, t: Date.now()}); return o.set ? st.db.doc('infolinia/' + o.id).set(o.d) : st.db.doc('infolinia/' + o.id).update(o.d); }));
+  const ok = ops.filter(o => sbStanT(o.id) === o.h0), db = sbDb();
+  for (let i = 0; i < ok.length; i += 40) await Promise.all(ok.slice(i, i + 40).map(o => { st.sbPend.set(o.id, {sb: o.d.sb, t: Date.now()}); return o.set ? db.doc('infolinia/' + o.id).set(o.d) : db.doc('infolinia/' + o.id).update(o.d); }));
   return ok.length;
 }
+const sbSbX = (s, x, pk) => ({z: Sx(s.zmieniono), hp: sbHp(x), f: sbF(x), pk});
 /* przyjęcie wersji z bazy aplikacji (pola, podbicia razem z podbiciami narzędzia) */
 function sbPrzyjmij(id, raw, s, supaP, podbT, teraz) {
-  const x = sbZS(s), podbU = sbUnia(podbT, supaP), sb = {z: Sx(s.zmieniono), hp: sbHp(cleanInf(id, x)), pk: sbPk(supaP)}, h0 = sbStanT(id);
+  const x = sbZS(s), xc = cleanInf(id, x), podbU = sbUnia(podbT, supaP), sb = sbSbX(s, xc, sbPk(supaP)), h0 = sbStanT(id);
   if (!raw) return {id, h0, set: true, d: {...x, przyjalOs: osobaId(x.przyjal), lista: listaOf(x), podbicia: podbU, dodal: '', utworzono: teraz, zmieniono: teraz, sb}};
   return {id, h0, d: {...x, przyjalOs: Sx(raw.przyjalOs) || osobaId(x.przyjal), lista: listaOf(x), podbicia: podbU, zmieniono: teraz, sb}};
 }
-const sbUw = (r, kto, kiedy) => ({id: r.id || '', ven: Sx(r.ven), zostala: kto, kiedy});
+/* scalenie po polach: zgłoszenie zmieniono i w narzędziu, i w bazie od ostatniej wspólnej wersji (sb.f – skróty jej pól);
+   pole zmienione tylko po jednej stronie – zostaje ta zmiana; to samo pole zmienione po obu stronach – późniejsza zmiana */
+function sbScal(id, raw, s, supaP, teraz) {
+  const sb0 = sbSb(raw), t = cleanInf(id, raw), x = sbZS(s), xc = cleanInf(id, x), b = sb0 && Array.isArray(sb0.f) && sb0.f.length === SB_FP.length ? sb0.f : null;
+  if (!b) return null;
+  const tPozniej = sbCzasT(raw) > (Date.parse(Sx(s.zmieniono)) || 0), d = {}, konf = [];
+  SB_FP.forEach((k, i) => {
+    const ht = sbFh(t, k), hx = sbFh(xc, k), zt = ht !== b[i], zx = hx !== b[i];
+    const zNarz = zt && (!zx || (ht !== hx && tPozniej));
+    if (zt && zx && ht !== hx) konf.push(SB_FN[k]);
+    d[k] = zNarz ? t[k] ?? null : x[k] ?? null;
+  });
+  const podbU = sbUnia(t.podb, supaP), os = d.przyjal === t.przyjal ? Sx(raw.przyjalOs) || osobaId(d.przyjal) : osobaId(d.przyjal);
+  return {op: {id, h0: sbStanT(id), d: {...d, przyjalOs: os, lista: listaOf(d), podbicia: podbU, zmieniono: teraz, sb: sbSbX(s, xc, sbPk(supaP))}}, konf, tPozniej};
+}
+const sbUw = (r, kto, kiedy, pola) => ({id: r.id || '', ven: Sx(r.ven), zostala: kto, kiedy, ...(pola && pola.length ? {pola} : {})});
 async function sbUwagi(uw) {
   if (!uw.length) return;
   const old = Array.isArray((st.ustDocs.supabase_uwagi || {}).lista) ? st.ustDocs.supabase_uwagi.lista : [];
-  await st.db.doc('ustawienia/supabase_uwagi').set({lista: [...old, ...uw].slice(-50)});
+  await sbDb().doc('ustawienia/supabase_uwagi').set({lista: [...old, ...uw].slice(-50)});
 }
 async function sbListyDoNarz(l, teraz) {
   const [przedmioty, stacje, zglaszajacy] = sbL(l);
   if (!przedmioty.length || !zglaszajacy.length) return;
   st.sbLp = {h: sbHl(l), t: Date.now()};
-  await st.db.doc('ustawienia/infolinia_listy').set({przedmioty, stacje, zglaszajacy, zmieniono: teraz});
+  await sbDb().doc('ustawienia/infolinia_listy').set({przedmioty, stacje, zglaszajacy, zmieniono: teraz});
 }
 
-/* POBIERANIE zmian z aplikacji: zgłoszenia zmienione od poprzedniego pobrania (czas bazy, 30 s zakładu na wolne zapisy), podbicia od ostatniego numeru */
-async function sbPobierz() {
-  const S = sbStan(), teraz = new Date().toISOString();
-  let od = Date.parse(Sx(S.kt)) ? new Date(Date.parse(S.kt) - 30e3).toISOString() : null, odId = '', odP = Math.max(0, (Number(S.kp) || 0) - 30), zKon = false, pKon = false, listy = null, kt = '';
-  const zs = [], ps = [];
-  for (let i = 0; i < 40 && !(zKon && pKon); i++) {
-    const r = await sbSql('pobierz64', {od: zKon ? 'infinity' : od, od_id: odId, od_p: pKon ? 9e15 : odP, lim: SB_LIM});
-    const z = Array.isArray(r.zgloszenia) ? r.zgloszenia : [], p = Array.isArray(r.podbicia) ? r.podbicia : [];
-    if (!zKon) { zs.push(...z); if (z.length) { od = z[z.length - 1].zmieniono; odId = z[z.length - 1].id; } zKon = z.length < SB_LIM; }
-    if (!pKon) { ps.push(...p); if (p.length) odP = p[p.length - 1].id; pKon = p.length < SB_LIM * 3; }
-    if (r.listy) listy = r.listy;
-    if (!kt) kt = Sx(r.teraz);
+/* ZGŁOSZENIA DO WYSŁANIA: ze zmienionym skrótem pól albo podbić. Urządzenie prowadzące – wszystkie, inne – tylko zmienione na nim. */
+function sbDoWyslania(wszystkie) {
+  const lista = [], now = Date.now();
+  for (const r of st.inf) {
+    const k = 'infolinia/' + r.id;
+    if (!wszystkie && !st.mojeZm.has(k)) continue;
+    const raw = st.infRaw.get(r.id) || {};
+    if (!sbPendOk(r.id, raw)) continue;
+    const sb = sbSb(raw), hp = sbHp(r), pk = sbPk(r.podb);
+    if (sb && sb.hp === hp && sb.pk === pk) { st.sbOd.delete(k); st.mojeZm.delete(k); continue; }
+    if (!st.sbOd.has(k)) st.sbOd.set(k, now);
+    const zle = st.sbZle.get(r.id); if (zle && zle.hp === hp && zle.pk === pk) continue;
+    lista.push({r, raw, hp, pk, zP: !sb || sb.pk !== pk, h0: hp + '|' + pk});
   }
+  return lista;
+}
+/* lista VEN, automaty stacjonarne i listy wyboru – tylko gdy zmienione od ostatniego wysłania */
+function sbStale(S) {
+  const d0 = {}, L = infListy(), hl = sbHl(L), ven = sbVen(), hv = h53(JSON.stringify(ven)), stac = sbStac(), hs = h53(JSON.stringify(stac));
+  if (ven.length && hv !== S.hv) d0.ven_lista = ven;
+  if (stac.length && hs !== S.hs) d0.stacjonarne = stac;
+  if (st.sbLp && (st.sbLp.h === hl || Date.now() - st.sbLp.t > 60e3)) st.sbLp = null;
+  if (S.start && hl !== S.hl && !st.sbLp) { const [przedmioty, stacje, zglaszajacy] = sbL(L); d0.listy = {przedmioty, stacje, zglaszajacy, z_bazy: S.lz || null, zm: sbIso((st.ustDocs.infolinia_listy || {}).zmieniono)}; }
+  return {d0, hv, hs};
+}
+/* wyniki zapisu zgłoszeń: potwierdzone – nowy stan wymiany w zgłoszeniu; baza ma inną zmianę – urządzenie prowadzące scala, inne zostawia jemu */
+async function sbPoZapisie(res, part, S, teraz, lider) {
+  const ops = [], uw = [], patch = {};
+  for (const w of Array.isArray(res.zgloszenia) ? res.zgloszenia : []) {
+    const x = part.find(y => y.r.id === w.id); if (!x) continue;
+    const k = 'infolinia/' + x.r.id;
+    if (w.w === 'blad') { st.sbZle.set(x.r.id, {hp: x.hp, pk: x.pk, ven: x.r.ven, opis: Sx(w.opis).slice(0, 200)}); continue; }
+    st.sbZle.delete(x.r.id);
+    const supaP = (Array.isArray(w.podb) ? w.podb : []).map(sbP), podbU = sbUnia(x.r.podb, supaP);
+    if (w.w === 'baza_nowsza' && w.row) {
+      st.mojeZm.delete(k);
+      if (!lider) continue;
+      const m = sbScal(x.r.id, x.raw, w.row, supaP, teraz);
+      if (m) { m.op.h0 = x.h0; ops.push(m.op); if (m.konf.length) uw.push(sbUw(w.row, m.tPozniej ? 'narzędzie' : 'aplikacja', teraz, m.konf)); }
+      else { const o = sbPrzyjmij(x.r.id, x.raw, w.row, supaP, x.r.podb, teraz); o.h0 = x.h0; ops.push(o); if (sbSb(x.raw)) uw.push(sbUw(w.row, 'aplikacja', teraz)); }
+      continue;
+    }
+    ops.push({id: x.r.id, h0: x.h0, d: {sb: {z: Sx(w.z), hp: x.hp, f: sbF(x.r), pk: sbPk(supaP)}, ...(podbU.length !== x.r.podb.length ? {podbicia: podbU} : {})}});
+    if (w.w === 'nadpisano' && sbSb(x.raw)) uw.push(sbUw(x.r, 'narzędzie', teraz));
+    const e = st.mojeZm.get(k); if (e && e.t <= st.sbT.start) st.mojeZm.delete(k);
+  }
+  await sbPisz(ops);
+  if (res.listy) {
+    const l = res.listy;
+    if (l.w === 'baza_nowsza') { await sbListyDoNarz(l, teraz); if (S.hl) uw.push({id: '', ven: '', listy: true, zostala: 'aplikacja', kiedy: teraz}); }
+    else if (l.w === 'nadpisano' && S.hl) uw.push({id: '', ven: '', listy: true, zostala: 'narzędzie', kiedy: teraz});
+    Object.assign(patch, {hl: sbHl(l), lz: Sx(l.zmieniono)});
+  }
+  await sbUwagi(uw);
+  return patch;
+}
+
+/* ZMIANY Z BAZY: zgłoszenia zmienione od poprzedniego pytania (czas bazy, 5 s zakładu na wolne zapisy), podbicia od ostatniego numeru */
+async function sbPrzyjmijZBazy(zs, ps, listy, S, teraz) {
   const grp = new Map(), g = id => { if (!grp.has(id)) grp.set(id, {s: null, p: []}); return grp.get(id); };
   for (const s of zs) if (s && s.id) g(String(s.id)).s = s;
   for (const p of ps) if (p && p.zgl_id) g(String(p.zgl_id)).p.push(sbP(p));
@@ -4375,102 +4482,60 @@ async function sbPobierz() {
       if (!t) continue;
       const podbU = sbUnia(podbT, x.p); if (podbU.length === podbT.length) continue;
       const pk = sb0 && sb0.pk === sbPk(podbT) ? sbPk(podbU) : sb0 ? sb0.pk : '';
-      ops.push({id, h0: sbStanT(id), d: {podbicia: podbU, sb: {z: sb0 ? sb0.z : '', hp: sb0 ? sb0.hp : '', pk}}}); continue;
+      ops.push({id, h0: sbStanT(id), d: {podbicia: podbU, sb: {...(sb0 || {z: '', hp: ''}), pk}}}); continue;
     }
     const s = x.s, supaP = sbUnia((Array.isArray(s.podb) ? s.podb : []).map(sbP), x.p), zS = Sx(s.zmieniono);
     if (!t) { ops.push(sbPrzyjmij(id, null, s, supaP, [], teraz)); continue; }
-    const hpT = sbHp(t), hpS = sbHp(cleanInf(id, sbZS(s))), pk = sbPk(supaP), podbU = sbUnia(podbT, supaP), pZm = podbU.length !== podbT.length;
+    const xc = cleanInf(id, sbZS(s)), hpT = sbHp(t), hpS = sbHp(xc), pk = sbPk(supaP), podbU = sbUnia(podbT, supaP), pZm = podbU.length !== podbT.length;
     const zmT = !sb0 || sb0.hp !== hpT, zmS = !sb0 || Sx(sb0.z) !== zS;
     if (hpT === hpS) {
-      const sb = {z: zS, hp: hpS, pk};
-      if (!sb0 || sb0.z !== sb.z || sb0.hp !== sb.hp || sb0.pk !== sb.pk || pZm) ops.push({id, h0: sbStanT(id), d: {sb, ...(pZm ? {podbicia: podbU} : {})}});
+      const sb = {z: zS, hp: hpS, f: sbF(xc), pk};
+      if (!sb0 || sb0.z !== sb.z || sb0.hp !== sb.hp || sb0.pk !== sb.pk || !Array.isArray(sb0.f) || pZm) ops.push({id, h0: sbStanT(id), d: {sb, ...(pZm ? {podbicia: podbU} : {})}});
     } else if (!zmS) {
-      if (pZm) ops.push({id, h0: sbStanT(id), d: {podbicia: podbU, sb: {...sb0, pk}}});   /* zmiana tylko w narzędziu – wyśle ją wysyłanie */
+      if (pZm) ops.push({id, h0: sbStanT(id), d: {podbicia: podbU, sb: {...sb0, pk}}});   /* zmiana tylko w narzędziu – wyśle ją kolejny obieg */
     } else if (!sb0) {
-      /* pierwsza wymiana: zgłoszenie w aplikacji jest kopią z pliku narzędzia – zostaje wersja narzędzia (wyśle ją wysyłanie) */
+      /* pierwsza wymiana: zgłoszenie w aplikacji jest kopią z pliku narzędzia – zostaje wersja narzędzia (wyśle ją kolejny obieg) */
       ops.push({id, h0: sbStanT(id), d: {sb: {z: zS, hp: '', pk}, ...(pZm ? {podbicia: podbU} : {})}});
-    } else if (!zmT || (Date.parse(zS) || 0) >= sbCzasT(raw)) {
+    } else if (!zmT) {
       ops.push(sbPrzyjmij(id, raw, s, supaP, podbT, teraz));
-      if (zmT && sb0) uw.push(sbUw(s, 'aplikacja', teraz));
     } else {
-      ops.push({id, h0: sbStanT(id), d: {sb: {z: zS, hp: sb0 ? sb0.hp : '', pk}, ...(pZm ? {podbicia: podbU} : {})}});
-      if (sb0) uw.push(sbUw(t, 'narzędzie', teraz));
+      const m = sbScal(id, raw, s, supaP, teraz);
+      if (m) { ops.push(m.op); if (m.konf.length) uw.push(sbUw(s, m.tPozniej ? 'narzędzie' : 'aplikacja', teraz, m.konf)); }
+      else if ((Date.parse(zS) || 0) >= sbCzasT(raw)) { ops.push(sbPrzyjmij(id, raw, s, supaP, podbT, teraz)); uw.push(sbUw(s, 'aplikacja', teraz)); }
+      else { ops.push({id, h0: sbStanT(id), d: {sb: {z: zS, hp: sb0.hp, pk}, ...(pZm ? {podbicia: podbU} : {})}}); uw.push(sbUw(t, 'narzędzie', teraz)); }
     }
   }
   await sbPisz(ops);
   const patch = {start: true};
-  if (kt) patch.kt = kt;
-  if (ps.length) patch.kp = Math.max(Number(S.kp) || 0, Number(ps[ps.length - 1].id) || 0);
+  if (ps.length) patch.kp = Math.max(Number(S.kp) || 0, ...ps.map(p => Number(p.id) || 0));
   if (listy) {
     const hT = sbHl(infListy()), hS = sbHl(listy), zS = Sx(listy.zmieniono);
     if (hT === hS) Object.assign(patch, {hl: hS, lz: zS});
     else if (S.hl === hT) { await sbListyDoNarz(listy, teraz); Object.assign(patch, {hl: hS, lz: zS}); }
     else if (!S.hl) patch.lz = zS;   /* pierwsza wymiana: zostają listy z narzędzia */
     else if (!(S.lz && S.lz === zS)) {
-      if ((Date.parse(zS) || 0) >= (Date.parse(Sx((st.ustDocs.infolinia_listy || {}).zmieniono)) || 0)) { await sbListyDoNarz(listy, teraz); Object.assign(patch, {hl: hS, lz: zS}); if (S.hl) uw.push({id: '', ven: '', listy: true, zostala: 'aplikacja', kiedy: teraz}); }
-      else { patch.lz = zS; if (S.hl) uw.push({id: '', ven: '', listy: true, zostala: 'narzędzie', kiedy: teraz}); }
+      if ((Date.parse(zS) || 0) >= (Date.parse(Sx((st.ustDocs.infolinia_listy || {}).zmieniono)) || 0)) { await sbListyDoNarz(listy, teraz); Object.assign(patch, {hl: hS, lz: zS}); uw.push({id: '', ven: '', listy: true, zostala: 'aplikacja', kiedy: teraz}); }
+      else { patch.lz = zS; uw.push({id: '', ven: '', listy: true, zostala: 'narzędzie', kiedy: teraz}); }
     }
   }
   await sbUwagi(uw);
-  await sbStanZapisz(patch);
+  return patch;
 }
 
-/* WYSYŁANIE zmian z narzędzia (zgłoszenia ze zmienionym skrótem pól albo podbić; lista VEN, automaty stacjonarne, listy wyboru) */
-async function sbWyslij() {
-  const S = sbStan(), teraz = new Date().toISOString(), lista = [];
-  for (const r of st.inf) {
-    const raw = st.infRaw.get(r.id) || {};
-    if (!sbPendOk(r.id, raw)) continue;
-    const sb = sbSb(raw), hp = sbHp(r), pk = sbPk(r.podb);
-    if (sb && sb.hp === hp && sb.pk === pk) continue;
-    const zle = st.sbZle.get(r.id); if (zle && zle.hp === hp && zle.pk === pk) continue;
-    lista.push({r, raw, hp, pk, zP: !sb || sb.pk !== pk, h0: hp + '|' + pk});
-  }
-  const d0 = {}, L = infListy(), hl = sbHl(L), ven = sbVen(), hv = h53(JSON.stringify(ven)), stac = sbStac(), hs = h53(JSON.stringify(stac));
-  if (ven.length && hv !== S.hv) d0.ven_lista = ven;
-  if (stac.length && hs !== S.hs) d0.stacjonarne = stac;
-  if (st.sbLp && (st.sbLp.h === hl || Date.now() - st.sbLp.t > 60e3)) st.sbLp = null;
-  if (S.start && hl !== S.hl && !st.sbLp) { const [przedmioty, stacje, zglaszajacy] = sbL(L); d0.listy = {przedmioty, stacje, zglaszajacy, z_bazy: S.lz || null, zm: sbIso((st.ustDocs.infolinia_listy || {}).zmieniono)}; }
-  if (!lista.length && !Object.keys(d0).length) return 0;
-  let n = 0;
-  for (let i = 0; i === 0 || i < lista.length; i += SB_PART) {
-    const part = lista.slice(i, i + SB_PART), res = await sbSql('zapisz64', {...(i === 0 ? d0 : {}), zgloszenia: part.map(sbDoBazy)});
-    const ops = [], uw = [], patch = {};
-    for (const w of Array.isArray(res.zgloszenia) ? res.zgloszenia : []) {
-      const x = part.find(y => y.r.id === w.id); if (!x) continue;
-      if (w.w === 'blad') { st.sbZle.set(x.r.id, {hp: x.hp, pk: x.pk, ven: x.r.ven, opis: Sx(w.opis).slice(0, 200)}); continue; }
-      st.sbZle.delete(x.r.id); n++;
-      const supaP = (Array.isArray(w.podb) ? w.podb : []).map(sbP), podbU = sbUnia(x.r.podb, supaP);
-      if (w.w === 'baza_nowsza' && w.row) { const o = sbPrzyjmij(x.r.id, x.raw, w.row, supaP, x.r.podb, teraz); o.h0 = x.h0; ops.push(o); if (sbSb(x.raw)) uw.push(sbUw(w.row, 'aplikacja', teraz)); }
-      else { ops.push({id: x.r.id, h0: x.h0, d: {sb: {z: Sx(w.z), hp: x.hp, pk: sbPk(supaP)}, ...(podbU.length !== x.r.podb.length ? {podbicia: podbU} : {})}}); if (w.w === 'nadpisano' && sbSb(x.raw)) uw.push(sbUw(x.r, 'narzędzie', teraz)); }
-    }
-    await sbPisz(ops);
-    if (res.listy) {
-      const l = res.listy;
-      if (l.w === 'baza_nowsza') { await sbListyDoNarz(l, teraz); if (S.hl) uw.push({id: '', ven: '', listy: true, zostala: 'aplikacja', kiedy: teraz}); }
-      else if (l.w === 'nadpisano' && S.hl) uw.push({id: '', ven: '', listy: true, zostala: 'narzędzie', kiedy: teraz});
-      Object.assign(patch, {hl: sbHl(l), lz: Sx(l.zmieniono)});
-    }
-    if (res.ven_lista !== undefined) patch.hv = hv;
-    if (res.stacjonarne !== undefined) patch.hs = hs;
-    await sbUwagi(uw);
-    await sbStanZapisz(patch);
-  }
-  return n;
-}
-
-/* KOPIA DANYCH NARZĘDZIA w Supabase (dla strony moderatora) – w obie strony; prowadzi to samo urządzenie, które wymienia zgłoszenia.
-   Kolekcje narzędzia bez kont (loginy i hasła zostają tylko tutaj), bez zgłoszeń (idą wymianą wyżej) i bez stanu centrali i wymiany.
-   W bazie każdy dokument ma skrót danych (s) i skrót wersji, którą ma narzędzie (n): s ≠ n – zmiana z bazy czeka na przeniesienie tutaj.
-   Zmiana w narzędziu idzie od razu; zmiany z bazy narzędzie pobiera co 10 s. To samo zmienione w obu miejscach – zostaje późniejsza zmiana.
-   Usunięcie w bazie to znacznik (u): narzędzie usuwa dokument, jeśli nie zmieniło go po ostatniej wymianie. */
+/* KOPIA DANYCH NARZĘDZIA w Supabase (dla strony moderatora) – w obie strony, w tym samym obiegu co zgłoszenia.
+   Kolekcje narzędzia bez kont (loginy i hasła zostają tylko tutaj), bez zgłoszeń (idą wyżej) i bez stanu centrali i wymiany.
+   W bazie każdy dokument ma skrót danych (s), skrót wersji, którą ma narzędzie (n), i skróty jej pól (pn – podstawa scalania).
+   s ≠ n – zmiana z bazy czeka na przeniesienie tutaj. Ten sam dokument zmieniony w obu miejscach – scalenie po polach (pierwszego poziomu);
+   to samo pole – zostaje późniejsza zmiana. Usunięcie w bazie to znacznik (u): narzędzie usuwa dokument, jeśli nie zmieniło go po ostatniej wymianie. */
 const DOK_KOL = ['automaty', INSP_COL, 'jednorazowe', 'pracownicy', 'lokalizacje', 'serwisy', 'ustawienia', 'stacjonarne', 'grupy'];
 const DOK_POMIN = new Set(['ustawienia/centrala', 'ustawienia/supabase']);
 const DOK_PART = 100000;
-Object.assign(st, {dokL: {}, dokR: null, dokKt: '', dokLT: new Map(), dokPrev: new Map(), dokHC: new WeakMap(), dokPend: new Map(), dokZle: new Map()});
+Object.assign(st, {dokL: {}, dokR: null, dokKt: '', dokPas: null, dokLT: new Map(), dokPrev: new Map(), dokHC: new WeakMap(), dokPend: new Map(), dokZle: new Map()});
 const dokKan = v => v === null || typeof v !== 'object' ? JSON.stringify(v ?? null) : Array.isArray(v) ? '[' + v.map(dokKan).join(',') + ']'
   : '{' + Object.keys(v).filter(k => v[k] !== undefined).sort().map(k => JSON.stringify(k) + ':' + dokKan(v[k])).join(',') + '}';
 const dokH = d => { let h = st.dokHC.get(d); if (h === undefined) { h = h53(dokKan(d)); st.dokHC.set(d, h); } return h; };
+const DOK_HNULL = h53('null');
+const dokPn = d => { const o = {}; for (const k of Object.keys(d || {}).sort()) if (d[k] !== undefined) o[k] = h53(dokKan(d[k])); return o; };
 function dokSnap(col, snap) {
   const m = new Map(); for (const d of snap.docs) if (!DOK_POMIN.has(col + '/' + d.id)) m.set(d.id, d.data() || {});
   st.dokL[col] = m; sbZmiana();
@@ -4489,7 +4554,7 @@ function dokLokalne() {
 }
 const dokPendOk = (k, h) => { const p = st.dokPend.get(k); if (!p) return true; if (p.h === h || Date.now() - p.t > 60e3) { st.dokPend.delete(k); return true; } return false; };
 /* co zrobić z dokumentem (h – skrót w narzędziu albo null, R – wpis w bazie):
-   zgodne | pobierz (wersja z bazy do narzędzia) | usun_tu | wyslij (wersja narzędzia do bazy) | usun_tam */
+   zgodne | pobierz (wersja z bazy do narzędzia) | usun_tu | wyslij (wersja narzędzia do bazy) | usun_tam | scal (zmiany po obu stronach) */
 function dokDecyzja(k, h, R) {
   if (!R) return h === null ? 'zgodne' : 'wyslij';
   if (R.u) return h === null ? 'zgodne' : h === R.n ? 'usun_tu' : 'wyslij';
@@ -4497,120 +4562,253 @@ function dokDecyzja(k, h, R) {
   if (h === null) return R.n !== null && R.s === R.n ? 'usun_tam' : 'pobierz';
   if (h === R.n) return 'pobierz';
   if (R.s === R.n) return 'wyslij';
+  if (R.pn && typeof R.pn === 'object') return 'scal';
   return (Date.parse(R.z) || 0) >= (st.dokLT.get(k) || 0) ? 'pobierz' : 'wyslij';
 }
 const dokRow = x => ({s: Sx(x.s), n: x.n == null ? null : Sx(x.n), u: x.u || null, z: Sx(x.z)});
-/* POBIERANIE: przy pierwszym obiegu – wszystko (bez danych tam, gdzie narzędzie ma tę samą wersję), potem zmiany od poprzedniego pobrania */
-async function dokPobierz() {
-  if (!dokGotowe()) return;
-  const pelne = !st.dokR, R = st.dokR || new Map(), nowe = [];
-  let od = pelne || !st.dokKt ? null : new Date(Date.parse(st.dokKt) - 30e3).toISOString(), odk = '', odi = '', kt = '';
-  for (let i = 0; i < 400; i++) {
-    const r = await sbSql('dok_pobierz64', {od, od_k: odk, od_id: odi, lim: 500, maxb: DOK_PART});
-    if (!kt) kt = Sx(r.teraz);
-    const d = Array.isArray(r.dok) ? r.dok : [];
-    for (const x of d) { const k = x.k + '/' + x.id; R.set(k, {...dokRow(x), ...(x.d && typeof x.d === 'object' ? {d: x.d} : {})}); nowe.push(k); }
-    if (d.length) { const l = d[d.length - 1]; od = l.z; odk = l.k; odi = l.id; }
-    if (!r.dalej) break;
+/* scalenie dokumentu po polach pierwszego poziomu: pn – skróty pól ostatniej wspólnej wersji, l – narzędzie, x – baza */
+function dokScal(pn, l, x, lPozniej) {
+  const out = {}, konf = [];
+  for (const k of new Set([...Object.keys(l), ...Object.keys(x)])) {
+    const b = pn[k] ?? DOK_HNULL, hl = l[k] === undefined ? DOK_HNULL : h53(dokKan(l[k])), hx = x[k] === undefined ? DOK_HNULL : h53(dokKan(x[k]));
+    const zl = hl !== b, zx = hx !== b;
+    if (zl && zx && hl !== hx) konf.push(k);
+    const v = zl && (!zx || (hl !== hx && lPozniej)) ? l[k] : x[k];
+    if (v !== undefined) out[k] = v;
   }
-  st.dokR = R; if (kt) st.dokKt = kt;
-  await dokUzgodnij(pelne ? [...R.keys()] : nowe);
+  return {d: out, konf};
 }
-/* przeniesienie zmian z bazy do narzędzia i potwierdzenie w bazie (n = s) */
+/* przeniesienie zmian z bazy do narzędzia; potwierdzenie (n = s w bazie) idzie z następnym obiegiem */
 async function dokUzgodnij(keys) {
-  const L = dokLokalne(), ops = [], potw = [];
+  const L = dokLokalne(), ops = [], uw = [], teraz = new Date().toISOString();
   for (const k of new Set(keys)) {
     if (!DOK_KOL.includes(dokKol(k)) || DOK_POMIN.has(k)) continue;
     const R = st.dokR.get(k); if (!R) continue;
     const l = L.get(k), h = l ? l.h : null;
     if (!dokPendOk(k, h)) continue;
     const dec = dokDecyzja(k, h, R);
-    if (dec === 'zgodne') { if (!R.u && R.n !== R.s) potw.push({k: dokKol(k), id: dokId(k), s: R.s}); delete R.d; }
+    if (dec === 'zgodne') {
+      if (!R.u && R.n !== R.s) { st.potwQ.push({k: dokKol(k), id: dokId(k), s: R.s, ...(R.d ? {pn: dokPn(R.d)} : {})}); R.n = R.s; if (R.d) R.pn = dokPn(R.d); }
+      delete R.d;
+    }
     else if (dec === 'usun_tu') ops.push({k, del: true});
     else if (dec === 'pobierz' && R.d) ops.push({k, d: R.d, s: R.s});
-  }
-  for (let i = 0; i < ops.length; i += 40) await Promise.all(ops.slice(i, i + 40).map(o => { st.dokPend.set(o.k, {h: o.del ? null : o.s, t: Date.now()}); return o.del ? st.db.doc(o.k).delete() : st.db.doc(o.k).set(o.d); }));
-  for (const o of ops) { const R = st.dokR.get(o.k); if (R) delete R.d; if (!o.del) potw.push({k: dokKol(o.k), id: dokId(o.k), s: o.s}); }
-  for (let i = 0; i < potw.length; i += 500) await sbSql('dok_zapisz64', {potw: potw.slice(i, i + 500)});
-  for (const p of potw) { const R = st.dokR.get(p.k + '/' + p.id); if (R && R.s === p.s) R.n = p.s; }
-}
-/* WYSYŁANIE zmian z narzędzia (porcje do ok. 100 kB); baza odrzuca zapis, gdy ma nowszą zmianę, której narzędzie jeszcze nie widziało */
-async function dokWyslij() {
-  if (!dokGotowe() || !st.dokR) return 0;
-  const L = dokLokalne(), lista = [];
-  for (const k of new Set([...L.keys(), ...st.dokR.keys()])) {
-    if (!DOK_KOL.includes(dokKol(k)) || DOK_POMIN.has(k)) continue;
-    const l = L.get(k), h = l ? l.h : null, R = st.dokR.get(k);
-    if (!dokPendOk(k, h) || (st.dokZle.has(k) && st.dokZle.get(k).h === h)) continue;
-    const dec = dokDecyzja(k, h, R);
-    if (dec === 'wyslij') lista.push({k: dokKol(k), id: dokId(k), s: h, d: l.d, o: R ? R.s : null, ou: !!(R && R.u)});
-    else if (dec === 'usun_tam') lista.push({k: dokKol(k), id: dokId(k), u: true, o: R.s, ou: false});
-  }
-  let n = 0, part = [], b = 0;
-  const wyslij = async () => {
-    if (!part.length) return;
-    const res = await sbSql('dok_zapisz64', {dok: part}), teraz = Sx(res.teraz);
-    for (const w of Array.isArray(res.dok) ? res.dok : []) {
-      const k = w.k + '/' + w.id, x = part.find(y => y.k === w.k && y.id === w.id); if (!x) continue;
-      if (w.w === 'blad') { st.dokZle.set(k, {h: x.u ? null : x.s, opis: Sx(w.opis).slice(0, 200)}); continue; }
-      st.dokZle.delete(k);
-      if (w.w === 'baza_nowsza') { if (w.s !== undefined) st.dokR.set(k, dokRow(w)); continue; }
-      n++;
-      const R0 = st.dokR.get(k);
-      st.dokR.set(k, x.u ? {...(R0 || {s: '', z: teraz}), n: R0 ? R0.s : null, u: (R0 && R0.u) || teraz} : {s: x.s, n: x.s, u: null, z: teraz});
+    else if (dec === 'scal' && R.d) {
+      const lPozniej = (st.dokLT.get(k) || 0) > (Date.parse(R.z) || 0), m = dokScal(R.pn, l.d, R.d, lPozniej);
+      ops.push({k, d: m.d, s: R.s, scal: true});
+      if (m.konf.length) uw.push({id: dokId(k), dok: dokKol(k), ven: '', zostala: lPozniej ? 'narzędzie' : 'moderator', kiedy: teraz, pola: m.konf});
     }
-    part = []; b = 0;
-  };
-  for (const x of lista) { const sz = x.d ? JSON.stringify(x.d).length : 60; if (part.length && (b + sz > DOK_PART || part.length >= 300)) await wyslij(); part.push(x); b += sz; }
-  await wyslij();
+  }
+  const db = sbDb();
+  for (let i = 0; i < ops.length; i += 40) await Promise.all(ops.slice(i, i + 40).map(o => { st.dokPend.set(o.k, {h: o.del ? null : dokH(o.d), t: Date.now()}); return o.del ? db.doc(o.k).delete() : db.doc(o.k).set(o.d); }));
+  for (const o of ops) {
+    const R = st.dokR.get(o.k); if (!R || o.del) continue;
+    /* w bazie brakowało skrótu (zapis ze strony moderatora scalony po polach) – liczy go narzędzie */
+    const s = R.s || dokH(R.d), pn = dokPn(R.d);
+    st.potwQ.push({k: dokKol(o.k), id: dokId(o.k), s: R.s, pn, ...(R.s ? {} : {nowy: s})});
+    Object.assign(R, {s, n: s, pn}); delete R.d;
+  }
+  await sbUwagi(uw);
+}
+/* dokumenty do wysłania (urządzenie prowadzące – według stanu bazy R; inne urządzenie – tylko zmienione na nim, od wersji sprzed zmiany) */
+function dokDoWyslania(lider) {
+  if (!dokGotowe()) return [];
+  const L = dokLokalne(), lista = [], now = Date.now();
+  if (lider) {
+    if (!st.dokR) return [];
+    for (const k of new Set([...L.keys(), ...st.dokR.keys()])) {
+      if (!DOK_KOL.includes(dokKol(k)) || DOK_POMIN.has(k)) continue;
+      const l = L.get(k), h = l ? l.h : null, R = st.dokR.get(k);
+      const dec = dokDecyzja(k, h, R), czeka = dec === 'wyslij' || dec === 'usun_tam';
+      if (czeka) { if (!st.sbOd.has(k)) st.sbOd.set(k, now); } else st.sbOd.delete(k);
+      if (!czeka || !dokPendOk(k, h) || (st.dokZle.has(k) && st.dokZle.get(k).h === h)) continue;
+      if (dec === 'wyslij') lista.push({k: dokKol(k), id: dokId(k), s: h, d: l.d, pn: dokPn(l.d), o: R ? R.s : null, ou: !!(R && R.u)});
+      else lista.push({k: dokKol(k), id: dokId(k), u: true, o: R.s, ou: false});
+    }
+    return lista;
+  }
+  for (const [k, e] of st.mojeZm) {
+    if (dokKol(k) === 'infolinia') continue;
+    const l = L.get(k), h = l ? l.h : null;
+    if (h === e.h0 || now - e.t0 > SB_MOJE) { st.mojeZm.delete(k); continue; }
+    if (!dokPendOk(k, h) || (st.dokZle.has(k) && st.dokZle.get(k).h === h)) continue;
+    if (h === null) lista.push({k: dokKol(k), id: dokId(k), u: true, o: e.h0, ou: false});
+    else lista.push({k: dokKol(k), id: dokId(k), s: h, d: l.d, pn: dokPn(l.d), o: e.h0, ou: false});
+  }
+  return lista;
+}
+/* porcja do jednego wywołania (do ok. 100 kB) */
+function dokPorcja(lista) {
+  const part = []; let b = 0;
+  for (const x of lista) { const sz = x.d ? JSON.stringify(x.d).length : 60; if (part.length && (b + sz > DOK_PART || part.length >= 300)) break; part.push(x); b += sz; }
+  return part;
+}
+/* wyniki zapisu dokumentów */
+async function dokPoZapisie(wyn, part, teraz, lider) {
+  let n = 0; const scal = [];
+  for (const w of Array.isArray(wyn) ? wyn : []) {
+    const k = w.k + '/' + w.id, x = part.find(y => y.k === w.k && y.id === w.id); if (!x) continue;
+    const e = st.mojeZm.get(k);
+    if (w.w === 'blad') { st.dokZle.set(k, {h: x.u ? null : x.s, opis: Sx(w.opis).slice(0, 200)}); continue; }
+    st.dokZle.delete(k);
+    if (w.w === 'baza_nowsza') {
+      st.mojeZm.delete(k);
+      if (lider && st.dokR && w.s !== undefined) { st.dokR.set(k, {...dokRow(w), ...(w.d && typeof w.d === 'object' ? {d: w.d, pn: w.pn && typeof w.pn === 'object' ? w.pn : null} : {})}); scal.push(k); }
+      continue;
+    }
+    n++;
+    if (e) { if (x.u ? true : e.t <= st.sbT.start) st.mojeZm.delete(k); else e.h0 = x.u ? null : x.s; }
+    if (lider && st.dokR) {
+      const R0 = st.dokR.get(k);
+      st.dokR.set(k, x.u ? {...(R0 || {s: '', z: teraz}), n: R0 ? R0.s : null, u: (R0 && R0.u) || teraz} : {s: x.s, n: x.s, u: null, z: teraz, pn: x.pn});
+    }
+  }
+  if (scal.length) await dokUzgodnij(scal);
   return n;
 }
 
-/* jeden obieg: pobranie (co 10 s albo na żądanie) i wysłanie – zgłoszenia, potem kopia danych narzędzia */
-async function sbCykl(pobierz, reczne) {
-  if (!(reczne ? sbMoze() : sbProwadzi())) { if (!reczne) st.sbS = null; return; }
-  if (st.sbBusy) { st.sbAgain = Math.max(st.sbAgain, pobierz ? 2 : 1); return; }
-  st.sbBusy = true; if (reczne) { st.sbStop = ''; st.sbS = null; }
+/* JEDEN OBIEG urządzenia prowadzącego: wysłanie zmian i pobranie zmian z bazy w jednym wywołaniu (dalsze porcje – kolejne wywołania) */
+async function sbObieg() {
+  const S = sbStan(), teraz = new Date().toISOString(), start = !!S.start;
+  const zg = start ? sbDoWyslania(true) : [], {d0, hv, hs} = start ? sbStale(S) : {d0: {}}, dok = start ? dokDoWyslania(true) : [];
+  const zgPart = zg.slice(0, SB_PART), dokPart = dokPorcja(dok), potw = st.potwQ.splice(0, 500);
+  const pas = st.dokPas || (st.dokPas = {pelne: !st.dokR, od: !st.dokR || !st.dokKt ? null : new Date(Date.parse(st.dokKt) - SB_OKNO).toISOString(), odk: '', odi: '', R: st.dokR ? null : new Map(), nowe: [], kt: ''});
+  let od = Date.parse(Sx(S.kt)) ? new Date(Date.parse(S.kt) - SB_OKNO).toISOString() : null, odId = '', kp = Number(S.kp) || 0, zKon = false, dKon = false, kt = '', listy = null;
+  const zs = [], ps = [];
+  let patch = {}, wyslano = 0;
+  for (let i = 0; i < 40; i++) {
+    const arg = {ja: sbJa(), pobierz: true, od: zKon ? 'infinity' : od, od_id: odId, kp: zKon ? 9e15 : kp, dod: dKon ? 'infinity' : pas.od, dod_k: pas.odk, dod_id: pas.odi, lz: S.lz || null, lim: SB_LIM, maxb: DOK_PART};
+    if (i === 0) Object.assign(arg, {zgloszenia: zgPart.map(sbDoBazy), ...d0, dok: dokPart, potw});
+    const r = await sbSql('wymiana64', arg);
+    if (i === 0) {
+      kt = Sx(r.teraz); if (!pas.kt) pas.kt = kt;
+      if (r.zapis) { Object.assign(patch, await sbPoZapisie(r.zapis, zgPart, S, teraz, true)); if (r.zapis.ven_lista !== undefined) patch.hv = hv; if (r.zapis.stacjonarne !== undefined) patch.hs = hs; wyslano += zgPart.length; }
+      if (r.dok_zapis) wyslano += await dokPoZapisie(r.dok_zapis, dokPart, teraz, true);
+    }
+    if (!zKon) {
+      const z = Array.isArray(r.zgloszenia) ? r.zgloszenia : [];
+      zs.push(...z); if (z.length) { od = z[z.length - 1].zmieniono; odId = z[z.length - 1].id; }
+      const p = Array.isArray(r.podbicia) ? r.podbicia : []; ps.push(...p); for (const x of p) kp = Math.max(kp, Number(x.id) || 0);
+      if (r.listy) listy = r.listy;
+      zKon = !r.zg_dalej;
+    }
+    if (!dKon) {
+      const R = pas.R || st.dokR, dd = Array.isArray(r.dok) ? r.dok : [];
+      for (const x of dd) { const k = x.k + '/' + x.id; R.set(k, {...dokRow(x), ...(x.d && typeof x.d === 'object' ? {d: x.d, pn: x.pn && typeof x.pn === 'object' ? x.pn : null} : {})}); pas.nowe.push(k); }
+      if (dd.length) { const l = dd[dd.length - 1]; pas.od = l.z; pas.odk = l.k; pas.odi = l.id; }
+      if (!r.dok_dalej) { dKon = true; if (pas.pelne) st.dokR = pas.R; st.dokKt = pas.kt; st.dokPas = null; await dokUzgodnij(pas.pelne ? [...st.dokR.keys()] : pas.nowe); }
+    }
+    if (zKon && dKon) break;
+  }
+  Object.assign(patch, await sbPrzyjmijZBazy(zs, ps, listy, S, teraz));
+  if (kt) patch.kt = kt;
+  /* reszta zmian do wysłania (np. pierwsze przeniesienie całej kopii danych) – kolejne porcje w tym samym obiegu */
+  for (let i = 0; i < 40 && start; i++) {
+    const zg2 = sbDoWyslania(true).slice(0, SB_PART), dok2 = dokPorcja(dokDoWyslania(true));
+    if (!zg2.length && !dok2.length) break;
+    const r = await sbSql('wymiana64', {ja: sbJa(), pobierz: false, zgloszenia: zg2.map(sbDoBazy), dok: dok2});
+    if (r.zapis) Object.assign(patch, await sbPoZapisie(r.zapis, zg2, S, teraz, true));
+    if (r.dok_zapis) wyslano += await dokPoZapisie(r.dok_zapis, dok2, teraz, true);
+    wyslano += zg2.length;
+  }
+  if (st.potwQ.length) st.sbAgain = true;
+  return {patch, wyslano};
+}
+/* obieg urządzenia, które nie prowadzi wymiany: wysyła tylko zmiany zrobione na nim */
+async function sbSwoje() {
+  const zg = sbDoWyslania(false), dok = dokDoWyslania(false);
+  if (!zg.length && !dok.length) return;
+  const S = sbStan(), teraz = new Date().toISOString(), zgPart = zg.slice(0, SB_PART), dokPart = dokPorcja(dok);
+  const r = await sbSql('wymiana64', {ja: sbJa(), pobierz: false, zgloszenia: zgPart.map(sbDoBazy), dok: dokPart});
+  if (r.zapis) await sbPoZapisie(r.zapis, zgPart, S, teraz, false);
+  if (r.dok_zapis) await dokPoZapisie(r.dok_zapis, dokPart, teraz, false);
+  if (zg.length > zgPart.length || dok.length > dokPart.length) st.sbAgain = true;
+}
+
+/* czy jest coś do wysłania (zmiana w narzędziu uruchamia obieg tylko wtedy; pytanie o zmiany z bazy idzie i tak co 3 s) */
+function sbJestCoWyslac(lider) {
+  if (!lider) return st.mojeZm.size > 0;
+  const S = sbStan();
+  return st.potwQ.length > 0 || !S.start || sbDoWyslania(true).length > 0 || Object.keys(sbStale(S).d0).length > 0 || dokDoWyslania(true).length > 0;
+}
+async function sbCykl(reczne, zmiana) {
+  if (!sbMoze()) return;
+  if (st.sbBusy) { st.sbAgain = true; return; }
+  const lider = !!reczne || sbProwadzi();
+  if (!lider && !st.mojeZm.size) { st.sbS = null; return; }
+  if (!reczne && Date.now() < st.sbPauza) return;
+  if (zmiana && !reczne && !sbJestCoWyslac(lider)) return;
+  st.sbBusy = true; const t0 = Date.now(), T = st.sbT;
+  if (reczne) { st.sbStopDo = 0; st.sbPauza = 0; st.sbS = null; }
   try {
-    if (pobierz || !sbStan().start) await sbPobierz();
-    await sbWyslij();
-    if (pobierz || !st.dokR) await dokPobierz();
-    await dokWyslij();
-    st.sbMsg = ''; st.sbStop = ''; st.sbPauza = 0; st.sbTu = Date.now();
-    const d = sbStan(), p = {kto: sbJa(), nazwa: sbCentrala() ? 'Surface Go' : 'inne urządzenie', blad: '', bladStop: false, bledy: [...[...st.sbZle.entries()].map(([id, x]) => ({id, ven: x.ven, opis: x.opis})), ...[...st.dokZle.entries()].map(([id, x]) => ({id, dok: true, opis: x.opis}))].slice(0, 20)};
-    if (d.kto !== p.kto || d.blad || Date.now() - (Date.parse(Sx(d.ostatnio)) || 0) >= SB_ZNAK) { p.ostatnio = new Date().toISOString(); if (sbCentrala()) p.ostC = p.ostatnio; }
-    await sbStanZapisz(p);
+    if (lider) {
+      T.okres = T.start ? Math.round(T.okres ? T.okres * 0.8 + (t0 - T.start) * 0.2 : t0 - T.start) : 0; T.start = t0;
+      const {patch} = await sbObieg();
+      st.sbMsg = ''; st.sbTu = Date.now();
+      const d = sbStan(), p = {...patch, kto: sbJa(), nazwa: sbCentrala() ? 'Surface Go' : 'inne urządzenie', blad: '', bladStop: false, ms: T.ms, okres: T.okres,
+        bledy: [...[...st.sbZle.entries()].map(([id, x]) => ({id, ven: x.ven, opis: x.opis})), ...[...st.dokZle.entries()].map(([id, x]) => ({id, dok: true, opis: x.opis}))].slice(0, 20)};
+      if (sbCentrala() && Sx(d.cBlad)) p.cBlad = '';
+      if (d.kto !== p.kto || d.blad || Date.now() - (Date.parse(Sx(d.ostatnio)) || 0) >= SB_ZNAK) { p.ostatnio = new Date().toISOString(); if (sbCentrala()) p.ostC = p.ostatnio; }
+      await sbStanZapisz(p);
+    } else { T.start = t0; await sbSwoje(); st.sbMsg = ''; st.sbTu = Date.now(); }
   } catch (er) {
     st.sbMsg = sbBladTxt(er);
-    const stop = !!(er && SB_STOP.includes(er.code));
-    if (stop) st.sbStop = er.code; else if (er && ['sql', 'tool_error', 'response_too_large'].includes(er.code)) st.sbPauza = Date.now() + 60e3;
-    try { if (stop || !st.sbTu || Date.now() - st.sbTu > SB_ZNAK) await sbStanZapisz({blad: st.sbMsg, bladKiedy: new Date().toISOString(), bladStop: stop, kto: sbJa()}); } catch (_) {}
+    const c = er && er.code, stop = !!(c && SB_STOP.includes(c));
+    /* błąd nie zatrzymuje wymiany na stałe: to urządzenie spróbuje znów po minucie (a w tym czasie wymianę może przejąć inne) */
+    if (stop || c === 'rate_limited') { st.sbPauza = Date.now() + SB_PAUZA; if (stop) st.sbStopDo = st.sbPauza; }
+    else if (['sql', 'tool_error', 'response_too_large'].includes(c)) st.sbPauza = Date.now() + 15e3;
+    try {
+      const d = sbDok(), teraz = new Date().toISOString();
+      if (sbCentrala() && Sx(d.cBlad) !== st.sbMsg) await sbStanZapisz({cBlad: st.sbMsg, cBladKiedy: teraz});
+      if (lider && (stop || !st.sbTu || Date.now() - st.sbTu > SB_ALARM)) await sbStanZapisz({blad: st.sbMsg, bladKiedy: teraz, bladStop: stop, kto: sbJa()});
+    } catch (_) {}
   } finally {
     st.sbBusy = false; renderSb();
-    const a = st.sbAgain; st.sbAgain = 0; if (a && !st.sbStop) setTimeout(() => { try { sbCykl(a === 2); } catch (_) {} }, 50);
+    if (st.sbAgain) { st.sbAgain = false; setTimeout(() => { try { sbCykl(); } catch (_) {} }, 50); }
   }
 }
 function sbZajety() { return !!st.sbBusy; }
-function dokStan() { return {gotowe: dokGotowe(), kol: Object.keys(st.dokL), R: st.dokR ? st.dokR.size : null, zle: [...st.dokZle], msg: st.sbMsg}; }
-let sbZT = 0; function sbZmiana() { clearTimeout(sbZT); sbZT = setTimeout(() => { try { sbCykl(false); } catch (_) {} }, 300); }
-setInterval(() => { try { if (Date.now() >= st.sbPauza) sbCykl(true); } catch (_) {} }, SB_CO);
-window.addEventListener('online', () => { try { sbCykl(true); } catch (_) {} });
-document.addEventListener('visibilitychange', () => { if (!document.hidden) try { sbCykl(true); } catch (_) {} });
+function sbDbg() { return {msg: st.sbMsg, busy: st.sbBusy, stopDo: st.sbStopDo - Date.now(), pauza: st.sbPauza - Date.now(), lider: sbProwadzi(), moje: [...st.mojeZm.keys()], potw: st.potwQ.length, od: st.sbOd.size, T: st.sbT}; }
+function dokStan() { return {gotowe: dokGotowe(), kol: Object.keys(st.dokL), R: st.dokR ? st.dokR.size : null, zle: [...st.dokZle], msg: st.sbMsg, moje: st.mojeZm.size, potw: st.potwQ.length, lider: sbProwadzi()}; }
+let sbZT = 0; function sbZmiana() { clearTimeout(sbZT); sbZT = setTimeout(() => { try { sbCykl(false, true); } catch (_) {} }, 300); }
+/* pytanie o zmiany co ok. 3 s (urządzenie prowadzące); inne urządzenie sprawdza co 5 s, czy nie musi przejąć wymiany */
+function sbPetla() {
+  clearTimeout(st.sbPT);
+  let ms = 5e3; try { if (sbProwadzi()) ms = Math.max(250, SB_CO - (Date.now() - st.sbT.start)); } catch (_) {}
+  st.sbPT = setTimeout(async () => { try { if (!sbProwadzi() || Date.now() - st.sbT.start >= SB_CO - 300) await sbCykl(); } catch (_) {} sbPetla(); }, ms);
+}
+sbPetla();
+window.addEventListener('online', () => { try { sbCykl(); } catch (_) {} });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) try { sbCykl(); } catch (_) {} });
 
 /* stan wymiany: karta w Ustawieniach → Listy infolinii, alert na każdej zakładce, linia w kropce centrali, ostrzeżenia nad Tablicą i Tabelą */
+function sbCzeka() {
+  const now = Date.now(), lider = sbProwadzi();
+  let n = 0, od = now;
+  if (lider) for (const t of st.sbOd.values()) { if (now - t > SB_ALARM) { n++; od = Math.min(od, t); } }
+  else for (const e of st.mojeZm.values()) { if (now - e.t0 > SB_ALARM) { n++; od = Math.min(od, e.t0); } }
+  return {n, od};
+}
 function sbZdrowie() {
-  const d = sbDok(), ost = Date.parse(Sx(d.ostatnio)) || 0, bk = Date.parse(Sx(d.bladKiedy)) || 0, now = Date.now(), tu = st.sbTu && !st.sbMsg ? st.sbTu : 0, last = Math.max(ost, tu);
-  const kto = d.kto === sbJa() ? ' (to urządzenie)' : d.nazwa ? ` (${Sx(d.nazwa)})` : '';
-  if (!d.start && !last) return {ok: false, start: false, txt: 'Wymiana z aplikacją infolinii jeszcze nie ruszyła. Na centrali (Surface Go) otwórz narzędzie: Ustawienia → Listy infolinii → „Wymień teraz”.'};
-  if (Sx(d.blad) && bk >= last && (d.bladStop || now - last > SB_STARY)) return {ok: false, start: true, txt: `${Sx(d.blad)} (${asCzas(bk)}${kto})`};
-  if (now - last > SB_STARY) return {ok: false, start: true, txt: `Od ${asCzas(last)} nie było wymiany z aplikacją infolinii. Sprawdź, czy narzędzie jest otwarte na centrali (Surface Go).`};
-  return {ok: true, start: true, txt: `Wymiana z aplikacją infolinii działa – ostatnia ${asCzas(last)}${kto}.`};
+  const d = sbDok(), ost = Date.parse(Sx(d.ostatnio)) || 0, bk = Date.parse(Sx(d.bladKiedy)) || 0, now = Date.now(), lider = sbProwadzi();
+  const last = lider ? st.sbTu || ost : Math.max(ost, st.sbTu), prog = lider ? SB_ALARM : SB_ZYJE;
+  const kto = lider ? ' (to urządzenie)' : d.kto === sbJa() ? ' (to urządzenie)' : d.nazwa ? ` (${Sx(d.nazwa)})` : '';
+  const ostC = Date.parse(Sx(d.ostC)) || 0, cb = Sx(d.cBlad) && !sbSwiezy(d.ostC) ? ` Surface Go nie wymienia danych od ${asCzas(ostC || Date.parse(Sx(d.cBladKiedy)))}: ${Sx(d.cBlad)}` : '';
+  const cz = sbCzeka(), czTxt = cz.n ? ` ${cz.n === 1 ? 'Jedna zmiana czeka' : cz.n + ' zmian czeka'} na przeniesienie do Supabase od ${asCzas(cz.od)}.` : '';
+  if (!d.start && !last) return {ok: false, start: false, txt: 'Wymiana z Supabase jeszcze nie ruszyła. Na centrali (Surface Go) otwórz narzędzie: Ustawienia → Listy infolinii → „Wymień teraz”.'};
+  if (st.sbMsg && (now < st.sbStopDo || (lider && now - last > SB_ALARM))) return {ok: false, start: true, txt: st.sbMsg + czTxt};
+  if (Sx(d.blad) && bk >= last && (d.bladStop || now - last > prog)) return {ok: false, start: true, txt: `${Sx(d.blad)} (${asCzas(bk)}${kto}).${czTxt}`};
+  if (now - last > prog) return {ok: false, start: true, txt: `Wymiana z Supabase stoi od ${asCzas(last)}${kto}.${cb || ' Sprawdź, czy narzędzie jest otwarte na centrali (Surface Go).'}${czTxt}`};
+  if (cz.n) return {ok: false, start: true, txt: czTxt.trim()};
+  return {ok: true, start: true, txt: `Wymiana z Supabase działa – ostatnia ${asCzas(last)}${kto}.${cb}`};
 }
 function sbUwagiHtml() {
   const l = Array.isArray((st.ustDocs.supabase_uwagi || {}).lista) ? st.ustDocs.supabase_uwagi.lista : [];
   if (!isKier() || !l.length) return '';
-  const li = x => `<li>${x.listy ? 'Listy wyboru (Ustawienia → Listy infolinii)' : esc(x.ven ? venTxt(Sx(x.ven)) : 'zgłoszenie ' + Sx(x.id))} – została zmiana z ${x.zostala === 'aplikacja' ? 'aplikacji' : 'narzędzia'} <span class="exwh">(${esc(asCzas(x.kiedy))})</span></li>`;
-  return `<p><b>⚠ Zmieniono to samo w narzędziu i w aplikacji infolinii</b> – została późniejsza zmiana:</p><ul>${l.slice(-30).reverse().map(li).join('')}</ul>${canW() ? '<div class="dact"><button class="btn" type="button" data-isbok>Widziałem – ukryj</button></div>' : ''}`;
+  const co = x => x.listy ? 'Listy wyboru (Ustawienia → Listy infolinii)' : x.dok ? `dane narzędzia: ${Sx(x.dok)}/${Sx(x.id)}` : x.ven ? venTxt(Sx(x.ven)) : 'zgłoszenie ' + Sx(x.id);
+  const kto = x => x.zostala === 'aplikacja' ? 'aplikacji' : x.zostala === 'moderator' ? 'strony moderatora' : 'narzędzia';
+  const li = x => `<li>${esc(co(x))}${Array.isArray(x.pola) && x.pola.length ? ` (${esc(x.pola.join(', '))})` : ''} – została zmiana z ${kto(x)} <span class="exwh">(${esc(asCzas(x.kiedy))})</span></li>`;
+  return `<p><b>⚠ Zmieniono to samo w narzędziu i w Supabase</b> – została późniejsza zmiana:</p><ul>${l.slice(-30).reverse().map(li).join('')}</ul>${canW() ? '<div class="dact"><button class="btn" type="button" data-isbok>Widziałem – ukryj</button></div>' : ''}`;
 }
 document.addEventListener('click', async e => {
   if (!e.target.closest || !e.target.closest('[data-isbok]') || !infAdm()) return;
@@ -4619,22 +4817,23 @@ document.addEventListener('click', async e => {
 function renderSb() {
   const z = sbZdrowie(), adm = isKier() && st.ustLoaded;
   const al = $('sbAlert');
-  if (al) { const on = adm && z.start && !z.ok; al.hidden = !on; al.innerHTML = on ? `<b>⚠ Wymiana z aplikacją infolinii:</b> ${esc(z.txt)} <button class="lnkb" type="button" data-sbgo>Pokaż</button>` : ''; }
+  if (al) { const on = adm && z.start && !z.ok; al.hidden = !on; al.innerHTML = on ? `<b>⚠ Wymiana z Supabase:</b> ${esc(z.txt)} <button class="lnkb" type="button" data-sbgo>Pokaż</button>` : ''; }
   if (!$('sbInfo')) return;
   const d = sbDok(), bl = Array.isArray(d.bledy) ? d.bledy : [];
-  const tu = !st.mcpGotowe ? 'Sprawdzam połączenie z Supabase…' : !st.mcp ? 'W tym widoku narzędzie nie łączy się z Supabase – wymianę prowadzi centrala (Surface Go).' : st.sbMsg ? st.sbMsg : sbProwadzi() ? 'To urządzenie prowadzi wymianę.' : 'Wymianę prowadzi inne urządzenie.';
-  $('sbInfo').innerHTML = cenLinie({linie: [[z.ok, z.txt]]}) + `<p class="muted" style="margin:4px 0 0">${esc(tu)}</p>` + (bl.length ? `<p style="margin:6px 0 2px"><b>Nie przeniesiono do Supabase:</b></p><ul style="margin:0;padding-left:20px">${bl.map(x => `<li>${esc(x.dok ? 'dane narzędzia: ' + Sx(x.id) : x.ven ? venTxt(Sx(x.ven)) : 'zgłoszenie ' + Sx(x.id))} – ${esc(Sx(x.opis))}</li>`).join('')}</ul>` : '');
+  const tu = !st.mcpGotowe ? 'Sprawdzam połączenie z Supabase…' : !st.mcp ? 'W tym widoku narzędzie nie łączy się z Supabase – wymianę prowadzi centrala (Surface Go).' : st.sbMsg ? st.sbMsg : sbProwadzi() ? 'To urządzenie prowadzi wymianę (pyta o zmiany co 3 s).' : 'Wymianę prowadzi inne urządzenie; zmiany zrobione tutaj to urządzenie wysyła samo.';
+  const czas = d.ms ? `<p class="muted" style="margin:2px 0 0">Jedno zapytanie trwa średnio ${(Number(d.ms) / 1000).toFixed(1)} s${d.okres ? `, pytania co ${(Number(d.okres) / 1000).toFixed(1)} s` : ''}.</p>` : '';
+  $('sbInfo').innerHTML = cenLinie({linie: [[z.ok, z.txt]]}) + `<p class="muted" style="margin:4px 0 0">${esc(tu)}</p>` + czas + (bl.length ? `<p style="margin:6px 0 2px"><b>Nie przeniesiono do Supabase:</b></p><ul style="margin:0;padding-left:20px">${bl.map(x => `<li>${esc(x.dok ? 'dane narzędzia: ' + Sx(x.id) : x.ven ? venTxt(Sx(x.ven)) : 'zgłoszenie ' + Sx(x.id))} – ${esc(Sx(x.opis))}</li>`).join('')}</ul>` : '');
   $('sbGo').hidden = !st.mcp || !canW() || !isKier(); $('sbGo').disabled = st.sbBusy;
 }
 document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-sbgo]')) showView('ust-inf'); });
 $('sbGo').addEventListener('click', async () => {
   $('sbSt').textContent = 'Wymieniam dane…'; $('sbGo').disabled = true;
   for (let i = 0; i < 240 && st.sbBusy; i++) await new Promise(r => setTimeout(r, 250));
-  await sbCykl(true, true);
-  $('sbSt').textContent = st.sbMsg ? '' : 'Wymieniono dane z aplikacją infolinii.';
+  await sbCykl(true);
+  $('sbSt').textContent = st.sbMsg ? '' : 'Wymieniono dane z Supabase.';
   renderSb();
 });
-setInterval(() => { try { renderSb(); } catch (_) {} }, 60e3);
+setInterval(() => { try { renderSb(); } catch (_) {} }, 5e3);
 
 /* nowy dzień przy otwartej stronie: przelicz „dziś” i odśwież widoki */
 function dayTick() {
@@ -4656,7 +4855,7 @@ renderHead(); render();
   if (!window.claude || typeof window.claude.use !== 'function') { $('src').textContent = 'Brak połączenia z bazą danych'; msg('Ta strona działa tylko otwarta jako artefakt na claude.ai.'); authUi('Ta strona działa tylko otwarta jako artefakt na claude.ai.'); return; }
   let db = null; try { db = await window.claude.use('db'); } catch (_) {}
   if (!db) { $('src').textContent = 'Brak połączenia z bazą danych'; msg('Nie mogę połączyć się z bazą danych. Zaloguj się na claude.ai i otwórz stronę ponownie.'); authUi('Nie mogę połączyć się z bazą danych. Zaloguj się na claude.ai i otwórz stronę ponownie.'); return; }
-  st.db = db;
+  st.dbRaw = db; st.db = sbOwin(db);
   try { const u = await window.claude.use('user'); if (u && typeof u.can === 'function') { const c = await u.can('data.write'); if (c === false) st.canWrite = false; } if (u) { st.isOwner = !!(await u.isOwner()); } } catch (_) {}
   try { st.assets = await window.claude.use('assets'); } catch (_) { st.assets = null; }
   try { st.downloads = await window.claude.use('downloads'); } catch (_) { st.downloads = null; }

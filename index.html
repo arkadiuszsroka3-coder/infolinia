@@ -10,9 +10,9 @@
 <link rel="apple-touch-icon" href="ikona-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261212-1130">
-<link rel="stylesheet" href="app.css?v=20261212-1130">
-<link rel="stylesheet" href="grafik_ui.css?v=20261212-1130">
+<link rel="stylesheet" href="style.css?v=20261212-1300">
+<link rel="stylesheet" href="app.css?v=20261212-1300">
+<link rel="stylesheet" href="grafik_ui.css?v=20261212-1300">
 </head>
 <body class="locked">
 <header class="top">
@@ -164,12 +164,12 @@
         <li class="adm-only"><b>Kwadraty:</b> zielony – ta osoba może mieć dyżur w tej zmianie. Administrator dotknięciem zaznacza i odznacza dyspozycję każdemu pracownikowi.</li>
         <li><b>„12” w kwadracie</b> – w tej zmianie ta osoba ma dyżur jako pierwsza (do niej najpierw dzwoni infolinia). Drugą osobą, na którą idzie połączenie, gdy pierwsza nie odbierze, jest zawsze Arkadiusz. </li>
         <li><b>Arkadiusz</b> (ostatni wiersz, na telefonie ostatnia kolumna) nie zgłasza dyspozycji – system sam daje mu zmiany, na które nikt się nie zgłosił (pierwszy Arkadiusz, drugi Kajetan). Przed zamknięciem tygodnia „auto” pokazuje zmiany, na które jeszcze nikt się nie zgłosił; po zamknięciu „12” – jego dyżury.</li>
-        <li><b>Termin:</b> dyspozycję na tydzień wpisuje się do <b>niedzieli 18:00</b> przed tym tygodniem (napis nad grafikiem). Potem tydzień się zamyka: dyżury układają się same, po równo między chętnych; gdy w zmianie jest kilku chętnych, dostaje ją ta osoba, która ma mniej godzin (liczą się też 4 poprzednie tygodnie). Administrator wpisuje grafik do centrali telefonicznej w niedzielę między 18:00 a 24:00.</li>
+        <li><b>Termin:</b> dyspozycję na tydzień wpisuje się do <b>niedzieli 18:00</b> przed tym tygodniem (napis nad grafikiem). Potem tydzień się zamyka: dyżury układają się same – każda zmiana dla kogoś, kto ją zgłosił, i jak najbardziej po równo w tym tygodniu (kto zgłosił mało zmian, dostaje wszystkie swoje). Gdy po równo się nie da (np. 14 zmian na 3 osoby: 5, 5 i 4), więcej dostaje ten, kto miał mniej godzin w 4 poprzednich tygodniach. Administrator wpisuje grafik do centrali telefonicznej w niedzielę między 18:00 a 24:00.</li>
         <li class="prac-only"><b>„W tym tygodniu nie mogę”</b> (nad grafikiem) – gdy w danym tygodniu nie możesz mieć żadnego dyżuru. Czyści Twoje zaznaczone kwadraty; w kolumnie sumy pojawia się „nie może”. Drugie dotknięcie („Cofnij…”) – odwołuje.</li>
         <li class="prac-only"><b>Czerwony pasek „Wprowadź grafik…”</b> (u góry ekranu) – pojawia się od soboty 18:00, jeśli na następny tydzień nie zaznaczyłeś żadnego kwadratu ani „W tym tygodniu nie mogę”. Znika po wpisaniu. Dotknięcie otwiera grafik na ten tydzień.</li>
         <li><b>Ostatnia kolumna / wiersz:</b> przed zamknięciem tygodnia – „zgłoszone godziny” (ile godzin ktoś zaznaczył); po zamknięciu – „suma godzin” dyżurów.</li>
         <li><b>Przełącznik „Tydzień” / „Kalendarz”</b> (na górze zakładki Grafik). „Tydzień” – grafik opisany wyżej.</li>
-        <li><b>Kalendarz</b> – kto kiedy miał dyżur, tylko do podglądu (nic tu nie zmienisz). Miesiąc w kafelkach: kafelek to jeden dzień, górna połowa – zmiana 7–19, dolna – 19–7; w każdej połowie imię osoby, która miała dyżur jako pierwsza. „—” – dla tego dnia nie ma jeszcze obsady (tydzień niezamknięty). Dzisiejszy dzień ma grubą ramkę<span class="prac-only">, Twoje dyżury są podkreślone</span>. Strzałki ‹ › – poprzedni i następny miesiąc. Kalendarz obejmuje dyżury od 1 grudnia 2026.</li>
+        <li><b>Kalendarz</b> – kto kiedy miał dyżur, tylko do podglądu (nic tu nie zmienisz). Miesiąc w kafelkach: kafelek to jeden dzień, górna połowa – zmiana 7–19, dolna – 19–7; w każdej połowie imię osoby, która miała dyżur jako pierwsza. „—” – dla tego dnia nie ma jeszcze obsady (tydzień niezamknięty). Kafelki dni są na przemian jaśniejsze i ciemniejsze, żeby się nie zlewały. Dzisiejszy dzień ma grubą ramkę<span class="prac-only">, Twoje dyżury są podkreślone</span>. Strzałki ‹ › – poprzedni i następny miesiąc. Kalendarz obejmuje dyżury od 1 grudnia 2026.</li>
         <li><b>Godziny – miesiąc</b> (pod kalendarzem) – ile godzin dyżurów miała każda osoba w tym miesiącu i razem. Zmiana przechodząca przez północ pierwszego dnia miesiąca liczy się do obu miesięcy, np. 31.12 19:00 – 1.01 7:00: 5 godzin w grudniu i 7 w styczniu.</li>
       </ul>
     </article>
@@ -262,9 +262,9 @@
   </form>
 </div>
 
-<script src="supabase.js?v=20261212-1130"></script>
-<script src="config.js?v=20261212-1130"></script>
-<script src="grafik_ui.js?v=20261212-1130"></script>
-<script src="app.js?v=20261212-1130"></script>
+<script src="supabase.js?v=20261212-1300"></script>
+<script src="config.js?v=20261212-1300"></script>
+<script src="grafik_ui.js?v=20261212-1300"></script>
+<script src="app.js?v=20261212-1300"></script>
 </body>
 </html>

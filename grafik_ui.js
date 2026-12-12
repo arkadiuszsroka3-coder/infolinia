@@ -49,7 +49,7 @@ const GRAF = (() => {
     return `<td class="gr-gk${tak ? ' gr-gt' : ''}${e === M.ja ? ' gr-gja' : ''}">${ed ? `<button type="button" class="gr-gkb" data-gb="${b}" data-ge="${esc(e)}" aria-pressed="${tak}" aria-label="${esc(opis)}">${in_}</button>` : `<span class="gr-gkv" title="${esc(opis)}">${in_}</span>`}</td>`;
   }
   const sumaKom = (M, o) => `<td class="gr-gs">${M.plan ? godzObs(M, o.email) : godzDys(M, o.email)}${M.brak.has(o.email) ? '<span class="gr-gnm">nie może</span>' : ''}</td>`;
-  const nazwaKom = (M, o) => `<th class="gr-gn" scope="row">${esc(nazwa(o))}${o.email === M.ja ? ' <span class="exwh">(Ty)</span>' : ''}</th>`;
+  const nazwaKom = (M, o) => `<th class="gr-gn" scope="row">${esc(nazwa(o))}</th>`;
   const pustyNazwa = M => esc(M.ust.pusty_pierwszy || 'Arkadiusz');
   function obsSel(M, b) {
     const cur = M.plan ? M.plan[b] : '';
@@ -78,7 +78,7 @@ const GRAF = (() => {
   /* telefon: ten sam grafik obrócony – zmiany w wierszach, osoby w kolumnach; dzień w osobnej kolumnie, obok zmiana */
   function pionowo(M, o) {
     let h = `<table class="gr-gtab gr-gpion"><colgroup><col class="gr-cd"><col class="gr-cz">${'<col>'.repeat(M.osoby.length + 1 + (o.obsada ? 1 : 0))}</colgroup>`
-      + `<thead><tr><th class="gr-gz">Dzień</th><th class="gr-gz">Zmiana</th>${M.osoby.map(x => `<th class="gr-gn${x.email === M.ja ? ' gr-gja' : ''}" scope="col">${esc(nazwa(x))}${x.email === M.ja ? '<span class="exwh gr-gsub">(Ty)</span>' : ''}</th>`).join('')}<th class="gr-gn gr-gpn" scope="col">${pustyNazwa(M)}<span class="exwh gr-gsub">auto</span></th>${o.obsada ? '<th class="gr-gn gr-gobk">Obsada</th>' : ''}</tr></thead><tbody>`;
+      + `<thead><tr><th class="gr-gz">Dzień</th><th class="gr-gz">Zmiana</th>${M.osoby.map(x => `<th class="gr-gn${x.email === M.ja ? ' gr-gja' : ''}" scope="col">${esc(nazwa(x))}</th>`).join('')}<th class="gr-gn gr-gpn" scope="col">${pustyNazwa(M)}<span class="exwh gr-gsub">auto</span></th>${o.obsada ? '<th class="gr-gn gr-gobk">Obsada</th>' : ''}</tr></thead><tbody>`;
     for (let b = 0; b < 14; b++) {
       const d = plus(M.t, Math.floor(b / 2));
       h += `<tr${b % 2 ? '' : ' class="gr-gdz"'}>${b % 2 ? '' : `<th class="gr-gz gr-gdt" scope="rowgroup" rowspan="2"><span class="gr-gdn">${DNI[b / 2]}</span><br>${dm(d)}</th>`}<th class="gr-gz" scope="row"><span class="gr-gzh">${b % 2 ? '19–7' : '7–19'}</span></th>${M.osoby.map(x => kom(M, x, b)).join('')}${pusKom(M, b)}${o.obsada ? obsKom(M, b) : ''}</tr>`;
@@ -143,7 +143,7 @@ const GRAF = (() => {
         if (d < d1 || d > ost) { h += '<td class="gr-kx"></td>'; continue; }
         const z = [kt(d, 0), kt(d, 1)], n = z.map(e => e === undefined ? '' : kto(e));
         const pol = (j, lab) => `<div class="gr-kp${z[j] !== undefined && z[j] !== '' && z[j] === ja ? ' gr-kja' : ''}"><span class="gr-kg">${lab}</span><span class="gr-kn${n[j] ? n[j].length > 7 ? ' gr-kl' : '' : ' gr-k0'}">${n[j] ? esc(n[j]) : '—'}</span></div>`;
-        h += `<td class="gr-kd${d === dzis ? ' gr-kdz' : ''}" aria-label="${esc(`${md(d)}: 7–19 ${n[0] || 'brak obsady'}, 19–7 ${n[1] || 'brak obsady'}`)}"><div class="gr-kdn" aria-hidden="true">${+d.slice(8, 10)}</div>${pol(0, '7–19')}${pol(1, '19–7')}</td>`;
+        h += `<td class="gr-kd${+d.slice(8, 10) % 2 ? '' : ' gr-kalt'}${d === dzis ? ' gr-kdz' : ''}" aria-label="${esc(`${md(d)}: 7–19 ${n[0] || 'brak obsady'}, 19–7 ${n[1] || 'brak obsady'}`)}"><div class="gr-kdn" aria-hidden="true">${+d.slice(8, 10)}</div>${pol(0, '7–19')}${pol(1, '19–7')}</td>`;
       }
       h += '</tr>';
     }
@@ -164,7 +164,7 @@ const GRAF = (() => {
     if (!G.length) return '<p class="hint">Brak dyżurów w tym miesiącu.</p>';
     const rows = G.map(x => [kto(x.email), Math.round(+x.godz * 10) / 10, x.email !== '' && x.email === ja]).sort((a, b) => a[0].localeCompare(b[0], 'pl'));
     const suma = Math.round(rows.reduce((a, r) => a + r[1], 0) * 10) / 10;
-    return `<table class="tbl gr-gmies"><thead><tr><th>Osoba</th><th class="gr-gr">Godziny</th></tr></thead><tbody>${rows.map(([n, g, my]) => `<tr><td>${esc(n)}${my ? ' <span class="exwh">(Ty)</span>' : ''}</td><td class="n gr-gr">${g} h</td></tr>`).join('')}</tbody><tfoot><tr><td><b>Razem</b></td><td class="n gr-gr">${suma} h</td></tr></tfoot></table>`;
+    return `<table class="tbl gr-gmies"><thead><tr><th>Osoba</th><th class="gr-gr">Godziny</th></tr></thead><tbody>${rows.map(([n, g, my]) => `<tr><td>${esc(n)}</td><td class="n gr-gr">${g} h</td></tr>`).join('')}</tbody><tfoot><tr><td><b>Razem</b></td><td class="n gr-gr">${suma} h</td></tr></tfoot></table>`;
   }
   return {DNI, model, poziomo, pionowo, godziny, stanTyg, odcinki, tydzienDla, blokada, przypomnienie, blokStart, blokNazwa, zakres, plus, dm, kiedy, nazwa, zlozyl, mozeDys, godzDys,
     KAL_OD, miesiacDla, miesPlus, miesNazwa, miesZakres, kalendarz, kalStan, godzMies};

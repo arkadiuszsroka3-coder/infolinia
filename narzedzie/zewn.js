@@ -4,7 +4,10 @@
           pozostałe dane narzędzia – tabela dokumenty: kopia, którą centrala (Surface Go) wymienia z narzędziem w obie strony.
           Kont narzędzia (login i hasło administratora) tu nie ma – nie trafiają do Supabase.
    Logowanie: to samo konto co w aplikacji infolinii (e-mail i hasło); wejść może moderator i administrator.
-   Uprawnień pilnuje baza (reguły RLS), nie ta strona. */
+   Uprawnień pilnuje baza (reguły RLS), nie ta strona.
+   Zapis dokumentu: przez funkcję bazy dok_zapisz_mod – gdy w międzyczasie ktoś zmienił ten dokument, baza dopisuje tylko pola zmienione tutaj.
+   Bez internetu zmiany czekają w kolejce w tej przeglądarce i wysyłają się same, gdy wróci połączenie (nic nie ginie).
+   Kontrolka wymiany: co 5 s sprawdza, czy narzędzie (centrala) odbiera zmiany; alarm, gdy coś czeka dłużej niż 10 s. */
 (() => {
   const CFG = window.INFOLINIA_CFG || {};
   const sb = window.__SB_MOCK || window.supabase.createClient(CFG.url, CFG.key, {auth: {persistSession: true, autoRefreshToken: true, detectSessionInUrl: false}});
@@ -19,7 +22,7 @@
   const skrot = d => h53(kan(d));
 
   const zewn = {rola: '', email: '', imie: '', imiona: new Map(), wyloguj, konta, grafik, skrot};
-  const S = {dok: new Map(), zm: new Map(), inf: new Map(), podb: new Map(), pId: new Set(), sl: new Map(), kD: '', kZ: '', kP: 0};
+  const S = {dok: new Map(), zm: new Map(), skr: new Map(), inf: new Map(), podb: new Map(), pId: new Set(), sl: new Map(), kD: '', kZ: '', kP: 0};
   let gotoweR; const gotowe = new Promise(r => { gotoweR = r; });
 
   /* ── ekran przed wejściem ─────────────────────────────────────────────── */
@@ -70,7 +73,7 @@
     const zm = new Set();
     for (const r of rows) {
       const k = r.kolekcja + '/' + r.id; if (S.zm.get(k) === r.zmieniono) continue;
-      S.zm.set(k, r.zmieniono); zm.add(r.kolekcja);
+      S.zm.set(k, r.zmieniono); S.skr.set(k, r.skrot ?? null); zm.add(r.kolekcja);
       const m = S.dok.get(r.kolekcja) || S.dok.set(r.kolekcja, new Map()).get(r.kolekcja);
       if (r.usuniety) m.delete(r.id); else m.set(r.id, r.dane && typeof r.dane === 'object' ? r.dane : {});
       if (r.zmieniono > S.kD) S.kD = r.zmieniono;
@@ -92,7 +95,7 @@
   }
   async function wczytaj() {
     const [D, Z, P] = await Promise.all([
-      wszystkie(() => sb.from('dokumenty').select('kolekcja,id,dane,usuniety,zmieniono').order('zmieniono').order('kolekcja').order('id')),
+      wszystkie(() => sb.from('dokumenty').select('kolekcja,id,dane,skrot,usuniety,zmieniono').order('zmieniono').order('kolekcja').order('id')),
       wszystkie(() => sb.from('zgloszenia').select('*').order('zmieniono').order('id')),
       wszystkie(() => sb.from('podbicia').select('*').order('id'))]);
     przyjmijDok(D); przyjmijInf(Z, P);
@@ -101,7 +104,7 @@
   const wstecz = (iso, s) => { const t = Date.parse(iso); return t ? new Date(t - s * 1000).toISOString() : '1970-01-01T00:00:00Z'; };
   async function nowe() {
     const [D, Z, P] = await Promise.all([
-      wszystkie(() => sb.from('dokumenty').select('kolekcja,id,dane,usuniety,zmieniono').gte('zmieniono', wstecz(S.kD, 30)).order('zmieniono').order('kolekcja').order('id')),
+      wszystkie(() => sb.from('dokumenty').select('kolekcja,id,dane,skrot,usuniety,zmieniono').gte('zmieniono', wstecz(S.kD, 30)).order('zmieniono').order('kolekcja').order('id')),
       wszystkie(() => sb.from('zgloszenia').select('*').gte('zmieniono', wstecz(S.kZ, 30)).order('zmieniono').order('id')),
       wszystkie(() => sb.from('podbicia').select('*').gt('id', Math.max(0, S.kP - 50)).order('id'))]);
     for (const k of przyjmijDok(D)) emit(k);
@@ -142,16 +145,67 @@
   const odmowa = () => Object.assign(new Error('Brak dostępu.'), {code: 'permission_denied'});
   const brak = () => Object.assign(new Error('Ten dokument już nie istnieje – odśwież stronę.'), {code: 'not_found'});
   const kopia = d => JSON.parse(JSON.stringify(d ?? {}));
+  /* ── kolejka zmian bez internetu: zapis, który nie doszedł przez brak połączenia, czeka tu i wysyła się sam ───── */
+  const sieciowy = e => !navigator.onLine || /failed to fetch|networkerror|load failed|fetch failed|network request failed|err_internet|err_network|timeout/i.test(Sx(e && (e.message || e.details || e)) + ' ' + Sx(e && e.name));
+  const KLUCZ = () => 'zewn.kolejka.' + (zewn.email || '');
+  const Q = {l: [], blad: '', bladT: 0, busy: false};
+  const qZapisz = () => { try { localStorage.setItem(KLUCZ(), JSON.stringify(Q.l)); } catch (_) {} };
+  const qWczytaj = () => { try { const v = JSON.parse(localStorage.getItem(KLUCZ()) || '[]'); Q.l = Array.isArray(v) ? v : []; } catch (_) { Q.l = []; } };
+  function qDodaj(op) { Q.l.push({...op, t: Date.now()}); qZapisz(); stan(); }
+  async function qWyslij() {
+    if (Q.busy || !Q.l.length) return;
+    Q.busy = true;
+    try {
+      while (Q.l.length) {
+        const op = Q.l[0];
+        try { await wykonaj(op); }
+        catch (e) {
+          if (sieciowy(e)) break;
+          Q.blad = (op.opis ? op.opis + ': ' : '') + tekstBledu(e); Q.bladT = Date.now();   /* zapis odrzucony przez bazę – nie ponawia */
+        }
+        Q.l.shift(); qZapisz();
+      }
+    } finally { Q.busy = false; stan(); }
+    odswiez(0);
+  }
+  /* jedna operacja na bazie; wynik zapisu dokumentu trafia do pamięci strony */
+  async function wykonaj(op) {
+    if (op.typ === 'dok') {
+      const {data, error} = await sb.rpc('dok_zapisz_mod', {k: op.k, i: op.id, d: op.d, s: op.s, o: op.o, zm: op.zm, usun: op.usun});
+      if (error) throw error;
+      if (data && typeof data === 'object') przyjmijDok([data]).forEach(emit);
+    } else if (op.typ === 'dok_usun') {
+      const {error} = await sb.from('dokumenty').update({usuniety: new Date().toISOString()}).eq('kolekcja', op.k).eq('id', op.id); if (error) throw error;
+    } else if (op.typ === 'zgl_dodaj') {
+      const {error} = await sb.from('zgloszenia').insert(op.w); if (error && Sx(error.code) !== '23505') throw error;
+    } else if (op.typ === 'zgl_zmien') {
+      const {data, error} = await sb.from('zgloszenia').update(op.zm).eq('id', op.id).select('id'); if (error) throw error;
+      if (!data || !data.length) throw new Error('Brak uprawnień do zmiany tego zgłoszenia.');
+    } else if (op.typ === 'podb') {
+      const {error} = await sb.from('podbicia').insert(op.p); if (error && Sx(error.code) !== '23505') throw error;
+    }
+  }
+  /* zapis od razu, a bez internetu – do kolejki (na ekranie zmiana zostaje) */
+  async function teraz_albo_kolejka(op) {
+    if (Q.l.length) { qDodaj(op); qWyslij(); return; }   /* zachowuje kolejność: najpierw to, co już czeka */
+    try { await wykonaj(op); }
+    catch (e) { if (sieciowy(e)) { qDodaj(op); return; } throw e; }
+  }
+
   async function zapisz(kol, id, d) {
     if (kol === 'konta') throw odmowa();
     if (POMIN.has(kol + '/' + id)) return;
     if (kol === 'infolinia') return infZapisz(id, kopia(d), false);
     if (!KOL_RE.test(kol) || !id || id.includes('/')) throw new Error('Nieprawidłowe miejsce zapisu.');
     d = kopia(d);
-    const m = S.dok.get(kol) || S.dok.set(kol, new Map()).get(kol), stare = m.get(id);
+    const m = S.dok.get(kol) || S.dok.set(kol, new Map()).get(kol), stare = m.get(id), k = kol + '/' + id;
+    /* pola zmienione tutaj (i usunięte) – baza dopisze tylko je, gdy w międzyczasie ktoś zmienił dokument */
+    const zm = {}, usun = [];
+    for (const [f, v] of Object.entries(d)) if (v !== undefined && (stare === undefined || kan(v) !== kan(stare[f]))) zm[f] = v;
+    if (stare !== undefined) for (const f of Object.keys(stare)) if (!(f in d) || d[f] === undefined) usun.push(f);
     m.set(id, d); emit(kol);
-    const {error} = await sb.from('dokumenty').upsert({kolekcja: kol, id, dane: d, skrot: skrot(d), usuniety: null}, {onConflict: 'kolekcja,id'});
-    if (error) { if (stare === undefined) m.delete(id); else m.set(id, stare); emit(kol); throw new Error(tekstBledu(error)); }
+    try { await teraz_albo_kolejka({typ: 'dok', k: kol, id, d, s: skrot(d), o: stare === undefined ? null : S.skr.get(k) ?? null, zm, usun, opis: 'zapis danych'}); }
+    catch (e) { if (stare === undefined) m.delete(id); else m.set(id, stare); emit(kol); throw new Error(tekstBledu(e)); }
   }
   async function zmien(kol, id, ch) {
     if (kol === 'konta') throw odmowa();
@@ -168,8 +222,8 @@
     const m = S.dok.get(kol), stare = m && m.get(id);
     if (stare === undefined) return;
     m.delete(id); emit(kol);
-    const {error} = await sb.from('dokumenty').update({usuniety: new Date().toISOString()}).eq('kolekcja', kol).eq('id', id);
-    if (error) { m.set(id, stare); emit(kol); throw new Error(tekstBledu(error)); }
+    try { await teraz_albo_kolejka({typ: 'dok_usun', k: kol, id, opis: 'usunięcie'}); }
+    catch (e) { m.set(id, stare); emit(kol); throw new Error(tekstBledu(e)); }
   }
   const nowyId = () => { const a = crypto.getRandomValues(new Uint8Array(10)); return [...a].map(x => 'abcdefghijklmnopqrstuvwxyz0123456789'[x % 36]).join(''); };
   const klPodb = p => dt(p.kiedy) + '|' + Sx(p.tekst);
@@ -188,15 +242,39 @@
     if (nowePodb.length) S.podb.set(id, [...P0, ...nowePodb]);
     emit('infolinia');
     try {
-      if (!z0) { const {error} = await sb.from('zgloszenia').insert({id, ...w, przyjal_imie: zewn.imiona.get(w.przyjal) || ''}); if (error) throw error; }
-      else if (Object.keys(zm).length) { const {data, error} = await sb.from('zgloszenia').update(zm).eq('id', id).select('id'); if (error) throw error; if (!data || !data.length) throw new Error('Brak uprawnień do zmiany tego zgłoszenia.'); }
-      if (nowePodb.length) { const {error} = await sb.from('podbicia').insert(nowePodb); if (error && Sx(error.code) !== '23505') throw error; }
+      if (!z0) await teraz_albo_kolejka({typ: 'zgl_dodaj', w: {id, ...w, przyjal_imie: zewn.imiona.get(w.przyjal) || ''}, opis: 'nowe zgłoszenie'});
+      else if (Object.keys(zm).length) await teraz_albo_kolejka({typ: 'zgl_zmien', id, zm, opis: 'zmiana zgłoszenia'});
+      if (nowePodb.length) await teraz_albo_kolejka({typ: 'podb', p: nowePodb, opis: 'podbicie'});
     } catch (e) {
       if (z0) S.inf.set(id, z0); else S.inf.delete(id);
       S.podb.set(id, P0); if (!P0.length) S.podb.delete(id);
       emit('infolinia'); throw new Error(tekstBledu(e));
     }
     odswiez(0);
+  }
+
+  /* ── kontrolka wymiany (alarm tylko, gdy coś nie działa) ───────────────── */
+  const K = {w: null, t: 0};
+  const sek = n => n < 90 ? `${Math.round(n)} s` : n < 5400 ? `${Math.round(n / 60)} min` : `${Math.round(n / 3600)} h`;
+  function stan() {
+    const el = document.getElementById('zwAlert') || (() => {
+      const a = document.getElementById('sbAlert'); if (!a || !a.parentNode) return null;
+      const d = document.createElement('div'); d.className = 'asalert'; d.id = 'zwAlert'; d.setAttribute('role', 'alert'); d.hidden = true; a.parentNode.insertBefore(d, a.nextSibling); return d;
+    })();
+    if (!el) return;
+    const t = [], now = Date.now(), w = K.w;
+    if (Q.l.length && (!navigator.onLine || now - Q.l[0].t > 10e3)) t.push(`${!navigator.onLine ? 'Brak internetu – ' : ''}${Q.l.length === 1 ? 'jedna zmiana czeka' : Q.l.length + ' zmian czeka'} w tej przeglądarce na wysłanie do bazy (wyśle się sama).`);
+    if (Q.blad && now - Q.bladT < 60e3) t.push('Nie zapisano – ' + Q.blad + '.');
+    if (w && now - K.t < 30e3) {
+      if (w.puls_s === null || w.puls_s > 15) t.push(`Narzędzie (centrala Surface Go) nie odbiera zmian${w.puls_s === null ? '' : ' od ' + sek(w.puls_s)} – zmiany stąd czekają w bazie i przejdą, gdy narzędzie znów się połączy.`);
+      else if (w.czeka > 0 && w.najst_s > 10) t.push(`${w.czeka === 1 ? 'Jedna zmiana czeka' : w.czeka + ' zmian czeka'} na przeniesienie do narzędzia od ${sek(w.najst_s)}.`);
+    } else if (w && now - K.t >= 30e3 && navigator.onLine) t.push('Nie mogę sprawdzić wymiany z narzędziem.');
+    el.hidden = !t.length; el.innerHTML = t.length ? '<b>⚠ Wymiana z narzędziem:</b> ' + t.map(esc).join(' ') : '';
+  }
+  async function kontrola() {
+    if (document.visibilityState !== 'visible') return;
+    try { const {data, error} = await sb.rpc('wymiana_kontrola'); if (!error && data) { K.w = data; K.t = Date.now(); } } catch (_) {}
+    stan();
   }
 
   const db = {
@@ -262,8 +340,13 @@
     try { await wczytaj(); } catch (e) { return blad('Nie udało się wczytać danych: ' + tekstBledu(e)); }
     if (!S.dok.size) return blad('Kopia danych narzędzia nie jest jeszcze gotowa – centrala (Surface Go) prześle ją przy najbliższej wymianie. Spróbuj za kilka minut.');
     naZywo();
+    qWczytaj();
+    setInterval(() => { qWyslij(); kontrola(); }, 5000);
+    window.addEventListener('online', () => { qWyslij(); stan(); });
+    window.addEventListener('offline', stan);
     ukryjEkran();
     gotoweR(db);
+    qWyslij(); kontrola();
   }
   sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT') location.replace('../'); });
   start();
