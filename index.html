@@ -10,9 +10,9 @@
 <link rel="apple-touch-icon" href="ikona-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261212-1100">
-<link rel="stylesheet" href="app.css?v=20261212-1100">
-<link rel="stylesheet" href="grafik_ui.css?v=20261212-1100">
+<link rel="stylesheet" href="style.css?v=20261212-1130">
+<link rel="stylesheet" href="app.css?v=20261212-1130">
+<link rel="stylesheet" href="grafik_ui.css?v=20261212-1130">
 </head>
 <body class="locked">
 <header class="top">
@@ -158,11 +158,12 @@
     <article class="exc"><h2>Grafik</h2>
       <p class="exw"><span class="path">Grafik</span></p>
       <ul>
-        <li><b>Zakładka Grafik</b> – tydzień dyżurów infolinii, od poniedziałku 7:00 do następnego poniedziałku 7:00, podzielony na zmiany po 12 godzin: 7–19 i 19–7. Na komputerze dni są w kolumnach, a osoby w wierszach; na telefonie zmiany są w wierszach, a osoby w kolumnach.</li>
+        <li><b>Zakładka Grafik</b> – tydzień dyżurów infolinii, od poniedziałku 7:00 do następnego poniedziałku 7:00, podzielony na zmiany po 12 godzin: 7–19 i 19–7. Na komputerze dni są w kolumnach, a osoby w wierszach; na telefonie zmiany są w wierszach (po lewej kolumna z dniem, obok kolumna ze zmianą 7–19 / 19–7), a osoby w kolumnach.</li>
         <li><b>Strzałki ‹ ›</b> obok „Tydzień …” – poprzedni i następny tydzień. Dyspozycję możesz wpisywać dowolnie wiele tygodni do przodu.</li>
         <li class="prac-only"><b>Kwadrat w Twoim wierszu (na telefonie – w Twojej kolumnie):</b> dotknięcie zaznacza, że możesz mieć dyżur w tej zmianie (kwadrat robi się <b>zielony</b>); drugie dotknięcie – odznacza. Kwadraty innych widzisz, ale ich nie zmieniasz – możesz dopasować swoją dyspozycję do reszty.</li>
         <li class="adm-only"><b>Kwadraty:</b> zielony – ta osoba może mieć dyżur w tej zmianie. Administrator dotknięciem zaznacza i odznacza dyspozycję każdemu pracownikowi.</li>
-        <li><b>„12” w kwadracie</b> – w tej zmianie ta osoba ma dyżur jako pierwsza (do niej najpierw dzwoni infolinia). Drugą osobą, na którą idzie połączenie, gdy pierwsza nie odbierze, jest zawsze Arkadiusz. Zmiana, w której nikt nie zgłosił dyspozycji: pierwszy Arkadiusz, drugi Kajetan – to wiersz „Arkadiusz (bez dyspozycji)”.</li>
+        <li><b>„12” w kwadracie</b> – w tej zmianie ta osoba ma dyżur jako pierwsza (do niej najpierw dzwoni infolinia). Drugą osobą, na którą idzie połączenie, gdy pierwsza nie odbierze, jest zawsze Arkadiusz. </li>
+        <li><b>Arkadiusz</b> (ostatni wiersz, na telefonie ostatnia kolumna) nie zgłasza dyspozycji – system sam daje mu zmiany, na które nikt się nie zgłosił (pierwszy Arkadiusz, drugi Kajetan). Przed zamknięciem tygodnia „auto” pokazuje zmiany, na które jeszcze nikt się nie zgłosił; po zamknięciu „12” – jego dyżury.</li>
         <li><b>Termin:</b> dyspozycję na tydzień wpisuje się do <b>niedzieli 18:00</b> przed tym tygodniem (napis nad grafikiem). Potem tydzień się zamyka: dyżury układają się same, po równo między chętnych; gdy w zmianie jest kilku chętnych, dostaje ją ta osoba, która ma mniej godzin (liczą się też 4 poprzednie tygodnie). Administrator wpisuje grafik do centrali telefonicznej w niedzielę między 18:00 a 24:00.</li>
         <li class="prac-only"><b>„W tym tygodniu nie mogę”</b> (nad grafikiem) – gdy w danym tygodniu nie możesz mieć żadnego dyżuru. Czyści Twoje zaznaczone kwadraty; w kolumnie sumy pojawia się „nie może”. Drugie dotknięcie („Cofnij…”) – odwołuje.</li>
         <li class="prac-only"><b>Czerwony pasek „Wprowadź grafik…”</b> (u góry ekranu) – pojawia się od soboty 18:00, jeśli na następny tydzień nie zaznaczyłeś żadnego kwadratu ani „W tym tygodniu nie mogę”. Znika po wpisaniu. Dotknięcie otwiera grafik na ten tydzień.</li>
@@ -261,9 +262,9 @@
   </form>
 </div>
 
-<script src="supabase.js?v=20261212-1100"></script>
-<script src="config.js?v=20261212-1100"></script>
-<script src="grafik_ui.js?v=20261212-1100"></script>
-<script src="app.js?v=20261212-1100"></script>
+<script src="supabase.js?v=20261212-1130"></script>
+<script src="config.js?v=20261212-1130"></script>
+<script src="grafik_ui.js?v=20261212-1130"></script>
+<script src="app.js?v=20261212-1130"></script>
 </body>
 </html>

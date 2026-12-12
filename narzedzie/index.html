@@ -2,9 +2,9 @@
 <html lang="pl">
 <head>
 <meta name="robots" content="noindex, nofollow">
-<script src="../supabase.js?v=20261212-1100"></script>
-<script src="../config.js?v=20261212-1100"></script>
-<script src="zewn.js?v=20261212-1100"></script>
+<script src="../supabase.js?v=20261212-1130"></script>
+<script src="../config.js?v=20261212-1130"></script>
+<script src="zewn.js?v=20261212-1130"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Serwis i Przegląd – moderator</title>
@@ -75,6 +75,7 @@ button,input,select{font:inherit}:focus-visible{outline:3px solid var(--focus);o
 .gr-gtab.gr-gpoz col.gr-cb{width:54px}
 .gr-gtab.gr-gpoz col.gr-cs{width:92px}
 .gr-gtab.gr-gpoz .gr-gn{overflow:hidden;text-overflow:ellipsis}
+.gr-gtab.gr-gpoz tr.gr-gpus .gr-gn{white-space:normal;line-height:1.2}
 .gr-gtab.gr-gpoz thead th.gr-gs{white-space:normal;line-height:1.15}
 .gr-gtab.gr-gpoz .gr-gk{width:auto;min-width:0}
 .gr-gtab .gr-gob{padding:2px 1px;height:40px}
@@ -82,15 +83,23 @@ button,input,select{font:inherit}:focus-visible{outline:3px solid var(--focus);o
 .gr-gtab.gr-gpion tr.gr-gdz th,.gr-gtab.gr-gpion tr.gr-gdz td{border-top:2px solid var(--line2)}
 .gr-gtab.gr-gpion .gr-gzh{font-weight:700;color:var(--ink)}
 .gr-gtab.gr-gpion{table-layout:fixed;width:100%;min-width:340px}
-.gr-gtab.gr-gpion .gr-gzk{width:92px}
+.gr-gtab.gr-gpion col.gr-cd{width:44px}
+.gr-gtab.gr-gpion col.gr-cz{width:50px}
+.gr-gtab.gr-gpion thead th.gr-gz{padding:4px 3px;font-size:11.5px}
+.gr-gtab.gr-gpion .gr-gdt{vertical-align:middle;line-height:1.25;padding:4px 4px;white-space:normal}
+.gr-gtab.gr-gpion tr.gr-gsum th{white-space:normal;line-height:1.2;font-size:12px}
+.gr-gtab.gr-gpion .gr-gsub{display:block;font-size:10.5px;font-weight:400;line-height:1.1}
+.gr-gtab.gr-gpion thead th.gr-gpn{font-size:11px;font-weight:600;color:var(--muted)}
+.gr-gtab .gr-gau{font-size:10.5px;color:var(--muted);font-style:italic}
 .gr-gtab.gr-gpion .gr-gk{width:auto;min-width:0}
-.gr-gtab.gr-gpion thead th.gr-gn{overflow:hidden;text-overflow:ellipsis}
+.gr-gtab.gr-gpion thead th.gr-gn{overflow:hidden;text-overflow:ellipsis;white-space:normal;line-height:1.15}
 .gr-gtab.gr-gpion thead th.gr-gn{text-align:center;padding:6px 6px}
 .gr-gtab.gr-gpion tr.gr-gsum th,.gr-gtab.gr-gpion tr.gr-gsum td{border-top:2px solid var(--line2)}
 .gr-gmies{width:auto}
 .gr-gmies .n{text-align:right}
 .gr-gh{font-size:16px;margin:6px 0 2px}
 .gr-galert{display:block;width:100%;margin:0;padding:12px 16px;border:0;border-radius:0;background:var(--k-late);color:#fff;font:700 16px/1.3 inherit;text-align:center;cursor:pointer}
+.gr-galert[hidden]{display:none}
 .gr-galert:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
 .gr-gkarta{border:1.5px solid var(--line2);border-radius:10px;padding:10px 14px;margin:10px 0;background:var(--panel)}
 .gr-gkarta.ok{border-color:var(--k-ok);background:var(--k-ok-bg)}
@@ -1159,13 +1168,13 @@ body.locked>*:not(#login):not(script){display:none!important}
       <article class="exc" id="ex-grafik"><h2>Grafik infolinii</h2>
         <p class="exw"><span class="path">Infolinia → Grafik</span><button type="button" class="exgo" data-go="inf-grafik">Przejdź →</button></p>
         <ul>
-          <li><b>Co tu jest:</b> tydzień dyżurów infolinii – od poniedziałku 7:00 do następnego poniedziałku 7:00, zmiany po 12 godzin: 7–19 i 19–7. Dni w kolumnach, osoby w wierszach (na wąskim ekranie odwrotnie). Strzałki ‹ › – poprzedni i następny tydzień; na start – tydzień, który się zbliża.</li>
+          <li><b>Co tu jest:</b> tydzień dyżurów infolinii – od poniedziałku 7:00 do następnego poniedziałku 7:00, zmiany po 12 godzin: 7–19 i 19–7. Dni w kolumnach, osoby w wierszach (na wąskim ekranie odwrotnie: po lewej kolumna z dniem, obok kolumna ze zmianą 7–19 / 19–7). Strzałki ‹ › – poprzedni i następny tydzień; na start – tydzień, który się zbliża.</li>
           <li><b>Zielony kwadrat</b> – dyspozycja: ta osoba może mieć dyżur w tej zmianie. Kliknięcie zaznacza albo odznacza dyspozycję – administrator i moderator każdemu pracownikowi, także po zamknięciu tygodnia. Pracownicy w aplikacji infolinii zaznaczają tylko swoje, do niedzieli 18:00 przed tygodniem, i widzą dyspozycje innych.</li>
-          <li><b>„12” w kwadracie</b> – dyżur tej osoby jako pierwszego konsultanta (do niej najpierw dzwoni infolinia). Drugi konsultant (przekierowanie, gdy pierwszy nie odbierze) – zawsze Arkadiusz. Wiersz <b>„Arkadiusz (bez dyspozycji)”</b> – zmiany, w których nikt nie zgłosił dyspozycji: pierwszy Arkadiusz, drugi Kajetan.</li>
+          <li><b>„12” w kwadracie</b> – dyżur tej osoby jako pierwszego konsultanta (do niej najpierw dzwoni infolinia). Drugi konsultant (przekierowanie, gdy pierwszy nie odbierze) – zawsze Arkadiusz. Wiersz <b>„Arkadiusz (automatycznie)”</b> – Arkadiusz nie zgłasza dyspozycji; system sam daje mu zmiany, na które nikt się nie zgłosił (pierwszy Arkadiusz, drugi Kajetan). Przed zamknięciem tygodnia „auto” pokazuje zmiany, na które jeszcze nikt się nie zgłosił; po zamknięciu „12” – jego dyżury.</li>
           <li><b>Zamknięcie tygodnia – niedziela 18:00:</b> obsada układa się sama. Zmiana z jednym chętnym – dla niego; z kilkoma – dla osoby z mniejszą liczbą godzin (liczą się 4 poprzednie tygodnie i już przydzielone w tym tygodniu); na koniec zmiany przechodzą do innego chętnego, dopóki różnica godzin między nimi wynosi 24 h lub więcej.</li>
           <li><b>Wiersz „Obsada”</b> (tydzień zamknięty) – lista w każdej zmianie: zmiana pierwszego konsultanta, także w tygodniu, który już trwa. ✓ przy imieniu – ta osoba zgłosiła dyspozycję na tę zmianę. <b>„Przelicz obsadę”</b> – układa obsadę od nowa z dyspozycji; ręczne zmiany obsady w tym tygodniu znikają.</li>
           <li><b>Karta „info800”</b> (nad grafikiem) – czy tydzień jest w centrali telefonicznej info800: <b>zielona</b> – wpisany i sprawdzony (zgodny z obsadą, bez dziur); <b>pomarańczowa</b> – czeka na wpisanie (niedziela 18:00–24:00) albo wpisywanie trwa; <b>czerwona</b> – po niedzieli 24:00 nie wpisany, wpisywanie się nie udało (lista powodów pod spodem) albo obsadę zmieniono po wpisaniu.</li>
-          <li class="tylko-narz"><b>„Wpisz do info800” / „Aktualizuj info800”</b> (na karcie, tydzień zamknięty) – uruchamia zadanie na Surface Go. Zadanie korzysta z info800 w przeglądarce w aplikacji Claude na komputerze, na którym działa: zaloguj się tam do info800 przed kliknięciem (sesja trwa ok. 20 minut). Gdy nie jesteś zalogowany, przychodzi powiadomienie – zaloguj się wtedy w tej przeglądarce; zadanie czeka do 15 minut. Zadanie usuwa wpisy tego tygodnia w info800 i wpisuje cały tydzień od nowa: kolejne zmiany tej samej osoby to jeden wpis, który zaczyna się sekundę po końcu poprzedniego (np. 07:00:01–19:00:00). Potem sprawdza: brak dziur i nakładek, zgodność z obsadą, drugi konsultant; wynik pokazuje karta. Wpisuje się w niedzielę między 18:00 a 24:00; „Aktualizuj” – po zmianie obsady w trwającym tygodniu.</li>
+          <li class="tylko-narz"><b>„Wpisz do info800” / „Aktualizuj info800”</b> (na karcie, tydzień zamknięty) – uruchamia zadanie w aplikacji Claude na komputerze, do którego zadanie jest przypięte (teraz MacBook). Zadanie korzysta z info800 w przeglądarce w aplikacji Claude na komputerze, na którym działa: zaloguj się tam do info800 przed kliknięciem (sesja trwa ok. 20 minut). Gdy nie jesteś zalogowany, przychodzi powiadomienie – zaloguj się wtedy w tej przeglądarce; zadanie czeka do 15 minut. Zadanie usuwa wpisy tego tygodnia w info800 i wpisuje cały tydzień od nowa: kolejne zmiany tej samej osoby to jeden wpis, który zaczyna się sekundę po końcu poprzedniego (np. 07:00:01–19:00:00). Potem sprawdza: brak dziur i nakładek, zgodność z obsadą, drugi konsultant; wynik pokazuje karta. Wpisuje się w niedzielę między 18:00 a 24:00; „Aktualizuj” – po zmianie obsady w trwającym tygodniu.</li>
           <li class="tylko-zewn"><b>Wpisanie do info800</b> uruchamia administrator w swoim narzędziu; tutaj karta pokazuje tylko, czy tydzień jest wpisany.</li>
           <li><b>Ostatnia kolumna:</b> przed zamknięciem – „zgłoszone godziny” (ile godzin ktoś zaznaczył), po zamknięciu – „suma godzin” dyżurów; „nie może” – pracownik zgłosił „W tym tygodniu nie mogę”.</li>
           <li><b>Przełącznik „Tydzień” / „Kalendarz”</b> (na górze widoku). „Tydzień” – grafik opisany wyżej.</li>
@@ -1748,8 +1757,11 @@ const GRAF = (() => {
     const opc = [['', M.ust.pusty_pierwszy || 'Arkadiusz'], ...M.osoby.filter(o => o.pracownik || o.email === cur).map(o => [o.email, nazwa(o) + (M.dys.has(o.email + '|' + b) ? ' ✓' : '')])];
     return `<select class="gr-gsel" data-gob="${b}" aria-label="Obsada: ${esc(blokNazwa(M.t, b))}">${opc.map(([v, n]) => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select>`;
   }
-  /* zmiany bez dyspozycji (Arkadiusz) i suma ich godzin – pusto, gdy tydzień nie ma jeszcze obsady */
-  const pusKom = (M, b) => `<td class="gr-gk">${M.plan && M.plan[b] === '' ? '<b>12</b>' : ''}</td>`;
+  /* Arkadiusz nie zgłasza dyspozycji – system daje mu zmiany, na które nikt się nie zgłosił:
+     tydzień z obsadą – „12” w tych zmianach; tydzień otwarty – „auto” w zmianach, na które jeszcze nikt się nie zgłosił */
+  const nikt = (M, b) => ![...M.dys].some(k => k.endsWith('|' + b));
+  const otwarty = M => !M.plan && !M.zamkniety && !(M.start && M.t < M.start);
+  const pusKom = (M, b) => `<td class="gr-gk gr-gauto">${M.plan ? (M.plan[b] === '' ? '<b>12</b>' : '') : otwarty(M) && nikt(M, b) ? '<span class="gr-gau" title="Nikt się jeszcze nie zgłosił – zmiana przypadnie automatycznie">auto</span>' : ''}</td>`;
   const pusSuma = M => `<td class="gr-gs">${M.plan ? M.plan.filter(x => x === '').length * 12 : ''}</td>`;
   const obsKom = (M, b) => `<td class="gr-gob">${M.plan ? obsSel(M, b) : ''}</td>`;
   /* układ jak w arkuszu: dni w kolumnach, osoby w wierszach (komputer). Zawsze te same wiersze i kolumny o stałej szerokości –
@@ -1760,18 +1772,19 @@ const GRAF = (() => {
       + `<thead><tr><th class="gr-gn" rowspan="2"></th>${dni.map((d, i) => `<th colspan="2" class="gr-gd">${dm(d)} <span class="gr-gdn">${DNI[i]}</span></th>`).join('')}<th rowspan="2" class="gr-gs">${M.plan ? 'suma godzin' : 'zgłoszone godziny'}</th></tr>`
       + `<tr>${dni.map(() => '<th class="gr-gz">7–19</th><th class="gr-gz">19–7</th>').join('')}</tr></thead><tbody>`;
     for (const x of M.osoby) h += `<tr${x.email === M.ja ? ' class="gr-gja"' : ''}>${nazwaKom(M, x)}${[...Array(14)].map((_, b) => kom(M, x, b)).join('')}${sumaKom(M, x)}</tr>`;
-    h += `<tr class="gr-gpus"><th class="gr-gn" scope="row">${pustyNazwa(M)} <span class="exwh">(bez dyspozycji)</span></th>${[...Array(14)].map((_, b) => pusKom(M, b)).join('')}${pusSuma(M)}</tr>`;
+    h += `<tr class="gr-gpus"><th class="gr-gn" scope="row">${pustyNazwa(M)} <span class="exwh">(automatycznie)</span></th>${[...Array(14)].map((_, b) => pusKom(M, b)).join('')}${pusSuma(M)}</tr>`;
     if (o.obsada) h += `<tr class="gr-gobs"><th class="gr-gn" scope="row">Obsada</th>${[...Array(14)].map((_, b) => obsKom(M, b)).join('')}<td></td></tr>`;
     return h + '</tbody></table>';
   }
-  /* telefon: ten sam grafik obrócony – zmiany w wierszach, osoby w kolumnach */
+  /* telefon: ten sam grafik obrócony – zmiany w wierszach, osoby w kolumnach; dzień w osobnej kolumnie, obok zmiana */
   function pionowo(M, o) {
-    let h = `<table class="gr-gtab gr-gpion"><thead><tr><th class="gr-gz gr-gzk">Zmiana</th>${M.osoby.map(x => `<th class="gr-gn${x.email === M.ja ? ' gr-gja' : ''}" scope="col">${esc(nazwa(x))}${x.email === M.ja ? '<span class="exwh"> (Ty)</span>' : ''}</th>`).join('')}<th class="gr-gn" scope="col">${pustyNazwa(M)}</th>${o.obsada ? '<th class="gr-gn gr-gobk">Obsada</th>' : ''}</tr></thead><tbody>`;
+    let h = `<table class="gr-gtab gr-gpion"><colgroup><col class="gr-cd"><col class="gr-cz">${'<col>'.repeat(M.osoby.length + 1 + (o.obsada ? 1 : 0))}</colgroup>`
+      + `<thead><tr><th class="gr-gz">Dzień</th><th class="gr-gz">Zmiana</th>${M.osoby.map(x => `<th class="gr-gn${x.email === M.ja ? ' gr-gja' : ''}" scope="col">${esc(nazwa(x))}${x.email === M.ja ? '<span class="exwh gr-gsub">(Ty)</span>' : ''}</th>`).join('')}<th class="gr-gn gr-gpn" scope="col">${pustyNazwa(M)}<span class="exwh gr-gsub">auto</span></th>${o.obsada ? '<th class="gr-gn gr-gobk">Obsada</th>' : ''}</tr></thead><tbody>`;
     for (let b = 0; b < 14; b++) {
       const d = plus(M.t, Math.floor(b / 2));
-      h += `<tr${b % 2 ? '' : ' class="gr-gdz"'}><th class="gr-gz" scope="row">${b % 2 ? '' : `<span class="gr-gdn">${DNI[b / 2]}</span> ${dm(d)} `}<span class="gr-gzh">${b % 2 ? '19–7' : '7–19'}</span></th>${M.osoby.map(x => kom(M, x, b)).join('')}${pusKom(M, b)}${o.obsada ? obsKom(M, b) : ''}</tr>`;
+      h += `<tr${b % 2 ? '' : ' class="gr-gdz"'}>${b % 2 ? '' : `<th class="gr-gz gr-gdt" scope="rowgroup" rowspan="2"><span class="gr-gdn">${DNI[b / 2]}</span><br>${dm(d)}</th>`}<th class="gr-gz" scope="row"><span class="gr-gzh">${b % 2 ? '19–7' : '7–19'}</span></th>${M.osoby.map(x => kom(M, x, b)).join('')}${pusKom(M, b)}${o.obsada ? obsKom(M, b) : ''}</tr>`;
     }
-    h += `<tr class="gr-gsum"><th class="gr-gz" scope="row">${M.plan ? 'suma godzin' : 'zgłoszone godziny'}</th>${M.osoby.map(x => sumaKom(M, x)).join('')}${pusSuma(M)}${o.obsada ? '<td></td>' : ''}</tr>`;
+    h += `<tr class="gr-gsum"><th class="gr-gz" scope="row" colspan="2">${M.plan ? 'suma godzin' : 'zgłoszone godziny'}</th>${M.osoby.map(x => sumaKom(M, x)).join('')}${pusSuma(M)}${o.obsada ? '<td></td>' : ''}</tr>`;
     return h + '</tbody></table>';
   }
   /* godziny pierwszego konsultanta w miesiącach kalendarzowych (z obsady zamkniętych tygodni) */

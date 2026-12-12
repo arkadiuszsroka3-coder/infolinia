@@ -56,8 +56,11 @@ const GRAF = (() => {
     const opc = [['', M.ust.pusty_pierwszy || 'Arkadiusz'], ...M.osoby.filter(o => o.pracownik || o.email === cur).map(o => [o.email, nazwa(o) + (M.dys.has(o.email + '|' + b) ? ' ✓' : '')])];
     return `<select class="gr-gsel" data-gob="${b}" aria-label="Obsada: ${esc(blokNazwa(M.t, b))}">${opc.map(([v, n]) => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select>`;
   }
-  /* zmiany bez dyspozycji (Arkadiusz) i suma ich godzin – pusto, gdy tydzień nie ma jeszcze obsady */
-  const pusKom = (M, b) => `<td class="gr-gk">${M.plan && M.plan[b] === '' ? '<b>12</b>' : ''}</td>`;
+  /* Arkadiusz nie zgłasza dyspozycji – system daje mu zmiany, na które nikt się nie zgłosił:
+     tydzień z obsadą – „12” w tych zmianach; tydzień otwarty – „auto” w zmianach, na które jeszcze nikt się nie zgłosił */
+  const nikt = (M, b) => ![...M.dys].some(k => k.endsWith('|' + b));
+  const otwarty = M => !M.plan && !M.zamkniety && !(M.start && M.t < M.start);
+  const pusKom = (M, b) => `<td class="gr-gk gr-gauto">${M.plan ? (M.plan[b] === '' ? '<b>12</b>' : '') : otwarty(M) && nikt(M, b) ? '<span class="gr-gau" title="Nikt się jeszcze nie zgłosił – zmiana przypadnie automatycznie">auto</span>' : ''}</td>`;
   const pusSuma = M => `<td class="gr-gs">${M.plan ? M.plan.filter(x => x === '').length * 12 : ''}</td>`;
   const obsKom = (M, b) => `<td class="gr-gob">${M.plan ? obsSel(M, b) : ''}</td>`;
   /* układ jak w arkuszu: dni w kolumnach, osoby w wierszach (komputer). Zawsze te same wiersze i kolumny o stałej szerokości –
@@ -68,18 +71,19 @@ const GRAF = (() => {
       + `<thead><tr><th class="gr-gn" rowspan="2"></th>${dni.map((d, i) => `<th colspan="2" class="gr-gd">${dm(d)} <span class="gr-gdn">${DNI[i]}</span></th>`).join('')}<th rowspan="2" class="gr-gs">${M.plan ? 'suma godzin' : 'zgłoszone godziny'}</th></tr>`
       + `<tr>${dni.map(() => '<th class="gr-gz">7–19</th><th class="gr-gz">19–7</th>').join('')}</tr></thead><tbody>`;
     for (const x of M.osoby) h += `<tr${x.email === M.ja ? ' class="gr-gja"' : ''}>${nazwaKom(M, x)}${[...Array(14)].map((_, b) => kom(M, x, b)).join('')}${sumaKom(M, x)}</tr>`;
-    h += `<tr class="gr-gpus"><th class="gr-gn" scope="row">${pustyNazwa(M)} <span class="exwh">(bez dyspozycji)</span></th>${[...Array(14)].map((_, b) => pusKom(M, b)).join('')}${pusSuma(M)}</tr>`;
+    h += `<tr class="gr-gpus"><th class="gr-gn" scope="row">${pustyNazwa(M)} <span class="exwh">(automatycznie)</span></th>${[...Array(14)].map((_, b) => pusKom(M, b)).join('')}${pusSuma(M)}</tr>`;
     if (o.obsada) h += `<tr class="gr-gobs"><th class="gr-gn" scope="row">Obsada</th>${[...Array(14)].map((_, b) => obsKom(M, b)).join('')}<td></td></tr>`;
     return h + '</tbody></table>';
   }
-  /* telefon: ten sam grafik obrócony – zmiany w wierszach, osoby w kolumnach */
+  /* telefon: ten sam grafik obrócony – zmiany w wierszach, osoby w kolumnach; dzień w osobnej kolumnie, obok zmiana */
   function pionowo(M, o) {
-    let h = `<table class="gr-gtab gr-gpion"><thead><tr><th class="gr-gz gr-gzk">Zmiana</th>${M.osoby.map(x => `<th class="gr-gn${x.email === M.ja ? ' gr-gja' : ''}" scope="col">${esc(nazwa(x))}${x.email === M.ja ? '<span class="exwh"> (Ty)</span>' : ''}</th>`).join('')}<th class="gr-gn" scope="col">${pustyNazwa(M)}</th>${o.obsada ? '<th class="gr-gn gr-gobk">Obsada</th>' : ''}</tr></thead><tbody>`;
+    let h = `<table class="gr-gtab gr-gpion"><colgroup><col class="gr-cd"><col class="gr-cz">${'<col>'.repeat(M.osoby.length + 1 + (o.obsada ? 1 : 0))}</colgroup>`
+      + `<thead><tr><th class="gr-gz">Dzień</th><th class="gr-gz">Zmiana</th>${M.osoby.map(x => `<th class="gr-gn${x.email === M.ja ? ' gr-gja' : ''}" scope="col">${esc(nazwa(x))}${x.email === M.ja ? '<span class="exwh gr-gsub">(Ty)</span>' : ''}</th>`).join('')}<th class="gr-gn gr-gpn" scope="col">${pustyNazwa(M)}<span class="exwh gr-gsub">auto</span></th>${o.obsada ? '<th class="gr-gn gr-gobk">Obsada</th>' : ''}</tr></thead><tbody>`;
     for (let b = 0; b < 14; b++) {
       const d = plus(M.t, Math.floor(b / 2));
-      h += `<tr${b % 2 ? '' : ' class="gr-gdz"'}><th class="gr-gz" scope="row">${b % 2 ? '' : `<span class="gr-gdn">${DNI[b / 2]}</span> ${dm(d)} `}<span class="gr-gzh">${b % 2 ? '19–7' : '7–19'}</span></th>${M.osoby.map(x => kom(M, x, b)).join('')}${pusKom(M, b)}${o.obsada ? obsKom(M, b) : ''}</tr>`;
+      h += `<tr${b % 2 ? '' : ' class="gr-gdz"'}>${b % 2 ? '' : `<th class="gr-gz gr-gdt" scope="rowgroup" rowspan="2"><span class="gr-gdn">${DNI[b / 2]}</span><br>${dm(d)}</th>`}<th class="gr-gz" scope="row"><span class="gr-gzh">${b % 2 ? '19–7' : '7–19'}</span></th>${M.osoby.map(x => kom(M, x, b)).join('')}${pusKom(M, b)}${o.obsada ? obsKom(M, b) : ''}</tr>`;
     }
-    h += `<tr class="gr-gsum"><th class="gr-gz" scope="row">${M.plan ? 'suma godzin' : 'zgłoszone godziny'}</th>${M.osoby.map(x => sumaKom(M, x)).join('')}${pusSuma(M)}${o.obsada ? '<td></td>' : ''}</tr>`;
+    h += `<tr class="gr-gsum"><th class="gr-gz" scope="row" colspan="2">${M.plan ? 'suma godzin' : 'zgłoszone godziny'}</th>${M.osoby.map(x => sumaKom(M, x)).join('')}${pusSuma(M)}${o.obsada ? '<td></td>' : ''}</tr>`;
     return h + '</tbody></table>';
   }
   /* godziny pierwszego konsultanta w miesiącach kalendarzowych (z obsady zamkniętych tygodni) */
