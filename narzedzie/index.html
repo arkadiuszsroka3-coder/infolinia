@@ -2,9 +2,9 @@
 <html lang="pl">
 <head>
 <meta name="robots" content="noindex, nofollow">
-<script src="../supabase.js?v=20261212-1300"></script>
-<script src="../config.js?v=20261212-1300"></script>
-<script src="zewn.js?v=20261212-1300"></script>
+<script src="../supabase.js?v=20261212-1325"></script>
+<script src="../config.js?v=20261212-1325"></script>
+<script src="zewn.js?v=20261212-1325"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Serwis i Przegląd – moderator</title>
@@ -4345,6 +4345,7 @@ async function sbSql(fn, arg) {
   const t0 = Date.now();
   const res = await st.mcp.callTool(SB_SRV, SB_TOOL, {project_id: SB_PROJ, query: `select narzedzie.${fn}('${sbB64(arg)}') as w`}, {cache: false});
   const T = st.sbT; T.n++; T.ms = T.n === 1 ? Date.now() - t0 : Math.round(T.ms * 0.8 + (Date.now() - t0) * 0.2);
+  dzWywolanie(Date.now() - t0, fn);
   const p = res ? res.payload : null;
   let t = typeof p === 'string' ? p : p && typeof p === 'object' && typeof p.result === 'string' ? p.result : JSON.stringify(p ?? '');
   if (res && Array.isArray(res.content)) t += '\n' + res.content.filter(c => c && c.type === 'text').map(c => String(c.text)).join('\n');
@@ -4401,6 +4402,7 @@ function sbScal(id, raw, s, supaP, teraz) {
 const sbUw = (r, kto, kiedy, pola) => ({id: r.id || '', ven: Sx(r.ven), zostala: kto, kiedy, ...(pola && pola.length ? {pola} : {})});
 async function sbUwagi(uw) {
   if (!uw.length) return;
+  dzZapisz('konflikt', {ile: uw.length, zgl: uw.map(x => Sx(x.id)).slice(0, 10), pola: [...new Set(uw.flatMap(x => x.pola || []))].slice(0, 10)});
   const old = Array.isArray((st.ustDocs.supabase_uwagi || {}).lista) ? st.ustDocs.supabase_uwagi.lista : [];
   await sbDb().doc('ustawienia/supabase_uwagi').set({lista: [...old, ...uw].slice(-50)});
 }
@@ -4731,6 +4733,85 @@ function sbJestCoWyslac(lider) {
   const S = sbStan();
   return st.potwQ.length > 0 || !S.start || sbDoWyslania(true).length > 0 || Object.keys(sbStale(S).d0).length > 0 || dokDoWyslania(true).length > 0;
 }
+/* DZIENNIK WYMIANY (kolekcja wymiana_dziennik – tylko w narzędziu, do późniejszej analizy; nie idzie do Supabase).
+   Zapisuje to, co w wymianie idzie nie tak, i co godzinę podsumowanie każdego urządzenia, które wymieniało dane:
+   start – otwarcie narzędzia (ile minęło od ostatniej wymiany centrali); przerwa – urządzenie prowadzące nie pytało o zmiany dłużej niż 15 s;
+   blad – błąd wywołania (kolejne takie same liczą się razem); wznowiono – koniec błędów (ile trwały, ile prób); wolno – wywołanie dłuższe niż 8 s;
+   alarm / alarm_koniec – czerwony pasek wymiany (od–do, powód); lider – to urządzenie zaczęło albo przestało prowadzić wymianę;
+   ekran – ekran urządzenia prowadzącego zgasł / zablokował się albo wrócił; konflikt – to samo zmieniono w narzędziu i w Supabase;
+   godzina – podsumowanie godziny (wywołania, średni i najdłuższy czas, najdłuższy odstęp między pytaniami, błędy, minuty z ukrytym ekranem).
+   W każdym wpisie: kiedy, typ, urz (urządzenie), nazwa (Surface Go / inne urządzenie), widoczny (czy ekran był włączony).
+   Wpisy starsze niż 60 dni usuwa raz na dobę urządzenie prowadzące. */
+const DZ_KOL = 'wymiana_dziennik', DZ_PRZERWA = 15e3, DZ_WOLNO = 8e3, DZ_DNI = 60;
+Object.assign(st, {dz: {h: '', n: 0, msSum: 0, msMax: 0, odstepMax: 0, bledy: 0, ukrMs: 0, ukrOd: 0, ostOk: 0, blad: null, alarm: null, lider: null, start: false, sprzatane: 0}});
+const dzGodz = () => new Date().toLocaleString('sv-SE', {timeZone: 'Europe/Warsaw'}).slice(0, 13).replace(' ', 'T');
+let dzSeq = 0;
+const dzId = () => new Date().toISOString().replace(/[-:.TZ]/g, '').slice(0, 17) + '-' + (++dzSeq).toString(36) + Math.random().toString(36).slice(2, 5);
+async function dzZapisz(typ, dane) {
+  try {
+    if (!st.dbRaw || !st.mcp || !isKier() || !canW()) return;
+    await st.dbRaw.doc(DZ_KOL + '/' + dzId()).set({kiedy: new Date().toISOString(), typ, urz: sbJa(), nazwa: sbCentrala() ? 'Surface Go' : 'inne urządzenie', widoczny: !document.hidden, ...dane});
+  } catch (_) {}
+}
+function dzStan() { return st.dz; }
+/* każde wywołanie bazy: statystyka godziny, wolne wywołanie, podsumowanie poprzedniej godziny */
+function dzWywolanie(ms, fn) {
+  const D = st.dz; dzGodzina();
+  D.n++; D.msSum += ms; D.msMax = Math.max(D.msMax, ms);
+  if (ms > DZ_WOLNO) dzZapisz('wolno', {ms, fn});
+}
+function dzGodzina() {
+  const D = st.dz, h = dzGodz(), now = Date.now();
+  if (!D.h) { D.h = h; return; }
+  if (D.h === h) return;
+  if (D.ukrOd) { D.ukrMs += now - D.ukrOd; D.ukrOd = now; }
+  if (D.n) dzZapisz('godzina', {godz: D.h, wywolan: D.n, ms_sr: Math.round(D.msSum / D.n), ms_max: D.msMax, odstep_max_s: Math.round(D.odstepMax / 1000), bledy: D.bledy,
+    ukryty_min: Math.round(D.ukrMs / 60e3), prowadzi: sbProwadzi()});
+  Object.assign(D, {h, n: 0, msSum: 0, msMax: 0, odstepMax: 0, bledy: 0, ukrMs: 0});
+  if (sbProwadzi() && now - D.sprzatane > 864e5) { D.sprzatane = now; dzSprzataj(); }
+}
+async function dzSprzataj() {
+  try {
+    const gr = new Date(Date.now() - DZ_DNI * 864e5).toISOString().replace(/[-:.TZ]/g, '').slice(0, 17);
+    const snap = await st.dbRaw.collection(DZ_KOL).get();
+    for (const d of (snap && snap.docs) || []) if (d.id < gr) await st.dbRaw.doc(DZ_KOL + '/' + d.id).delete();
+  } catch (_) {}
+}
+/* po udanej wymianie: przerwa urządzenia prowadzącego, koniec błędów */
+function dzOk(lider, t0) {
+  const D = st.dz;
+  if (D.blad) { dzZapisz('wznowiono', {od: new Date(D.blad.od).toISOString(), s: Math.round((Date.now() - D.blad.od) / 1000), prob: D.blad.n, opis: D.blad.opis}); D.blad = null; }
+  else if (lider && D.ostOk && t0 - D.ostOk > DZ_PRZERWA) dzZapisz('przerwa', {od: new Date(D.ostOk).toISOString(), s: Math.round((t0 - D.ostOk) / 1000)});
+  if (lider) { if (D.ostOk) D.odstepMax = Math.max(D.odstepMax, t0 - D.ostOk); D.ostOk = Date.now(); }
+}
+function dzBlad(opis, kod, lider, stop) {
+  const D = st.dz; D.bledy++;
+  if (D.blad && D.blad.opis === opis) { D.blad.n++; return; }
+  D.blad = {od: Date.now(), n: 1, opis};
+  dzZapisz('blad', {opis, kod: kod || '', lider, stop});
+}
+/* start, zmiana prowadzącego – sprawdzane przy każdym obiegu pętli */
+function dzPetla() {
+  const D = st.dz; if (!sbMoze()) return;
+  const l = sbProwadzi();
+  if (!D.start) {
+    D.start = true; D.lider = l; const d = sbDok(), sek = v => { const t = Date.parse(Sx(v)); return t ? Math.round((Date.now() - t) / 1000) : null; };
+    dzZapisz('start', {prowadzi: l, od_centrali_s: sek(d.ostC), od_wymiany_s: sek(d.ostatnio)});
+    return;
+  }
+  if (l !== D.lider) { D.lider = l; dzZapisz('lider', {prowadzi: l}); if (!l) D.ostOk = 0; }
+}
+/* czerwony pasek wymiany: od–do */
+function dzAlarm(z) {
+  const D = st.dz; if (!st.mcp || !z.start) return;
+  if (!z.ok && !D.alarm) { D.alarm = {od: Date.now(), opis: z.txt}; dzZapisz('alarm', {opis: z.txt}); }
+  else if (z.ok && D.alarm) { dzZapisz('alarm_koniec', {od: new Date(D.alarm.od).toISOString(), s: Math.round((Date.now() - D.alarm.od) / 1000), opis: D.alarm.opis}); D.alarm = null; }
+}
+document.addEventListener('visibilitychange', () => {
+  const D = st.dz, now = Date.now();
+  if (document.hidden) D.ukrOd = now; else if (D.ukrOd) { D.ukrMs += now - D.ukrOd; D.ukrOd = 0; }
+  try { if (sbProwadzi()) dzZapisz('ekran', {widoczny: !document.hidden}); } catch (_) {}
+});
 async function sbCykl(reczne, zmiana) {
   if (!sbMoze()) return;
   if (st.sbBusy) { st.sbAgain = true; return; }
@@ -4750,13 +4831,15 @@ async function sbCykl(reczne, zmiana) {
       if (sbCentrala() && Sx(d.cBlad)) p.cBlad = '';
       if (d.kto !== p.kto || d.blad || Date.now() - (Date.parse(Sx(d.ostatnio)) || 0) >= SB_ZNAK) { p.ostatnio = new Date().toISOString(); if (sbCentrala()) p.ostC = p.ostatnio; }
       await sbStanZapisz(p);
-    } else { T.start = t0; await sbSwoje(); st.sbMsg = ''; st.sbTu = Date.now(); }
+      dzOk(true, t0);
+    } else { T.start = t0; await sbSwoje(); st.sbMsg = ''; st.sbTu = Date.now(); dzOk(false, t0); }
   } catch (er) {
     st.sbMsg = sbBladTxt(er);
     const c = er && er.code, stop = !!(c && SB_STOP.includes(c));
     /* błąd nie zatrzymuje wymiany na stałe: to urządzenie spróbuje znów po minucie (a w tym czasie wymianę może przejąć inne) */
     if (stop || c === 'rate_limited') { st.sbPauza = Date.now() + SB_PAUZA; if (stop) st.sbStopDo = st.sbPauza; }
     else if (['sql', 'tool_error', 'response_too_large'].includes(c)) st.sbPauza = Date.now() + 15e3;
+    dzBlad(st.sbMsg, c, lider, stop);
     try {
       const d = sbDok(), teraz = new Date().toISOString();
       if (sbCentrala() && Sx(d.cBlad) !== st.sbMsg) await sbStanZapisz({cBlad: st.sbMsg, cBladKiedy: teraz});
@@ -4775,7 +4858,7 @@ let sbZT = 0; function sbZmiana() { clearTimeout(sbZT); sbZT = setTimeout(() => 
 function sbPetla() {
   clearTimeout(st.sbPT);
   let ms = 5e3; try { if (sbProwadzi()) ms = Math.max(250, SB_CO - (Date.now() - st.sbT.start)); } catch (_) {}
-  st.sbPT = setTimeout(async () => { try { if (!sbProwadzi() || Date.now() - st.sbT.start >= SB_CO - 300) await sbCykl(); } catch (_) {} sbPetla(); }, ms);
+  st.sbPT = setTimeout(async () => { try { dzPetla(); if (!sbProwadzi() || Date.now() - st.sbT.start >= SB_CO - 300) await sbCykl(); } catch (_) {} sbPetla(); }, ms);
 }
 sbPetla();
 window.addEventListener('online', () => { try { sbCykl(); } catch (_) {} });
@@ -4816,6 +4899,7 @@ document.addEventListener('click', async e => {
 });
 function renderSb() {
   const z = sbZdrowie(), adm = isKier() && st.ustLoaded;
+  try { dzAlarm(z); } catch (_) {}
   const al = $('sbAlert');
   if (al) { const on = adm && z.start && !z.ok; al.hidden = !on; al.innerHTML = on ? `<b>⚠ Wymiana z Supabase:</b> ${esc(z.txt)} <button class="lnkb" type="button" data-sbgo>Pokaż</button>` : ''; }
   if (!$('sbInfo')) return;
