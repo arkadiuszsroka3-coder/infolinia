@@ -94,3 +94,6 @@
   .gr-gtab .gr-gkb,.gr-gtab .gr-gkv{min-height:44px}
   .gr-gbar .gr-gtyt{flex:1 1 auto;text-align:center}
 }
+/* „Gotowe”: przycisk pracownika po kliknięciu i przycisk administratora, gdy wszyscy gotowi – zielone (stan) */
+.btn.gr-ggot[aria-pressed="true"],.btn.gr-gotok{border-color:var(--k-ok);background:var(--k-ok-bg)}
+.gr-ggotl{margin:6px 0}

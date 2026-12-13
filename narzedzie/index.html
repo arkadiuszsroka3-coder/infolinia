@@ -2,9 +2,9 @@
 <html lang="pl">
 <head>
 <meta name="robots" content="noindex, nofollow">
-<script src="../supabase.js?v=20261213-1250"></script>
-<script src="../config.js?v=20261213-1250"></script>
-<script src="zewn.js?v=20261213-1250"></script>
+<script src="../supabase.js?v=20261213-1700"></script>
+<script src="../config.js?v=20261213-1700"></script>
+<script src="zewn.js?v=20261213-1700"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Serwis i Przegląd – moderator</title>
@@ -143,6 +143,9 @@ button,input,select{font:inherit}:focus-visible{outline:3px solid var(--focus);o
   .gr-gtab .gr-gkb,.gr-gtab .gr-gkv{min-height:44px}
   .gr-gbar .gr-gtyt{flex:1 1 auto;text-align:center}
 }
+/* „Gotowe”: przycisk pracownika po kliknięciu i przycisk administratora, gdy wszyscy gotowi – zielone (stan) */
+.btn.gr-ggot[aria-pressed="true"],.btn.gr-gotok{border-color:var(--k-ok);background:var(--k-ok-bg)}
+.gr-ggotl{margin:6px 0}
 </style>
 <style>
 body.zewn #cDot,body.zewn #cPop,body.zewn #sbAlert,body.zewn #sbBox,body.zewn #infExpBox,body.zewn #cenBox,body.zewn #mkForm,body.zewn #mkOutAll,body.zewn .tylko-narz{display:none!important}
@@ -721,9 +724,11 @@ a.ib1{display:inline-flex;align-items:center;text-decoration:none}
         <strong class="gr-gtyt" id="grTyt"></strong>
         <button class="btn" type="button" data-grtyd="7" aria-label="Następny tydzień">›</button>
         <span class="sp"></span>
+        <button class="btn" type="button" id="grGotowe" hidden>Gotowe</button>
         <button class="btn" type="button" id="grPrzelicz" hidden>Przelicz obsadę</button>
       </div>
       <p class="status" id="grSt" aria-live="polite"></p>
+      <p class="gr-ggotl" id="grGot" hidden></p>
       <div id="grInfo"></div>
       <div class="gr-gwrap" id="grGrid"></div>
       <h2 class="gr-gh">Nazwy w info800</h2>
@@ -1171,17 +1176,18 @@ body.locked>*:not(#login):not(script){display:none!important}
           <li><b>Co tu jest:</b> tydzień dyżurów infolinii – od poniedziałku 7:00 do następnego poniedziałku 7:00, zmiany po 12 godzin: 7–19 i 19–7. Dni w kolumnach, osoby w wierszach (na wąskim ekranie odwrotnie: po lewej kolumna z dniem, obok kolumna ze zmianą 7–19 / 19–7). Strzałki ‹ › – poprzedni i następny tydzień; na start – tydzień, który się zbliża.</li>
           <li><b>Zielony kwadrat</b> – dyspozycja: ta osoba może mieć dyżur w tej zmianie. Kliknięcie zaznacza albo odznacza dyspozycję – administrator i moderator każdemu pracownikowi, także po zamknięciu tygodnia. Pracownicy w aplikacji infolinii zaznaczają tylko swoje, do niedzieli 18:00 przed tygodniem, i widzą dyspozycje innych.</li>
           <li><b>„12” w kwadracie</b> – dyżur tej osoby jako pierwszego konsultanta (do niej najpierw dzwoni infolinia). Drugi konsultant (przekierowanie, gdy pierwszy nie odbierze) – zawsze Arkadiusz. Wiersz <b>„Arkadiusz (automatycznie)”</b> – Arkadiusz nie zgłasza dyspozycji; system sam daje mu zmiany, na które nikt się nie zgłosił (pierwszy Arkadiusz, drugi Kajetan). Przed zamknięciem tygodnia „auto” pokazuje zmiany, na które jeszcze nikt się nie zgłosił; po zamknięciu „12” – jego dyżury.</li>
-          <li><b>Zamknięcie tygodnia – niedziela 18:00:</b> obsada układa się sama. Każda zmiana trafia do kogoś, kto ją zgłosił. Najważniejsze: godziny w tym tygodniu jak najbardziej po równo między chętnych (kto zgłosił mało zmian, dostaje wszystkie swoje). Gdy po równo się nie da (np. 14 zmian na 3 osoby: 5, 5 i 4), więcej dostaje ten, kto miał mniej godzin w 4 poprzednich tygodniach.</li>
+          <li><b>„Gotowe”</b> (nad grafikiem, najbliższy tydzień) – pod tytułem tygodnia: kto z pracowników kliknął w aplikacji „Gotowe” (z godziną), a kto jeszcze nie. Gdy wszyscy kliknęli, przycisk <b>„Gotowe”</b> jest zielony. Kliknięcie (po potwierdzeniu) rozpisuje grafik od razu, przed niedzielą 18:00: obsada układa się z dyspozycji tak samo jak w niedzielę, a pracownicy nie mogą już zmieniać dyspozycji ani cofać „Gotowe”. Przycisk działa też, gdy nie wszyscy są gotowi – potwierdzenie wymienia, kto jeszcze nie. Pracownik po „Gotowe” nie zmienia swoich zaznaczeń, dopóki go nie cofnie (może do rozpisania grafiku).</li>
+          <li><b>Zamknięcie tygodnia – niedziela 18:00</b> (albo wcześniej przyciskiem „Gotowe”): obsada układa się sama. Każda zmiana trafia do kogoś, kto ją zgłosił. Najważniejsze: godziny w tym tygodniu jak najbardziej po równo między chętnych (kto zgłosił mało zmian, dostaje wszystkie swoje). Gdy po równo się nie da (np. 14 zmian na 3 osoby: 5, 5 i 4), więcej dostaje ten, kto miał mniej godzin w 4 poprzednich tygodniach.</li>
           <li><b>Wiersz „Obsada”</b> (tydzień zamknięty) – lista w każdej zmianie: zmiana pierwszego konsultanta, także w tygodniu, który już trwa. ✓ przy imieniu – ta osoba zgłosiła dyspozycję na tę zmianę. <b>„Przelicz obsadę”</b> – układa obsadę od nowa z dyspozycji; ręczne zmiany obsady w tym tygodniu znikają.</li>
-          <li><b>Karta „info800”</b> (nad grafikiem) – czy tydzień jest w centrali telefonicznej info800: <b>zielona</b> – wpisany i sprawdzony (zgodny z obsadą, bez dziur); <b>pomarańczowa</b> – czeka na wpisanie (niedziela 18:00–24:00) albo wpisywanie trwa; <b>czerwona</b> – po niedzieli 24:00 nie wpisany, wpisywanie się nie udało (lista powodów pod spodem) albo obsadę zmieniono po wpisaniu.</li>
-          <li class="tylko-narz"><b>„Wpisz do info800” / „Aktualizuj info800”</b> (na karcie, tydzień zamknięty) – uruchamia zadanie w aplikacji Claude na MacBooku. Zadanie korzysta z info800 w przeglądarce w aplikacji Claude na komputerze, na którym działa: zaloguj się tam do info800 przed kliknięciem (sesja trwa ok. 20 minut). Gdy nie jesteś zalogowany, przychodzi powiadomienie – zaloguj się wtedy w tej przeglądarce; zadanie czeka do 15 minut. Zadanie usuwa wpisy tego tygodnia w info800 i wpisuje cały tydzień od nowa: kolejne zmiany tej samej osoby to jeden wpis, który zaczyna się sekundę po końcu poprzedniego (np. 07:00:01–19:00:00). Potem sprawdza: brak dziur i nakładek, zgodność z obsadą, drugi konsultant; wynik pokazuje karta. Wpisuje się w niedzielę między 18:00 a 24:00; „Aktualizuj” – po zmianie obsady w trwającym tygodniu.</li>
+          <li><b>Karta „info800”</b> (nad grafikiem) – czy tydzień jest w centrali telefonicznej info800: <b>zielona</b> – wpisany i sprawdzony (zgodny z obsadą, bez dziur); <b>pomarańczowa</b> – czeka na wpisanie (po rozpisaniu grafiku, najpóźniej w niedzielę do 24:00) albo wpisywanie trwa; <b>czerwona</b> – po niedzieli 24:00 nie wpisany, wpisywanie się nie udało (lista powodów pod spodem) albo obsadę zmieniono po wpisaniu.</li>
+          <li class="tylko-narz"><b>„Wpisz do info800” / „Aktualizuj info800”</b> (na karcie, tydzień zamknięty) – uruchamia zadanie w aplikacji Claude na MacBooku. Zadanie korzysta z info800 w przeglądarce w aplikacji Claude na komputerze, na którym działa: zaloguj się tam do info800 przed kliknięciem (sesja trwa ok. 20 minut). Gdy nie jesteś zalogowany, przychodzi powiadomienie – zaloguj się wtedy w tej przeglądarce; zadanie czeka do 15 minut. Zadanie usuwa wpisy tego tygodnia w info800 i wpisuje cały tydzień od nowa: kolejne zmiany tej samej osoby to jeden wpis, który zaczyna się sekundę po końcu poprzedniego (np. 07:00:01–19:00:00). Potem sprawdza: brak dziur i nakładek, zgodność z obsadą, drugi konsultant; wynik pokazuje karta. Wpisuje się po rozpisaniu grafiku, najpóźniej w niedzielę do 24:00; „Aktualizuj” – po zmianie obsady w trwającym tygodniu.</li>
           <li class="tylko-zewn"><b>Wpisanie do info800</b> uruchamia administrator w swoim narzędziu; tutaj karta pokazuje tylko, czy tydzień jest wpisany.</li>
           <li><b>Ostatnia kolumna:</b> przed zamknięciem – „zgłoszone godziny” (ile godzin ktoś zaznaczył), po zamknięciu – „suma godzin” dyżurów; „nie może” – pracownik zgłosił „W tym tygodniu nie mogę”.</li>
           <li><b>Przełącznik „Tydzień” / „Kalendarz”</b> (na górze widoku). „Tydzień” – grafik opisany wyżej.</li>
           <li><b>Kalendarz</b> – kto kiedy miał dyżur, tylko do podglądu (nic tu nie zmienisz); ten sam widzą moderator i pracownicy w aplikacji. Miesiąc w kafelkach: kafelek to jeden dzień, górna połowa – zmiana 7–19, dolna – 19–7; w każdej połowie osoba, która miała dyżur jako pierwszy konsultant (zmiana bez dyspozycji – Arkadiusz). „—” – dla tego dnia nie ma jeszcze obsady (tydzień niezamknięty). Kafelki dni są na przemian jaśniejsze i ciemniejsze, żeby się nie zlewały; dzisiejszy dzień ma grubą ramkę. Strzałki ‹ › – poprzedni i następny miesiąc. Kalendarz obejmuje dyżury od 1 grudnia 2026 (do 13.12 przepisane z info800). Kalendarz pokazuje obsadę z grafiku – po zmianie obsady w trwającym tygodniu pamiętaj o „Aktualizuj info800”.</li>
           <li><b>Godziny – miesiąc</b> (pod kalendarzem) – godziny dyżurów każdej osoby w miesiącu i razem – do rozliczenia; te same widzą pracownicy. Miesiąc trwa od 1. dnia 7:00 do 1. dnia następnego miesiąca 7:00, więc liczy się całymi zmianami: 31.12 19:00 – 1.01 7:00 = 12 h w grudniu.</li>
           <li><b>Nazwy w info800</b> (na dole) – jak pracownik nazywa się na liście „Konsultant” w info800. Bez nazwy tygodnia z jego dyżurem nie da się wpisać.</li>
-          <li><b>Pracownicy infolinii</b> mają tę samą zakładkę w aplikacji. Od soboty 18:00, jeśli ktoś nie zaznaczył nic na następny tydzień ani „W tym tygodniu nie mogę”, widzi u góry czerwony pasek „Wprowadź grafik”.</li>
+          <li><b>Pracownicy infolinii</b> mają tę samą zakładkę w aplikacji; na najbliższy tydzień klikają tam „Gotowe”. Od soboty 18:00, jeśli ktoś nie zaznaczył nic na następny tydzień ani „W tym tygodniu nie mogę” (a grafik nie jest jeszcze rozpisany), widzi u góry czerwony pasek „Wprowadź grafik”.</li>
         </ul>
       </article>
       <article class="exc" id="ex-konta"><h2>Logowanie i konta</h2>
@@ -1704,7 +1710,9 @@ if (ZEWN) document.body.classList.add('zewn');
 /* GRAFIK DYŻURÓW INFOLINII – wspólny widok (aplikacja infolinii i narzędzie „Serwis i Przegląd”; ten sam kod w obu).
    Tydzień grafiku: poniedziałek 7:00 → następny poniedziałek 7:00, 14 bloków po 12 h: blok 2·d = dzień d 7–19, 2·d+1 = dzień d 19–7.
    Kwadrat: zielony – ta osoba może mieć dyżur (dyspozycja); „12” – ma dyżur jako pierwsza osoba (obsada zamkniętego tygodnia).
-   Stan z bazy: funkcja grafik_stan (teraz, ja, rola, ust, osoby, tygodnie z obsadą, dysp, zlozone, godziny, alert).
+   Stan z bazy: funkcja grafik_stan (teraz, ja, rola, ust, osoby, tygodnie z obsadą, dysp, zlozone, gotowe, godziny, alert).
+   Tydzień zamknięty: po niedzieli 18:00 albo wcześniej, gdy administrator go rozpisał (jest obsada). „Gotowe” – pracownik na najbliższy
+   tydzień: sygnał dla administratora; po „Gotowe” pracownik nie zmienia zaznaczeń, dopóki go nie cofnie.
    Kalendarz (tylko do podglądu): miesiąc w kafelkach dni – górna połowa 7–19, dolna 19–7, w każdej pierwszy konsultant
    z obsady zamkniętych tygodni (zmiana bez dyspozycji – Arkadiusz); pod spodem godziny w tym miesiącu (od 1. dnia 7:00 do 1. dnia następnego miesiąca 7:00). */
 const GRAF = (() => {
@@ -1738,13 +1746,22 @@ const GRAF = (() => {
     const osoby = (S.osoby || []).filter(o => o.pracownik || (plan && plan.includes(o.email)) || [...dys].some(k => k.startsWith(o.email + '|')));
     const teraz = ts(S.teraz);
     const ust = S.ust || {};
-    return {t, S, tyg, plan, dys, brak, osoby, teraz, ust, zamkniety: !!teraz && teraz >= blokada(t), ja: S.ja || '',
-      kier: S.rola === 'admin' || S.rola === 'moderator', start: String(ust.start || '').slice(0, 10)};
+    const gotowe = new Map((S.gotowe || []).filter(x => String(x[0]).slice(0, 10) === t).map(x => [x[1], x[2]]));
+    return {t, S, tyg, plan, dys, brak, osoby, teraz, ust, gotowe, zamkniety: !!plan || (!!teraz && teraz >= blokada(t)), ja: S.ja || '',
+      nastepny: !!teraz && t === plus(tydzienDla(teraz), 7), kier: S.rola === 'admin' || S.rola === 'moderator', start: String(ust.start || '').slice(0, 10)};
+  }
+  /* „Gotowe”: pracownik klika na najbliższy tydzień, dopóki nie jest rozpisany; administrator widzi, kto już kliknął */
+  const pracownik = (M, e) => (M.S.osoby || []).some(o => o.email === e && o.pracownik);
+  const mozeGotowe = M => pracownik(M, M.ja) && M.nastepny && !M.zamkniety;
+  function gotowosc(M) {
+    const prac = (M.S.osoby || []).filter(o => o.pracownik), czas = e => new Date(M.gotowe.get(e)).toLocaleString('sv-SE', {timeZone: 'Europe/Warsaw'});
+    const tak = prac.filter(o => M.gotowe.has(o.email)).map(o => ({o, kiedy: kiedy(czas(o.email))})), nie = prac.filter(o => !M.gotowe.has(o.email));
+    return {tak, nie, wszyscy: prac.length > 0 && !nie.length};
   }
   const godzObs = (M, e) => M.plan ? M.plan.filter(x => x === e).length * 12 : 0;
   const godzDys = (M, e) => { let n = 0; for (let b = 0; b < 14; b++) if (M.dys.has(e + '|' + b)) n++; return n * 12; };
   const zlozyl = (M, e) => M.brak.has(e) || godzDys(M, e) > 0;
-  const mozeDys = (M, e) => M.kier || (e === M.ja && !M.zamkniety);
+  const mozeDys = (M, e) => M.kier || (e === M.ja && !M.zamkniety && !M.gotowe.has(e));
   function kom(M, o, b) {
     const e = o.email, tak = M.dys.has(e + '|' + b), ob = !!(M.plan && M.plan[b] === e), ed = mozeDys(M, e);
     const opis = `${nazwa(o)}, ${blokNazwa(M.t, b)}: ${tak ? 'może' : 'nie zgłoszono'}${ob ? ', dyżur' : ''}`;
@@ -1801,7 +1818,7 @@ const GRAF = (() => {
   /* jedna linia stanu tygodnia */
   function stanTyg(M) {
     if (M.start && M.t < M.start && !M.plan) return 'Tydzień sprzed grafiku w aplikacji – bez dyspozycji i obsady.';
-    if (!M.zamkniety) return `Zaznaczanie do niedzieli ${dm(plus(M.t, -1))}, 18:00`;
+    if (!M.zamkniety) return `Zaznaczanie do niedzieli ${dm(plus(M.t, -1))}, 18:00 albo do rozpisania grafiku`;
     if (M.plan) return `Zamknięty · obsada ułożona ${kiedy(M.tyg.zamknieto && new Date(M.tyg.zamknieto).toLocaleString('sv-SE', {timeZone: 'Europe/Warsaw'}))}${M.tyg.zmieniono && M.tyg.zmieniono !== M.tyg.zamknieto ? ` · zmieniona ${kiedy(new Date(M.tyg.zmieniono).toLocaleString('sv-SE', {timeZone: 'Europe/Warsaw'}))}` : ''}`;
     return 'Zamknięty · obsada w przygotowaniu';
   }
@@ -1870,7 +1887,7 @@ const GRAF = (() => {
     const suma = Math.round(rows.reduce((a, r) => a + r[1], 0) * 10) / 10;
     return `<table class="tbl gr-gmies"><thead><tr><th>Osoba</th><th class="gr-gr">Godziny</th></tr></thead><tbody>${rows.map(([n, g, my]) => `<tr><td>${esc(n)}</td><td class="n gr-gr">${g} h</td></tr>`).join('')}</tbody><tfoot><tr><td><b>Razem</b></td><td class="n gr-gr">${suma} h</td></tr></tfoot></table>`;
   }
-  return {DNI, model, poziomo, pionowo, godziny, stanTyg, odcinki, tydzienDla, blokada, przypomnienie, blokStart, blokNazwa, zakres, plus, dm, kiedy, nazwa, zlozyl, mozeDys, godzDys,
+  return {DNI, model, poziomo, pionowo, godziny, stanTyg, odcinki, tydzienDla, blokada, przypomnienie, blokStart, blokNazwa, zakres, plus, dm, kiedy, nazwa, zlozyl, mozeDys, godzDys, mozeGotowe, gotowosc,
     KAL_OD, miesiacDla, miesPlus, miesNazwa, miesZakres, kalendarz, kalStan, godzMies};
 })();
 const PROJ = ['EX-PESA', 'REMTRAK', 'ED74'];
@@ -4133,7 +4150,7 @@ setInterval(() => {
 function grStatus(t, tyg) {
   const d = grDoc(), w = (d.tygodnie || {})[t], teraz = grTeraz(), start = Sx(d.start) || '2026-12-14';
   if (t < start) return {kl: '', txt: 'Tydzień sprzed grafiku w narzędziu – w info800 bez zmian.'};
-  if (teraz < GRAF.blokada(t)) return {kl: '', txt: `Do info800 – po zamknięciu tygodnia: niedziela ${GRAF.dm(GRAF.plus(t, -1))}, 18:00–24:00.`};
+  if (teraz < GRAF.blokada(t) && !tyg) return {kl: '', txt: `Do info800 – po rozpisaniu grafiku (najpóźniej w niedzielę ${GRAF.dm(GRAF.plus(t, -1))}, 18:00–24:00).`};
   const z = d.zadanie && d.zadanie.tydzien === t && ['czeka', 'w_toku'].includes(Sx(d.stan)) ? d.zadanie : null;
   if (z && Date.now() - (Date.parse(Sx(z.prosba)) || 0) < 45 * 60e3) return {kl: 'due', txt: `Wpisywanie do info800 trwa (zlecone ${asCzas(z.prosba)}). Gdy przyjdzie powiadomienie, zaloguj się do info800 w przeglądarce w aplikacji Claude na komputerze z zadaniem.`};
   if (w && /^ok/i.test(Sx(w.wynik))) {
@@ -4141,7 +4158,7 @@ function grStatus(t, tyg) {
     return {kl: 'ok', txt: `W info800: wpisany i sprawdzony ${asCzas(w.sprawdzono || w.wpisano)} – zgodny z obsadą, bez dziur.`};
   }
   if (w && Sx(w.wynik)) return {kl: 'late', txt: `Wpisywanie do info800 nie udało się (${asCzas(w.wpisano || w.proba)}): ${Sx(w.wynik).replace(/^błąd:?\s*/i, '')}`};
-  return teraz >= t + 'T00:00:00' ? {kl: 'late', txt: 'Grafik nie jest wpisany do info800!'} : {kl: 'due', txt: `Czeka na wpisanie do info800 – niedziela ${GRAF.dm(GRAF.plus(t, -1))}, 18:00–24:00.`};
+  return teraz >= t + 'T00:00:00' ? {kl: 'late', txt: 'Grafik nie jest wpisany do info800!'} : {kl: 'due', txt: `Czeka na wpisanie do info800 – najpóźniej w niedzielę ${GRAF.dm(GRAF.plus(t, -1))}, do 24:00.`};
 }
 /* kropka centrali: czy wymagany tydzień (bieżący, a od niedzieli 18:00 następny) jest w info800 */
 function grKontrolka() {
@@ -4180,13 +4197,21 @@ function renderGrafikT() {
   }
   if (!st.grT) st.grT = GRAF.plus(GRAF.tydzienDla(grTeraz()), 7);
   $('grTyt').textContent = 'Tydzień ' + GRAF.zakres(st.grT);
-  if (!st.grS || !st.grS.osoby) { $('grSt').textContent = st.grMsg || 'Wczytuję…'; ['grGrid', 'grOsoby', 'grInfo'].forEach(i => { $(i).innerHTML = ''; }); $('grPrzelicz').hidden = true; return; }
+  if (!st.grS || !st.grS.osoby) { $('grSt').textContent = st.grMsg || 'Wczytuję…'; ['grGrid', 'grOsoby', 'grInfo'].forEach(i => { $(i).innerHTML = ''; }); $('grPrzelicz').hidden = true; $('grGotowe').hidden = true; $('grGot').hidden = true; return; }
   const M = GRAF.model(st.grS, st.grT), act = document.activeElement, wNz = act && act.classList && act.classList.contains('grnz');
   $('grSt').textContent = st.grMsg || GRAF.stanTyg(M);
   $('grInfo').innerHTML = grKarta(M);
   $('grGrid').innerHTML = (matchMedia('(max-width:760px)').matches ? GRAF.pionowo : GRAF.poziomo)(M, {obsada: true});
   if (!wNz) $('grOsoby').innerHTML = grOsobyHtml(M);
   $('grPrzelicz').hidden = !(M.plan && M.zamkniety && canW());
+  /* „Gotowe” pracowników (najbliższy tydzień, dopóki nierozpisany): kto już kliknął, kto jeszcze nie; przycisk zielony, gdy wszyscy */
+  const G = GRAF.gotowosc(M), otw = M.nastepny && !M.zamkniety && !(M.start && M.t < M.start), gb = $('grGotowe'), gl = $('grGot');
+  gb.hidden = !(otw && canW()); gb.classList.toggle('gr-gotok', G.wszyscy);
+  gb.title = G.wszyscy ? 'Wszyscy gotowi – rozpisz grafik na ten tydzień teraz' : 'Rozpisz grafik na ten tydzień teraz';
+  gl.hidden = !otw;
+  const nm = o => esc(GRAF.nazwa(o)), tak = G.tak.map(x => `${nm(x.o)} (${esc(x.kiedy)})`).join(', ');
+  if (otw) gl.innerHTML = G.wszyscy ? `<b>Wszyscy kliknęli „Gotowe”</b>: ${tak} – możesz rozpisać grafik przyciskiem „Gotowe”.`
+    : `<b>„Gotowe”:</b> ${tak || 'jeszcze nikt'} · <b>jeszcze nie:</b> ${G.nie.map(nm).join(', ')}`;
 }
 matchMedia('(max-width:760px)').addEventListener('change', () => renderGrafikT());
 async function grZlec(tryb) {
@@ -4225,6 +4250,14 @@ document.addEventListener('click', async e => {
     return;
   }
   const z = e.target.closest('#grWpisz'); if (z && !st.grZlecam) { grZlec(z.dataset.grz); return; }
+  if (e.target.closest('#grGotowe') && st.grS && canW()) {
+    const M = GRAF.model(st.grS, st.grT), G = GRAF.gotowosc(M);
+    if (!M.nastepny || M.zamkniety) return;
+    const kto = G.wszyscy ? 'Wszyscy pracownicy kliknęli „Gotowe”.' : `Jeszcze nie kliknęli „Gotowe”: ${G.nie.map(o => GRAF.nazwa(o)).join(', ')}.`;
+    if (!await infAsk({t: 'Rozpisz grafik', p: `${kto} Rozpisać grafik na tydzień ${GRAF.zakres(st.grT)} teraz, przed niedzielą 18:00? Obsada ułoży się z dyspozycji, a pracownicy nie będą już mogli ich zmieniać.`, ok: 'Rozpisz'})) return;
+    grWczytaj({op: 'zamknij', tydzien: st.grT});
+    return;
+  }
   if (e.target.closest('#grPrzelicz') && st.grS && canW()) {
     if (!await infAsk({t: 'Przelicz obsadę', p: `Ułożyć obsadę tygodnia ${GRAF.zakres(st.grT)} od nowa z dyspozycji? Ręczne zmiany obsady w tym tygodniu znikną.`, ok: 'Przelicz'})) return;
     grWczytaj({op: 'przelicz', tydzien: st.grT});

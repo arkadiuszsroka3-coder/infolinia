@@ -1,7 +1,9 @@
 /* GRAFIK DYŻURÓW INFOLINII – wspólny widok (aplikacja infolinii i narzędzie „Serwis i Przegląd”; ten sam kod w obu).
    Tydzień grafiku: poniedziałek 7:00 → następny poniedziałek 7:00, 14 bloków po 12 h: blok 2·d = dzień d 7–19, 2·d+1 = dzień d 19–7.
    Kwadrat: zielony – ta osoba może mieć dyżur (dyspozycja); „12” – ma dyżur jako pierwsza osoba (obsada zamkniętego tygodnia).
-   Stan z bazy: funkcja grafik_stan (teraz, ja, rola, ust, osoby, tygodnie z obsadą, dysp, zlozone, godziny, alert).
+   Stan z bazy: funkcja grafik_stan (teraz, ja, rola, ust, osoby, tygodnie z obsadą, dysp, zlozone, gotowe, godziny, alert).
+   Tydzień zamknięty: po niedzieli 18:00 albo wcześniej, gdy administrator go rozpisał (jest obsada). „Gotowe” – pracownik na najbliższy
+   tydzień: sygnał dla administratora; po „Gotowe” pracownik nie zmienia zaznaczeń, dopóki go nie cofnie.
    Kalendarz (tylko do podglądu): miesiąc w kafelkach dni – górna połowa 7–19, dolna 19–7, w każdej pierwszy konsultant
    z obsady zamkniętych tygodni (zmiana bez dyspozycji – Arkadiusz); pod spodem godziny w tym miesiącu (od 1. dnia 7:00 do 1. dnia następnego miesiąca 7:00). */
 const GRAF = (() => {
@@ -35,13 +37,22 @@ const GRAF = (() => {
     const osoby = (S.osoby || []).filter(o => o.pracownik || (plan && plan.includes(o.email)) || [...dys].some(k => k.startsWith(o.email + '|')));
     const teraz = ts(S.teraz);
     const ust = S.ust || {};
-    return {t, S, tyg, plan, dys, brak, osoby, teraz, ust, zamkniety: !!teraz && teraz >= blokada(t), ja: S.ja || '',
-      kier: S.rola === 'admin' || S.rola === 'moderator', start: String(ust.start || '').slice(0, 10)};
+    const gotowe = new Map((S.gotowe || []).filter(x => String(x[0]).slice(0, 10) === t).map(x => [x[1], x[2]]));
+    return {t, S, tyg, plan, dys, brak, osoby, teraz, ust, gotowe, zamkniety: !!plan || (!!teraz && teraz >= blokada(t)), ja: S.ja || '',
+      nastepny: !!teraz && t === plus(tydzienDla(teraz), 7), kier: S.rola === 'admin' || S.rola === 'moderator', start: String(ust.start || '').slice(0, 10)};
+  }
+  /* „Gotowe”: pracownik klika na najbliższy tydzień, dopóki nie jest rozpisany; administrator widzi, kto już kliknął */
+  const pracownik = (M, e) => (M.S.osoby || []).some(o => o.email === e && o.pracownik);
+  const mozeGotowe = M => pracownik(M, M.ja) && M.nastepny && !M.zamkniety;
+  function gotowosc(M) {
+    const prac = (M.S.osoby || []).filter(o => o.pracownik), czas = e => new Date(M.gotowe.get(e)).toLocaleString('sv-SE', {timeZone: 'Europe/Warsaw'});
+    const tak = prac.filter(o => M.gotowe.has(o.email)).map(o => ({o, kiedy: kiedy(czas(o.email))})), nie = prac.filter(o => !M.gotowe.has(o.email));
+    return {tak, nie, wszyscy: prac.length > 0 && !nie.length};
   }
   const godzObs = (M, e) => M.plan ? M.plan.filter(x => x === e).length * 12 : 0;
   const godzDys = (M, e) => { let n = 0; for (let b = 0; b < 14; b++) if (M.dys.has(e + '|' + b)) n++; return n * 12; };
   const zlozyl = (M, e) => M.brak.has(e) || godzDys(M, e) > 0;
-  const mozeDys = (M, e) => M.kier || (e === M.ja && !M.zamkniety);
+  const mozeDys = (M, e) => M.kier || (e === M.ja && !M.zamkniety && !M.gotowe.has(e));
   function kom(M, o, b) {
     const e = o.email, tak = M.dys.has(e + '|' + b), ob = !!(M.plan && M.plan[b] === e), ed = mozeDys(M, e);
     const opis = `${nazwa(o)}, ${blokNazwa(M.t, b)}: ${tak ? 'może' : 'nie zgłoszono'}${ob ? ', dyżur' : ''}`;
@@ -98,7 +109,7 @@ const GRAF = (() => {
   /* jedna linia stanu tygodnia */
   function stanTyg(M) {
     if (M.start && M.t < M.start && !M.plan) return 'Tydzień sprzed grafiku w aplikacji – bez dyspozycji i obsady.';
-    if (!M.zamkniety) return `Zaznaczanie do niedzieli ${dm(plus(M.t, -1))}, 18:00`;
+    if (!M.zamkniety) return `Zaznaczanie do niedzieli ${dm(plus(M.t, -1))}, 18:00 albo do rozpisania grafiku`;
     if (M.plan) return `Zamknięty · obsada ułożona ${kiedy(M.tyg.zamknieto && new Date(M.tyg.zamknieto).toLocaleString('sv-SE', {timeZone: 'Europe/Warsaw'}))}${M.tyg.zmieniono && M.tyg.zmieniono !== M.tyg.zamknieto ? ` · zmieniona ${kiedy(new Date(M.tyg.zmieniono).toLocaleString('sv-SE', {timeZone: 'Europe/Warsaw'}))}` : ''}`;
     return 'Zamknięty · obsada w przygotowaniu';
   }
@@ -167,6 +178,6 @@ const GRAF = (() => {
     const suma = Math.round(rows.reduce((a, r) => a + r[1], 0) * 10) / 10;
     return `<table class="tbl gr-gmies"><thead><tr><th>Osoba</th><th class="gr-gr">Godziny</th></tr></thead><tbody>${rows.map(([n, g, my]) => `<tr><td>${esc(n)}</td><td class="n gr-gr">${g} h</td></tr>`).join('')}</tbody><tfoot><tr><td><b>Razem</b></td><td class="n gr-gr">${suma} h</td></tr></tfoot></table>`;
   }
-  return {DNI, model, poziomo, pionowo, godziny, stanTyg, odcinki, tydzienDla, blokada, przypomnienie, blokStart, blokNazwa, zakres, plus, dm, kiedy, nazwa, zlozyl, mozeDys, godzDys,
+  return {DNI, model, poziomo, pionowo, godziny, stanTyg, odcinki, tydzienDla, blokada, przypomnienie, blokStart, blokNazwa, zakres, plus, dm, kiedy, nazwa, zlozyl, mozeDys, godzDys, mozeGotowe, gotowosc,
     KAL_OD, miesiacDla, miesPlus, miesNazwa, miesZakres, kalendarz, kalStan, godzMies};
 })();

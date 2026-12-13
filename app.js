@@ -60,7 +60,8 @@ function startLive() {
   try {
     chan = sb.channel('infolinia').on('postgres_changes', {event: '*', schema: 'public', table: 'zgloszenia'}, () => loadSoon()).on('postgres_changes', {event: '*', schema: 'public', table: 'podbicia'}, () => loadSoon())
       .on('postgres_changes', {event: '*', schema: 'public', table: 'grafik_dysp'}, () => gSoon()).on('postgres_changes', {event: '*', schema: 'public', table: 'grafik_zlozone'}, () => gSoon())
-      .on('postgres_changes', {event: '*', schema: 'public', table: 'grafik_tydzien'}, () => gSoon()).subscribe();
+      .on('postgres_changes', {event: '*', schema: 'public', table: 'grafik_tydzien'}, () => gSoon())
+      .on('postgres_changes', {event: '*', schema: 'public', table: 'grafik_gotowe'}, () => gSoon()).subscribe();
   } catch (_) {}
 }
 setInterval(() => { if (st.rola && document.visibilityState === 'visible') { loadAll(); loadGAlert(); if (st.view === 'grafik') loadGrafik(); } }, 120000);
@@ -599,12 +600,15 @@ function renderGrafik() {
   if (!st.gT) return;
   $('gTyt').textContent = 'Tydzień ' + GRAF.zakres(st.gT);
   const ok = st.gS && (st.gS.tygodnie || st.gS.osoby);
-  if (!ok) { $('gSt').textContent = st.gMsg || 'Wczytuję…'; $('gGrid').innerHTML = ''; $('gBrak').hidden = true; return; }
-  const M = GRAF.model(st.gS, st.gT), ja = M.osoby.find(o => o.email === M.ja);
-  $('gSt').textContent = st.gMsg || GRAF.stanTyg(M);
+  if (!ok) { $('gSt').textContent = st.gMsg || 'Wczytuję…'; $('gGrid').innerHTML = ''; $('gBrak').hidden = true; $('gGot').hidden = true; return; }
+  const M = GRAF.model(st.gS, st.gT), ja = M.osoby.find(o => o.email === M.ja), got = M.gotowe.has(M.ja);
+  const kGot = got ? GRAF.kiedy(new Date(M.gotowe.get(M.ja)).toLocaleString('sv-SE', {timeZone: 'Europe/Warsaw'})) : '';
+  $('gSt').textContent = st.gMsg || (got && !M.zamkniety ? `Kliknięto „Gotowe” (${kGot}) – administrator może rozpisać grafik. Aby coś zmienić, cofnij „Gotowe”.` : GRAF.stanTyg(M));
   $('gGrid').innerHTML = (gTel() ? GRAF.pionowo : GRAF.poziomo)(M, {obsada: false});
-  const b = $('gBrak'); b.hidden = !ja || M.zamkniety;
+  const b = $('gBrak'); b.hidden = !ja || M.zamkniety; b.disabled = got;
   b.textContent = M.brak.has(M.ja) ? 'Cofnij „W tym tygodniu nie mogę”' : 'W tym tygodniu nie mogę';
+  const g = $('gGot'); g.hidden = !GRAF.mozeGotowe(M); g.setAttribute('aria-pressed', String(got));
+  g.textContent = got ? 'Cofnij „Gotowe”' : 'Gotowe';
 }
 matchMedia('(max-width:760px)').addEventListener('change', () => renderGrafik());
 /* Kalendarz: miesiąc w kafelkach (tylko do podglądu) i godziny w tym miesiącu */
@@ -659,6 +663,17 @@ document.addEventListener('click', async e => {
     try { const {error} = await sb.rpc('grafik_zaznacz', {t: st.gT, b, em, wart: tak}); if (error) throw error; }
     catch (er) { st.gMsg = 'Nie zapisano: ' + errText(er); }
     loadGrafik(); loadGAlert();
+    return;
+  }
+  if (e.target.closest('#gGot') && st.gS) {
+    const M = GRAF.model(st.gS, st.gT), wart = !M.gotowe.has(M.ja);
+    if (!GRAF.mozeGotowe(M)) return;
+    if (wart && !GRAF.zlozyl(M, M.ja)) { st.gMsg = 'Najpierw zaznacz swoje zmiany albo kliknij „W tym tygodniu nie mogę”, potem „Gotowe”.'; renderGrafik(); st.gMsg = ''; return; }
+    const reszta = (st.gS.gotowe || []).filter(x => !(String(x[0]).slice(0, 10) === st.gT && x[1] === M.ja));
+    st.gS = {...st.gS, gotowe: wart ? [...reszta, [st.gT, M.ja, new Date().toISOString()]] : reszta}; st.gMsg = ''; renderGrafik();
+    try { const {error} = await sb.rpc('grafik_gotowe', {t: st.gT, wart}); if (error) throw error; }
+    catch (er) { st.gMsg = 'Nie zapisano: ' + errText(er); }
+    loadGrafik();
     return;
   }
   if (e.target.closest('#gBrak') && st.gS) {

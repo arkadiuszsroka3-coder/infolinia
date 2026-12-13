@@ -305,6 +305,7 @@
     if (op === 'zaznacz') await call('grafik_zaznacz', {t, b: a.blok, em: a.email, wart: !!a.wart});
     else if (op === 'brak') await call('grafik_brak', {t, em: a.email, wart: !!a.wart});
     else if (op === 'obsada') await call('grafik_obsada', {t, b: a.blok, em: a.email || ''});
+    else if (op === 'zamknij') await call('grafik_zamknij', {t, nadpisz: false});   /* rozpisanie przed niedzielą 18:00 („Gotowe”) */
     else if (op === 'przelicz') await call('grafik_zamknij', {t, nadpisz: true});
     else if (op === 'osoba') await call('grafik_osoba', {em: a.email, nazwa: a.info800 || ''});
     else if (op !== 'stan') throw new Error('Nieznana operacja grafiku.');
