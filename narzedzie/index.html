@@ -2,9 +2,9 @@
 <html lang="pl">
 <head>
 <meta name="robots" content="noindex, nofollow">
-<script src="../supabase.js?v=20261213-1700"></script>
-<script src="../config.js?v=20261213-1700"></script>
-<script src="zewn.js?v=20261213-1700"></script>
+<script src="../supabase.js?v=20261213-2140"></script>
+<script src="../config.js?v=20261213-2140"></script>
+<script src="zewn.js?v=20261213-2140"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Serwis i Przegląd – moderator</title>
@@ -4220,7 +4220,7 @@ async function grZlec(tryb) {
   const say = t => { st.grInfoMsg = t; renderGrafikT(); };
   const brak = GRAF.odcinki(M, 0).filter(x => !x.pierwszy).map(x => x.email);
   if (brak.length) return say(`Brak nazwy w info800 dla: ${[...new Set(brak)].join(', ')} – uzupełnij „Nazwy w info800” niżej.`);
-  if (!trig) return say('Zadanie wpisywania do info800 na Surface Go nie jest jeszcze ustawione.');
+  if (!trig) return say('Zadanie wpisywania do info800 nie jest jeszcze ustawione.');
   if (!st.mcp) return say('W tym widoku narzędzie nie łączy się z łącznikami – użyj narzędzia na claude.ai w przeglądarce na komputerze.');
   if (!await infAsk({t: tryb === 'wpisz' ? 'Wpisz do info800' : 'Aktualizuj info800', p: `${tryb === 'wpisz' ? 'Wpisać' : 'Wpisać od nowa'} do info800 grafik na tydzień ${GRAF.zakres(M.t)} (${wpisy.length} ${wpisy.length === 1 ? 'wpis' : wpisy.length < 5 ? 'wpisy' : 'wpisów'})? Zadanie użyje info800 w przeglądarce w aplikacji Claude na komputerze z zadaniem – bądź tam zalogowany (sesja info800 trwa ok. 20 min).`, ok: tryb === 'wpisz' ? 'Wpisz' : 'Aktualizuj'})) return;
   st.grZlecam = true; say('Uruchamiam zadanie…');
