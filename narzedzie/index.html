@@ -2,9 +2,9 @@
 <html lang="pl">
 <head>
 <meta name="robots" content="noindex, nofollow">
-<script src="../supabase.js?v=20261212-1410"></script>
-<script src="../config.js?v=20261212-1410"></script>
-<script src="zewn.js?v=20261212-1410"></script>
+<script src="../supabase.js?v=20261213-1250"></script>
+<script src="../config.js?v=20261213-1250"></script>
+<script src="zewn.js?v=20261213-1250"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Serwis i Przegląd – moderator</title>
@@ -4337,7 +4337,24 @@ function sbProwadzi() {
   if (sbCentrala()) return true;
   const d = sbDok();
   if (sbSwiezy(d.ostC)) return false;   /* centrala wymienia dane */
+  if (sbCentralaPyta()) return false;   /* według bazy centrala pyta o zmiany – kopia stanu na tym urządzeniu jest tylko spóźniona */
   return d.kto === sbJa() || !sbSwiezy(d.ostatnio);
+}
+/* Wymianę prowadzi centrala (Surface Go) zawsze, gdy działa. Inne urządzenie, zanim przejmie wymianę (gdy jego kopia stanu
+   pokazuje stary sygnał centrali – np. przy zgaszonym ekranie kopia przychodzi z opóźnieniem), pyta bazę, kto ostatnio pytał
+   o zmiany: gdy centrala, w ciągu ostatnich 30 s – nie przejmuje. Pytanie najwyżej co 10 s i tylko wtedy, gdy sygnał w kopii jest stary. */
+const SB_SPR = 10e3;
+Object.assign(st, {sbSrv: {t: 0, ok: false, od: 0}, sbSrvBusy: false});
+const sbCentralaPyta = () => st.sbSrv.ok && Date.now() - st.sbSrv.t <= SB_ZYJE;
+async function sbSprawdzCentrale() {
+  if (st.sbSrvBusy || sbCentrala() || !sbMoze() || sbSwiezy(sbDok().ostC) || Date.now() - st.sbSrv.t < SB_SPR) return;
+  st.sbSrvBusy = true;
+  try {
+    const r = await sbSql('wymiana_stan64', {}), c = Sx((st.ustDocs.centrala || {}).id), s = Number(r && r.puls_s);
+    const ok = !!c && Sx(r && r.kto) === c && Number.isFinite(s) && s * 1000 <= SB_ZYJE;
+    st.sbSrv = {t: Date.now(), ok, od: ok ? Date.now() - s * 1000 : 0};
+  } catch (_) { st.sbSrv = {t: Date.now(), ok: false, od: 0}; }
+  finally { st.sbSrvBusy = false; }
 }
 
 /* zapytanie do bazy aplikacji: jedna funkcja schematu „narzedzie”, argument i wynik jako base64 z JSON */
@@ -4817,6 +4834,7 @@ document.addEventListener('visibilitychange', () => {
 async function sbCykl(reczne, zmiana) {
   if (!sbMoze()) return;
   if (st.sbBusy) { st.sbAgain = true; return; }
+  if (!reczne) await sbSprawdzCentrale();
   const lider = !!reczne || sbProwadzi();
   if (!lider && !st.mojeZm.size) { st.sbS = null; return; }
   if (!reczne && Date.now() < st.sbPauza) return;
@@ -4862,7 +4880,7 @@ let sbZT = 0; function sbZmiana() { clearTimeout(sbZT); sbZT = setTimeout(() => 
 function sbPetla() {
   clearTimeout(st.sbPT);
   let ms = 5e3; try { if (sbProwadzi()) ms = Math.max(250, SB_CO - (Date.now() - st.sbT.start)); } catch (_) {}
-  st.sbPT = setTimeout(async () => { try { dzPetla(); if (!sbProwadzi() || Date.now() - st.sbT.start >= SB_CO - 300) await sbCykl(); } catch (_) {} sbPetla(); }, ms);
+  st.sbPT = setTimeout(async () => { try { await sbSprawdzCentrale(); dzPetla(); if (!sbProwadzi() || Date.now() - st.sbT.start >= SB_CO - 300) await sbCykl(); } catch (_) {} sbPetla(); }, ms);
 }
 sbPetla();
 window.addEventListener('online', () => { try { sbCykl(); } catch (_) {} });
@@ -4878,8 +4896,8 @@ function sbCzeka() {
 }
 function sbZdrowie() {
   const d = sbDok(), ost = Date.parse(Sx(d.ostatnio)) || 0, bk = Date.parse(Sx(d.bladKiedy)) || 0, now = Date.now(), lider = sbProwadzi();
-  const last = lider ? st.sbTu || ost : Math.max(ost, st.sbTu), prog = lider ? SB_ALARM : SB_ZYJE;
-  const kto = lider ? ' (to urządzenie)' : d.kto === sbJa() ? ' (to urządzenie)' : d.nazwa ? ` (${Sx(d.nazwa)})` : '';
+  const srv = !lider && sbCentralaPyta(), last = lider ? st.sbTu || ost : Math.max(ost, st.sbTu, srv ? st.sbSrv.od : 0), prog = lider ? SB_ALARM : SB_ZYJE;
+  const kto = lider ? ' (to urządzenie)' : srv ? ' (Surface Go)' : d.kto === sbJa() ? ' (to urządzenie)' : d.nazwa ? ` (${Sx(d.nazwa)})` : '';
   const ostC = Date.parse(Sx(d.ostC)) || 0, cb = Sx(d.cBlad) && !sbSwiezy(d.ostC) ? ` Surface Go nie wymienia danych od ${asCzas(ostC || Date.parse(Sx(d.cBladKiedy)))}: ${Sx(d.cBlad)}` : '';
   const cz = sbCzeka(), czTxt = cz.n ? ` ${cz.n === 1 ? 'Jedna zmiana czeka' : cz.n + ' zmian czeka'} na przeniesienie do Supabase od ${asCzas(cz.od)}.` : '';
   if (!d.start && !last) return {ok: false, start: false, txt: 'Wymiana z Supabase jeszcze nie ruszyła. Na centrali (Surface Go) otwórz narzędzie: Ustawienia → Listy infolinii → „Wymień teraz”.'};
