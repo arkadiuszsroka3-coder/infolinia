@@ -2,9 +2,9 @@
 <html lang="pl">
 <head>
 <meta name="robots" content="noindex, nofollow">
-<script src="../supabase.js?v=20261216-1435"></script>
-<script src="../config.js?v=20261216-1435"></script>
-<script src="zewn.js?v=20261216-1435"></script>
+<script src="../supabase.js?v=20261216-1520"></script>
+<script src="../config.js?v=20261216-1520"></script>
+<script src="zewn.js?v=20261216-1520"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Serwis i Przegląd – moderator</title>
@@ -333,7 +333,7 @@ body:not(.zewn) .tylko-zewn{display:none!important}
 .dlg{width:min(560px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--panel);color:var(--ink);border-radius:12px;border-top:8px solid var(--sign-ink);padding:22px;box-shadow:0 24px 60px rgb(0 0 0 / .35)}
 .dlg h2{font-size:30px;margin-bottom:14px}
 .fg{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px}
-.fg[hidden]{display:none}
+.fg[hidden],.fg label[hidden],.fg div[hidden]{display:none}
 .fg label{display:grid;gap:4px;font-size:14px;font-weight:600;align-content:start}
 .fg .w2{grid-column:span 2}
 .fg input,.fg select{min-height:44px;padding:8px 10px;font-size:16px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-weight:400}
@@ -353,6 +353,7 @@ body:not(.zewn) .tylko-zewn{display:none!important}
     <div class="fg">
       <label>Numer VEN<input id="f-ven" inputmode="numeric" autocomplete="off" required><span class="hint" id="h-ven">Sama liczba, np. 151</span></label>
       <label>Projekt<select id="f-projekt"></select></label>
+      <label id="f-typL" hidden>Typ<select id="f-typ"></select></label>
       <label class="w2">Numer wagonu<input id="f-wagon" autocomplete="off" placeholder="50 51 84-78 000-0"><span class="hint" id="h-wagon"></span></label>
       <label>Klient<input id="f-klient" list="l-klient" autocomplete="off"></label>
       <label>Miejsce montażu<input id="f-miejsce" list="l-miejsce" autocomplete="off"></label>
@@ -415,7 +416,7 @@ body:not(.zewn) .tylko-zewn{display:none!important}
       <div class="chips" role="group" aria-label="Grupy"><button class="chip" type="button" data-lsw="grupy-przegladowe">Grupy przeglądowe</button><button class="chip" type="button" data-lsw="projekty">Projekty</button></div>
       <button class="btn pri" id="prAdd" type="button" hidden>Dodaj projekt</button>
     </div>
-    <div class="scroll"><table class="tbl itbl prtbl"><thead><tr><th>Projekt</th><th>Rodzaj</th><th>Automaty</th><th></th></tr></thead><tbody id="prRows"></tbody></table></div>
+    <div class="scroll"><table class="tbl itbl prtbl"><thead><tr><th>Projekt</th><th>Rodzaj</th><th>Typ</th><th>Automaty</th><th></th></tr></thead><tbody id="prRows"></tbody></table></div>
     <p class="status" id="prStatus" aria-live="polite"></p>
   </div></div>
 </section>
@@ -425,6 +426,8 @@ body:not(.zewn) .tylko-zewn{display:none!important}
     <div class="fg">
       <label>Nazwa projektu<input id="pr-n" autocomplete="off" maxlength="30" placeholder="np. NEWAG"></label>
       <label>Rodzaj<select id="pr-t"><option value="kolejowe">Kolejowe</option><option value="stacjonarne">Stacjonarne</option></select><span class="hint" id="pr-th"></span></label>
+      <label class="w2">Typ<select id="pr-u"><option value="zestaw">Zestaw</option><option value="pojedynczy">Pojedynczy</option></select><span class="hint" id="pr-uh"></span></label>
+      <div class="w2" id="pr-tyW" hidden><span class="ptl">Typy do wyboru przy automacie</span><div id="pr-ty"></div><button class="btn" type="button" id="pr-tyAdd">+ Dodaj typ</button></div>
     </div>
     <p class="err" id="prErr" role="alert"></p>
     <div class="dact"><span class="sp"></span><button class="btn" type="button" id="prCancel">Anuluj</button><button class="btn pri" type="submit" id="prSave">Zapisz</button></div>
@@ -684,7 +687,9 @@ body:not(.zewn) .tylko-zewn{display:none!important}
 .ica{display:flex;gap:4px;justify-content:flex-end;margin-top:3px}
 .ib1{min-height:26px;min-width:30px;padding:1px 8px;border:1px solid var(--line2);border-radius:5px;background:var(--bg);color:var(--ink);font:700 14px/1 Barlow,sans-serif;cursor:pointer}.ib1:hover{border-color:var(--ink)}.ib1.t{font-size:12.5px;font-weight:600}
 .inone{font-size:13px;color:var(--muted);padding:6px 4px}
-.itbl.prtbl{min-width:0;width:100%;max-width:720px}.prtbl td.pn{font-variant-numeric:tabular-nums}
+.itbl.prtbl{min-width:0;width:100%;max-width:860px}.ptyp{font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap}
+.ptrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;margin-bottom:6px}.ptrow input{min-height:40px;padding:6px 10px;font-size:16px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.ptl{display:block;font-size:14px;font-weight:600;margin-bottom:4px}.prtbl td.pn{font-variant-numeric:tabular-nums}
 .itbl{min-width:100%;margin-top:8px}.itbl td{vertical-align:middle}.itbl .ir{cursor:pointer}.itbl .ir:hover td{background:var(--hl)}
 .itbl .iv{font:700 18px/1 "Barlow Condensed",sans-serif;white-space:nowrap}.itbl .op{max-width:46ch;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted);font-size:13.5px}.itbl .d{white-space:nowrap}
 .ist{display:inline-block;padding:0 7px;border-radius:999px;border:1.5px solid var(--line2);font-size:12.5px;font-weight:600;white-space:nowrap;line-height:1.5}
@@ -799,10 +804,10 @@ a.ib1{display:inline-flex;align-items:center;text-decoration:none}
 </section>
 <section id="stacjonarne" role="tabpanel" aria-labelledby="tab-dane" hidden>
   <div class="band"><div class="wrap">
-    <div class="ibar"><div class="chips" role="group" aria-label="Rodzaj automatów"><button class="chip" type="button" data-lsw="tabela-ven">Kolejowe</button><button class="chip" type="button" data-lsw="stacjonarne">Stacjonarne</button></div><label class="search"><span class="sr">Szukaj</span><input id="stq" type="search" placeholder="Szukaj: kod, projekt, miejsce, klient" autocomplete="off"></label><div class="chips" id="stChips" role="group" aria-label="Filtr projektu"></div><span class="sp"></span><button class="btn pri" type="button" id="stAdd">+ Dodaj automat</button></div>
+    <div class="ibar"><div class="chips" role="group" aria-label="Rodzaj automatów"><button class="chip" type="button" data-lsw="tabela-ven">Kolejowe</button><button class="chip" type="button" data-lsw="stacjonarne">Stacjonarne</button></div><label class="search"><span class="sr">Szukaj</span><input id="stq" type="search" placeholder="Szukaj: kod, projekt, typ, miejsce, klient" autocomplete="off"></label><div class="chips" id="stChips" role="group" aria-label="Filtr projektu"></div><span class="sp"></span><button class="btn pri" type="button" id="stAdd">+ Dodaj automat</button></div>
     <p class="count" id="stCount"></p>
     <p class="status" id="stStatus" aria-live="polite"></p>
-    <div class="scroll"><table class="tbl itbl"><thead><tr><th>Kod</th><th>Projekt</th><th>Miejsce</th><th>Klient</th><th>Data odbioru</th><th>Zgłoszenia na infolinii</th><th></th></tr></thead><tbody id="stRows"></tbody></table></div>
+    <div class="scroll"><table class="tbl itbl"><thead><tr><th>Kod</th><th>Projekt</th><th>Typ</th><th>Miejsce</th><th>Klient</th><th>Data odbioru</th><th>Zgłoszenia na infolinii</th><th></th></tr></thead><tbody id="stRows"></tbody></table></div>
   </div></div>
 </section>
 <div class="ovl iovl" id="idOvl" hidden>
@@ -855,6 +860,7 @@ a.ib1{display:inline-flex;align-items:center;text-decoration:none}
     <div class="fg">
       <label>Kod<input id="st-k" autocomplete="off" placeholder="np. S010 albo K016"></label>
       <label>Projekt<select id="st-p"></select></label>
+      <label id="st-tL" hidden>Typ<select id="st-t"></select></label>
       <label>Data odbioru<input id="st-o" type="date"></label>
       <label>Miejsce<input id="st-m" autocomplete="off"></label>
       <label>Klient<input id="st-c" autocomplete="off"></label>
@@ -1029,7 +1035,7 @@ body.locked>*:not(#login):not(script){display:none!important}
         <ul>
           <li><b>Przełącznik „Kolejowe / Stacjonarne”</b> (nad tabelą, z lewej) – Kolejowe to automaty w wagonach (ta karta), Stacjonarne to automaty poza wagonami (następna karta).</li>
           <li><b>Wiersz tabeli</b> – jeden automat. Numer VEN to numer z tabliczki na automacie (same liczby, bez liter).</li>
-          <li><b>Kolumny:</b> numer wagonu, projekt (kontrakt), grupa przeglądowa, klient, miejsce montażu, data zakończenia montażu, data odbioru.</li>
+          <li><b>Kolumny:</b> numer wagonu, projekt (kontrakt), grupa przeglądowa, klient, miejsce montażu, data zakończenia montażu, data odbioru. Gdy projekt automatu jest „Pojedynczy”, obok projektu widać typ automatu, a w oknie automatu jest pole „Typ”.</li>
           <li><b>Wyszukiwarka i przełącznik projektów</b> (nad tabelą) – zawężają listę automatów; przy projekcie widać liczbę automatów. Są tu projekty kolejowe z listy w Dane → Grupy → Projekty.</li>
           <li><b>Przyciski nad tabelą:</b> „Dodaj automat” – nowy wiersz; „Kopiuj tabelę” – kopiuje całą tabelę, np. do wklejenia w Excelu.</li>
           <li><b>„Edytuj” w wierszu</b> – okno automatu: zmiana danych, „Usuń automat” oraz „Wstrzymaj przeglądy” / „Wznów przeglądy” (co to robi – karta „Przegląd → Kalendarz”).</li>
@@ -1043,9 +1049,10 @@ body.locked>*:not(#login):not(script){display:none!important}
         <p class="exw"><span class="path">Dane → Tabela VEN → przełącznik „Stacjonarne”</span><button type="button" class="exgo" data-go="stacjonarne">Przejdź →</button></p>
         <ul>
           <li><b>Co tu jest:</b> automaty stacjonarne (na dworcach, w hotelach, przy stacjach). Mają kody zaczynające się od litery, np. <b>S009</b> albo <b>K001</b>. Automaty w wagonach są w Tabeli VEN i mają same cyfry.</li>
-          <li><b>Kolumny:</b> kod, projekt, miejsce, klient, data odbioru oraz liczba zgłoszeń tego automatu na infolinii.</li>
+          <li><b>Kolumny:</b> kod, projekt, typ, miejsce, klient, data odbioru oraz liczba zgłoszeń tego automatu na infolinii.</li>
+          <li><b>Kolumna „Typ”</b> – typ automatu (np. Kawa albo Snack), gdy jego projekt jest „Pojedynczy”. „brak” – typ nie został jeszcze wybrany. Kreska – projekt jest „Zestaw” i automat typu nie ma.</li>
           <li><b>Przełącznik projektów</b> (nad tabelą) – pokazuje automaty jednego projektu stacjonarnego; przy projekcie widać liczbę automatów. <b>„Bez projektu”</b> pojawia się tylko wtedy, gdy jakiś automat nie ma jeszcze wybranego projektu – w tabeli ma wtedy napis „brak”.</li>
-          <li><b>Przycisk „+ Dodaj automat”</b> i <b>„Edytuj”</b> w wierszu – dopisujesz albo poprawiasz automat. Kod nie może się powtórzyć. <b>Projekt</b> wybierasz z listy projektów stacjonarnych (Dane → Grupy → Projekty); bez projektu automatu nie da się zapisać.</li>
+          <li><b>Przycisk „+ Dodaj automat”</b> i <b>„Edytuj”</b> w wierszu – dopisujesz albo poprawiasz automat. Kod nie może się powtórzyć. <b>Projekt</b> wybierasz z listy projektów stacjonarnych (Dane → Grupy → Projekty); bez projektu automatu nie da się zapisać. Gdy projekt jest „Pojedynczy”, pod projektem pojawia się pole <b>Typ</b> – trzeba wybrać jeden z typów tego projektu.</li>
           <li><b>Do czego służy:</b> zgłoszenia tych automatów są w Infolinia → Tabela zgłoszeń → Inne; ich miejsce i dane pokazuje karta automatu.</li>
         </ul>
       </article>
@@ -1079,9 +1086,11 @@ body.locked>*:not(#login):not(script){display:none!important}
         <ul>
           <li><b>Co tu jest:</b> lista projektów (kontraktów). Każdy automat należy do jednego projektu.</li>
           <li><b>Kolumna „Rodzaj”</b> – <b>Kolejowe</b>: automaty tego projektu są w Dane → Tabela VEN → Kolejowe. <b>Stacjonarne</b>: są w Dane → Tabela VEN → Stacjonarne.</li>
+          <li><b>Kolumna „Typ”</b> – <b>Zestaw</b>: automaty tego projektu nie mają typu. <b>Pojedynczy</b>: projekt ma listę typów (np. Kawa, Snack) i każdy jego automat ma wybrany jeden z nich; typy są wypisane po dwukropku.</li>
           <li><b>Kolumna „Automaty”</b> – ile automatów ma teraz ten projekt. Samych automatów tu nie ma – są w Tabeli VEN (tam przełącznik projektów pokaże automaty jednego projektu).</li>
-          <li><b>Przycisk „Dodaj projekt”</b> (u góry) – nazwa i rodzaj. Nazwa nie może się powtórzyć.</li>
-          <li><b>„Edytuj”</b> w wierszu – zmiana nazwy albo rodzaju. Po zmianie nazwy nowa nazwa pokazuje się od razu przy wszystkich automatach, grupach przeglądowych i przeglądach seryjnych tego projektu. <b>Rodzaj</b> da się zmienić tylko wtedy, gdy projekt nie ma żadnego automatu ani grupy przeglądowej.</li>
+          <li><b>Przycisk „Dodaj projekt”</b> (u góry) – nazwa, rodzaj i typ. Nazwa nie może się powtórzyć.</li>
+          <li><b>Pole „Typ” w oknie projektu</b> – po wybraniu „Pojedynczy” pojawia się lista <b>„Typy do wyboru przy automacie”</b>: wpisz typy (np. Kawa, Snack), „+ Dodaj typ” dodaje wiersz, „×” usuwa. Zmiana nazwy typu poprawia ją w automatach, które go mają. Typu, który ma automaty, nie da się usunąć – najpierw zmień im typ. Zmiana z „Pojedynczy” na „Zestaw” usuwa typ ze wszystkich automatów projektu (narzędzie najpierw o to zapyta).</li>
+          <li><b>„Edytuj”</b> w wierszu – zmiana nazwy, rodzaju albo typu. Po zmianie nazwy nowa nazwa pokazuje się od razu przy wszystkich automatach, grupach przeglądowych i przeglądach seryjnych tego projektu. <b>Rodzaj</b> da się zmienić tylko wtedy, gdy projekt nie ma żadnego automatu ani grupy przeglądowej.</li>
           <li>Projektu nie da się usunąć.</li>
         </ul>
       </article>
@@ -1263,6 +1272,7 @@ body.locked>*:not(#login):not(script){display:none!important}
           <li><b>Ogłoszenie na liście:</b> tytuł, po prawej data dodania, pod spodem opis.</li>
           <li><b>„Edytuj”</b> (pod ogłoszeniem) – ten sam formularz w miejscu ogłoszenia. Data dodania i miejsce na liście się nie zmieniają.</li>
           <li><b>„Usuń”</b> (pod ogłoszeniem) – po potwierdzeniu usuwa ogłoszenie na stałe, także u pracowników.</li>
+          <li><b>Powiadomienie u pracownika:</b> po dodaniu ogłoszenia każdy pracownik infolinii widzi w aplikacji, u góry ekranu, czerwony pasek „Nowe ogłoszenie”. Pasek znika, gdy pracownik otworzy zakładkę „Ogłoszenia” – raz dla każdego nowego ogłoszenia i osobno u każdego pracownika. Po „Edytuj” pasek nie pokazuje się ponownie.</li>
           <li><b>Kto może:</b> dodaje, zmienia i usuwa administrator (w narzędziu) i moderator (na stronie moderatora); obaj widzą tę samą listę.</li>
           <li class="tylko-narz"><b>Gdzie są dane:</b> ogłoszenia są zapisane w Supabase, tak jak grafik. Narzędzie łączy się z nim przez łącznik Supabase, dlatego ta podzakładka działa w narzędziu na claude.ai w przeglądarce na komputerze.</li>
         </ul>
@@ -1330,6 +1340,7 @@ body.locked>*:not(#login):not(script){display:none!important}
           <li><b>Uszczelki</b> – wymiana uszczelek mieszaczy. To nie to samo co „uszczelnienie”. <span class="exwh">(Grupy przeglądowe, kafelki, owale, Sprawdź)</span></li>
           <li><b>Dodatek</b> – coś zrobione przy przeglądzie ponad jego zakres. <span class="exwh">(okno przeglądu, kafelki „+ …”, Kalendarz „+”, Sprawdź „+”)</span></li>
           <li><b>Początek cyklu</b> – pierwszy przegląd, od którego liczy się kolejka (np. automat późno wyjechał z fabryki). <span class="exwh">(okno przeglądu, Kalendarz)</span></li>
+          <li><b>Zestaw / Pojedynczy</b> – typ projektu. Zestaw: automat bez typu. Pojedynczy: każdy automat projektu ma jeden typ z listy projektu, np. Kawa albo Snack. <span class="exwh">(Dane → Grupy → Projekty, Tabela VEN)</span></li>
           <li><b>Kontrakt / projekt</b> – pozycja z listy projektów, np. EX-PESA, REMTRAK, ED74. Projekt jest kolejowy albo stacjonarny. <span class="exwh">(Dane → Grupy → Projekty, Tabela VEN, Grupy przeglądowe, przełączniki projektów)</span></li>
           <li><b>Okres grupy</b> – czas kontraktu dla automatu, do którego Kalendarz planuje przeglądy. <span class="exwh">(Grupy przeglądowe)</span></li>
           <li><b>Data planowana / data wykonania</b> – kiedy przegląd miał być i kiedy naprawdę był. <span class="exwh">(okno przeglądu, Kalendarz)</span></li>
@@ -2048,15 +2059,24 @@ const OGL = (() => {
 /* PROJEKTY: lista w bazie (ustawienia/projekty → lista: [{id, nazwa, typ}]); typ „kolejowe” – automaty z Tabeli VEN (Kolejowe),
    „stacjonarne” – automaty stacjonarne. Automat, grupa i przegląd seryjny pamiętają NAZWĘ projektu, więc zmiana nazwy projektu
    poprawia ją we wszystkich tych miejscach (prZapisz). Gdy dokumentu jeszcze nie ma – lista startowa PROJ_DEF. */
-const PROJ_DEF = [['EX-PESA', 'kolejowe'], ['REMTRAK', 'kolejowe'], ['ED74', 'kolejowe'], ['NEWAG', 'kolejowe'], ['ST-WARS', 'stacjonarne'], ['ST-OWN', 'stacjonarne']].map(([nazwa, typ], i) => ({id: 'p' + (i + 1), nazwa, typ}));
+const PROJ_DEF = [['EX-PESA', 'kolejowe'], ['REMTRAK', 'kolejowe'], ['ED74', 'kolejowe'], ['NEWAG', 'kolejowe'], ['ST-WARS', 'stacjonarne'], ['ST-OWN', 'stacjonarne']].map(([nazwa, typ], i) => ({id: 'p' + (i + 1), nazwa, typ, uklad: typ === 'stacjonarne' ? 'pojedynczy' : 'zestaw', typy: typ === 'stacjonarne' ? ['Kawa', 'Snack'] : []}));
 const PTYP = {kolejowe: 'Kolejowe', stacjonarne: 'Stacjonarne'};
+/* „Typ” projektu (pole uklad): zestaw – automat bez typu; pojedynczy – projekt ma listę typów (typy), a każdy jego automat ma wybrany jeden z nich (pole typ automatu) */
+const PUKL = {zestaw: 'Zestaw', pojedynczy: 'Pojedynczy'};
+function projClean(x) {
+  x = x || {}; const uklad = x.uklad === 'pojedynczy' ? 'pojedynczy' : 'zestaw', typy = [];
+  if (uklad === 'pojedynczy' && Array.isArray(x.typy)) for (const t of x.typy) { const v = String(t ?? '').trim().replace(/\s+/g, ' '); if (v && !typy.some(y => y.toLocaleLowerCase('pl') === v.toLocaleLowerCase('pl'))) typy.push(v); }
+  return {id: String(x.id ?? '').trim(), nazwa: String(x.nazwa ?? '').trim().replace(/\s+/g, ' '), typ: x.typ === 'stacjonarne' ? 'stacjonarne' : 'kolejowe', uklad, typy};
+}
 let projC = {d: null, a: PROJ_DEF};
 function projLista() {
   const d = (st.ustDocs || {}).projekty || null;
-  if (d !== projC.d) { const a = d && Array.isArray(d.lista) ? d.lista.map(x => ({id: String((x || {}).id ?? '').trim(), nazwa: String((x || {}).nazwa ?? '').trim().replace(/\s+/g, ' '), typ: (x || {}).typ === 'stacjonarne' ? 'stacjonarne' : 'kolejowe'})).filter(p => p.id && p.nazwa) : []; projC = {d, a: a.length ? a : PROJ_DEF}; }
+  if (d !== projC.d) { const a = d && Array.isArray(d.lista) ? d.lista.map(projClean).filter(p => p.id && p.nazwa) : []; projC = {d, a: a.length ? a : PROJ_DEF}; }
   return projC.a;
 }
 const projIdx = p => projLista().findIndex(x => x.nazwa === p);
+const projTypy = n => { const p = projLista().find(x => x.nazwa === n); return p && p.uklad === 'pojedynczy' ? p.typy : null; };   /* lista typów projektu „Pojedynczy”; null – projekt „Zestaw” (automat bez typu) */
+const typOpts = (ts, cur) => '<option value="">— wybierz typ —</option>' + [...new Set([...(ts || []), ...(cur ? [cur] : [])])].map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('');
 const pcol = p => { const i = projIdx(p); return i < 0 ? 'var(--muted)' : `var(--pk${i % 7})`; };
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2182,11 +2202,11 @@ function renderHead() {
 const key = {ven: r => r.ven, wagon: r => r.wagon || '', projekt: r => r.projekt || '', grupa: r => norm(gNames(r.projekt)), klient: r => norm(r.klient), miejsce: r => norm(r.miejsce), zakonczenie: r => r.zakonczenie || '', odbior: r => r.odbior || ''};
 function render() {
   const q = norm(st.q.trim());
-  view = st.rows.filter(r => (st.p === 'all' || r.projekt === st.p) && (!q || norm([r.ven, r.wagon, r.projekt, gNames(r.projekt), r.klient, r.miejsce, dmy(r.zakonczenie), dmy(r.odbior)].join(' ')).includes(q)));
+  view = st.rows.filter(r => (st.p === 'all' || r.projekt === st.p) && (!q || norm([r.ven, r.wagon, r.projekt, r.typ, gNames(r.projekt), r.klient, r.miejsce, dmy(r.zakonczenie), dmy(r.odbior)].join(' ')).includes(q)));
   const f = key[st.sort];
   view.sort((a, b) => { const x = f(a), y = f(b); if (x === '' && y !== '') return 1; if (y === '' && x !== '') return -1; return (typeof x === 'number' ? x - y : String(x).localeCompare(String(y), 'pl')) * st.dir || a.ven - b.ven; });
   const ed = st.canWrite && st.db;
-  $('rows').innerHTML = !st.loaded ? $('rows').innerHTML : view.length ? view.map(r => `<tr><td class="n">${esc(r.ven)}</td><td class="wg${r.wagon ? '' : ' none'}">${r.wagon ? esc(r.wagon) : 'brak'}</td><td>${r.projekt ? `<span class="tag ${pcls(r.projekt)}">${esc(r.projekt)}</span>` : '<span class="miss">brak</span>'}</td><td>${activeGroups(r.projekt).length ? activeGroups(r.projekt).map(g => gCell(g, r)).join('') : `<span class="gn none">${st.gLoaded ? 'brak grupy' : '…'}</span>`}${r.wstrzymany ? `<span class="gp hold">przeglądy wstrzymane od ${esc(dmy(r.wstrzymany.od))}</span>` : ''}</td><td>${esc(r.klient)}</td><td>${esc(r.miejsce)}</td><td class="d">${esc(dmy(r.zakonczenie))}</td><td class="d">${r.odbior ? esc(dmy(r.odbior)) : '<span class="miss">brak odbioru</span>'}</td><td class="edit-ctl">${ed ? `<button class="eb" type="button" data-ven="${esc(r.ven)}">Edytuj</button>` : ''}</td></tr>`).join('') : `<tr><td class="empty" colspan="9">${st.rows.length ? 'Brak automatów dla tego filtra.' : 'Baza jest pusta. Dodaj pierwszy automat.'}</td></tr>`;
+  $('rows').innerHTML = !st.loaded ? $('rows').innerHTML : view.length ? view.map(r => `<tr><td class="n">${esc(r.ven)}</td><td class="wg${r.wagon ? '' : ' none'}">${r.wagon ? esc(r.wagon) : 'brak'}</td><td>${r.projekt ? `<span class="tag ${pcls(r.projekt)}">${esc(r.projekt)}</span>${r.typ ? ` <span class="ptyp">${esc(r.typ)}</span>` : projTypy(r.projekt) ? ' <span class="miss">brak typu</span>' : ''}` : '<span class="miss">brak</span>'}</td><td>${activeGroups(r.projekt).length ? activeGroups(r.projekt).map(g => gCell(g, r)).join('') : `<span class="gn none">${st.gLoaded ? 'brak grupy' : '…'}</span>`}${r.wstrzymany ? `<span class="gp hold">przeglądy wstrzymane od ${esc(dmy(r.wstrzymany.od))}</span>` : ''}</td><td>${esc(r.klient)}</td><td>${esc(r.miejsce)}</td><td class="d">${esc(dmy(r.zakonczenie))}</td><td class="d">${r.odbior ? esc(dmy(r.odbior)) : '<span class="miss">brak odbioru</span>'}</td><td class="edit-ctl">${ed ? `<button class="eb" type="button" data-ven="${esc(r.ven)}">Edytuj</button>` : ''}</td></tr>`).join('') : `<tr><td class="empty" colspan="9">${st.rows.length ? 'Brak automatów dla tego filtra.' : 'Baza jest pusta. Dodaj pierwszy automat.'}</td></tr>`;
   $('count').textContent = view.length === st.rows.length ? `Pokazano wszystkie ${st.rows.length}.` : `Pokazano ${view.length} z ${st.rows.length}.`;
   document.querySelectorAll('#tbl th[data-k]').forEach(th => { const on = th.dataset.k === st.sort; if (on) th.setAttribute('aria-sort', st.dir > 0 ? 'ascending' : 'descending'); else th.removeAttribute('aria-sort'); th.querySelector('.ar').textContent = on ? (st.dir > 0 ? '▲' : '▼') : '↕'; });
   document.querySelectorAll('.edit-ctl').forEach(el => { el.hidden = !ed; });
@@ -2211,11 +2231,15 @@ function openForm(r) {
   F.projekt.innerHTML = projects().map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join('');
   F.ven.value = r ? r.ven : ''; F.ven.readOnly = !!r; $('h-ven').textContent = r ? 'Numeru VEN nie zmienia się przy edycji' : 'Sama liczba, np. 151';
   F.projekt.value = r ? (r.projekt || projects()[0] || '') : (st.p !== 'all' ? st.p : projects()[0] || '');
+  fTyp(r ? r.typ : '');
   F.wagon.value = r ? r.wagon || '' : ''; F.klient.value = r ? r.klient || '' : ''; F.miejsce.value = r ? r.miejsce || '' : '';
   F.zak.value = r ? r.zakonczenie || '' : ''; F.odb.value = r ? r.odbior || '' : '';
   $('del').hidden = !r; $('fHold').hidden = !r || !canEd() || !(r.wstrzymany || venGroup(r)); $('fHold').textContent = r && r.wstrzymany ? 'Wznów przeglądy' : 'Wstrzymaj przeglądy'; $('confirm').hidden = true; $('ferr').textContent = ''; wagonHint();
   $('ovl').hidden = false; (r ? F.wagon : F.ven).focus();
 }
+/* pole „Typ” w oknie automatu: tylko gdy wybrany projekt jest „Pojedynczy” */
+function fTyp(cur) { const ts = projTypy(F.projekt.value); $('f-typL').hidden = !ts; $('f-typ').innerHTML = ts ? typOpts(ts, cur) : ''; $('f-typ').value = ts ? cur || '' : ''; }
+F.projekt.addEventListener('change', () => fTyp($('f-typ').value));
 function closeForm() { $('ovl').hidden = true; st.editing = null; }
 $('add').addEventListener('click', () => openForm(null));
 $('rows').addEventListener('click', e => { const b = e.target.closest('.eb'); if (!b) return; const r = st.rows.find(x => String(x.ven) === b.dataset.ven); if (r) openForm(r); });
@@ -2241,7 +2265,9 @@ $('form').addEventListener('submit', async e => {
     if (st.rows.some(x => x.ven === ven)) { ferr.textContent = `VEN ${ven} już jest w tabeli — użyj „Edytuj”.`; F.ven.focus(); return; }
   }
   if (F.zak.value && F.odb.value && F.odb.value < F.zak.value) { ferr.textContent = 'Data odbioru jest wcześniejsza niż data zakończenia montażu.'; F.odb.focus(); return; }
-  const data = {ven, wagon: F.wagon.value.trim().replace(/\s+/g, ' '), projekt: F.projekt.value, klient: F.klient.value.trim(), miejsce: F.miejsce.value.trim(), zakonczenie: F.zak.value, odbior: F.odb.value, zmieniono: new Date().toISOString()};
+  const fts = projTypy(F.projekt.value), ftyp = fts ? $('f-typ').value : '';
+  if (fts && !ftyp) { ferr.textContent = `Wybierz typ automatu – projekt ${F.projekt.value} ma typy: ${fts.join(', ')}.`; $('f-typ').focus(); return; }
+  const data = {ven, wagon: F.wagon.value.trim().replace(/\s+/g, ' '), projekt: F.projekt.value, typ: ftyp, klient: F.klient.value.trim(), miejsce: F.miejsce.value.trim(), zakonczenie: F.zak.value, odbior: F.odb.value, zmieniono: new Date().toISOString()};
   $('save').disabled = true;
   try {
     if (r) await st.db.doc('automaty/' + r.id).update(data);
@@ -2295,7 +2321,7 @@ function renderProj() {
   if (!$('prRows')) return;
   const ed = canW(), L = projLista(), ord = [...L.filter(p => p.typ === 'kolejowe'), ...L.filter(p => p.typ === 'stacjonarne')];
   $('prAdd').hidden = !ed;
-  $('prRows').innerHTML = ord.map(p => `<tr><td><span class="tag ${pcls(p.nazwa)}">${esc(p.nazwa)}</span></td><td>${esc(PTYP[p.typ])}</td><td class="pn">${projIle(p)}</td><td class="edit-ctl">${ed ? `<button class="eb" type="button" data-pre="${esc(p.id)}">Edytuj</button>` : ''}</td></tr>`).join('');
+  $('prRows').innerHTML = ord.map(p => `<tr><td><span class="tag ${pcls(p.nazwa)}">${esc(p.nazwa)}</span></td><td>${esc(PTYP[p.typ])}</td><td>${p.uklad === 'pojedynczy' ? `Pojedynczy: ${esc(p.typy.join(', '))}` : 'Zestaw'}</td><td class="pn">${projIle(p)}</td><td class="edit-ctl">${ed ? `<button class="eb" type="button" data-pre="${esc(p.id)}">Edytuj</button>` : ''}</td></tr>`).join('');
 }
 function prForm(p) {
   if (!canW()) return; st.prEdit = p ? p.id : 'new';
@@ -2304,8 +2330,22 @@ function prForm(p) {
   const n = p ? projIle(p) : 0, gr = p ? st.groups.filter(g => g.projekt === p.nazwa).length : 0;
   $('pr-t').disabled = n > 0 || gr > 0;
   $('pr-th').textContent = n > 0 ? `Projekt ma ${n} ${pl(n, 'automat', 'automaty', 'automatów')} – rodzaju nie da się zmienić.` : gr > 0 ? 'Projekt ma grupę przeglądową – rodzaju nie da się zmienić.' : 'Kolejowe – automaty w Tabela VEN → Kolejowe. Stacjonarne – w Tabela VEN → Stacjonarne.';
+  $('pr-u').value = p ? p.uklad : 'zestaw'; st.prTy = p && p.uklad === 'pojedynczy' ? p.typy.map(t => ({orig: t, v: t})) : []; prTyp();
   $('prErr').textContent = ''; $('prSave').disabled = false; $('prOvl').hidden = false; $('pr-n').focus();
 }
+/* typy projektu „Pojedynczy”: wiersze do wpisania (orig = nazwa zapisana w bazie – po niej poprawia się typ w automatach przy zmianie nazwy) */
+const projMasz = n => [...st.rows.filter(r => r.projekt === n).map(r => ['automaty/' + r.id, r]), ...(st.stac || []).filter(x => x.projekt === n).map(x => ['stacjonarne/' + x.id, x])];
+function prTyp() {
+  const poj = $('pr-u').value === 'pojedynczy';
+  $('pr-uh').textContent = poj ? 'Każdy automat tego projektu ma wybrany jeden z typów poniżej.' : 'Automaty tego projektu nie mają typu.';
+  $('pr-tyW').hidden = !poj; if (!poj) return;
+  if (!st.prTy.length) st.prTy = [{orig: '', v: ''}];
+  $('pr-ty').innerHTML = st.prTy.map((t, i) => `<div class="ptrow"><input data-pti="${i}" value="${esc(t.v)}" maxlength="30" autocomplete="off" placeholder="np. Kawa" aria-label="Nazwa typu"><button type="button" class="xb" data-ptx="${i}" aria-label="Usuń ten typ">×</button></div>`).join('');
+}
+$('pr-u').addEventListener('change', () => { $('prErr').textContent = ''; prTyp(); });
+$('pr-ty').addEventListener('input', e => { const i = e.target.dataset && e.target.dataset.pti; if (i !== undefined && st.prTy[+i]) st.prTy[+i].v = e.target.value; });
+$('pr-ty').addEventListener('click', e => { const b = e.target.closest('[data-ptx]'); if (!b) return; st.prTy.splice(+b.dataset.ptx, 1); $('prErr').textContent = ''; prTyp(); });
+$('pr-tyAdd').addEventListener('click', () => { st.prTy.push({orig: '', v: ''}); prTyp(); const ins = $('pr-ty').querySelectorAll('input'); if (ins.length) ins[ins.length - 1].focus(); });
 const prClose = () => { if (st.prBusy) return; $('prOvl').hidden = true; st.prEdit = null; };
 $('prAdd').addEventListener('click', () => prForm(null));
 $('prRows').addEventListener('click', e => { const b = e.target.closest('[data-pre]'); if (b) { const p = projLista().find(x => x.id === b.dataset.pre); if (p) prForm(p); } });
@@ -2322,21 +2362,43 @@ $('prForm').addEventListener('submit', async e => {
   if (L.some(p => p !== cur && norm(p.nazwa) === norm(nazwa))) { err(`Projekt „${nazwa}” już jest na liście.`); $('pr-n').focus(); return; }
   const stara = cur ? cur.nazwa : '';
   if (cur && typ !== cur.typ && (projIle(cur) > 0 || st.groups.some(g => g.projekt === stara))) return err('Ten projekt ma automaty albo grupę przeglądową – rodzaju nie da się zmienić.');
+  /* typ projektu: Zestaw albo Pojedynczy z listą typów */
+  const uklad = $('pr-u').value === 'pojedynczy' ? 'pojedynczy' : 'zestaw', masz = cur ? projMasz(stara) : [], mapT = new Map();
+  let typy = [], czysc = false;
+  if (uklad === 'pojedynczy') {
+    const ws = st.prTy.map(t => ({orig: t.orig, v: String(t.v || '').trim().replace(/\s+/g, ' ')})).filter(t => t.v || t.orig);
+    const pusty = ws.find(t => !t.v); if (pusty) return err(`Wpisz nazwę typu (było: ${pusty.orig}) albo usuń ten wiersz przyciskiem „×”.`);
+    if (!ws.length) return err('Wpisz co najmniej jeden typ do wyboru, np. Kawa.');
+    const dl = ws.find(t => t.v.length > 30); if (dl) return err('Nazwa typu może mieć najwyżej 30 znaków.');
+    const dub = ws.find((t, i) => ws.findIndex(y => norm(y.v) === norm(t.v)) !== i); if (dub) return err(`Typ „${dub.v}” jest wpisany dwa razy.`);
+    typy = ws.map(t => t.v); for (const t of ws) if (t.orig && t.orig !== t.v) mapT.set(t.orig, t.v);
+    for (const t of (cur && cur.uklad === 'pojedynczy' ? cur.typy : [])) {
+      if (ws.some(y => y.orig === t)) continue;
+      const n = masz.filter(([, m]) => m.typ === t).length;
+      if (n) return err(`Typ „${t}” ma ${n} ${pl(n, 'automat', 'automaty', 'automatów')} – najpierw zmień ${n === 1 ? 'mu' : 'im'} typ w Tabeli VEN.`);
+    }
+  } else if (cur && cur.uklad === 'pojedynczy') {
+    const n = masz.filter(([, m]) => m.typ).length;
+    if (n) {
+      $('prOvl').hidden = true;
+      const tak = await infAsk({t: 'Zmiana na „Zestaw”', p: `Projekt ${stara} ma ${n} ${pl(n, 'automat', 'automaty', 'automatów')} z wybranym typem. Po zmianie na „Zestaw” typ tych automatów zostanie usunięty.`, ok: 'Zmień na „Zestaw”'});
+      $('prOvl').hidden = false; if (!tak) return;
+      czysc = true;
+    }
+  }
   st.prBusy = true; $('prSave').disabled = true; err('');
   try {
-    const teraz = new Date().toISOString();
-    if (cur && nazwa !== stara) {
-      /* najpierw nazwa w automatach, grupach i przeglądach seryjnych, na końcu lista – przerwane zapisywanie da się dokończyć ponownym „Zapisz” */
-      const zm = [...st.rows.filter(r => r.projekt === stara).map(r => ['automaty/' + r.id, {projekt: nazwa, zmieniono: teraz}]), ...(st.stac || []).filter(x => x.projekt === stara).map(x => ['stacjonarne/' + x.id, {projekt: nazwa, zmieniono: teraz}]),
-        ...st.groups.filter(g => g.projekt === stara).map(g => ['grupy/' + g.id, {projekt: nazwa, zmieniono: teraz}]), ...(st.jr || []).filter(x => x.projekt === stara).map(x => ['jednorazowe/' + x.id, {projekt: nazwa, zmieniono: teraz}])];
-      let k = 0;
-      for (const [sc, d] of zm) { $('prErr').textContent = `Zmieniam nazwę: ${k} z ${zm.length}…`; try { await st.db.doc(sc).update(d); } catch (er) { throw Object.assign(er || {}, {czesc: `${k} z ${zm.length}`}); } k++; }
-      for (const f of ['p', 'lp', 'kP', 'stP']) if (st[f] === stara) st[f] = nazwa;
-    }
-    if (cur) { cur.nazwa = nazwa; cur.typ = typ; } else L.push({id: 'p' + Date.now().toString(36), nazwa, typ});
+    const teraz = new Date().toISOString(), zm = new Map(), dod = (sc, d) => zm.set(sc, {...(zm.get(sc) || {}), ...d, zmieniono: teraz});
+    /* najpierw nazwa projektu i typ w automatach, grupach i przeglądach seryjnych, na końcu lista – przerwane zapisywanie da się dokończyć ponownym „Zapisz” */
+    for (const [sc, m] of masz) { if (nazwa !== stara) dod(sc, {projekt: nazwa}); if (m.typ && (czysc || mapT.has(m.typ))) dod(sc, {typ: czysc ? '' : mapT.get(m.typ)}); }
+    if (cur && nazwa !== stara) { for (const g of st.groups) if (g.projekt === stara) dod('grupy/' + g.id, {projekt: nazwa}); for (const x of st.jr || []) if (x.projekt === stara) dod('jednorazowe/' + x.id, {projekt: nazwa}); }
+    let k = 0;
+    for (const [sc, d] of zm) { $('prErr').textContent = `Zapisuję zmianę w automatach: ${k} z ${zm.size}…`; try { await st.db.doc(sc).update(d); } catch (er) { throw Object.assign(er || {}, {czesc: `${k} z ${zm.size}`}); } k++; }
+    if (cur && nazwa !== stara) for (const f of ['p', 'lp', 'kP', 'stP']) if (st[f] === stara) st[f] = nazwa;
+    if (cur) Object.assign(cur, {nazwa, typ, uklad, typy}); else L.push({id: 'p' + Date.now().toString(36), nazwa, typ, uklad, typy});
     await st.db.doc('ustawienia/projekty').set({lista: L, zmieniono: teraz});
     st.prBusy = false; prClose(); $('prStatus').textContent = cur ? (nazwa !== stara ? `Zmieniono nazwę projektu ${stara} na ${nazwa}.` : `Zapisano projekt ${nazwa}.`) : `Dodano projekt ${nazwa}.`;
-  } catch (er) { err((er && er.czesc ? `Nazwa zmieniona tylko w części miejsc (${er.czesc}). Kliknij „Zapisz” jeszcze raz. ` : 'Nie udało się zapisać: ') + errText(er)); }
+  } catch (er) { err((er && er.czesc ? `Zmiana zapisana tylko w części miejsc (${er.czesc}). Kliknij „Zapisz” jeszcze raz. ` : 'Nie udało się zapisać: ') + errText(er)); }
   finally { st.prBusy = false; $('prSave').disabled = false; }
 });
 /* zmiana listy projektów (także z innego urządzenia): odśwież wszystko, co pokazuje projekty */
@@ -3577,7 +3639,7 @@ const cleanPodb = a => Array.isArray(a) ? a.filter(p => p && typeof p === 'objec
 const cleanKosz = k => k && typeof k === 'object' && Sx(k.kiedy) ? {kiedy: Sx(k.kiedy), kto: Sx(k.kto).toLowerCase()} : null;
 const listaOf = x => x.kosz ? 'Kosz' : x.status === 'Archiwum' ? 'Archiwum' : x.status === 'Niepotwierdzone' ? 'Niepotwierdzone' : x.uspr === true ? 'Usprawnienia zdalne' : 'Tablica zgłoszeń';
 const cleanInf = (id, x) => { x = x || {}; const r = {id, data: isoDT(x.data) ? x.data : '', przyjal: Sx(x.przyjal).toLowerCase(), przyjalOs: Sx(x.przyjalOs), opis: String(x.opis ?? '').trim(), status: INF_ST.includes(x.status) ? x.status : 'Przyjęte', dataReal: isoDT(x.dataReal) ? x.dataReal : '', dataZak: isoDT(x.dataZak) ? x.dataZak : '', dataSerw: isoOk(x.dataSerw) ? x.dataSerw : '', ven: Sx(x.ven).toUpperCase(), stacja: Sx(x.stacja), przedmiot: Sx(x.przedmiot), wyl: x.wyl === true, uspr: x.uspr === true, bladAut: Sx(x.bladAut), bladTerm: Sx(x.bladTerm), zglaszajacy: Sx(x.zglaszajacy), podb: cleanPodb(x.podbicia), kosz: cleanKosz(x.kosz)}; r.lista = listaOf(r); return r; };
-const cleanStac = (id, x) => { x = x || {}; return {id, kod: Sx(x.kod).toUpperCase(), projekt: Sx(x.projekt), klient: Sx(x.klient), miejsce: Sx(x.miejsce), odbior: isoOk(x.odbior) ? x.odbior : ''}; };
+const cleanStac = (id, x) => { x = x || {}; return {id, kod: Sx(x.kod).toUpperCase(), projekt: Sx(x.projekt), typ: Sx(x.typ), klient: Sx(x.klient), miejsce: Sx(x.miejsce), odbior: isoOk(x.odbior) ? x.odbior : ''}; };
 const pracNm = id => { const p = (st.prac || []).find(x => x.id === id); return p ? `${p.imie} ${p.nazwisko}`.trim() : ''; };
 const osobaId = e => { const k = String(e || '').toLowerCase(), a = k ? (st.konta || []).find(x => x.email === k || x.login.toLowerCase() === k) : null; return (k && INF_OSOBY[osKlucz(k)]) || (a && a.prac) || ''; };
 const osoba = (e, id) => pracNm(id || osobaId(e)) || (ZEWN && ZEWN.imiona && ZEWN.imiona.get(String(e || '').toLowerCase())) || e || '—';
@@ -3921,7 +3983,7 @@ function imOpen(v) { st.imVen = String(v || '').toUpperCase(); imFill(); $('imOv
 function imFill() {
   const v = st.imVen, a = venRow(v), s = stacBy(v);
   $('imT').textContent = isVen(v) ? `VEN ${v}` : `Automat ${v}`;
-  const rows = a ? [['Projekt', a.projekt], ['Numer wagonu', a.wagon], ['Klient', a.klient], ['Miejsce', a.miejsce], ['Data odbioru', dmy(a.odbior)]] : s ? [['Kod', s.kod], ['Projekt', s.projekt], ['Miejsce', s.miejsce], ['Klient', s.klient], ['Data odbioru', dmy(s.odbior)]] : [['Automat', 'Nie ma go w Tabeli VEN ani na liście automatów stacjonarnych.']];
+  const rows = a ? [['Projekt', a.projekt], ['Typ', a.typ], ['Numer wagonu', a.wagon], ['Klient', a.klient], ['Miejsce', a.miejsce], ['Data odbioru', dmy(a.odbior)]] : s ? [['Kod', s.kod], ['Projekt', s.projekt], ['Typ', s.typ], ['Miejsce', s.miejsce], ['Klient', s.klient], ['Data odbioru', dmy(s.odbior)]] : [['Automat', 'Nie ma go w Tabeli VEN ani na liście automatów stacjonarnych.']];
   $('imDet').innerHTML = rows.filter(([, x]) => x).map(([k, x]) => `<dt>${esc(k)}</dt><dd>${esc(x)}</dd>`).join('');
   const zs = st.inf.filter(r => r.ven === v && (r.lista !== 'Kosz' || isKier())).sort((x, y) => cmpS(y.data, x.data));
   $('imH').textContent = `Zgłoszenia tego automatu (${zs.length})`;
@@ -3970,12 +4032,12 @@ function renderStac() {
   const ps = projectsSt(), bez = all.filter(x => !x.projekt).length;
   if (st.stP !== 'all' && st.stP !== '' && !ps.includes(st.stP)) st.stP = 'all';
   if (st.stP === '' && !bez) st.stP = 'all';
-  const rs = all.filter(x => (st.stP === 'all' || x.projekt === st.stP) && (!q || norm([x.kod, x.projekt, x.miejsce, x.klient, dmy(x.odbior)].join(' ')).includes(q)));
+  const rs = all.filter(x => (st.stP === 'all' || x.projekt === st.stP) && (!q || norm([x.kod, x.projekt, x.typ, x.miejsce, x.klient, dmy(x.odbior)].join(' ')).includes(q)));
   $('stAdd').hidden = !canW();
   $('stChips').innerHTML = `<button class="chip" type="button" data-p="all" aria-pressed="${st.stP === 'all'}">Wszystkie<span class="cn">${all.length}</span></button>`
     + ps.map(p => `<button class="chip" type="button" data-p="${esc(p)}" aria-pressed="${st.stP === p}">${esc(p)}<span class="cn">${all.filter(x => x.projekt === p).length}</span></button>`).join('')
     + (bez ? `<button class="chip" type="button" data-p="" aria-pressed="${st.stP === ''}">Bez projektu<span class="cn">${bez}</span></button>` : '');
-  $('stRows').innerHTML = !st.stacLoaded ? '<tr><td class="empty" colspan="7">Wczytuję…</td></tr>' : rs.length ? rs.map(x => { const n = st.inf.filter(i => i.ven === x.kod && i.lista !== 'Kosz').length; return `<tr><td class="iv">${esc(x.kod)}</td><td>${x.projekt ? `<span class="tag ${pcls(x.projekt)}">${esc(x.projekt)}</span>` : '<span class="miss">brak</span>'}</td><td>${esc(x.miejsce)}</td><td>${esc(x.klient)}</td><td class="d">${x.odbior ? esc(dmy(x.odbior)) : '<span class="miss">brak odbioru</span>'}</td><td>${n || '—'}</td><td class="edit-ctl">${canW() ? `<button class="eb" type="button" data-ste="${esc(x.id)}">Edytuj</button>` : ''}</td></tr>`; }).join('') : `<tr><td class="empty" colspan="7">${all.length ? 'Brak automatów dla tego wyszukiwania.' : 'Lista jest pusta.'}</td></tr>`;
+  $('stRows').innerHTML = !st.stacLoaded ? '<tr><td class="empty" colspan="8">Wczytuję…</td></tr>' : rs.length ? rs.map(x => { const n = st.inf.filter(i => i.ven === x.kod && i.lista !== 'Kosz').length; return `<tr><td class="iv">${esc(x.kod)}</td><td>${x.projekt ? `<span class="tag ${pcls(x.projekt)}">${esc(x.projekt)}</span>` : '<span class="miss">brak</span>'}</td><td>${x.typ ? esc(x.typ) : projTypy(x.projekt) ? '<span class="miss">brak</span>' : '—'}</td><td>${esc(x.miejsce)}</td><td>${esc(x.klient)}</td><td class="d">${x.odbior ? esc(dmy(x.odbior)) : '<span class="miss">brak odbioru</span>'}</td><td>${n || '—'}</td><td class="edit-ctl">${canW() ? `<button class="eb" type="button" data-ste="${esc(x.id)}">Edytuj</button>` : ''}</td></tr>`; }).join('') : `<tr><td class="empty" colspan="8">${all.length ? 'Brak automatów dla tego wyszukiwania.' : 'Lista jest pusta.'}</td></tr>`;
   $('stCount').textContent = st.stacLoaded ? (rs.length === all.length ? `${all.length} ${pl(all.length, 'automat stacjonarny', 'automaty stacjonarne', 'automatów stacjonarnych')}.` : `Pokazano ${rs.length} z ${all.length}.`) : '';
   renderProj();
 }
@@ -3985,10 +4047,12 @@ function stForm(x) {
   if (!canW()) return; st.stEdit = x ? x.id : 'new';
   $('stT').textContent = x ? `Automat stacjonarny ${x.kod}` : 'Dodaj automat stacjonarny';
   const ps = projectsSt(), cur = x ? x.projekt : (ps.includes(st.stP) ? st.stP : '');
-  $('st-p').innerHTML = '<option value="">— wybierz projekt —</option>' + ps.map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join(''); $('st-p').value = cur;
+  $('st-p').innerHTML = '<option value="">— wybierz projekt —</option>' + ps.map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join(''); $('st-p').value = cur; stTyp(x ? x.typ : '');
   $('st-k').value = x ? x.kod : ''; $('st-m').value = x ? x.miejsce : ''; $('st-c').value = x ? x.klient : ''; $('st-o').value = x ? x.odbior : '';
   $('stDel').hidden = !x; $('stErr').textContent = ''; $('stOvl').hidden = false; $('st-k').focus();
 }
+function stTyp(cur) { const ts = projTypy($('st-p').value); $('st-tL').hidden = !ts; $('st-t').innerHTML = ts ? typOpts(ts, cur) : ''; $('st-t').value = ts ? cur || '' : ''; }
+$('st-p').addEventListener('change', () => stTyp($('st-t').value));
 $('stAdd').addEventListener('click', () => stForm(null));
 $('stRows').addEventListener('click', e => { const b = e.target.closest('[data-ste]'); if (b) stForm(st.stac.find(x => x.id === b.dataset.ste)); });
 $('stCancel').addEventListener('click', () => { $('stOvl').hidden = true; });
@@ -3998,9 +4062,11 @@ $('stForm').addEventListener('submit', async e => {
   const dup = stacBy(kod); if (dup && dup.id !== id) { $('stErr').textContent = `Automat ${kod} jest już na liście.`; return; }
   const pj = $('st-p').value;
   if (!pj) { $('stErr').textContent = projectsSt().length ? 'Wybierz projekt.' : 'Nie ma żadnego projektu stacjonarnego. Dodaj go w Dane → Grupy → Projekty.'; $('st-p').focus(); return; }
+  const sts = projTypy(pj), styp = sts ? $('st-t').value : '';
+  if (sts && !styp) { $('stErr').textContent = `Wybierz typ automatu – projekt ${pj} ma typy: ${sts.join(', ')}.`; $('st-t').focus(); return; }
   if (!$('st-m').value.trim()) { $('stErr').textContent = 'Wpisz miejsce.'; $('st-m').focus(); return; }
   const o = $('st-o').value; if (o && !isoOk(o)) { $('stErr').textContent = 'Popraw datę odbioru.'; return; }
-  try { const d = {kod, projekt: pj, miejsce: $('st-m').value.trim(), klient: $('st-c').value.trim(), odbior: o, zmieniono: new Date().toISOString()}; if (id === 'new') await st.db.doc('stacjonarne/n' + Date.now().toString(16)).set(d); else await st.db.doc('stacjonarne/' + id).update(d); $('stOvl').hidden = true; $('stStatus').textContent = `Zapisano automat ${kod}.`; }
+  try { const d = {kod, projekt: pj, typ: styp, miejsce: $('st-m').value.trim(), klient: $('st-c').value.trim(), odbior: o, zmieniono: new Date().toISOString()}; if (id === 'new') await st.db.doc('stacjonarne/n' + Date.now().toString(16)).set(d); else await st.db.doc('stacjonarne/' + id).update(d); $('stOvl').hidden = true; $('stStatus').textContent = `Zapisano automat ${kod}.`; }
   catch (er) { $('stErr').textContent = 'Nie udało się zapisać: ' + errText(er); }
 });
 $('stDel').addEventListener('click', async () => {
@@ -5229,7 +5295,7 @@ renderHead(); render();
   const timer = setTimeout(() => { if (!st.loaded) { $('src').textContent = 'Baza danych nie odpowiada'; msg('Baza danych jeszcze nie odpowiada. Sprawdź połączenie z internetem.'); } }, 10000);
   db.collection('automaty').onSnapshot(snap => {
     dokSnap('automaty', snap);
-    st.rows = snap.docs.map(d => { const x = d.data() || {}; return {id: d.id, ven: Number(x.ven), wagon: String(x.wagon ?? ''), projekt: String(x.projekt ?? ''), klient: String(x.klient ?? ''), miejsce: String(x.miejsce ?? ''), zakonczenie: String(x.zakonczenie ?? ''), odbior: String(x.odbior ?? ''), wstrzymany: x.wstrzymany && isoOk(String(x.wstrzymany.od || '')) ? {od: String(x.wstrzymany.od)} : null, wstrzymania: Array.isArray(x.wstrzymania) ? x.wstrzymania.filter(o => o && isoOk(String(o.od || ''))).map(o => ({od: String(o.od), do: String(o.do || '')})) : []}; }).filter(r => Number.isFinite(r.ven));
+    st.rows = snap.docs.map(d => { const x = d.data() || {}; return {id: d.id, ven: Number(x.ven), wagon: String(x.wagon ?? ''), projekt: String(x.projekt ?? ''), typ: String(x.typ ?? '').trim(), klient: String(x.klient ?? ''), miejsce: String(x.miejsce ?? ''), zakonczenie: String(x.zakonczenie ?? ''), odbior: String(x.odbior ?? ''), wstrzymany: x.wstrzymany && isoOk(String(x.wstrzymany.od || '')) ? {od: String(x.wstrzymany.od)} : null, wstrzymania: Array.isArray(x.wstrzymania) ? x.wstrzymania.filter(o => o && isoOk(String(o.od || ''))).map(o => ({od: String(o.od), do: String(o.do || '')})) : []}; }).filter(r => Number.isFinite(r.ven));
     if (!snap.metadata.fromCache) { clearTimeout(timer); }
     st.loaded = true;
     $('src').textContent = snap.metadata.fromCache ? 'Odświeżam dane…' : st.canWrite ? '' : 'tylko podgląd';
