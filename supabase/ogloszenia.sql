@@ -54,15 +54,51 @@ begin
   return public.ogloszenia_stan();
 end $$;
 
+-- ── NOWE OGŁOSZENIA: czerwony pasek „Nowe ogłoszenie” w aplikacji pracownika infolinii ───
+-- Dla każdej osoby baza pamięta, do którego ogłoszenia (chwila dodania) już je widziała – zapisuje się to, gdy osoba otworzy
+-- zakładkę Ogłoszenia. „Nowe” = dodane później; zmiana treści ogłoszenia nie robi z niego nowego. Pasek jest tylko dla pracowników infolinii.
+do $$ begin
+  if to_regclass('public.ogloszenia_widziane') is null then
+    create table public.ogloszenia_widziane (
+      email    text primary key,
+      widziano timestamptz not null
+    );
+    -- start: ogłoszenia dodane przed włączeniem tej funkcji nie są „nowe” dla osób, które już mają dostęp
+    insert into public.ogloszenia_widziane (email, widziano) select lower(email), now() from public.dostep on conflict do nothing;
+  end if;
+end $$;
+
+-- ile ogłoszeń jest nowych dla zalogowanej osoby (pracownik infolinii; dla pozostałych zawsze 0)
+create or replace function public.ogloszenia_nowe() returns jsonb
+language sql stable security definer set search_path = public as $$
+  select jsonb_build_object('nowe', case when public.moja_rola() = 'infolinia' then
+    (select count(*) from public.ogloszenia o
+      where o.dodano > coalesce((select w.widziano from public.ogloszenia_widziane w where w.email = public.moj_email()), '-infinity'::timestamptz))
+    else 0 end)
+$$;
+
+-- osoba otworzyła zakładkę Ogłoszenia i widzi listę do ogłoszenia dodanego w chwili p_do (puste = do teraz); zwraca, ile zostało nowych
+create or replace function public.ogloszenia_przeczytane(p_do timestamptz default null) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare v timestamptz := least(coalesce(p_do, now()), now());
+begin
+  if not public.ma_dostep() then raise exception 'Brak dostępu.' using errcode = '42501'; end if;
+  insert into public.ogloszenia_widziane (email, widziano) values (public.moj_email(), v)
+    on conflict (email) do update set widziano = greatest(public.ogloszenia_widziane.widziano, excluded.widziano);
+  return public.ogloszenia_nowe();
+end $$;
+
 -- ── uprawnienia: tabelę każdy z dostępem tylko czyta; zapis wyłącznie funkcjami wyżej ───
 alter table public.ogloszenia enable row level security;
 revoke all on public.ogloszenia from anon;
+alter table public.ogloszenia_widziane enable row level security;   -- bez reguł: tylko funkcje wyżej
+revoke all on public.ogloszenia_widziane from anon, authenticated;
 revoke insert, update, delete, truncate, references, trigger on public.ogloszenia from authenticated;
 grant select on public.ogloszenia to authenticated;
 drop policy if exists ogloszenia_czytaj on public.ogloszenia;
 create policy ogloszenia_czytaj on public.ogloszenia for select to authenticated using (public.ma_dostep());
 do $$ declare f text; begin
-  foreach f in array array['ogloszenia_kier()', 'ogloszenia_stan()', 'ogloszenie_zapisz(uuid,text,text)', 'ogloszenie_usun(uuid)'] loop
+  foreach f in array array['ogloszenia_kier()', 'ogloszenia_stan()', 'ogloszenie_zapisz(uuid,text,text)', 'ogloszenie_usun(uuid)', 'ogloszenia_nowe()', 'ogloszenia_przeczytane(timestamptz)'] loop
     execute format('revoke all on function public.%s from public, anon', f);
     execute format('grant execute on function public.%s to authenticated', f);
   end loop;

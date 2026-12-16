@@ -62,11 +62,11 @@ function startLive() {
       .on('postgres_changes', {event: '*', schema: 'public', table: 'grafik_dysp'}, () => gSoon()).on('postgres_changes', {event: '*', schema: 'public', table: 'grafik_zlozone'}, () => gSoon())
       .on('postgres_changes', {event: '*', schema: 'public', table: 'grafik_tydzien'}, () => gSoon())
       .on('postgres_changes', {event: '*', schema: 'public', table: 'grafik_gotowe'}, () => gSoon())
-      .on('postgres_changes', {event: '*', schema: 'public', table: 'ogloszenia'}, () => { if (st.view === 'ogloszenia') ogl.wczytaj(); }).subscribe();
+      .on('postgres_changes', {event: '*', schema: 'public', table: 'ogloszenia'}, () => loadOAlert()).subscribe();
   } catch (_) {}
 }
-setInterval(() => { if (st.rola && document.visibilityState === 'visible') { loadAll(); loadGAlert(); if (st.view === 'grafik') loadGrafik(); if (st.view === 'ogloszenia') ogl.wczytaj(); } }, 120000);
-document.addEventListener('visibilitychange', () => { if (st.rola && document.visibilityState === 'visible') loadSoon(100); });
+setInterval(() => { if (st.rola && document.visibilityState === 'visible') { loadAll(); loadGAlert(); loadOAlert(); if (st.view === 'grafik') loadGrafik(); } }, 120000);
+document.addEventListener('visibilitychange', () => { if (st.rola && document.visibilityState === 'visible') { loadSoon(100); loadOAlert(); } });
 
 /* ── logowanie: e-mail i hasło; dostęp tylko dla e-maili z listy administratora ── */
 let lgMode = 'login';
@@ -116,7 +116,7 @@ async function setSession(s) {
   const was = st.rola; st.rola = data.rola; st.imie = data.imie || st.me;
   hideLogin(); document.body.classList.toggle('adm', st.rola === 'admin');
   $('tab-ustawienia').hidden = st.rola !== 'admin';
-  if (!was) { showView(location.hash.slice(1) || 'inf-tablica', 'replace'); loadAll(); startLive(); loadGAlert(); }
+  if (!was) { showView(location.hash.slice(1) || 'inf-tablica', 'replace'); loadAll(); startLive(); loadGAlert(); loadOAlert(); }
 }
 sb.auth.onAuthStateChange((ev, s) => {
   if (ev === 'PASSWORD_RECOVERY') { st.recovery = true; showLogin('nowe', 'Wpisz nowe hasło do swojego konta.'); return; }
@@ -136,7 +136,7 @@ function showView(v, jak = 'replace') {
   $('vTtl').textContent = VTTL[v] || '';
   if (jak === 'push' && by !== v) { history.pushState({n: navN() + 1, v, ds: []}, '', '#' + v); window.scrollTo(0, 0); }
   else if (jak === 'replace') history.replaceState({n: navN(), v, ds: []}, '', '#' + v);
-  navUi(); renderAll();
+  navUi(); renderAll(); renderOAlert();
   if (v === 'grafik') loadGrafik();
   if (v === 'ogloszenia') ogl.wczytaj();
 }
@@ -580,8 +580,36 @@ const ogl = OGL.mount($('oglBox'), {pytaj: o => infAsk(o), api: async a => {
   const r = a.op === 'zapisz' ? await sb.rpc('ogloszenie_zapisz', {p_id: a.id || null, p_tytul: a.tytul, p_opis: a.opis})
     : a.op === 'usun' ? await sb.rpc('ogloszenie_usun', {p_id: a.id}) : await sb.rpc('ogloszenia_stan');
   if (r.error) throw new Error(errText(r.error));
+  oglWidziane(r.data && r.data.lista);
   return r.data;
 }});
+/* „Nowe ogłoszenie”: czerwony pasek u góry ekranu dla pracownika infolinii – od dodania ogłoszenia do chwili, gdy pracownik otworzy zakładkę
+   Ogłoszenia (raz dla każdego nowego ogłoszenia). Baza pamięta dla każdej osoby, do którego ogłoszenia już je widziała (ogloszenia_nowe,
+   ogloszenia_przeczytane), więc pasek znika na wszystkich urządzeniach tej osoby. Zmiana treści ogłoszenia nie pokazuje paska ponownie. */
+Object.assign(st, {oNowe: 0, oWidz: '', oSeq: 0});
+function renderOAlert() {
+  const b = $('oAlert'), n = st.rola === 'infolinia' ? st.oNowe : 0;
+  b.hidden = !(n > 0) || st.view === 'ogloszenia';
+  if (!b.hidden) b.textContent = n === 1 ? 'Nowe ogłoszenie' : `Nowe ogłoszenia (${n})`;
+}
+const oglPatrzy = () => st.rola === 'infolinia' && st.view === 'ogloszenia' && document.visibilityState === 'visible';
+async function loadOAlert() {
+  if (st.rola !== 'infolinia') { st.oNowe = 0; renderOAlert(); if (st.rola && st.view === 'ogloszenia') ogl.wczytaj(); return; }
+  if (oglPatrzy()) { ogl.wczytaj(); return; }   /* zakładka otwarta: lista się odświeży, a po niej oglWidziane zapisze, że pracownik ją widział */
+  const nr = ++st.oSeq;
+  try { const {data, error} = await sb.rpc('ogloszenia_nowe'); if (!error && data && nr === st.oSeq) st.oNowe = +data.nowe || 0; } catch (_) {}
+  renderOAlert();
+}
+/* lista ogłoszeń właśnie wczytana: jeśli pracownik ma otwartą zakładkę, zapisz, że widział ogłoszenia do najnowszego z tej listy */
+async function oglWidziane(lista) {
+  if (!oglPatrzy()) return;
+  const d = lista && lista[0] ? String(lista[0].dodano || '') : '';
+  if (!d || d === st.oWidz) { st.oSeq++; st.oNowe = 0; renderOAlert(); return; }
+  const nr = ++st.oSeq;
+  try { const {data, error} = await sb.rpc('ogloszenia_przeczytane', {p_do: d}); if (error) return; st.oWidz = d; if (nr === st.oSeq) st.oNowe = data ? +data.nowe || 0 : 0; } catch (_) { return; }
+  renderOAlert();
+}
+$('oAlert').addEventListener('click', () => showView('ogloszenia', 'push'));
 
 /* ── GRAFIK DYŻURÓW: dyspozycje pracowników (każdy zaznacza swoje kwadraty, widzi innych), obsada zamkniętego tygodnia;
    Kalendarz – kto kiedy miał dyżur (miesiąc w kafelkach, tylko do podglądu) i godziny w miesiącu;

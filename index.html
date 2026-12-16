@@ -10,10 +10,10 @@
 <link rel="apple-touch-icon" href="ikona-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261216-1345">
-<link rel="stylesheet" href="app.css?v=20261216-1345">
-<link rel="stylesheet" href="grafik_ui.css?v=20261216-1345">
-<link rel="stylesheet" href="ogloszenia_ui.css?v=20261216-1345">
+<link rel="stylesheet" href="style.css?v=20261216-1500">
+<link rel="stylesheet" href="app.css?v=20261216-1500">
+<link rel="stylesheet" href="grafik_ui.css?v=20261216-1500">
+<link rel="stylesheet" href="ogloszenia_ui.css?v=20261216-1500">
 </head>
 <body class="locked">
 <header class="top">
@@ -35,6 +35,7 @@
 
 <main id="main">
 <button type="button" class="gr-galert" id="gAlert" hidden></button>
+<button type="button" class="gr-galert" id="oAlert" hidden></button>
 <section id="grafik" role="tabpanel" aria-labelledby="tab-grafik" hidden>
   <div class="band"><div class="wrap">
     <div class="gr-gprz" role="group" aria-label="Widok grafiku"><button type="button" data-gwid="tydzien" aria-pressed="true">Tydzień</button><button type="button" data-gwid="kalendarz" aria-pressed="false">Kalendarz</button></div>
@@ -185,6 +186,8 @@
       <ul>
         <li><b>Zakładka Ogłoszenia</b> – wiadomości od administratora i moderatora dla pracowników infolinii. Najnowsze jest u góry; każde ma tytuł, datę dodania (po prawej) i opis.</li>
         <li class="prac-only"><b>Tylko do czytania</b> – ogłoszeń nie zmieniasz. Nowe ogłoszenie pojawia się samo, bez odświeżania strony.</li>
+        <li class="prac-only"><b>Czerwony pasek „Nowe ogłoszenie”</b> (u góry ekranu, na każdej zakładce) – pojawia się, gdy administrator albo moderator doda ogłoszenie, którego jeszcze nie widziałeś. Dotknij paska albo otwórz zakładkę Ogłoszenia – pasek zniknie i wróci dopiero przy następnym nowym ogłoszeniu.</li>
+        <li class="adm-only"><b>Powiadomienie u pracownika:</b> po dodaniu ogłoszenia pracownik infolinii widzi u góry ekranu czerwony pasek „Nowe ogłoszenie”, dopóki nie otworzy zakładki Ogłoszenia – raz dla każdego nowego ogłoszenia. Po „Edytuj” pasek nie pokazuje się ponownie.</li>
         <li class="adm-only"><b>„Dodaj ogłoszenie”</b> (nad listą) – otwiera formularz: tytuł (obowiązkowy) i opis. „Zapisz” dodaje ogłoszenie, „Anuluj” zamyka formularz bez zapisu.</li>
         <li class="adm-only"><b>„Edytuj”</b> (pod ogłoszeniem) – ten sam formularz w miejscu ogłoszenia; data dodania i kolejność zostają. <b>„Usuń”</b> – po potwierdzeniu usuwa ogłoszenie na stałe.</li>
       </ul>
@@ -278,10 +281,10 @@
   </form>
 </div>
 
-<script src="supabase.js?v=20261216-1345"></script>
-<script src="config.js?v=20261216-1345"></script>
-<script src="grafik_ui.js?v=20261216-1345"></script>
-<script src="ogloszenia_ui.js?v=20261216-1345"></script>
-<script src="app.js?v=20261216-1345"></script>
+<script src="supabase.js?v=20261216-1500"></script>
+<script src="config.js?v=20261216-1500"></script>
+<script src="grafik_ui.js?v=20261216-1500"></script>
+<script src="ogloszenia_ui.js?v=20261216-1500"></script>
+<script src="app.js?v=20261216-1500"></script>
 </body>
 </html>
