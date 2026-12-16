@@ -2,9 +2,9 @@
 <html lang="pl">
 <head>
 <meta name="robots" content="noindex, nofollow">
-<script src="../supabase.js?v=20261216-1340"></script>
-<script src="../config.js?v=20261216-1340"></script>
-<script src="zewn.js?v=20261216-1340"></script>
+<script src="../supabase.js?v=20261216-1435"></script>
+<script src="../config.js?v=20261216-1435"></script>
+<script src="zewn.js?v=20261216-1435"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Serwis i Przegląd – moderator</title>
@@ -16,7 +16,7 @@
    PICTURE: sama tabela VEN jest obrazem; nad nią pasek projektów jak linie na schemacie.
    COLOUR and TYPE: żółty sygnałowy #ffd200, czerń, biel; nocą grafit z żółtym. Barlow Condensed + Barlow.
    LAYOUT: żółty pas z zakładkami, tytuł z liczbą, narzędzia, tabela na całą szerokość, uwagi na dole. */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1012);--ink:light-dark(#121212,#f2efe6);--muted:light-dark(#53514b,#b0ada3);--line:light-dark(#dcd8cc,#30313a);--zebra:light-dark(#f8f6ef,#16171b);--sign:light-dark(#ffd200,#18191d);--sign-ink:light-dark(#121212,#ffd200);--pesa:light-dark(#0b4ea2,#7fb0ff);--rem:light-dark(#6a3d9a,#b99cf0);--ed:light-dark(#1d6886,#78c4e0);--warn:light-dark(#121212,#f2efe6);--focus:light-dark(#0b4ea2,#ffd200);--panel:light-dark(#ffffff,#16171b);--hl:light-dark(#e9e7e0,#1d1e24);--line2:light-dark(#c6c2b6,#454650);--page:light-dark(#f2f1ec,#0a0b0d);--grid:light-dark(#bdb9ad,#4a4b55)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1012);--ink:light-dark(#121212,#f2efe6);--muted:light-dark(#53514b,#b0ada3);--line:light-dark(#dcd8cc,#30313a);--zebra:light-dark(#f8f6ef,#16171b);--sign:light-dark(#ffd200,#18191d);--sign-ink:light-dark(#121212,#ffd200);--pesa:light-dark(#0b4ea2,#7fb0ff);--rem:light-dark(#6a3d9a,#b99cf0);--ed:light-dark(#1d6886,#78c4e0);--pk0:var(--pesa);--pk1:var(--rem);--pk2:var(--ed);--pk3:light-dark(#8a2c6b,#e39ccb);--pk4:light-dark(#44505f,#a9b5c4);--pk5:light-dark(#6b4a2b,#cfae8c);--pk6:light-dark(#3a3f8f,#a3a8f0);--warn:light-dark(#121212,#f2efe6);--focus:light-dark(#0b4ea2,#ffd200);--panel:light-dark(#ffffff,#16171b);--hl:light-dark(#e9e7e0,#1d1e24);--line2:light-dark(#c6c2b6,#454650);--page:light-dark(#f2f1ec,#0a0b0d);--grid:light-dark(#bdb9ad,#4a4b55)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip;zoom:.85}
@@ -234,6 +234,7 @@ body:not(.zewn) .tylko-zewn{display:none!important}
 <section class="band" style="padding-block:8px 4px">
   <div class="wrap">
     <div class="tools">
+      <div class="chips" role="group" aria-label="Rodzaj automatów"><button class="chip" type="button" data-lsw="tabela-ven">Kolejowe</button><button class="chip" type="button" data-lsw="stacjonarne">Stacjonarne</button></div>
       <label class="search"><span class="sr">Szukaj</span><input id="q" type="search" placeholder="Szukaj: numer VEN, wagon, projekt, klient, miejsce, data…" autocomplete="off"></label>
       <div class="chips" id="chips" role="group" aria-label="Filtr projektu"></div>
       <div class="act"><button class="btn" id="copy" type="button">Kopiuj tabelę</button><button class="btn pri edit-ctl" id="add" type="button">Dodaj automat</button></div>
@@ -254,7 +255,7 @@ body:not(.zewn) .tylko-zewn{display:none!important}
 .tbl .n{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:21px;line-height:1.1;width:5em}
 .tbl .d,.wg{white-space:nowrap}.wg.none{color:var(--muted)}
 .tag{display:inline-block;font-weight:600;font-size:14px;padding:2px 9px;border-radius:4px;border:1.5px solid currentColor;white-space:nowrap}
-.p-EX-PESA{color:var(--pesa)}.p-REMTRAK{color:var(--rem)}.p-ED74{color:var(--ed)}.p-x{color:var(--muted)}
+.p-k0{color:var(--pk0)}.p-k1{color:var(--pk1)}.p-k2{color:var(--pk2)}.p-k3{color:var(--pk3)}.p-k4{color:var(--pk4)}.p-k5{color:var(--pk5)}.p-k6{color:var(--pk6)}.p-x{color:var(--muted)}
 .miss{color:var(--warn);font-weight:600}
 .gn{display:block;font-weight:500;line-height:1.35}.gn.none{color:var(--muted);font-weight:400}
 .eb{min-height:36px;padding:4px 12px;border-radius:6px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font-weight:600}
@@ -318,7 +319,7 @@ body:not(.zewn) .tylko-zewn{display:none!important}
 <section id="grupy-przegladowe" role="tabpanel" aria-labelledby="tab-dane" hidden>
   <div class="band"><div class="wrap">
     <div class="ghead">
-      <span></span>
+      <div class="chips" role="group" aria-label="Grupy"><button class="chip" type="button" data-lsw="grupy-przegladowe">Grupy przeglądowe</button><button class="chip" type="button" data-lsw="projekty">Projekty</button></div>
       <button class="btn pri edit-ctl" id="gAdd" type="button">Dodaj grupę</button>
     </div>
     <div id="gList"><p class="noG">Wczytuję grupy z bazy…</p></div>
@@ -408,7 +409,28 @@ body:not(.zewn) .tylko-zewn{display:none!important}
 .det{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin:0}
 .det dt{color:var(--muted);font-weight:500}.det dd{margin:0;font-weight:600;white-space:pre-line}
 </style>
-<section id="lista-przegladow" role="tabpanel" aria-labelledby="tab-dane" hidden>
+<section id="projekty" role="tabpanel" aria-labelledby="tab-dane" hidden>
+  <div class="band"><div class="wrap">
+    <div class="ghead">
+      <div class="chips" role="group" aria-label="Grupy"><button class="chip" type="button" data-lsw="grupy-przegladowe">Grupy przeglądowe</button><button class="chip" type="button" data-lsw="projekty">Projekty</button></div>
+      <button class="btn pri" id="prAdd" type="button" hidden>Dodaj projekt</button>
+    </div>
+    <div class="scroll"><table class="tbl itbl prtbl"><thead><tr><th>Projekt</th><th>Rodzaj</th><th>Automaty</th><th></th></tr></thead><tbody id="prRows"></tbody></table></div>
+    <p class="status" id="prStatus" aria-live="polite"></p>
+  </div></div>
+</section>
+<div class="ovl" id="prOvl" hidden>
+  <form class="dlg" id="prForm" role="dialog" aria-modal="true" aria-labelledby="prT" novalidate>
+    <h2 id="prT">Projekt</h2>
+    <div class="fg">
+      <label>Nazwa projektu<input id="pr-n" autocomplete="off" maxlength="30" placeholder="np. NEWAG"></label>
+      <label>Rodzaj<select id="pr-t"><option value="kolejowe">Kolejowe</option><option value="stacjonarne">Stacjonarne</option></select><span class="hint" id="pr-th"></span></label>
+    </div>
+    <p class="err" id="prErr" role="alert"></p>
+    <div class="dact"><span class="sp"></span><button class="btn" type="button" id="prCancel">Anuluj</button><button class="btn pri" type="submit" id="prSave">Zapisz</button></div>
+  </form>
+</div>
+<section id="lista-przegladow" role="tabpanel" aria-labelledby="tab-przeglad" hidden>
   <div class="band" style="padding-bottom:10px"><div class="wrap">
     <div class="lhead">
       <div><h1 id="lTitle">Przeglądy harmonogramowe</h1></div>
@@ -662,6 +684,7 @@ body:not(.zewn) .tylko-zewn{display:none!important}
 .ica{display:flex;gap:4px;justify-content:flex-end;margin-top:3px}
 .ib1{min-height:26px;min-width:30px;padding:1px 8px;border:1px solid var(--line2);border-radius:5px;background:var(--bg);color:var(--ink);font:700 14px/1 Barlow,sans-serif;cursor:pointer}.ib1:hover{border-color:var(--ink)}.ib1.t{font-size:12.5px;font-weight:600}
 .inone{font-size:13px;color:var(--muted);padding:6px 4px}
+.itbl.prtbl{min-width:0;width:100%;max-width:720px}.prtbl td.pn{font-variant-numeric:tabular-nums}
 .itbl{min-width:100%;margin-top:8px}.itbl td{vertical-align:middle}.itbl .ir{cursor:pointer}.itbl .ir:hover td{background:var(--hl)}
 .itbl .iv{font:700 18px/1 "Barlow Condensed",sans-serif;white-space:nowrap}.itbl .op{max-width:46ch;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted);font-size:13.5px}.itbl .d{white-space:nowrap}
 .ist{display:inline-block;padding:0 7px;border-radius:999px;border:1.5px solid var(--line2);font-size:12.5px;font-weight:600;white-space:nowrap;line-height:1.5}
@@ -776,10 +799,10 @@ a.ib1{display:inline-flex;align-items:center;text-decoration:none}
 </section>
 <section id="stacjonarne" role="tabpanel" aria-labelledby="tab-dane" hidden>
   <div class="band"><div class="wrap">
-    <div class="ibar"><label class="search"><span class="sr">Szukaj</span><input id="stq" type="search" placeholder="Szukaj: kod, miejsce, klient" autocomplete="off"></label><button class="btn pri" type="button" id="stAdd">+ Dodaj automat</button><span class="sp"></span></div>
+    <div class="ibar"><div class="chips" role="group" aria-label="Rodzaj automatów"><button class="chip" type="button" data-lsw="tabela-ven">Kolejowe</button><button class="chip" type="button" data-lsw="stacjonarne">Stacjonarne</button></div><label class="search"><span class="sr">Szukaj</span><input id="stq" type="search" placeholder="Szukaj: kod, projekt, miejsce, klient" autocomplete="off"></label><div class="chips" id="stChips" role="group" aria-label="Filtr projektu"></div><span class="sp"></span><button class="btn pri" type="button" id="stAdd">+ Dodaj automat</button></div>
     <p class="count" id="stCount"></p>
     <p class="status" id="stStatus" aria-live="polite"></p>
-    <div class="scroll"><table class="tbl itbl"><thead><tr><th>Kod</th><th>Miejsce</th><th>Klient</th><th>Data odbioru</th><th>Zgłoszenia na infolinii</th><th></th></tr></thead><tbody id="stRows"></tbody></table></div>
+    <div class="scroll"><table class="tbl itbl"><thead><tr><th>Kod</th><th>Projekt</th><th>Miejsce</th><th>Klient</th><th>Data odbioru</th><th>Zgłoszenia na infolinii</th><th></th></tr></thead><tbody id="stRows"></tbody></table></div>
   </div></div>
 </section>
 <div class="ovl iovl" id="idOvl" hidden>
@@ -831,6 +854,7 @@ a.ib1{display:inline-flex;align-items:center;text-decoration:none}
     <h2 id="stT">Automat stacjonarny</h2>
     <div class="fg">
       <label>Kod<input id="st-k" autocomplete="off" placeholder="np. S010 albo K016"></label>
+      <label>Projekt<select id="st-p"></select></label>
       <label>Data odbioru<input id="st-o" type="date"></label>
       <label>Miejsce<input id="st-m" autocomplete="off"></label>
       <label>Klient<input id="st-c" autocomplete="off"></label>
@@ -981,8 +1005,8 @@ body.locked>*:not(#login):not(script){display:none!important}
     <p style="margin:8px 0 0;color:var(--muted);max-width:80ch">Jak działa narzędzie – prostymi słowami. Tematy są ułożone tak jak zakładki. Kliknij temat, żeby do niego przejść.</p>
     <div class="extoc" id="exToc">
       <span class="exg"><b>Ogólnie</b><button type="button" data-ex="ex-ogolne">Jak to jest poukładane</button></span>
-      <span class="exg"><b>Dane</b><button type="button" data-ex="ex-ven">Tabela VEN</button><button type="button" data-ex="ex-stac">Stacjonarne</button><button type="button" data-ex="ex-lok">Lokalizacje</button><button type="button" data-ex="ex-grupy">Grupy przeglądowe</button><button type="button" data-ex="ex-harm">Lista – harmonogramowe</button><button type="button" data-ex="ex-jedn">Lista – jednorazowe</button></span>
-      <span class="exg"><b>Przegląd</b><button type="button" data-ex="ex-kal">Kalendarz</button><button type="button" data-ex="ex-zap">Zaplanowane</button><button type="button" data-ex="ex-jplan">Jednorazowe</button><button type="button" data-ex="ex-chk">Sprawdź</button></span>
+      <span class="exg"><b>Dane</b><button type="button" data-ex="ex-ven">Tabela VEN – kolejowe</button><button type="button" data-ex="ex-stac">Tabela VEN – stacjonarne</button><button type="button" data-ex="ex-lok">Lokalizacje</button><button type="button" data-ex="ex-grupy">Grupy przeglądowe</button><button type="button" data-ex="ex-proj">Projekty</button></span>
+      <span class="exg"><b>Przegląd</b><button type="button" data-ex="ex-kal">Kalendarz</button><button type="button" data-ex="ex-zap">Zaplanowane</button><button type="button" data-ex="ex-jplan">Jednorazowe</button><button type="button" data-ex="ex-chk">Sprawdź</button><button type="button" data-ex="ex-harm">Lista – harmonogramowe</button><button type="button" data-ex="ex-jedn">Lista – jednorazowe</button></span>
       <span class="exg"><b>Serwis</b><button type="button" data-ex="ex-serwis">Lista serwisów</button></span>
       <span class="exg"><b>Infolinia</b><button type="button" data-ex="ex-inft">Tablica</button><button type="button" data-ex="ex-infz">Zgłoszenie</button><button type="button" data-ex="ex-infp">Podbij zgłoszenie</button><button type="button" data-ex="ex-inf">Tabela zgłoszeń</button><button type="button" data-ex="ex-infs" class="tylko-narz">Wymiana z aplikacją</button><button type="button" data-ex="ex-infa">Przenoszenie do AppSheet</button></span>
       <span class="exg"><b>Ustawienia</b><button type="button" data-ex="ex-grafik">Grafik infolinii</button><button type="button" data-ex="ex-konta">Logowanie i konta</button><button type="button" data-ex="ex-mod" class="tylko-zewn">Strona moderatora</button><button type="button" data-ex="ex-infl">Listy infolinii</button></span>
@@ -993,19 +1017,20 @@ body.locked>*:not(#login):not(script){display:none!important}
         <p class="exw"><span class="path">Całe narzędzie</span></p>
         <ul>
           <li><b>Na górze strony</b> są trzy zakładki: <b>Dane</b>, <b>Przegląd</b>, <b>Serwis</b>. Pod nimi, w cienkim szarym pasku, są podzakładki wybranej zakładki.</li>
-          <li><b>Dane →</b> Tabela VEN (automaty) · Lokalizacje (miasta, pracownicy, magazyny terenowe) · Grupy przeglądowe (zasady przeglądów) · Lista przeglądów (co zostało zrobione; w środku przełącznik Harmonogramowe / Jednorazowe) · Objaśnienia (ta strona).</li>
-          <li><b>Przegląd →</b> Kalendarz (miesiąc dzień po dniu) · Zaplanowane (zaległe i najbliższe 30 dni) · Jednorazowe (wpisywanie wykonania przeglądów jednorazowych) · Sprawdź (oś czasu jednego automatu).</li>
+          <li><b>Dane →</b> Tabela VEN (automaty; w środku przełącznik Kolejowe / Stacjonarne) · Lokalizacje (miasta, pracownicy, magazyny terenowe) · Grupy (w środku przełącznik Grupy przeglądowe / Projekty) · Objaśnienia (ta strona).</li>
+          <li><b>Przegląd →</b> Kalendarz (miesiąc dzień po dniu) · Zaplanowane (zaległe i najbliższe 30 dni) · Jednorazowe (wpisywanie wykonania przeglądów jednorazowych) · Sprawdź (oś czasu jednego automatu) · Lista przeglądów (co zostało zrobione; w środku przełącznik Harmonogramowe / Jednorazowe).</li>
           <li><b>Serwis →</b> Lista serwisów (naprawy i akcje dodatkowe, każde z indeksem Historyczny albo Statystyczny).</li>
           <li>Każda karta poniżej zaczyna się od ścieżki – np. „Dane → Tabela VEN” – która mówi, której zakładki dotyczy. Przycisk „Przejdź →” od razu tam przenosi.</li>
         </ul>
         <p>Wszystko zapisuje się od razu w bazie, nic nie trzeba zapisywać na komputerze. To, co widać w tabelach, jest jedyną obowiązującą wersją danych.</p>
       </article>
-      <article class="exc" id="ex-ven"><h2>Tabela VEN</h2>
-        <p class="exw"><span class="path">Dane → Tabela VEN</span><button type="button" class="exgo" data-go="tabela-ven">Przejdź →</button></p>
+      <article class="exc" id="ex-ven"><h2>Tabela VEN – kolejowe</h2>
+        <p class="exw"><span class="path">Dane → Tabela VEN → przełącznik „Kolejowe”</span><button type="button" class="exgo" data-go="tabela-ven">Przejdź →</button></p>
         <ul>
+          <li><b>Przełącznik „Kolejowe / Stacjonarne”</b> (nad tabelą, z lewej) – Kolejowe to automaty w wagonach (ta karta), Stacjonarne to automaty poza wagonami (następna karta).</li>
           <li><b>Wiersz tabeli</b> – jeden automat. Numer VEN to numer z tabliczki na automacie (same liczby, bez liter).</li>
           <li><b>Kolumny:</b> numer wagonu, projekt (kontrakt), grupa przeglądowa, klient, miejsce montażu, data zakończenia montażu, data odbioru.</li>
-          <li><b>Wyszukiwarka i przełącznik projektów</b> (nad tabelą) – zawężają listę automatów; przy projekcie widać liczbę automatów.</li>
+          <li><b>Wyszukiwarka i przełącznik projektów</b> (nad tabelą) – zawężają listę automatów; przy projekcie widać liczbę automatów. Są tu projekty kolejowe z listy w Dane → Grupy → Projekty.</li>
           <li><b>Przyciski nad tabelą:</b> „Dodaj automat” – nowy wiersz; „Kopiuj tabelę” – kopiuje całą tabelę, np. do wklejenia w Excelu.</li>
           <li><b>„Edytuj” w wierszu</b> – okno automatu: zmiana danych, „Usuń automat” oraz „Wstrzymaj przeglądy” / „Wznów przeglądy” (co to robi – karta „Przegląd → Kalendarz”).</li>
         </ul>
@@ -1014,12 +1039,13 @@ body.locked>*:not(#login):not(script){display:none!important}
         <h3>Wykaz Quattro (dokument źródłowy do tej tabeli)</h3>
         <p>W „Wykazie numerów wagonów i automatów – Quattro” nie ma VEN 150. W wykazie są dwa potwierdzone błędy: VEN 21 ma tam wagon 50 51 84-78 144-1 zamiast 144-9, a VEN 65 datę odbioru 10.05.2025 zamiast 10.06.2025. W Tabeli VEN są wartości poprawne.</p>
       </article>
-      <article class="exc" id="ex-stac"><h2>Stacjonarne</h2>
-        <p class="exw"><span class="path">Dane → Stacjonarne</span><button type="button" class="exgo" data-go="stacjonarne">Przejdź →</button></p>
+      <article class="exc" id="ex-stac"><h2>Tabela VEN – stacjonarne</h2>
+        <p class="exw"><span class="path">Dane → Tabela VEN → przełącznik „Stacjonarne”</span><button type="button" class="exgo" data-go="stacjonarne">Przejdź →</button></p>
         <ul>
           <li><b>Co tu jest:</b> automaty stacjonarne (na dworcach, w hotelach, przy stacjach). Mają kody zaczynające się od litery, np. <b>S009</b> albo <b>K001</b>. Automaty w wagonach są w Tabeli VEN i mają same cyfry.</li>
-          <li><b>Kolumny:</b> kod, miejsce, klient, data odbioru oraz liczba zgłoszeń tego automatu na infolinii.</li>
-          <li><b>Przycisk „+ Dodaj automat”</b> i <b>„Edytuj”</b> w wierszu – dopisujesz albo poprawiasz automat. Kod nie może się powtórzyć.</li>
+          <li><b>Kolumny:</b> kod, projekt, miejsce, klient, data odbioru oraz liczba zgłoszeń tego automatu na infolinii.</li>
+          <li><b>Przełącznik projektów</b> (nad tabelą) – pokazuje automaty jednego projektu stacjonarnego; przy projekcie widać liczbę automatów. <b>„Bez projektu”</b> pojawia się tylko wtedy, gdy jakiś automat nie ma jeszcze wybranego projektu – w tabeli ma wtedy napis „brak”.</li>
+          <li><b>Przycisk „+ Dodaj automat”</b> i <b>„Edytuj”</b> w wierszu – dopisujesz albo poprawiasz automat. Kod nie może się powtórzyć. <b>Projekt</b> wybierasz z listy projektów stacjonarnych (Dane → Grupy → Projekty); bez projektu automatu nie da się zapisać.</li>
           <li><b>Do czego służy:</b> zgłoszenia tych automatów są w Infolinia → Tabela zgłoszeń → Inne; ich miejsce i dane pokazuje karta automatu.</li>
         </ul>
       </article>
@@ -1035,9 +1061,10 @@ body.locked>*:not(#login):not(script){display:none!important}
         </ul>
       </article>
       <article class="exc" id="ex-grupy"><h2>Grupy przeglądowe</h2>
-        <p class="exw"><span class="path">Dane → Grupy przeglądowe</span><button type="button" class="exgo" data-go="grupy-przegladowe">Przejdź →</button></p>
+        <p class="exw"><span class="path">Dane → Grupy → przełącznik „Grupy przeglądowe”</span><button type="button" class="exgo" data-go="grupy-przegladowe">Przejdź →</button></p>
         <ul>
-          <li><b>Karta grupy</b> – zestaw zasad przeglądów dla jednego projektu (kontraktu). Dostają ją wszystkie automaty tego projektu. REMTRAK nie ma grupy, więc Kalendarz niczego dla niego nie planuje.</li>
+          <li><b>Przełącznik „Grupy przeglądowe / Projekty”</b> (u góry, z lewej) – Grupy przeglądowe to zasady przeglądów (ta karta), Projekty to lista projektów (następna karta).</li>
+          <li><b>Karta grupy</b> – zestaw zasad przeglądów dla jednego projektu (kontraktu). Dostają ją wszystkie automaty tego projektu. REMTRAK nie ma grupy, więc Kalendarz niczego dla niego nie planuje. Są tu tylko projekty kolejowe.</li>
           <li><b>Przycisk „Dodaj grupę”</b> (u góry) – nowa grupa; projekt wybierasz w oknie. <b>„Edytuj”</b> na karcie grupy – zmiana zasad, „Usuń grupę”.</li>
           <li><b>Okres grupy</b> (w oknie grupy) – czas trwania kontraktu dla automatu, liczony od daty montażu, od daty odbioru albo od wpisanej daty, na podaną liczbę miesięcy. Do końca okresu Kalendarz planuje przeglądy.</li>
           <li><b>Zakresy P3, P4, P5</b> (w oknie grupy) – przegląd jest co najkrótszy odstęp (np. co 3 miesiące). Gdy w jednym terminie wypada kilka zakresów, robi się tylko najwyższy (P5 przed P4, P4 przed P3).</li>
@@ -1047,28 +1074,15 @@ body.locked>*:not(#login):not(script){display:none!important}
           <li><b>Podgląd cyklu</b> (na karcie grupy i w oknie grupy) – kolejne przeglądy w okresie grupy („1. przegląd · ~3 mies.” itd.).</li>
         </ul>
       </article>
-      <article class="exc" id="ex-harm"><h2>Lista przeglądów – harmonogramowe</h2>
-        <p class="exw"><span class="path">Dane → Lista przeglądów → przełącznik „Harmonogramowe”</span><button type="button" class="exgo" data-go="lista-przegladow">Przejdź →</button></p>
+      <article class="exc" id="ex-proj"><h2>Projekty</h2>
+        <p class="exw"><span class="path">Dane → Grupy → przełącznik „Projekty”</span><button type="button" class="exgo" data-go="projekty">Przejdź →</button></p>
         <ul>
-          <li><b>Przełącznik „Harmonogramowe / Jednorazowe”</b> (nad tabelą) – przełącza między zwykłymi przeglądami a jednorazowymi (następna karta).</li>
-          <li><b>Wiersz</b> – jeden automat; pod numerem VEN jest data odbioru. <b>Kafelki</b> to zrobione przeglądy po kolei od lewej, w rogu kafelka nazwa grupy.</li>
-          <li><b>Na kafelku:</b> data, zakres (P3, P4, P5) i co wymieniono (Filtr, Insp. gaśnicy, Uszczelki). „Uszczelki*” z gwiazdką to wymiana poza terminem, którą w harmonogramie liczymy tak, jakby była w terminie.</li>
-          <li><b>„+ Filtr” itp. na kafelku</b> – dodatek, czyli coś zrobione ponad zakres przeglądu. Pełne tło: wpływa na harmonogram (następna taka wymiana liczy się od tej). Przerywana ramka: nie wpływa.</li>
-          <li><b>Kafelek z przerywaną ramką</b> – do sprawdzenia (np. dwa przeglądy jednego dnia albo data w przyszłości). <b>Szary kafelek w paski</b> – przegląd wstrzymany.</li>
-          <li><b>Okno przeglądu</b> (kliknięcie kafelka) – szczegóły: data wykonania i planowana, zakres, wymiany, wykonawca, miejsce, uwaga, dodatki. „Edytuj” w tym oknie poprawia te dane. To samo okno otwiera się z Kalendarza i z osi w Sprawdź.</li>
-          <li><b>Przycisk „Dodaj ręcznie”</b> (pod tabelą) – pojedynczy przegląd w grupie automatu. Zawsze wpływa na harmonogram i zaczyna kolejkę od nowa (po nim znów P3, P3, P3, P4). Przydaje się np. przy ED74 po powrocie z fabryki.</li>
-        </ul>
-      </article>
-      <article class="exc" id="ex-jedn"><h2>Lista przeglądów – jednorazowe</h2>
-        <p class="exw"><span class="path">Dane → Lista przeglądów → przełącznik „Jednorazowe”</span><button type="button" class="exgo" data-go="jednorazowe-przeglady">Przejdź →</button></p>
-        <ul>
-          <li><b>Przegląd jednorazowy</b> – spoza harmonogramu i spoza kontraktu, np. po zgłoszeniu, po kolizji albo przed wydarzeniem. Tylko tutaj się go dodaje.</li>
-          <li><b>Podzakładki „Pojedyncze” / „Seryjne”</b> (nad tabelą) – <b>pojedynczy</b> dotyczy jednego automatu, <b>seryjny</b> to akcja na wielu automatach naraz (np. wymiana filtra w VEN 16–29).</li>
-          <li><b>Przycisk „Dodaj jednorazowy przegląd”</b> – okno: nazwa, krótka nazwa na kafelku, przy seryjnym <b>projekt</b> i automaty z tego projektu (pojedyncze numery albo zakresy, np. 1-5, 30-34; „Wszystkie automaty projektu” wpisuje cały projekt), co zostało zrobione i inne czynności.</li>
-          <li><b>Bez daty wykonania = zaplanowany.</b> Przegląd jednorazowy nie ma narzuconego terminu – dostajemy wezwanie, jedziemy, robimy. Zaplanowany trafia do <b>Przegląd → Jednorazowe</b>, gdzie wpisujesz wykonanie.</li>
-          <li><b>Tabela</b> – data (albo „zaplanowany” / „zrobione X z Y”), nazwa, automaty, projekt. Kliknij wiersz albo „Edytuj”, żeby zobaczyć i zmienić szczegóły: daty i wykonawców każdego automatu, zakres, wymiany, wpływ na harmonogram.</li>
-          <li><b>„Wpływa na harmonogram”</b> (w oknie) – następny zwykły przegląd liczy się od daty tego jednorazowego. <b>„Nie wpływa”</b> – zrobiony przy okazji, terminy się nie zmieniają.</li>
-          <li><b>„Pokazuj w Liście przeglądów i w kalendarzu”</b> (w oknie „Edytuj”) – pokazuje zrobione automaty tego przeglądu w Liście przeglądów (harmonogramowe) i w Kalendarzu. Niezrobiony (bez daty) nigdy się tam nie pokazuje i nie wpływa na harmonogram.</li>
+          <li><b>Co tu jest:</b> lista projektów (kontraktów). Każdy automat należy do jednego projektu.</li>
+          <li><b>Kolumna „Rodzaj”</b> – <b>Kolejowe</b>: automaty tego projektu są w Dane → Tabela VEN → Kolejowe. <b>Stacjonarne</b>: są w Dane → Tabela VEN → Stacjonarne.</li>
+          <li><b>Kolumna „Automaty”</b> – ile automatów ma teraz ten projekt. Samych automatów tu nie ma – są w Tabeli VEN (tam przełącznik projektów pokaże automaty jednego projektu).</li>
+          <li><b>Przycisk „Dodaj projekt”</b> (u góry) – nazwa i rodzaj. Nazwa nie może się powtórzyć.</li>
+          <li><b>„Edytuj”</b> w wierszu – zmiana nazwy albo rodzaju. Po zmianie nazwy nowa nazwa pokazuje się od razu przy wszystkich automatach, grupach przeglądowych i przeglądach seryjnych tego projektu. <b>Rodzaj</b> da się zmienić tylko wtedy, gdy projekt nie ma żadnego automatu ani grupy przeglądowej.</li>
+          <li>Projektu nie da się usunąć.</li>
         </ul>
       </article>
       <article class="exc" id="ex-kal"><h2>Kalendarz</h2>
@@ -1077,7 +1091,7 @@ body.locked>*:not(#login):not(script){display:none!important}
           <li><b>Pasek nad kalendarzem:</b> strzałki ‹ › (poprzedni / następny miesiąc), „Dziś”, wybór miesiąca, pole „VEN” (pokazuje tylko jeden automat) i przełącznik projektów. Na górze liczniki: po terminie, do zrobienia, w ciągu 30 dni, zaplanowane.</li>
           <li><b>Dzień</b> – kratka; dzisiaj ma numer w czarnym kółku. Widać tylko dni wybranego miesiąca.</li>
           <li><b>Owal</b> – jeden przegląd: numer VEN, zakres i ikonki – filtr (wkład z kroplą wody), gaśnica, uszczelki (pierścień), „+” gdy był dodatkowy element.</li>
-          <li><b>Kolory owali:</b> zielony – zrobiony; przerywana ramka – zaplanowany; pomarańczowy – termin jest dziś albo minął niedawno; czerwony – po terminie dłużej, niż ustawiono w grupie (Dane → Grupy przeglądowe). Zielony w paski – przegląd jednorazowy.</li>
+          <li><b>Kolory owali:</b> zielony – zrobiony; przerywana ramka – zaplanowany; pomarańczowy – termin jest dziś albo minął niedawno; czerwony – po terminie dłużej, niż ustawiono w grupie (Dane → Grupy → Grupy przeglądowe). Zielony w paski – przegląd jednorazowy.</li>
           <li><b>Skąd się bierze plan:</b> data ostatniego przeglądu + odstęp z grupy (np. 3 miesiące); zakres według kolejki P3, P3, P3, P4; filtr i gaśnica przy P4, uszczelki przy co drugim P4. Plan sięga do końca okresu grupy. Gdy przegląd się spóźnia, kolejne terminy liczą się od dzisiaj.</li>
           <li><b>Przycisk „+N więcej – otwórz”</b> (na dole dnia) – gdy przeglądy się nie mieszczą; otwiera okno z wszystkimi przeglądami dnia. Ze znakiem ⚠ – wśród schowanych są do zrobienia. Cały dzień na czerwono – na wierzchu same zrobione, a schowane są jeszcze do zrobienia.</li>
           <li><b>Kliknięcie zaplanowanego owalu</b> – okno z planem i przyciskiem „Potwierdź wykonanie”: data wykonania (nie z przyszłości), lokalizacja, wykonawca (lista z Dane → Lokalizacje), zakres, wymiany, dodatkowe elementy, uwagi. Zapisują się dwie daty: planowana i rzeczywista; następny termin liczy się od rzeczywistej. Potwierdzić można tylko najbliższy przegląd automatu.</li>
@@ -1097,12 +1111,12 @@ body.locked>*:not(#login):not(script){display:none!important}
       <article class="exc" id="ex-jplan"><h2>Jednorazowe – wpisywanie wykonania</h2>
         <p class="exw"><span class="path">Przegląd → Jednorazowe</span><button type="button" class="exgo" data-go="jednorazowe-plan">Przejdź →</button></p>
         <ul>
-          <li><b>Karta przeglądu</b> – każdy zaplanowany przegląd jednorazowy (dodany w Dane → Lista przeglądów → Jednorazowe) z napisem „seryjny” albo „pojedynczy” i licznikiem „zrobione X z Y”. Tutaj nie ma przycisku dodawania.</li>
+          <li><b>Karta przeglądu</b> – każdy zaplanowany przegląd jednorazowy (dodany w Przegląd → Lista przeglądów → Jednorazowe) z napisem „seryjny” albo „pojedynczy” i licznikiem „zrobione X z Y”. Tutaj nie ma przycisku dodawania.</li>
           <li><b>Tabelka automatów</b> – po wykonaniu wpisujesz w wierszu datę, wykonawcę (i ewentualnie drugiego), miejsce i uwagi, potem „Zapisz”. Wiersz z niezapisanymi zmianami ma niebieskie tło.</li>
           <li><b>Wiersz już zrobiony</b> jest zablokowany, żeby nic nie zmienić przypadkiem – zmieniasz go po kliknięciu „Edytuj” w tym wierszu („Zapisz” albo „Anuluj”).</li>
           <li><b>Seryjny wykonany w całości</b> – zwinięty na dole z napisem „wykonany w całości”; listę otwiera „Pokaż automaty”. <b>Pojedynczy po wykonaniu</b> znika z tej listy.</li>
           <li><b>Przełącznik „Pokaż też zakończone”</b> (u góry) – pokazuje też zakończone pojedyncze.</li>
-          <li><b>„Edytuj przegląd”</b> (na karcie) – otwiera okno tego przeglądu z Dane → Lista przeglądów → Jednorazowe.</li>
+          <li><b>„Edytuj przegląd”</b> (na karcie) – otwiera okno tego przeglądu z Przegląd → Lista przeglądów → Jednorazowe.</li>
         </ul>
       </article>
       <article class="exc" id="ex-chk"><h2>Sprawdź – oś czasu automatu</h2>
@@ -1115,6 +1129,30 @@ body.locked>*:not(#login):not(script){display:none!important}
           <li><b>Małe kropki nad kółkiem</b> – co wymieniono przy tym przeglądzie: filtr, inspekcja gaśnicy, uszczelki, „+” – inny dodatek. Mała legenda tych kropek jest w prawym górnym rogu, nad osią.</li>
           <li><b>Kreska między kółkami</b> – napis nad nią mówi, ile czasu minęło; kolor – czy przegląd był na czas: zielona – tak, pomarańczowa – trochę po terminie, czerwona – mocno po terminie, szara – bez oceny.</li>
           <li><b>Kliknięcie kółka</b> – okno przeglądu ze szczegółami; kliknięcie następnego – przenosi do Kalendarza.</li>
+        </ul>
+      </article>
+      <article class="exc" id="ex-harm"><h2>Lista przeglądów – harmonogramowe</h2>
+        <p class="exw"><span class="path">Przegląd → Lista przeglądów → przełącznik „Harmonogramowe”</span><button type="button" class="exgo" data-go="lista-przegladow">Przejdź →</button></p>
+        <ul>
+          <li><b>Przełącznik „Harmonogramowe / Jednorazowe”</b> (nad tabelą) – przełącza między zwykłymi przeglądami a jednorazowymi (następna karta).</li>
+          <li><b>Wiersz</b> – jeden automat; pod numerem VEN jest data odbioru. <b>Kafelki</b> to zrobione przeglądy po kolei od lewej, w rogu kafelka nazwa grupy.</li>
+          <li><b>Na kafelku:</b> data, zakres (P3, P4, P5) i co wymieniono (Filtr, Insp. gaśnicy, Uszczelki). „Uszczelki*” z gwiazdką to wymiana poza terminem, którą w harmonogramie liczymy tak, jakby była w terminie.</li>
+          <li><b>„+ Filtr” itp. na kafelku</b> – dodatek, czyli coś zrobione ponad zakres przeglądu. Pełne tło: wpływa na harmonogram (następna taka wymiana liczy się od tej). Przerywana ramka: nie wpływa.</li>
+          <li><b>Kafelek z przerywaną ramką</b> – do sprawdzenia (np. dwa przeglądy jednego dnia albo data w przyszłości). <b>Szary kafelek w paski</b> – przegląd wstrzymany.</li>
+          <li><b>Okno przeglądu</b> (kliknięcie kafelka) – szczegóły: data wykonania i planowana, zakres, wymiany, wykonawca, miejsce, uwaga, dodatki. „Edytuj” w tym oknie poprawia te dane. To samo okno otwiera się z Kalendarza i z osi w Sprawdź.</li>
+          <li><b>Przycisk „Dodaj ręcznie”</b> (pod tabelą) – pojedynczy przegląd w grupie automatu. Zawsze wpływa na harmonogram i zaczyna kolejkę od nowa (po nim znów P3, P3, P3, P4). Przydaje się np. przy ED74 po powrocie z fabryki.</li>
+        </ul>
+      </article>
+      <article class="exc" id="ex-jedn"><h2>Lista przeglądów – jednorazowe</h2>
+        <p class="exw"><span class="path">Przegląd → Lista przeglądów → przełącznik „Jednorazowe”</span><button type="button" class="exgo" data-go="jednorazowe-przeglady">Przejdź →</button></p>
+        <ul>
+          <li><b>Przegląd jednorazowy</b> – spoza harmonogramu i spoza kontraktu, np. po zgłoszeniu, po kolizji albo przed wydarzeniem. Tylko tutaj się go dodaje.</li>
+          <li><b>Podzakładki „Pojedyncze” / „Seryjne”</b> (nad tabelą) – <b>pojedynczy</b> dotyczy jednego automatu, <b>seryjny</b> to akcja na wielu automatach naraz (np. wymiana filtra w VEN 16–29).</li>
+          <li><b>Przycisk „Dodaj jednorazowy przegląd”</b> – okno: nazwa, krótka nazwa na kafelku, przy seryjnym <b>projekt</b> i automaty z tego projektu (pojedyncze numery albo zakresy, np. 1-5, 30-34; „Wszystkie automaty projektu” wpisuje cały projekt), co zostało zrobione i inne czynności.</li>
+          <li><b>Bez daty wykonania = zaplanowany.</b> Przegląd jednorazowy nie ma narzuconego terminu – dostajemy wezwanie, jedziemy, robimy. Zaplanowany trafia do <b>Przegląd → Jednorazowe</b>, gdzie wpisujesz wykonanie.</li>
+          <li><b>Tabela</b> – data (albo „zaplanowany” / „zrobione X z Y”), nazwa, automaty, projekt. Kliknij wiersz albo „Edytuj”, żeby zobaczyć i zmienić szczegóły: daty i wykonawców każdego automatu, zakres, wymiany, wpływ na harmonogram.</li>
+          <li><b>„Wpływa na harmonogram”</b> (w oknie) – następny zwykły przegląd liczy się od daty tego jednorazowego. <b>„Nie wpływa”</b> – zrobiony przy okazji, terminy się nie zmieniają.</li>
+          <li><b>„Pokazuj w Liście przeglądów i w kalendarzu”</b> (w oknie „Edytuj”) – pokazuje zrobione automaty tego przeglądu w Liście przeglądów (harmonogramowe) i w Kalendarzu. Niezrobiony (bez daty) nigdy się tam nie pokazuje i nie wpływa na harmonogram.</li>
         </ul>
       </article>
       <article class="exc" id="ex-serwis"><h2>Lista serwisów</h2>
@@ -1191,7 +1229,7 @@ body.locked>*:not(#login):not(script){display:none!important}
         <p class="exw"><span class="path">Infolinia → Tabela zgłoszeń</span><button type="button" class="exgo" data-go="inf-tabela">Przejdź →</button></p>
         <ul>
           <li><b>Co tu jest:</b> wszystkie zgłoszenia infolinii, w każdym statusie. Numer automatu ze zgłoszenia to numer VEN (automat 5 = VEN 5).</li>
-          <li><b>Przełącznik „VEN / Inne”:</b> VEN – automaty z Tabeli VEN; <b>Inne</b> – automaty z przedrostkiem (np. S009, K001); w kolumnie Automat pod kodem widać miejsce z Dane → Stacjonarne.</li>
+          <li><b>Przełącznik „VEN / Inne”:</b> VEN – automaty z Tabeli VEN; <b>Inne</b> – automaty z przedrostkiem (np. S009, K001); w kolumnie Automat pod kodem widać miejsce z Dane → Tabela VEN → Stacjonarne.</li>
           <li><b>Kolumna Lista</b> i przełączniki listy: <b>Tablica zgłoszeń</b> (Przyjęte, W realizacji, Zakończone), <b>Usprawnienia zdalne</b> (usterka usunięta przez telefon), <b>Archiwum</b>, <b>Niepotwierdzone</b>, <b>Kosz</b> (usunięte – widzi tylko administrator; „Wszystkie” nie liczy Kosza).</li>
           <li><b>Kolumny:</b> VEN, Lista, Status, Data zgłoszenia, Przyjmujący, Data podjęcia działania, Data wykonania serwisu, Data zakończenia działania, Kto zgłasza?, Stacja, Przedmiot zgłoszenia, Opis zgłoszenia, Jaki błąd automatu?, Jaki błąd terminala?, Wyłączono maszynę?, Usprawiono maszynę?</li>
           <li><b>Sortowanie:</b> kliknięcie nagłówka kolumny (drugie – odwrotnie). Na start: najnowsze na górze. <b>Kliknięcie wiersza</b> – Szczegóły z przyciskami jak na Tablicy; <b>kliknięcie numeru VEN</b> – karta automatu.</li>
@@ -1269,7 +1307,7 @@ body.locked>*:not(#login):not(script){display:none!important}
       </article>
       <article class="exc" id="ex-leg"><h2>Legenda</h2>
         <p class="exw"><span class="path">Znaczki i kolory – każdy blok mówi, gdzie występują</span></p>
-        <h3>Dane → Lista przeglądów → Harmonogramowe – kafelki</h3>
+        <h3>Przegląd → Lista przeglądów → Harmonogramowe – kafelki</h3>
         <div class="legend"><span><span class="z z-P3">P3</span><span class="z z-P4">P4</span><span class="z z-P5">P5</span> zakres przeglądu</span><span><span class="z z-0">—</span> bez zakresu (tylko wymiana)</span><span><span class="px f" style="font-size:12px;font-weight:600;padding:0 6px;border-radius:999px;border:1.5px solid currentColor">Filtr</span><span class="px u" style="font-size:12px;font-weight:600;padding:0 6px;border-radius:999px;border:1.5px solid currentColor">Uszczelki</span> wymiana przy przeglądzie</span><span><span class="px u" style="font-size:12px;font-weight:600;padding:0 6px;border-radius:999px;border:1.5px solid currentColor">Uszczelki*</span> wymiana poza terminem – w harmonogramie liczona wyjątkowo</span><span><span class="px g" style="font-size:12px;font-weight:600;padding:0 6px;border-radius:999px;border:1.5px solid currentColor">Insp. gaśnicy</span> inspekcja gaśnicy</span><span><span class="lg" style="border:1.5px dashed var(--ink)"></span> przerywana ramka = do sprawdzenia</span><span><span class="lg jrp" style="border:2px solid var(--muted)"></span> kreskowane tło = jednorazowy pojedynczy</span><span><span class="lg jrp" style="border:4px double var(--ink)"></span> kreskowane tło i podwójna ramka = jednorazowy seryjny</span><span><span class="lg" style="border:1.5px solid var(--ink)"></span> ciemna ramka = dodany ręcznie</span><span><span class="px dd" style="font-size:12px;font-weight:600;padding:0 6px;border-radius:999px;border:1.5px dashed">+ Filtr</span> dodatek do przeglądu (pełne tło = wpływa na harmonogram)</span><span><span class="lg" style="border:1.5px dashed var(--muted);background:repeating-linear-gradient(45deg,var(--bg) 0 4px,light-dark(#ecebe6,#202126) 4px 7px)"></span> przegląd wstrzymany</span></div>
         <h3>Przegląd → Kalendarz i Zaplanowane – owale</h3>
         <div class="kleg"><span><span class="kp ok"><span class="kv">VEN</span><b>14</b><span class="kz z-P3">P3</span></span> wykonany</span><span><span class="kp jr"><span class="kv">VEN</span><b>16</b></span> wykonany jednorazowy</span><span><span class="kp plan"><span class="kv">VEN</span><b>14</b><span class="kz z-P3">P3</span></span> zaplanowany</span><span><span class="kp due"><span class="kv">VEN</span><b>14</b><span class="kz z-P4">P4</span></span> dziś albo po terminie – do zrobienia</span><span><span class="kp hold"><span class="kv">VEN</span><b>14</b><span class="kz z-P3">P3</span><svg class="kh" viewBox="0 0 8 10" aria-hidden="true"><rect x=".5" y=".5" width="2.4" height="9" rx=".6" fill="currentColor"/><rect x="5.1" y=".5" width="2.4" height="9" rx=".6" fill="currentColor"/></svg></span> wstrzymany – automat wyłączony z przeglądów</span><span><span class="kp late"><span class="kv">VEN</span><b>14</b><span class="kz z-P3">P3</span></span> po terminie dłużej niż ustawiono w grupie</span><span><svg class="if" viewBox="0 0 10 16" aria-hidden="true"><rect x="1.2" y="1" width="7.6" height="14" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5 4.6c1.4 1.8 2.1 2.9 2.1 3.9a2.1 2.1 0 0 1-4.2 0c0-1 .7-2.1 2.1-3.9z" fill="currentColor"/></svg> filtr</span><span><svg class="ig" viewBox="0 0 10 18" aria-hidden="true"><rect x="2" y="5.5" width="6" height="12" rx="2.4" fill="currentColor"/><rect x="3.6" y="3" width="2.8" height="2.8" fill="currentColor"/><path d="M5 3V1.6h3.4l.9 1.4" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg> inspekcja gaśnicy</span><span><svg class="ring" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4" fill="none" stroke="currentColor" stroke-width="2.2"/></svg> uszczelki</span><span><b>+</b> dodatek do przeglądu</span><span><span class="kmore" style="display:inline-block">+3 więcej – otwórz</span> w tym dniu są schowane przeglądy – kliknij, żeby zobaczyć wszystkie (czerwony lub pomarańczowy, gdy schowane są po terminie / do zrobienia)</span><span><span class="lgw"></span> cały dzień na czerwono – na wierzchu same zrobione, a w środku schowane są jeszcze do zrobienia</span></div>
@@ -1292,7 +1330,7 @@ body.locked>*:not(#login):not(script){display:none!important}
           <li><b>Uszczelki</b> – wymiana uszczelek mieszaczy. To nie to samo co „uszczelnienie”. <span class="exwh">(Grupy przeglądowe, kafelki, owale, Sprawdź)</span></li>
           <li><b>Dodatek</b> – coś zrobione przy przeglądzie ponad jego zakres. <span class="exwh">(okno przeglądu, kafelki „+ …”, Kalendarz „+”, Sprawdź „+”)</span></li>
           <li><b>Początek cyklu</b> – pierwszy przegląd, od którego liczy się kolejka (np. automat późno wyjechał z fabryki). <span class="exwh">(okno przeglądu, Kalendarz)</span></li>
-          <li><b>Kontrakt / projekt</b> – EX-PESA, REMTRAK albo ED74. <span class="exwh">(Tabela VEN, Grupy przeglądowe, przełączniki projektów)</span></li>
+          <li><b>Kontrakt / projekt</b> – pozycja z listy projektów, np. EX-PESA, REMTRAK, ED74. Projekt jest kolejowy albo stacjonarny. <span class="exwh">(Dane → Grupy → Projekty, Tabela VEN, Grupy przeglądowe, przełączniki projektów)</span></li>
           <li><b>Okres grupy</b> – czas kontraktu dla automatu, do którego Kalendarz planuje przeglądy. <span class="exwh">(Grupy przeglądowe)</span></li>
           <li><b>Data planowana / data wykonania</b> – kiedy przegląd miał być i kiedy naprawdę był. <span class="exwh">(okno przeglądu, Kalendarz)</span></li>
           <li><b>Były pracownik</b> – już u nas nie pracuje, ale zostaje w historii. <span class="exwh">(Lokalizacje)</span></li>
@@ -1304,7 +1342,7 @@ body.locked>*:not(#login):not(script){display:none!important}
           <li><b>Podbicie</b> – zapis kolejnego telefonu w tej samej sprawie (data, godzina, osoba, treść); informacja wewnętrzna, nie liczy się do statystyk. <span class="exwh">(Infolinia → Szczegóły zgłoszenia)</span></li>
           <li><b>Kosz</b> – lista zgłoszeń usuniętych przez administratora; można je przywrócić. <span class="exwh">(Infolinia → Tabela zgłoszeń)</span></li>
           <li><b>Usprawnienie zdalne</b> – usterka usunięta przez telefon, bez wyjazdu serwisanta. <span class="exwh">(Infolinia → kolumna Lista)</span></li>
-          <li><b>Automat stacjonarny</b> – automat poza wagonem, z kodem S… albo K… <span class="exwh">(Dane → Stacjonarne, Infolinia → Tabela zgłoszeń → Inne)</span></li>
+          <li><b>Automat stacjonarny</b> – automat poza wagonem, z kodem S… albo K… <span class="exwh">(Dane → Tabela VEN → Stacjonarne, Infolinia → Tabela zgłoszeń → Inne)</span></li>
           <li><b>Administrator / Pracownik infolinii</b> – poziom konta; administrator może wszystko, pracownik infolinii widzi tylko Infolinię, dodaje zgłoszenia, a na Tablicy podbija i edytuje Przyjęte. <span class="exwh">(Ustawienia → Konta)</span></li>
         </ul>
       </article>
@@ -1320,7 +1358,7 @@ body.locked>*:not(#login):not(script){display:none!important}
     <div class="dact"><span class="sp"></span><button class="btn" type="button" id="hCancel">Anuluj</button><button class="btn pri" type="submit" id="hSave">Wstrzymaj</button></div>
   </form>
 </div>
-<section id="jednorazowe-przeglady" role="tabpanel" aria-labelledby="tab-dane" hidden>
+<section id="jednorazowe-przeglady" role="tabpanel" aria-labelledby="tab-przeglad" hidden>
   <div class="band"><div class="wrap">
     <div class="ghead">
       <div class="jsw"><div class="chips" role="group" aria-label="Rodzaj przeglądów"><button class="chip" type="button" data-lsw="lista-przegladow">Harmonogramowe</button><button class="chip" type="button" data-lsw="jednorazowe-przeglady">Jednorazowe</button></div><div class="chips" id="jtabs" role="group" aria-label="Rodzaj jednorazowych przeglądów"></div></div>
@@ -2007,12 +2045,23 @@ const OGL = (() => {
   }
   return {mount, html, dzien};
 })();
-const PROJ = ['EX-PESA', 'REMTRAK', 'ED74'];
-const PCOL = {'EX-PESA': 'var(--pesa)', 'REMTRAK': 'var(--rem)', 'ED74': 'var(--ed)'};
+/* PROJEKTY: lista w bazie (ustawienia/projekty → lista: [{id, nazwa, typ}]); typ „kolejowe” – automaty z Tabeli VEN (Kolejowe),
+   „stacjonarne” – automaty stacjonarne. Automat, grupa i przegląd seryjny pamiętają NAZWĘ projektu, więc zmiana nazwy projektu
+   poprawia ją we wszystkich tych miejscach (prZapisz). Gdy dokumentu jeszcze nie ma – lista startowa PROJ_DEF. */
+const PROJ_DEF = [['EX-PESA', 'kolejowe'], ['REMTRAK', 'kolejowe'], ['ED74', 'kolejowe'], ['NEWAG', 'kolejowe'], ['ST-WARS', 'stacjonarne'], ['ST-OWN', 'stacjonarne']].map(([nazwa, typ], i) => ({id: 'p' + (i + 1), nazwa, typ}));
+const PTYP = {kolejowe: 'Kolejowe', stacjonarne: 'Stacjonarne'};
+let projC = {d: null, a: PROJ_DEF};
+function projLista() {
+  const d = (st.ustDocs || {}).projekty || null;
+  if (d !== projC.d) { const a = d && Array.isArray(d.lista) ? d.lista.map(x => ({id: String((x || {}).id ?? '').trim(), nazwa: String((x || {}).nazwa ?? '').trim().replace(/\s+/g, ' '), typ: (x || {}).typ === 'stacjonarne' ? 'stacjonarne' : 'kolejowe'})).filter(p => p.id && p.nazwa) : []; projC = {d, a: a.length ? a : PROJ_DEF}; }
+  return projC.a;
+}
+const projIdx = p => projLista().findIndex(x => x.nazwa === p);
+const pcol = p => { const i = projIdx(p); return i < 0 ? 'var(--muted)' : `var(--pk${i % 7})`; };
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const dmy = i => /^\d{4}-\d{2}-\d{2}$/.test(i || '') ? `${i.slice(8,10)}.${i.slice(5,7)}.${i.slice(0,4)}` : '';
-const pcls = p => PROJ.includes(p) ? 'p-' + p : 'p-x';
+const pcls = p => { const i = projIdx(p); return i < 0 ? 'p-x' : 'p-k' + i % 7; };
 const norm = s => String(s ?? '').toLocaleLowerCase('pl');
 const uic = s => { const d = String(s).replace(/\D/g, ''); if (d.length !== 12) return null; let t = 0; for (let i = 0; i < 11; i++) { const p = +d[i] * (i % 2 ? 1 : 2); t += Math.floor(p / 10) + p % 10; } return (10 - t % 10) % 10 === +d[11]; };
 const st = {rows: [], groups: [], q: '', p: 'all', sort: 'ven', dir: 1, db: null, canWrite: true, editing: null, loaded: false, gLoaded: false, gEditing: null, insp: new Map(), iLoaded: false, lq: '', lp: 'all'};
@@ -2068,11 +2117,12 @@ function gCell(g, r) {
 
 /* zakładki */
 const INF_VIEWS_ALL = ['inf-tablica', 'inf-tabela'];   /* pracownik infolinii z kontem narzędzia: tylko te podzakładki */
-const views = ['tabela-ven', 'stacjonarne', 'grupy-przegladowe', 'lista-przegladow', 'kalendarz', 'zaplanowane', 'jednorazowe-plan', 'sprawdz', 'serwis-lista', 'inf-tablica', 'inf-tabela', 'inf-grafik', 'inf-ogloszenia', 'ust-konta', 'ust-inf', 'ust-moje', 'jednorazowe-przeglady', 'pracownicy-magazyny', 'objasnienia'];
-/* nawigacja: zakładka → podzakładki; podzakładka może mieć kilka widoków (Lista przeglądów: harmonogramowe / jednorazowe) */
+const views = ['tabela-ven', 'stacjonarne', 'grupy-przegladowe', 'projekty', 'lista-przegladow', 'kalendarz', 'zaplanowane', 'jednorazowe-plan', 'sprawdz', 'serwis-lista', 'inf-tablica', 'inf-tabela', 'inf-grafik', 'inf-ogloszenia', 'ust-konta', 'ust-inf', 'ust-moje', 'jednorazowe-przeglady', 'pracownicy-magazyny', 'objasnienia'];
+/* nawigacja: zakładka → podzakładki; podzakładka może mieć kilka widoków, między którymi przełącza się przyciskami [data-lsw]
+   (Tabela VEN: kolejowe / stacjonarne; Grupy: grupy przeglądowe / projekty; Lista przeglądów: harmonogramowe / jednorazowe) */
 const NAV = {
-  dane: [['tabela-ven', 'Tabela VEN'], ['stacjonarne', 'Stacjonarne'], ['pracownicy-magazyny', 'Lokalizacje'], ['grupy-przegladowe', 'Grupy przeglądowe'], ['lista-przegladow', 'Lista przeglądów', ['lista-przegladow', 'jednorazowe-przeglady']], ['objasnienia', 'Objaśnienia']],
-  przeglad: [['kalendarz', 'Kalendarz'], ['zaplanowane', 'Zaplanowane'], ['jednorazowe-plan', 'Jednorazowe'], ['sprawdz', 'Sprawdź']],
+  dane: [['tabela-ven', 'Tabela VEN', ['tabela-ven', 'stacjonarne']], ['pracownicy-magazyny', 'Lokalizacje'], ['grupy-przegladowe', 'Grupy', ['grupy-przegladowe', 'projekty']], ['objasnienia', 'Objaśnienia']],
+  przeglad: [['kalendarz', 'Kalendarz'], ['zaplanowane', 'Zaplanowane'], ['jednorazowe-plan', 'Jednorazowe'], ['sprawdz', 'Sprawdź'], ['lista-przegladow', 'Lista przeglądów', ['lista-przegladow', 'jednorazowe-przeglady']]],
   serwis: [['serwis-lista', 'Lista serwisów']],
   infolinia: [['inf-tablica', 'Tablica'], ['inf-tabela', 'Tabela zgłoszeń'], ['inf-grafik', 'Grafik'], ['inf-ogloszenia', 'Ogłoszenia']],
   ustawienia: [['ust-konta', 'Konta'], ['ust-inf', 'Listy infolinii'], ['ust-moje', 'Moje konto']]
@@ -2103,6 +2153,7 @@ function showView(v) {
   if (v === 'ust-konta' && typeof kontaWczytaj === 'function' && st.konto) setTimeout(() => kontaWczytaj(), 0);
   if (v === 'inf-grafik' && typeof grWczytaj === 'function' && st.konto) setTimeout(() => grWczytaj(), 0);
   if (v === 'inf-ogloszenia' && typeof oglWczytaj === 'function' && st.konto) setTimeout(() => oglWczytaj(), 0);
+  if (v === 'projekty') setTimeout(() => renderProj(), 0);
   if (v === 'lista-przegladow') fitSoon('lrows'); if (v === 'kalendarz') setTimeout(() => renderKal(), 0); if (v === 'zaplanowane') setTimeout(() => renderZap(), 0); if (v === 'jednorazowe-plan') setTimeout(() => renderJp(), 0); if (v === 'sprawdz') setTimeout(() => renderChk(), 0); if (v === 'serwis-lista') setTimeout(() => renderSv(), 0); if (v.startsWith('inf-') || v === 'stacjonarne') setTimeout(() => renderInf(), 0); if (v.startsWith('ust-')) setTimeout(() => { renderKonta(); renderMoje(); renderUl(); }, 0);
 }
 const goView = v => { try { history.replaceState(null, '', '#' + v); } catch (_) {} showView(v); };
@@ -2115,16 +2166,18 @@ window.addEventListener('hashchange', () => showView(location.hash.slice(1)));
 showView(location.hash.slice(1));
 
 /* tabela */
-const projects = () => [...new Set([...PROJ, ...st.rows.map(r => r.projekt).filter(Boolean)])];
+const projects = () => [...new Set([...projLista().filter(p => p.typ === 'kolejowe').map(p => p.nazwa), ...st.rows.map(r => r.projekt).filter(Boolean)])];   /* projekty kolejowe (Tabela VEN, grupy, przeglądy) */
+const projectsSt = () => [...new Set([...projLista().filter(p => p.typ === 'stacjonarne').map(p => p.nazwa), ...(st.stac || []).map(x => x.projekt).filter(Boolean)])];   /* projekty stacjonarne */
 function renderHead() {
   const n = st.rows.length;
   $('title').textContent = n ? `${n} ${n === 1 ? 'automat' : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) ? 'automaty' : 'automatów'} z numerem VEN` : 'Tabela VEN';
-  $('lines').innerHTML = projects().map(p => { const k = st.rows.filter(r => r.projekt === p).length; return `<div class="ln"><b>${esc(p)}</b><span class="bar"><i style="width:${n ? (k / n * 100).toFixed(1) : 0}%;background:${PCOL[p] || 'var(--muted)'}"></i></span><span class="v">${k}</span></div>`; }).join('');
+  $('lines').innerHTML = projects().map(p => { const k = st.rows.filter(r => r.projekt === p).length; return `<div class="ln"><b>${esc(p)}</b><span class="bar"><i style="width:${n ? (k / n * 100).toFixed(1) : 0}%;background:${pcol(p)}"></i></span><span class="v">${k}</span></div>`; }).join('');
   $('chips').innerHTML = `<button class="chip" type="button" data-p="all" aria-pressed="${st.p === 'all'}">Wszystkie<span class="cn">${n}</span></button>` + projects().map(p => `<button class="chip" type="button" data-p="${esc(p)}" aria-pressed="${st.p === p}">${esc(p)}<span class="cn">${st.rows.filter(r => r.projekt === p).length}</span></button>`).join('');
   const lists = {klient: new Set(), miejsce: new Set()};
   for (const r of st.rows) { if (r.klient) lists.klient.add(r.klient); if (r.miejsce) lists.miejsce.add(r.miejsce); }
   $('l-klient').innerHTML = [...lists.klient].sort().map(v => `<option value="${esc(v)}">`).join('');
   $('l-miejsce').innerHTML = [...lists.miejsce].sort().map(v => `<option value="${esc(v)}">`).join('');
+  renderProj();
 }
 const key = {ven: r => r.ven, wagon: r => r.wagon || '', projekt: r => r.projekt || '', grupa: r => norm(gNames(r.projekt)), klient: r => norm(r.klient), miejsce: r => norm(r.miejsce), zakonczenie: r => r.zakonczenie || '', odbior: r => r.odbior || ''};
 function render() {
@@ -2157,7 +2210,7 @@ function openForm(r) {
   $('dlgT').textContent = r ? `Edytuj VEN ${r.ven}` : 'Dodaj automat';
   F.projekt.innerHTML = projects().map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join('');
   F.ven.value = r ? r.ven : ''; F.ven.readOnly = !!r; $('h-ven').textContent = r ? 'Numeru VEN nie zmienia się przy edycji' : 'Sama liczba, np. 151';
-  F.projekt.value = r ? (r.projekt || PROJ[0]) : (st.p !== 'all' ? st.p : PROJ[0]);
+  F.projekt.value = r ? (r.projekt || projects()[0] || '') : (st.p !== 'all' ? st.p : projects()[0] || '');
   F.wagon.value = r ? r.wagon || '' : ''; F.klient.value = r ? r.klient || '' : ''; F.miejsce.value = r ? r.miejsce || '' : '';
   F.zak.value = r ? r.zakonczenie || '' : ''; F.odb.value = r ? r.odbior || '' : '';
   $('del').hidden = !r; $('fHold').hidden = !r || !canEd() || !(r.wstrzymany || venGroup(r)); $('fHold').textContent = r && r.wstrzymany ? 'Wznów przeglądy' : 'Wstrzymaj przeglądy'; $('confirm').hidden = true; $('ferr').textContent = ''; wagonHint();
@@ -2235,6 +2288,60 @@ function cycleHtml(c) {
     + c.warns.map(e => `<p class="gwarn">${esc(e)}</p>`).join('');
 }
 
+/* Dane → Grupy → Projekty: lista projektów z rodzajem i liczbą automatów (bez listy automatów – te są w Tabeli VEN);
+   dodawanie i edycja, bez usuwania. Zmiana nazwy poprawia nazwę w automatach, grupach i przeglądach seryjnych tego projektu. */
+const projIle = p => p.typ === 'stacjonarne' ? (st.stac || []).filter(x => x.projekt === p.nazwa).length : st.rows.filter(r => r.projekt === p.nazwa).length;
+function renderProj() {
+  if (!$('prRows')) return;
+  const ed = canW(), L = projLista(), ord = [...L.filter(p => p.typ === 'kolejowe'), ...L.filter(p => p.typ === 'stacjonarne')];
+  $('prAdd').hidden = !ed;
+  $('prRows').innerHTML = ord.map(p => `<tr><td><span class="tag ${pcls(p.nazwa)}">${esc(p.nazwa)}</span></td><td>${esc(PTYP[p.typ])}</td><td class="pn">${projIle(p)}</td><td class="edit-ctl">${ed ? `<button class="eb" type="button" data-pre="${esc(p.id)}">Edytuj</button>` : ''}</td></tr>`).join('');
+}
+function prForm(p) {
+  if (!canW()) return; st.prEdit = p ? p.id : 'new';
+  $('prT').textContent = p ? `Projekt ${p.nazwa}` : 'Dodaj projekt';
+  $('pr-n').value = p ? p.nazwa : ''; $('pr-t').value = p ? p.typ : 'kolejowe';
+  const n = p ? projIle(p) : 0, gr = p ? st.groups.filter(g => g.projekt === p.nazwa).length : 0;
+  $('pr-t').disabled = n > 0 || gr > 0;
+  $('pr-th').textContent = n > 0 ? `Projekt ma ${n} ${pl(n, 'automat', 'automaty', 'automatów')} – rodzaju nie da się zmienić.` : gr > 0 ? 'Projekt ma grupę przeglądową – rodzaju nie da się zmienić.' : 'Kolejowe – automaty w Tabela VEN → Kolejowe. Stacjonarne – w Tabela VEN → Stacjonarne.';
+  $('prErr').textContent = ''; $('prSave').disabled = false; $('prOvl').hidden = false; $('pr-n').focus();
+}
+const prClose = () => { if (st.prBusy) return; $('prOvl').hidden = true; st.prEdit = null; };
+$('prAdd').addEventListener('click', () => prForm(null));
+$('prRows').addEventListener('click', e => { const b = e.target.closest('[data-pre]'); if (b) { const p = projLista().find(x => x.id === b.dataset.pre); if (p) prForm(p); } });
+$('prCancel').addEventListener('click', prClose);
+$('prOvl').addEventListener('click', e => { if (e.target === $('prOvl')) prClose(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('prOvl').hidden) prClose(); });
+$('prForm').addEventListener('submit', async e => {
+  e.preventDefault(); if (st.prBusy || !canW()) return;
+  const err = t => { $('prErr').textContent = t; }, id = st.prEdit, L = projLista().map(p => ({...p})), cur = id === 'new' ? null : L.find(p => p.id === id);
+  const nazwa = $('pr-n').value.trim().replace(/\s+/g, ' '), typ = $('pr-t').value === 'stacjonarne' ? 'stacjonarne' : 'kolejowe';
+  if (id !== 'new' && !cur) return err('Tego projektu nie ma już na liście. Zamknij okno i otwórz je ponownie.');
+  if (!nazwa) { err('Wpisz nazwę projektu.'); $('pr-n').focus(); return; }
+  if (nazwa.length > 30) { err('Nazwa może mieć najwyżej 30 znaków.'); $('pr-n').focus(); return; }
+  if (L.some(p => p !== cur && norm(p.nazwa) === norm(nazwa))) { err(`Projekt „${nazwa}” już jest na liście.`); $('pr-n').focus(); return; }
+  const stara = cur ? cur.nazwa : '';
+  if (cur && typ !== cur.typ && (projIle(cur) > 0 || st.groups.some(g => g.projekt === stara))) return err('Ten projekt ma automaty albo grupę przeglądową – rodzaju nie da się zmienić.');
+  st.prBusy = true; $('prSave').disabled = true; err('');
+  try {
+    const teraz = new Date().toISOString();
+    if (cur && nazwa !== stara) {
+      /* najpierw nazwa w automatach, grupach i przeglądach seryjnych, na końcu lista – przerwane zapisywanie da się dokończyć ponownym „Zapisz” */
+      const zm = [...st.rows.filter(r => r.projekt === stara).map(r => ['automaty/' + r.id, {projekt: nazwa, zmieniono: teraz}]), ...(st.stac || []).filter(x => x.projekt === stara).map(x => ['stacjonarne/' + x.id, {projekt: nazwa, zmieniono: teraz}]),
+        ...st.groups.filter(g => g.projekt === stara).map(g => ['grupy/' + g.id, {projekt: nazwa, zmieniono: teraz}]), ...(st.jr || []).filter(x => x.projekt === stara).map(x => ['jednorazowe/' + x.id, {projekt: nazwa, zmieniono: teraz}])];
+      let k = 0;
+      for (const [sc, d] of zm) { $('prErr').textContent = `Zmieniam nazwę: ${k} z ${zm.length}…`; try { await st.db.doc(sc).update(d); } catch (er) { throw Object.assign(er || {}, {czesc: `${k} z ${zm.length}`}); } k++; }
+      for (const f of ['p', 'lp', 'kP', 'stP']) if (st[f] === stara) st[f] = nazwa;
+    }
+    if (cur) { cur.nazwa = nazwa; cur.typ = typ; } else L.push({id: 'p' + Date.now().toString(36), nazwa, typ});
+    await st.db.doc('ustawienia/projekty').set({lista: L, zmieniono: teraz});
+    st.prBusy = false; prClose(); $('prStatus').textContent = cur ? (nazwa !== stara ? `Zmieniono nazwę projektu ${stara} na ${nazwa}.` : `Zapisano projekt ${nazwa}.`) : `Dodano projekt ${nazwa}.`;
+  } catch (er) { err((er && er.czesc ? `Nazwa zmieniona tylko w części miejsc (${er.czesc}). Kliknij „Zapisz” jeszcze raz. ` : 'Nie udało się zapisać: ') + errText(er)); }
+  finally { st.prBusy = false; $('prSave').disabled = false; }
+});
+/* zmiana listy projektów (także z innego urządzenia): odśwież wszystko, co pokazuje projekty */
+function projZmiana() { try { renderHead(); render(); renderGroups(); renderLista(); renderJr(); renderStac(); const v = views.find(x => !$(x).hidden); if (v === 'kalendarz') renderKal(); } catch (_) {} }
+
 /* grupy przeglądowe: lista */
 function renderGroups() {
   const ed = st.canWrite && st.db;
@@ -2286,7 +2393,7 @@ function openG(g, proj) {
   st.gEditing = g || null;
   $('gDlgT').textContent = g ? `Edytuj grupę: ${g.nazwa}` : 'Dodaj grupę przeglądową';
   $('g-projekt').innerHTML = projects().map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join('');
-  const d = g || {nazwa: '', projekt: proj || (st.p !== 'all' ? st.p : PROJ[0]), aktywna: true, zakresy: {P3: {wl: true, co: 3}, P4: {wl: true, co: 12}, P5: {wl: false, co: ''}}, wymiany: [], uwagi: '', okres: null};
+  const d = g || {nazwa: '', projekt: proj || (st.p !== 'all' ? st.p : projects()[0] || ''), aktywna: true, zakresy: {P3: {wl: true, co: 3}, P4: {wl: true, co: 12}, P5: {wl: false, co: ''}}, wymiany: [], uwagi: '', okres: null};
   const o = d.okres || {od: '', data: '', mies: ''};
   document.querySelectorAll('[name="g-od"]').forEach(el => { el.checked = el.value === o.od; });
   $('g-oddata').value = o.od === 'data' ? o.data : ''; $('g-mies').value = o.mies === '' ? '' : String(o.mies);
@@ -3066,7 +3173,7 @@ function renderJp() {
   const ed = !!(st.canWrite && st.db), all = $('jpAll').checked, wag = new Map(st.rows.map(r => [r.ven, r]));
   $('jpGdzieL').innerHTML = [...new Set([...st.prac.map(p => p.lokalizacja), ...st.lok.map(l => l.miasto)].filter(c => c && c !== 'Zdalny'))].sort((a, b) => a.localeCompare(b, 'pl')).map(c => `<option value="${esc(c)}">`).join('');
   const list = st.jr.filter(x => all || x.rodzaj === 'seryjny' || x.automaty.some(a => !isoOk(a.data))).sort((a, b) => a.automaty.every(y => isoOk(y.data)) - b.automaty.every(y => isoOk(y.data)) || a.nazwa.localeCompare(b.nazwa, 'pl'));
-  if (!list.length) { box.innerHTML = `<p class="noG">Nie ma zaplanowanych przeglądów jednorazowych. Dodaj go w Dane → Lista przeglądów → Jednorazowe (bez daty wykonania) – pojawi się tutaj.</p>`; return; }
+  if (!list.length) { box.innerHTML = `<p class="noG">Nie ma zaplanowanych przeglądów jednorazowych. Dodaj go w Przegląd → Lista przeglądów → Jednorazowe (bez daty wykonania) – pojawi się tutaj.</p>`; return; }
   box.innerHTML = list.map(x => {
     const n = x.automaty.length, d = x.automaty.filter(a => isoOk(a.data)).length, pj = x.projekt || [...new Set(x.automaty.map(a => (wag.get(a.ven) || {}).projekt).filter(Boolean))].join(', ');
     const full = d === n, ser = x.rodzaj === 'seryjny', fold = ser && full && !st.jpOpen.has(x.id);
@@ -3460,7 +3567,7 @@ const INF_UL = [['przedmioty', 'Przedmiot zgłoszenia'], ['stacje', 'Stacje'], [
 /* osoba przyjmująca: e-mail ze zgłoszenia → pracownik */
 const INF_OSOBY = {ojrrha8ywnk: 'skorzewska', o2baexyjo44h: 'pawlik', oe3ito7jabb: 'siwek', o1ygylvooplh: 'sroka', o2dhdk6guid6: 'jaros'};   /* klucz: 'o' + skrót e-maila */
 const osKlucz = e => { const s = 'os|' + e; let a = 0xdeadbeef, b = 0x41c6ce57; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); } a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909); b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909); return 'o' + (4294967296 * (2097151 & b) + (a >>> 0)).toString(36); };
-Object.assign(st, {inf: [], infRaw: new Map(), infLoaded: false, stac: [], stacRaw: new Map(), stacLoaded: false, ustDocs: {}, ustLoaded: false, infQ: '', infK: 'ven', infL: 'all', infSort: ['data', -1], infCol: 'Przyjęte', infOpen: '', infCtx: '', infPodbOn: false, infEdit: null, imVen: '', stEdit: null, stq: '', ulEdit: {}});
+Object.assign(st, {inf: [], infRaw: new Map(), infLoaded: false, stac: [], stacRaw: new Map(), stacLoaded: false, ustDocs: {}, ustLoaded: false, infQ: '', infK: 'ven', infL: 'all', infSort: ['data', -1], infCol: 'Przyjęte', infOpen: '', infCtx: '', infPodbOn: false, infEdit: null, imVen: '', stEdit: null, stq: '', stP: 'all', ulEdit: {}});
 const cmpS = (x, y) => x < y ? -1 : x > y ? 1 : 0;
 const Sx = v => String(v ?? '').trim();
 const isoDT = s => /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d$/.test(s || '');
@@ -3470,7 +3577,7 @@ const cleanPodb = a => Array.isArray(a) ? a.filter(p => p && typeof p === 'objec
 const cleanKosz = k => k && typeof k === 'object' && Sx(k.kiedy) ? {kiedy: Sx(k.kiedy), kto: Sx(k.kto).toLowerCase()} : null;
 const listaOf = x => x.kosz ? 'Kosz' : x.status === 'Archiwum' ? 'Archiwum' : x.status === 'Niepotwierdzone' ? 'Niepotwierdzone' : x.uspr === true ? 'Usprawnienia zdalne' : 'Tablica zgłoszeń';
 const cleanInf = (id, x) => { x = x || {}; const r = {id, data: isoDT(x.data) ? x.data : '', przyjal: Sx(x.przyjal).toLowerCase(), przyjalOs: Sx(x.przyjalOs), opis: String(x.opis ?? '').trim(), status: INF_ST.includes(x.status) ? x.status : 'Przyjęte', dataReal: isoDT(x.dataReal) ? x.dataReal : '', dataZak: isoDT(x.dataZak) ? x.dataZak : '', dataSerw: isoOk(x.dataSerw) ? x.dataSerw : '', ven: Sx(x.ven).toUpperCase(), stacja: Sx(x.stacja), przedmiot: Sx(x.przedmiot), wyl: x.wyl === true, uspr: x.uspr === true, bladAut: Sx(x.bladAut), bladTerm: Sx(x.bladTerm), zglaszajacy: Sx(x.zglaszajacy), podb: cleanPodb(x.podbicia), kosz: cleanKosz(x.kosz)}; r.lista = listaOf(r); return r; };
-const cleanStac = (id, x) => { x = x || {}; return {id, kod: Sx(x.kod).toUpperCase(), klient: Sx(x.klient), miejsce: Sx(x.miejsce), odbior: isoOk(x.odbior) ? x.odbior : ''}; };
+const cleanStac = (id, x) => { x = x || {}; return {id, kod: Sx(x.kod).toUpperCase(), projekt: Sx(x.projekt), klient: Sx(x.klient), miejsce: Sx(x.miejsce), odbior: isoOk(x.odbior) ? x.odbior : ''}; };
 const pracNm = id => { const p = (st.prac || []).find(x => x.id === id); return p ? `${p.imie} ${p.nazwisko}`.trim() : ''; };
 const osobaId = e => { const k = String(e || '').toLowerCase(), a = k ? (st.konta || []).find(x => x.email === k || x.login.toLowerCase() === k) : null; return (k && INF_OSOBY[osKlucz(k)]) || (a && a.prac) || ''; };
 const osoba = (e, id) => pracNm(id || osobaId(e)) || (ZEWN && ZEWN.imiona && ZEWN.imiona.get(String(e || '').toLowerCase())) || e || '—';
@@ -3814,7 +3921,7 @@ function imOpen(v) { st.imVen = String(v || '').toUpperCase(); imFill(); $('imOv
 function imFill() {
   const v = st.imVen, a = venRow(v), s = stacBy(v);
   $('imT').textContent = isVen(v) ? `VEN ${v}` : `Automat ${v}`;
-  const rows = a ? [['Projekt', a.projekt], ['Numer wagonu', a.wagon], ['Klient', a.klient], ['Miejsce', a.miejsce], ['Data odbioru', dmy(a.odbior)]] : s ? [['Kod', s.kod], ['Miejsce', s.miejsce], ['Klient', s.klient], ['Data odbioru', dmy(s.odbior)]] : [['Automat', 'Nie ma go w Tabeli VEN ani na liście automatów stacjonarnych.']];
+  const rows = a ? [['Projekt', a.projekt], ['Numer wagonu', a.wagon], ['Klient', a.klient], ['Miejsce', a.miejsce], ['Data odbioru', dmy(a.odbior)]] : s ? [['Kod', s.kod], ['Projekt', s.projekt], ['Miejsce', s.miejsce], ['Klient', s.klient], ['Data odbioru', dmy(s.odbior)]] : [['Automat', 'Nie ma go w Tabeli VEN ani na liście automatów stacjonarnych.']];
   $('imDet').innerHTML = rows.filter(([, x]) => x).map(([k, x]) => `<dt>${esc(k)}</dt><dd>${esc(x)}</dd>`).join('');
   const zs = st.inf.filter(r => r.ven === v && (r.lista !== 'Kosz' || isKier())).sort((x, y) => cmpS(y.data, x.data));
   $('imH').textContent = `Zgłoszenia tego automatu (${zs.length})`;
@@ -3856,32 +3963,44 @@ $('ulGrid').addEventListener('click', async e => {
   catch (er) { $('ulStatus').textContent = 'Nie udało się zapisać: ' + errText(er); }
 });
 
-/* Dane → Stacjonarne */
+/* Dane → Tabela VEN → Stacjonarne */
 function renderStac() {
   if (!$('stRows')) return;
   const q = norm(st.stq.trim()), all = [...st.stac].sort((a, b) => a.kod.localeCompare(b.kod, 'pl', {numeric: true}));
-  const rs = all.filter(s => !q || norm([s.kod, s.miejsce, s.klient, dmy(s.odbior)].join(' ')).includes(q));
+  const ps = projectsSt(), bez = all.filter(x => !x.projekt).length;
+  if (st.stP !== 'all' && st.stP !== '' && !ps.includes(st.stP)) st.stP = 'all';
+  if (st.stP === '' && !bez) st.stP = 'all';
+  const rs = all.filter(x => (st.stP === 'all' || x.projekt === st.stP) && (!q || norm([x.kod, x.projekt, x.miejsce, x.klient, dmy(x.odbior)].join(' ')).includes(q)));
   $('stAdd').hidden = !canW();
-  $('stRows').innerHTML = !st.stacLoaded ? '<tr><td class="empty" colspan="6">Wczytuję…</td></tr>' : rs.length ? rs.map(s => { const n = st.inf.filter(i => i.ven === s.kod && i.lista !== 'Kosz').length; return `<tr><td class="iv">${esc(s.kod)}</td><td>${esc(s.miejsce)}</td><td>${esc(s.klient)}</td><td class="d">${s.odbior ? esc(dmy(s.odbior)) : '<span class="miss">brak odbioru</span>'}</td><td>${n || '—'}</td><td class="edit-ctl">${canW() ? `<button class="eb" type="button" data-ste="${esc(s.id)}">Edytuj</button>` : ''}</td></tr>`; }).join('') : `<tr><td class="empty" colspan="6">${all.length ? 'Brak automatów dla tego wyszukiwania.' : 'Lista jest pusta.'}</td></tr>`;
-  $('stCount').textContent = st.stacLoaded ? (rs.length === all.length ? `${all.length} automatów stacjonarnych.` : `Pokazano ${rs.length} z ${all.length}.`) : '';
+  $('stChips').innerHTML = `<button class="chip" type="button" data-p="all" aria-pressed="${st.stP === 'all'}">Wszystkie<span class="cn">${all.length}</span></button>`
+    + ps.map(p => `<button class="chip" type="button" data-p="${esc(p)}" aria-pressed="${st.stP === p}">${esc(p)}<span class="cn">${all.filter(x => x.projekt === p).length}</span></button>`).join('')
+    + (bez ? `<button class="chip" type="button" data-p="" aria-pressed="${st.stP === ''}">Bez projektu<span class="cn">${bez}</span></button>` : '');
+  $('stRows').innerHTML = !st.stacLoaded ? '<tr><td class="empty" colspan="7">Wczytuję…</td></tr>' : rs.length ? rs.map(x => { const n = st.inf.filter(i => i.ven === x.kod && i.lista !== 'Kosz').length; return `<tr><td class="iv">${esc(x.kod)}</td><td>${x.projekt ? `<span class="tag ${pcls(x.projekt)}">${esc(x.projekt)}</span>` : '<span class="miss">brak</span>'}</td><td>${esc(x.miejsce)}</td><td>${esc(x.klient)}</td><td class="d">${x.odbior ? esc(dmy(x.odbior)) : '<span class="miss">brak odbioru</span>'}</td><td>${n || '—'}</td><td class="edit-ctl">${canW() ? `<button class="eb" type="button" data-ste="${esc(x.id)}">Edytuj</button>` : ''}</td></tr>`; }).join('') : `<tr><td class="empty" colspan="7">${all.length ? 'Brak automatów dla tego wyszukiwania.' : 'Lista jest pusta.'}</td></tr>`;
+  $('stCount').textContent = st.stacLoaded ? (rs.length === all.length ? `${all.length} ${pl(all.length, 'automat stacjonarny', 'automaty stacjonarne', 'automatów stacjonarnych')}.` : `Pokazano ${rs.length} z ${all.length}.`) : '';
+  renderProj();
 }
 $('stq').addEventListener('input', e => { st.stq = e.target.value; renderStac(); });
-function stForm(s) {
-  if (!canW()) return; st.stEdit = s ? s.id : 'new';
-  $('stT').textContent = s ? `Automat stacjonarny ${s.kod}` : 'Dodaj automat stacjonarny';
-  $('st-k').value = s ? s.kod : ''; $('st-m').value = s ? s.miejsce : ''; $('st-c').value = s ? s.klient : ''; $('st-o').value = s ? s.odbior : '';
-  $('stDel').hidden = !s; $('stErr').textContent = ''; $('stOvl').hidden = false; $('st-k').focus();
+$('stChips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; st.stP = b.dataset.p; renderStac(); });
+function stForm(x) {
+  if (!canW()) return; st.stEdit = x ? x.id : 'new';
+  $('stT').textContent = x ? `Automat stacjonarny ${x.kod}` : 'Dodaj automat stacjonarny';
+  const ps = projectsSt(), cur = x ? x.projekt : (ps.includes(st.stP) ? st.stP : '');
+  $('st-p').innerHTML = '<option value="">— wybierz projekt —</option>' + ps.map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join(''); $('st-p').value = cur;
+  $('st-k').value = x ? x.kod : ''; $('st-m').value = x ? x.miejsce : ''; $('st-c').value = x ? x.klient : ''; $('st-o').value = x ? x.odbior : '';
+  $('stDel').hidden = !x; $('stErr').textContent = ''; $('stOvl').hidden = false; $('st-k').focus();
 }
 $('stAdd').addEventListener('click', () => stForm(null));
-$('stRows').addEventListener('click', e => { const b = e.target.closest('[data-ste]'); if (b) stForm(st.stac.find(s => s.id === b.dataset.ste)); });
+$('stRows').addEventListener('click', e => { const b = e.target.closest('[data-ste]'); if (b) stForm(st.stac.find(x => x.id === b.dataset.ste)); });
 $('stCancel').addEventListener('click', () => { $('stOvl').hidden = true; });
 $('stForm').addEventListener('submit', async e => {
   e.preventDefault(); const kod = $('st-k').value.trim().toUpperCase(), id = st.stEdit;
   if (!/^[A-Z][A-Z0-9]*\d$/.test(kod)) { $('stErr').textContent = 'Wpisz kod automatu, np. S010 albo K016.'; $('st-k').focus(); return; }
   const dup = stacBy(kod); if (dup && dup.id !== id) { $('stErr').textContent = `Automat ${kod} jest już na liście.`; return; }
+  const pj = $('st-p').value;
+  if (!pj) { $('stErr').textContent = projectsSt().length ? 'Wybierz projekt.' : 'Nie ma żadnego projektu stacjonarnego. Dodaj go w Dane → Grupy → Projekty.'; $('st-p').focus(); return; }
   if (!$('st-m').value.trim()) { $('stErr').textContent = 'Wpisz miejsce.'; $('st-m').focus(); return; }
   const o = $('st-o').value; if (o && !isoOk(o)) { $('stErr').textContent = 'Popraw datę odbioru.'; return; }
-  try { const d = {kod, miejsce: $('st-m').value.trim(), klient: $('st-c').value.trim(), odbior: o, zmieniono: new Date().toISOString()}; if (id === 'new') await st.db.doc('stacjonarne/n' + Date.now().toString(16)).set(d); else await st.db.doc('stacjonarne/' + id).update(d); $('stOvl').hidden = true; $('stStatus').textContent = `Zapisano automat ${kod}.`; }
+  try { const d = {kod, projekt: pj, miejsce: $('st-m').value.trim(), klient: $('st-c').value.trim(), odbior: o, zmieniono: new Date().toISOString()}; if (id === 'new') await st.db.doc('stacjonarne/n' + Date.now().toString(16)).set(d); else await st.db.doc('stacjonarne/' + id).update(d); $('stOvl').hidden = true; $('stStatus').textContent = `Zapisano automat ${kod}.`; }
   catch (er) { $('stErr').textContent = 'Nie udało się zapisać: ' + errText(er); }
 });
 $('stDel').addEventListener('click', async () => {
@@ -5129,7 +5248,7 @@ renderHead(); render();
   db.collection('pracownicy').onSnapshot(snap => { dokSnap('pracownicy', snap); st.prac = snap.docs.map(d => cleanPrac(d.id, d.data())); st.pmLoaded = true; renderPM(); renderJp(); }, err => { $('pmPrac').innerHTML = '<tr><td class="empty" colspan="5">Nie udało się wczytać pracowników. Odśwież stronę.</td></tr>'; });
   db.collection('lokalizacje').onSnapshot(snap => { dokSnap('lokalizacje', snap); st.lok = snap.docs.map(d => cleanLok(d.id, d.data())); renderPM(); }, err => {});
   db.collection('serwisy').onSnapshot(snap => { dokSnap('serwisy', snap); st.sv = snap.docs.map(d => cleanSv(d.id, d.data())); st.svLoaded = true; svSoon(); }, err => { $('svRows').innerHTML = '<tr><td class="empty" colspan="7">Nie udało się wczytać serwisów z bazy. Odśwież stronę.</td></tr>'; });
-  db.collection('ustawienia').onSnapshot(snap => { dokSnap('ustawienia', snap); const d = snap.docs.find(x => x.id === 'start'), v = d ? String((d.data() || {}).data || '') : ''; const sv0 = st.svStart, sl0 = st.svStartLoaded; st.svStart = isoOk(v) ? v : ''; st.svStartLoaded = true; if (!sl0 || sv0 !== st.svStart) svSoon(); st.ustDocs = Object.fromEntries(snap.docs.map(x => [x.id, x.data() || {}])); st.ustLoaded = true; const uk = JSON.stringify(snap.docs.filter(x => x.id !== 'centrala' && x.id !== 'supabase').map(x => [x.id, x.data()])); if (uk !== st.ustKey) { st.ustKey = uk; infSoon(); sbZmiana(); } try { cenSygnal(); renderCDot(); renderSb(); renderGrafikT(); } catch (_) {} }, err => { st.svStartLoaded = true; st.ustLoaded = true; });
+  db.collection('ustawienia').onSnapshot(snap => { dokSnap('ustawienia', snap); const d = snap.docs.find(x => x.id === 'start'), v = d ? String((d.data() || {}).data || '') : ''; const sv0 = st.svStart, sl0 = st.svStartLoaded; st.svStart = isoOk(v) ? v : ''; st.svStartLoaded = true; if (!sl0 || sv0 !== st.svStart) svSoon(); st.ustDocs = Object.fromEntries(snap.docs.map(x => [x.id, x.data() || {}])); st.ustLoaded = true; const uk = JSON.stringify(snap.docs.filter(x => x.id !== 'centrala' && x.id !== 'supabase').map(x => [x.id, x.data()])); if (uk !== st.ustKey) { st.ustKey = uk; infSoon(); sbZmiana(); } const pk = JSON.stringify((st.ustDocs.projekty || {}).lista || null); if (pk !== st.projKey) { st.projKey = pk; projZmiana(); } try { cenSygnal(); renderCDot(); renderSb(); renderGrafikT(); } catch (_) {} }, err => { st.svStartLoaded = true; st.ustLoaded = true; });
   db.collection('konta').onSnapshot(snap => { st.konta = snap.docs.map(d => cleanKonto(d.id, d.data())).filter(k => k.login); st.kontaLoaded = true; authCheck(); renderKonta(); infSoon(); }, err => { st.kontaLoaded = true; authUi('Nie udało się wczytać kont. Odśwież stronę.'); });
   db.collection('infolinia').onSnapshot(snap => { st.infRaw = new Map(snap.docs.map(d => [d.id, d.data() || {}])); st.inf = snap.docs.map(d => cleanInf(d.id, d.data())); st.infLoaded = true; infSoon(); sbZmiana(); }, err => { if (!st.infLoaded) infSay('Nie udało się wczytać zgłoszeń z bazy. Odśwież stronę.'); });
   db.collection('stacjonarne').onSnapshot(snap => { dokSnap('stacjonarne', snap); st.stacRaw = new Map(snap.docs.map(d => [d.id, d.data() || {}])); st.stac = snap.docs.map(d => cleanStac(d.id, d.data())).filter(s => s.kod); st.stacLoaded = true; infSoon(); sbZmiana(); }, err => {});
