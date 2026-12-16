@@ -10,10 +10,10 @@
 <link rel="apple-touch-icon" href="ikona-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261216-1500">
-<link rel="stylesheet" href="app.css?v=20261216-1500">
-<link rel="stylesheet" href="grafik_ui.css?v=20261216-1500">
-<link rel="stylesheet" href="ogloszenia_ui.css?v=20261216-1500">
+<link rel="stylesheet" href="style.css?v=20261216-1610">
+<link rel="stylesheet" href="app.css?v=20261216-1610">
+<link rel="stylesheet" href="grafik_ui.css?v=20261216-1610">
+<link rel="stylesheet" href="ogloszenia_ui.css?v=20261216-1610">
 </head>
 <body class="locked">
 <header class="top">
@@ -84,7 +84,6 @@
   <div class="band"><div class="wrap">
     <div class="ibar">
       <label class="search"><span class="sr">Szukaj</span><input class="infq" type="search" placeholder="Szukaj: VEN, stacja, opis, przyjmujący" autocomplete="off"></label>
-      <div class="chips ikind" role="group" aria-label="Rodzaj automatu"></div>
       <div class="chips ilseg" role="group" aria-label="Lista"></div>
       <span class="sp"></span><span class="iwho"></span>
     </div>
@@ -138,7 +137,7 @@
     <article class="exc"><h2>Zgłoszenie – dodawanie i edycja</h2>
       <p class="exw"><span class="path">Tablica → „+ Nowe zgłoszenie” albo Tablica → kafelek → Szczegóły → „Edytuj”</span></p>
       <ul>
-        <li><b>Nr vendingu (VEN):</b> numer albo oznaczenie z listy automatów; inne – błąd „Nie ma VEN …”.</li>
+        <li><b>Nr vendingu (VEN albo kod automatu):</b> numer VEN albo kod automatu stacjonarnego (np. STS5) z listy podpowiedzi – są na niej automaty z projektów, które obsługuje infolinia. Inny wpis – błąd „Nie ma VEN …” albo „Infolinia nie obsługuje projektu …”.</li>
         <li><b>Stacja:</b> dowolny wpis, podpowiada stacje z listy. <b>Kto zgłasza?</b> i <b>Przedmiot zgłoszenia:</b> tylko z list.</li>
         <li><b>Wymagane:</b> VEN, stacja, kto zgłasza, przedmiot, opis. Przyjmujący i data zgłoszenia wpisują się same. Nowe zgłoszenie ma status Przyjęte.</li>
         <li class="prac-only"><b>Edycja:</b> poprawiasz każde zgłoszenie ze statusem <b>Przyjęte</b> – otwórz je z Tablicy i kliknij „Edytuj”. Zgłoszeń W realizacji, Zakończonych i z Archiwum nie można poprawiać.</li>
@@ -157,7 +156,7 @@
     <article class="exc"><h2>Tabela zgłoszeń</h2>
       <p class="exw"><span class="path">Tabela zgłoszeń</span></p>
       <ul>
-        <li><b>Co tu jest:</b> wszystkie zgłoszenia. Przełącznik <b>VEN / Inne</b> (Inne – automaty z przedrostkiem, np. S009, K001; pod kodem ich miejsce).</li>
+        <li><b>Co tu jest:</b> wszystkie zgłoszenia – automatów kolejowych i stacjonarnych w jednej tabeli. W kolumnie Automat jest „VEN” z numerem albo kod automatu stacjonarnego (np. S009, STS5); dotknięcie otwiera kartę automatu.</li>
         <li><b>Kolumna Lista:</b> Tablica zgłoszeń, Usprawnienia zdalne (usterka usunięta przez telefon), Archiwum, Niepotwierdzone<span class="adm-only">, Kosz (usunięte – widzi tylko administrator)</span>.</li>
         <li><b>Sortowanie:</b> kliknięcie nagłówka kolumny. Kliknięcie wiersza – Szczegóły<span class="prac-only"> (tylko do podglądu)</span>; kliknięcie numeru VEN – karta automatu.</li>
       </ul>
@@ -229,7 +228,7 @@
     <div class="dhead"><button class="dback" type="button" data-dback><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 18l-6-6 6-6"/></svg>Wróć</button><h2 id="ifT">Nowe zgłoszenie</h2></div>
     <p class="ifwho" id="ifWho"></p>
     <div class="fg">
-      <label>Nr vendingu (VEN)<input id="if-ven" list="ifVenL" autocomplete="off" autocapitalize="characters" placeholder="np. 94"><span class="hint" id="ifVenI"></span></label>
+      <label>Nr vendingu (VEN albo kod automatu)<input id="if-ven" list="ifVenL" autocomplete="off" autocapitalize="characters" placeholder="np. 94 albo STS5"><span class="hint" id="ifVenI"></span></label>
       <label>Stacja<input id="if-st" list="ifStL" autocomplete="off" placeholder="wpisz albo wybierz"></label>
     </div>
     <datalist id="ifVenL"></datalist><datalist id="ifStL"></datalist>
@@ -281,10 +280,10 @@
   </form>
 </div>
 
-<script src="supabase.js?v=20261216-1500"></script>
-<script src="config.js?v=20261216-1500"></script>
-<script src="grafik_ui.js?v=20261216-1500"></script>
-<script src="ogloszenia_ui.js?v=20261216-1500"></script>
-<script src="app.js?v=20261216-1500"></script>
+<script src="supabase.js?v=20261216-1610"></script>
+<script src="config.js?v=20261216-1610"></script>
+<script src="grafik_ui.js?v=20261216-1610"></script>
+<script src="ogloszenia_ui.js?v=20261216-1610"></script>
+<script src="app.js?v=20261216-1610"></script>
 </body>
 </html>

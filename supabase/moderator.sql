@@ -47,7 +47,10 @@ begin
   end if;
   if not adm then
     select przedmioty, zglaszajacy into lp, lz from public.listy where id = 1;
-    if (tg_op = 'INSERT' or new.ven <> old.ven) and not exists (select 1 from public.ven_lista v where upper(v.ven) = upper(new.ven)) then
+    if (tg_op = 'INSERT' or new.ven <> old.ven) and not exists (select 1 from public.ven_lista v where upper(v.ven) = upper(new.ven) and v.infolinia) then
+      if exists (select 1 from public.ven_lista v where upper(v.ven) = upper(new.ven)) then
+        raise exception 'Infolinia nie obsługuje projektu automatu %.', new.ven using errcode = '23514';
+      end if;
       raise exception 'Nie ma VEN % na liście automatów.', new.ven using errcode = '23514';
     end if;
     if (tg_op = 'INSERT' or new.przedmiot <> old.przedmiot) and not (new.przedmiot = any (coalesce(lp, '{}'))) then

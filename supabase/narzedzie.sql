@@ -141,16 +141,18 @@ begin
     out := out || jsonb_build_object('listy', jsonb_build_object('w', w, 'przedmioty', l.przedmioty, 'stacje', l.stacje, 'zglaszajacy', l.zglaszajacy, 'zmieniono', l.zmieniono));
   end if;
 
-  -- lista VEN i automaty stacjonarne: tylko z narzędzia do aplikacji (całe listy)
+  -- lista automatów (VEN i stacjonarne, z oznaczeniem, czy infolinia obsługuje projekt) i automaty stacjonarne: tylko z narzędzia do aplikacji (całe listy)
   if jsonb_typeof(d->'ven_lista') = 'array' and jsonb_array_length(d->'ven_lista') > 0 then
-    insert into public.ven_lista (ven, projekt, wagon, klient, miejsce, odbior)
-      select distinct on (upper(btrim(x.ven))) upper(btrim(x.ven)), coalesce(x.projekt, ''), coalesce(x.wagon, ''), coalesce(x.klient, ''), coalesce(x.miejsce, ''), x.odbior
-      from jsonb_to_recordset(d->'ven_lista') as x(ven text, projekt text, wagon text, klient text, miejsce text, odbior date)
+    insert into public.ven_lista (ven, projekt, wagon, klient, miejsce, odbior, typ, stacjonarny, infolinia)
+      select distinct on (upper(btrim(x.ven))) upper(btrim(x.ven)), coalesce(x.projekt, ''), coalesce(x.wagon, ''), coalesce(x.klient, ''), coalesce(x.miejsce, ''), x.odbior,
+             coalesce(x.typ, ''), coalesce(x.stacjonarny, false), coalesce(x.infolinia, true)
+      from jsonb_to_recordset(d->'ven_lista') as x(ven text, projekt text, wagon text, klient text, miejsce text, odbior date, typ text, stacjonarny boolean, infolinia boolean)
       where btrim(coalesce(x.ven, '')) <> ''
       order by upper(btrim(x.ven))
-    on conflict (ven) do update set projekt = excluded.projekt, wagon = excluded.wagon, klient = excluded.klient, miejsce = excluded.miejsce, odbior = excluded.odbior
-      where (ven_lista.projekt, ven_lista.wagon, ven_lista.klient, ven_lista.miejsce, ven_lista.odbior)
-            is distinct from (excluded.projekt, excluded.wagon, excluded.klient, excluded.miejsce, excluded.odbior);
+    on conflict (ven) do update set projekt = excluded.projekt, wagon = excluded.wagon, klient = excluded.klient, miejsce = excluded.miejsce, odbior = excluded.odbior,
+                                    typ = excluded.typ, stacjonarny = excluded.stacjonarny, infolinia = excluded.infolinia
+      where (ven_lista.projekt, ven_lista.wagon, ven_lista.klient, ven_lista.miejsce, ven_lista.odbior, ven_lista.typ, ven_lista.stacjonarny, ven_lista.infolinia)
+            is distinct from (excluded.projekt, excluded.wagon, excluded.klient, excluded.miejsce, excluded.odbior, excluded.typ, excluded.stacjonarny, excluded.infolinia);
     delete from public.ven_lista v where not exists (select 1 from jsonb_array_elements(d->'ven_lista') x where upper(btrim(x->>'ven')) = v.ven);
     out := out || jsonb_build_object('ven_lista', (select count(*) from public.ven_lista));
   end if;

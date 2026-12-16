@@ -53,7 +53,8 @@ create table if not exists public.listy (
 );
 insert into public.listy (id) values (1) on conflict (id) do nothing;
 
--- ── automaty VEN (kopia z narzędzia: numer i dane do karty automatu) ────────────────────
+-- ── automaty (kopia z narzędzia: numer VEN albo kod automatu stacjonarnego i dane do karty automatu) ────
+--    infolinia = true: projekt automatu jest obsługiwany przez infolinię – automat można wybrać w nowym zgłoszeniu
 create table if not exists public.ven_lista (
   ven     text primary key,
   projekt text not null default '',
@@ -62,6 +63,9 @@ create table if not exists public.ven_lista (
   miejsce text not null default '',
   odbior  date
 );
+alter table public.ven_lista add column if not exists typ         text    not null default '';
+alter table public.ven_lista add column if not exists stacjonarny boolean not null default false;
+alter table public.ven_lista add column if not exists infolinia   boolean not null default true;
 -- automaty stacjonarne (S…, K…) – do zgłoszeń z listy „Inne”
 create table if not exists public.stacjonarne (
   kod     text primary key,
@@ -130,7 +134,10 @@ begin
   end if;
   if not adm then
     select przedmioty, zglaszajacy into lp, lz from public.listy where id = 1;
-    if (tg_op = 'INSERT' or new.ven <> old.ven) and not exists (select 1 from public.ven_lista v where upper(v.ven) = upper(new.ven)) then
+    if (tg_op = 'INSERT' or new.ven <> old.ven) and not exists (select 1 from public.ven_lista v where upper(v.ven) = upper(new.ven) and v.infolinia) then
+      if exists (select 1 from public.ven_lista v where upper(v.ven) = upper(new.ven)) then
+        raise exception 'Infolinia nie obsługuje projektu automatu %.', new.ven using errcode = '23514';
+      end if;
       raise exception 'Nie ma VEN % na liście automatów.', new.ven using errcode = '23514';
     end if;
     if (tg_op = 'INSERT' or new.przedmiot <> old.przedmiot) and not (new.przedmiot = any (coalesce(lp, '{}'))) then

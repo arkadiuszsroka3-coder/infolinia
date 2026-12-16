@@ -47,7 +47,7 @@ async function loadAll() {
   try {
     const [z, p, v, s, l, d] = await Promise.all([fetchAll('zgloszenia'), fetchAll('podbicia'), fetchAll('ven_lista'), fetchAll('stacjonarne'), sb.from('listy').select('*').eq('id', 1).maybeSingle(), st.rola === 'admin' ? fetchAll('dostep') : Promise.resolve([])]);
     const pm = new Map(); for (const x of p.map(cleanPodb).sort((a, b) => cmpS(a.kiedy, b.kiedy))) { if (!pm.has(x.zgl)) pm.set(x.zgl, []); pm.get(x.zgl).push(x); }
-    st.podb = pm; st.inf = z.map(cleanInf); st.rows = v.map(x => ({ven: Sx(x.ven).toUpperCase(), projekt: Sx(x.projekt), wagon: Sx(x.wagon), klient: Sx(x.klient), miejsce: Sx(x.miejsce), odbior: Sx(x.odbior).slice(0, 10)}));
+    st.podb = pm; st.inf = z.map(cleanInf); st.rows = v.map(x => ({ven: Sx(x.ven).toUpperCase(), projekt: Sx(x.projekt), wagon: Sx(x.wagon), klient: Sx(x.klient), miejsce: Sx(x.miejsce), odbior: Sx(x.odbior).slice(0, 10), typ: Sx(x.typ), stac: x.stacjonarny === true, infolinia: x.infolinia !== false}));
     st.stac = s.map(x => ({kod: Sx(x.kod).toUpperCase(), miejsce: Sx(x.miejsce), klient: Sx(x.klient), odbior: Sx(x.odbior).slice(0, 10)}));
     st.listy = l && l.data ? l.data : null; st.dostep = d; st.loaded = true; infSay('');
   } catch (e) { infSay('Nie udało się wczytać zgłoszeń: ' + errText(e)); }
@@ -220,7 +220,9 @@ const infCanPodb = (r, ctx) => canW() && !r.kosz && (isKier() || naTablicy(r, ct
 const infAdm = () => isKier();
 const venRow = v => { const k = String(v || '').toUpperCase(); return k ? st.rows.find(r => r.ven === k) : null; };
 const stacBy = v => st.stac.find(s => s.kod === String(v || '').toUpperCase());
-const isVen = v => /^\d+$/.test(v) || !!venRow(v);
+const isVen = v => { const a = venRow(v); return a ? !a.stac : /^\d+$/.test(v); };   /* automat kolejowy (numer VEN); stacjonarny ma kod, np. STS5 */
+const machOpis = a => [a.projekt, a.typ, a.stac ? a.miejsce : a.wagon && 'wagon ' + a.wagon, a.klient].filter(Boolean).join(' · ');
+const ifVenBlad = (v, a) => a ? `Infolinia nie obsługuje projektu ${a.projekt || '(brak projektu)'} – automatu ${venTxt(a.ven)} nie można wybrać.` : `Nie ma VEN ${v} na liście automatów.`;
 const venTxt = v => isVen(v) ? 'VEN ' + v : v || '—';
 const osoba = (e, imie) => imie || e || '—';
 const istPill = s => `<span class="ist s${INF_ST.indexOf(s) + 1}">${esc(s)}</span>`;
@@ -266,27 +268,25 @@ async function infAutoArch() {
 
 /* ── TABELA ZGŁOSZEŃ ─────────────────────────────────────────────────────── */
 const IT_COLS = [
-  ['ven', 'VEN', r => /^\d+$/.test(r.ven) ? Number(r.ven) : r.ven], ['lista', 'Lista', r => r.lista], ['status', 'Status', r => INF_ST.indexOf(r.status)],
+  ['ven', 'Automat', r => /^\d+$/.test(r.ven) ? Number(r.ven) : r.ven], ['lista', 'Lista', r => r.lista], ['status', 'Status', r => INF_ST.indexOf(r.status)],
   ['data', 'Data zgłoszenia', r => r.data], ['przyjal', 'Przyjmujący', r => osoba(r.przyjal, r.przyjalImie)],
   ['dataReal', 'Data podjęcia działania', r => r.dataReal], ['dataSerw', 'Data wykonania serwisu', r => r.dataSerw], ['dataZak', 'Data zakończenia działania', r => r.dataZak],
   ['zglaszajacy', 'Kto zgłasza?', r => r.zglaszajacy], ['stacja', 'Stacja', r => r.stacja], ['przedmiot', 'Przedmiot zgłoszenia', r => r.przedmiot], ['opis', 'Opis zgłoszenia', r => r.opis],
   ['bladAut', 'Jaki błąd automatu?', r => r.bladAut], ['bladTerm', 'Jaki błąd terminala?', r => r.bladTerm], ['wyl', 'Wyłączono maszynę?', r => r.wyl ? 1 : 0], ['uspr', 'Usprawiono maszynę?', r => r.uspr ? 1 : 0]
 ];
-const itKind = r => isVen(r.ven) ? 'ven' : 'inne';
 const itLists = () => INF_LISTY.filter(l => l !== 'Kosz' || isKier());
 const itRows = () => { const [k, d] = st.infSort, f = (IT_COLS.find(c => c[0] === k) || IT_COLS[3])[2], L = st.infL;
-  return st.inf.filter(r => itKind(r) === st.infK && (L === 'all' ? r.lista !== 'Kosz' : r.lista === L) && itMatch(r)).sort((a, b) => { const x = f(a), y = f(b); if (x === '' && y !== '') return 1; if (y === '' && x !== '') return -1; return (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), 'pl', {numeric: true})) * d || cmpS(b.data, a.data); }); };
+  return st.inf.filter(r => (L === 'all' ? r.lista !== 'Kosz' : r.lista === L) && itMatch(r)).sort((a, b) => { const x = f(a), y = f(b); if (x === '' && y !== '') return 1; if (y === '' && x !== '') return -1; return (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), 'pl', {numeric: true})) * d || cmpS(b.data, a.data); }); };
 function itRow(r) {
-  const s = stacBy(r.ven), venC = `<button class="lnkb" type="button" data-imv="${esc(r.ven)}" title="Pokaż automat i jego zgłoszenia">${esc(venTxt(r.ven))}</button>${!isVen(r.ven) && s ? `<br><span class="exwh">${esc(s.miejsce)}</span>` : ''}`;
+  const venC = `<button class="lnkb" type="button" data-imv="${esc(r.ven)}" title="Pokaż automat i jego zgłoszenia">${esc(venTxt(r.ven))}</button>`;
   return `<tr class="ir" data-inf="${esc(r.id)}" tabindex="0"><td class="iv">${venC}</td><td>${esc(r.lista)}</td><td>${istPill(r.status)}</td><td class="d">${esc(dmyhm(r.data))}</td><td>${esc(osoba(r.przyjal, r.przyjalImie))}</td><td class="d">${esc(dmyhm(r.dataReal))}</td><td class="d">${esc(dmy(r.dataSerw))}</td><td class="d">${esc(dmyhm(r.dataZak))}</td><td>${esc(r.zglaszajacy)}</td><td>${esc(r.stacja)}</td><td>${esc(r.przedmiot)}</td><td class="op"><div>${esc(r.opis)}</div></td><td>${esc(r.bladAut)}</td><td>${esc(r.bladTerm)}</td><td>${ynTxt(r.wyl)}</td><td>${ynTxt(r.uspr)}</td></tr>`;
 }
 function renderTabela() {
   const sec = $('inf-tabela');
   if (!itLists().includes(st.infL)) st.infL = 'all';
-  const of = k => st.inf.filter(r => itKind(r) === k), all = of(st.infK), rs = itRows(), [sk, sd] = st.infSort;
-  sec.querySelector('.ikind').innerHTML = [['ven', 'VEN'], ['inne', 'Inne']].map(([k, l]) => `<button class="chip" type="button" data-ikind="${k}" aria-pressed="${st.infK === k}">${l} <span class="cnt">${st.loaded ? of(k).filter(r => r.lista !== 'Kosz').length : ''}</span></button>`).join('');
+  const all = st.inf, rs = itRows(), [sk, sd] = st.infSort;
   sec.querySelector('.ilseg').innerHTML = [['all', 'Wszystkie'], ...itLists().map(l => [l, l])].map(([val, lab]) => `<button class="chip" type="button" data-il="${esc(val)}" aria-pressed="${st.infL === val}">${esc(lab)} <span class="cnt">${val === 'all' ? all.filter(r => r.lista !== 'Kosz').length : all.filter(r => r.lista === val).length}</span></button>`).join('');
-  sec.querySelector('thead tr').innerHTML = IT_COLS.map(([key, lab]) => `<th data-ik="${key}"${key === sk ? ` aria-sort="${sd > 0 ? 'ascending' : 'descending'}"` : ''}><button type="button">${esc(st.infK === 'inne' && key === 'ven' ? 'Automat' : lab)}<span class="ar">${key === sk ? (sd > 0 ? '▲' : '▼') : '↕'}</span></button></th>`).join('');
+  sec.querySelector('thead tr').innerHTML = IT_COLS.map(([key, lab]) => `<th data-ik="${key}"${key === sk ? ` aria-sort="${sd > 0 ? 'ascending' : 'descending'}"` : ''}><button type="button">${esc(lab)}<span class="ar">${key === sk ? (sd > 0 ? '▲' : '▼') : '↕'}</span></button></th>`).join('');
   sec.querySelector('tbody').innerHTML = !st.loaded ? `<tr><td class="empty" colspan="${IT_COLS.length}">Wczytuję…</td></tr>` : rs.length ? rs.map(itRow).join('') : `<tr><td class="empty" colspan="${IT_COLS.length}">${st.infQ ? 'Brak zgłoszeń dla tego wyszukiwania.' : 'Brak zgłoszeń.'}</td></tr>`;
   const n = st.infL === 'all' ? all.filter(r => r.lista !== 'Kosz').length : all.filter(r => r.lista === st.infL).length;
   sec.querySelector('.count').textContent = st.loaded ? (rs.length === n ? `${n} ${pl(n, 'zgłoszenie', 'zgłoszenia', 'zgłoszeń')}.` : `Pokazano ${rs.length} z ${n}.`) : '';
@@ -311,7 +311,6 @@ document.addEventListener('click', e => {
   const cs = e.target.closest('[data-icol]'); if (cs) { st.infCol = cs.dataset.icol; renderBoard(); return; }
   const a = e.target.closest('[data-ia]'); if (a) { e.stopPropagation(); infDo(a.dataset.id, a.dataset.ia); return; }
   const sec = e.target.closest('#inf-tablica, #inf-tabela'); if (!sec) return;
-  const kb = e.target.closest('[data-ikind]'); if (kb) { st.infK = kb.dataset.ikind; renderTabela(); return; }
   const lb = e.target.closest('[data-il]'); if (lb) { st.infL = lb.dataset.il; renderTabela(); return; }
   const th = e.target.closest('th[data-ik]'); if (th) { const s = st.infSort, k = th.dataset.ik; st.infSort = [k, s[0] === k ? -s[1] : (['data', 'dataReal', 'dataSerw', 'dataZak'].includes(k) ? -1 : 1)]; renderTabela(); return; }
   const vb = e.target.closest('[data-imv]'); if (vb) { e.stopPropagation(); imOpen(vb.dataset.imv); return; }
@@ -342,7 +341,7 @@ function infActs(r) {
 function infFillD() {
   const r = st.inf.find(x => x.id === st.infOpen), close = '<span class="sp"></span><button class="btn" type="button" data-idx="close" id="idClose">Zamknij</button>';
   if (!r) { $('idT').textContent = 'Szczegóły'; $('idDet').innerHTML = '<dt>Zgłoszenie</dt><dd>Tego zgłoszenia już nie ma.</dd>'; $('idPodb').innerHTML = ''; $('idPodbF').hidden = true; $('idAct').innerHTML = close; return; }
-  const s = stacBy(r.ven), a = venRow(r.ven), pn = osoba(r.przyjal, r.przyjalImie), mach = a ? [a.projekt, a.wagon && 'wagon ' + a.wagon].filter(Boolean).join(' · ') : s ? [s.miejsce, s.klient].filter(Boolean).join(' · ') : '';
+  const s = stacBy(r.ven), a = venRow(r.ven), pn = osoba(r.przyjal, r.przyjalImie), mach = a ? [a.projekt, a.stac ? a.miejsce : a.wagon && 'wagon ' + a.wagon].filter(Boolean).join(' · ') : s ? [s.miejsce, s.klient].filter(Boolean).join(' · ') : '';
   const V = {lista: esc(r.lista), data: esc(dmyhm(r.data)), przyjal: esc(pn !== r.przyjal && r.przyjal ? `${pn} (${r.przyjal})` : pn === '—' ? '' : pn), status: istPill(r.status), dataReal: esc(dmyhm(r.dataReal)), dataSerw: esc(dmy(r.dataSerw)), dataZak: esc(dmyhm(r.dataZak)),
     ven: r.ven ? `<button class="lnkb" type="button" data-imv="${esc(r.ven)}" title="Pokaż automat i jego zgłoszenia">${esc(venTxt(r.ven))}</button>` + (mach ? ` <span class="exwh">${esc(mach)}</span>` : '') : '',
     zglaszajacy: esc(r.zglaszajacy), stacja: esc(r.stacja), przedmiot: esc(r.przedmiot), opis: esc(r.opis), bladAut: esc(r.bladAut), bladTerm: esc(r.bladTerm), wyl: ynTxt(r.wyl), uspr: ynTxt(r.uspr)};
@@ -406,9 +405,9 @@ const segH = (name, vals, cur) => vals.map(v => `<label><input type="radio" name
 const segV = id => { const i = document.querySelector(`#${id} input:checked`); return i ? i.value : ''; };
 const ifVenVal = () => $('if-ven').value.trim().toUpperCase().replace(/^VEN\s*/, '');
 function ifVenInfo() {
-  const v = ifVenVal(), r = st.infEdit && st.infEdit !== 'new' ? st.inf.find(x => x.id === st.infEdit) : null, a = venRow(v), h = $('ifVenI');
-  h.classList.toggle('bad', !!v && !a && !(r && r.ven === v));
-  h.textContent = !v ? 'Wpisz numer automatu z listy VEN.' : a ? [a.projekt, a.wagon && 'wagon ' + a.wagon, a.klient].filter(Boolean).join(' · ') || 'Automat z listy VEN.' : r && r.ven === v ? 'Numer jak w zgłoszeniu.' : `Nie ma VEN ${v} na liście automatów.`;
+  const v = ifVenVal(), r = st.infEdit && st.infEdit !== 'new' ? st.inf.find(x => x.id === st.infEdit) : null, a = venRow(v), ok = !!a && a.infolinia, h = $('ifVenI');
+  h.classList.toggle('bad', !!v && !ok && !(r && r.ven === v));
+  h.textContent = !v ? 'Wpisz numer VEN albo kod automatu z listy.' : ok ? machOpis(a) || 'Automat z listy.' : r && r.ven === v ? 'Numer jak w zgłoszeniu.' : ifVenBlad(v, a);
 }
 function infForm(r) {
   if (r ? !infCanEd(r, st.infCtx) : !infCanAdd()) return;
@@ -416,7 +415,7 @@ function infForm(r) {
   $('ifT').textContent = r ? `Edytuj zgłoszenie · ${venTxt(r.ven)}` : 'Nowe zgłoszenie';
   $('ifWho').innerHTML = r ? `Przyjmujący: <b>${esc(osoba(r.przyjal, r.przyjalImie))}</b> · ${esc(dmyhm(r.data))} · ${istPill(r.status)}` : `Przyjmujący: <b>${esc(st.imie || st.me)}</b>`;
   $('if-ven').value = x.ven || ''; $('if-st').value = x.stacja || ''; $('if-opis').value = x.opis || ''; $('if-ba').value = x.bladAut || ''; $('if-bt').value = x.bladTerm || '';
-  $('ifVenL').innerHTML = [...st.rows].sort((p, q) => String(p.ven).localeCompare(String(q.ven), 'pl', {numeric: true})).map(v => `<option value="${esc(v.ven)}">${esc([v.projekt, v.wagon && 'wagon ' + v.wagon].filter(Boolean).join(' · '))}</option>`).join('');
+  $('ifVenL').innerHTML = st.rows.filter(v => v.infolinia).sort((p, q) => (p.stac - q.stac) || String(p.ven).localeCompare(String(q.ven), 'pl', {numeric: true})).map(v => `<option value="${esc(v.ven)}">${esc(machOpis(v))}</option>`).join('');
   $('ifStL').innerHTML = L.stacje.map(v => `<option value="${esc(v)}">`).join('');
   $('if-zgl').innerHTML = segH('ifzgl', withCur(L.zglaszajacy, x.zglaszajacy), x.zglaszajacy || '');
   $('if-prz').innerHTML = segH('ifprz', withCur(L.przedmioty, x.przedmiot), x.przedmiot || '');
@@ -435,7 +434,8 @@ $('ifForm').addEventListener('submit', async e => {
   const ven = ifVenVal(), stacja = $('if-st').value.trim().replace(/\s+/g, ' '), zgl = segV('if-zgl'), przedmiot = segV('if-prz'), opis = $('if-opis').value.trim();
   const err = (t, f) => { $('ifErr').textContent = t; if (f) $(f).focus(); };
   if (!ven) return err('Wpisz numer VEN.', 'if-ven');
-  if (!venRow(ven) && !(r && r.ven === ven)) return err(`Nie ma VEN ${ven} na liście automatów. Wybierz numer z listy.`, 'if-ven');
+  const am = venRow(ven);
+  if (!(am && am.infolinia) && !(r && r.ven === ven)) return err(am ? ifVenBlad(ven, am) : `Nie ma VEN ${ven} na liście automatów. Wybierz numer z listy.`, 'if-ven');
   if (!stacja) return err('Wpisz stację.', 'if-st');
   if (!zgl) return err('Wybierz, kto zgłasza.');
   if (!przedmiot) return err('Wybierz przedmiot zgłoszenia.');
@@ -457,7 +457,7 @@ function imOpen(v) { st.imVen = String(v || '').toUpperCase(); imFill(); $('imOv
 function imFill() {
   const v = st.imVen, a = venRow(v), s = stacBy(v);
   $('imT').textContent = isVen(v) ? `VEN ${v}` : `Automat ${v}`;
-  const rows = a ? [['Projekt', a.projekt], ['Numer wagonu', a.wagon], ['Klient', a.klient], ['Miejsce', a.miejsce], ['Data odbioru', dmy(a.odbior)]] : s ? [['Kod', s.kod], ['Miejsce', s.miejsce], ['Klient', s.klient], ['Data odbioru', dmy(s.odbior)]] : [['Automat', 'Nie ma go na liście automatów.']];
+  const rows = a ? (a.stac ? [['Kod', a.ven], ['Projekt', a.projekt], ['Typ', a.typ], ['Miejsce', a.miejsce], ['Klient', a.klient], ['Data odbioru', dmy(a.odbior)]] : [['Projekt', a.projekt], ['Typ', a.typ], ['Numer wagonu', a.wagon], ['Klient', a.klient], ['Miejsce', a.miejsce], ['Data odbioru', dmy(a.odbior)]]) : s ? [['Kod', s.kod], ['Miejsce', s.miejsce], ['Klient', s.klient], ['Data odbioru', dmy(s.odbior)]] : [['Automat', 'Nie ma go na liście automatów.']];
   $('imDet').innerHTML = rows.filter(([, x]) => x).map(([k, x]) => `<dt>${esc(k)}</dt><dd>${esc(x)}</dd>`).join('');
   const zs = st.inf.filter(r => r.ven === v && (r.lista !== 'Kosz' || isKier())).sort((x, y) => cmpS(y.data, x.data));
   $('imH').textContent = `Zgłoszenia tego automatu (${zs.length})`;
