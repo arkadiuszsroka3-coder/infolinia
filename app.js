@@ -61,10 +61,11 @@ function startLive() {
     chan = sb.channel('infolinia').on('postgres_changes', {event: '*', schema: 'public', table: 'zgloszenia'}, () => loadSoon()).on('postgres_changes', {event: '*', schema: 'public', table: 'podbicia'}, () => loadSoon())
       .on('postgres_changes', {event: '*', schema: 'public', table: 'grafik_dysp'}, () => gSoon()).on('postgres_changes', {event: '*', schema: 'public', table: 'grafik_zlozone'}, () => gSoon())
       .on('postgres_changes', {event: '*', schema: 'public', table: 'grafik_tydzien'}, () => gSoon())
-      .on('postgres_changes', {event: '*', schema: 'public', table: 'grafik_gotowe'}, () => gSoon()).subscribe();
+      .on('postgres_changes', {event: '*', schema: 'public', table: 'grafik_gotowe'}, () => gSoon())
+      .on('postgres_changes', {event: '*', schema: 'public', table: 'ogloszenia'}, () => { if (st.view === 'ogloszenia') ogl.wczytaj(); }).subscribe();
   } catch (_) {}
 }
-setInterval(() => { if (st.rola && document.visibilityState === 'visible') { loadAll(); loadGAlert(); if (st.view === 'grafik') loadGrafik(); } }, 120000);
+setInterval(() => { if (st.rola && document.visibilityState === 'visible') { loadAll(); loadGAlert(); if (st.view === 'grafik') loadGrafik(); if (st.view === 'ogloszenia') ogl.wczytaj(); } }, 120000);
 document.addEventListener('visibilitychange', () => { if (st.rola && document.visibilityState === 'visible') loadSoon(100); });
 
 /* ── logowanie: e-mail i hasło; dostęp tylko dla e-maili z listy administratora ── */
@@ -124,8 +125,8 @@ sb.auth.onAuthStateChange((ev, s) => {
 });
 
 /* ── widoki ──────────────────────────────────────────────────────────────── */
-const VIEWS = ['inf-tablica', 'inf-tabela', 'grafik', 'pomoc', 'ustawienia'];
-const VTTL = {'inf-tablica': 'Tablica', 'inf-tabela': 'Tabela zgłoszeń', 'grafik': 'Grafik', 'pomoc': 'Objaśnienia', 'ustawienia': 'Ustawienia'};
+const VIEWS = ['inf-tablica', 'inf-tabela', 'grafik', 'ogloszenia', 'pomoc', 'ustawienia'];
+const VTTL = {'inf-tablica': 'Tablica', 'inf-tabela': 'Tabela zgłoszeń', 'grafik': 'Grafik', 'ogloszenia': 'Ogłoszenia', 'pomoc': 'Objaśnienia', 'ustawienia': 'Ustawienia'};
 /* jak: 'push' – nowy krok w historii (kliknięta zakładka), 'replace' – bez nowego kroku, 'none' – historia już ustawiona (przycisk Wróć) */
 function showView(v, jak = 'replace') {
   if (!VIEWS.includes(v) || (v === 'ustawienia' && st.rola !== 'admin')) v = 'inf-tablica';
@@ -137,6 +138,7 @@ function showView(v, jak = 'replace') {
   else if (jak === 'replace') history.replaceState({n: navN(), v, ds: []}, '', '#' + v);
   navUi(); renderAll();
   if (v === 'grafik') loadGrafik();
+  if (v === 'ogloszenia') ogl.wczytaj();
 }
 document.querySelectorAll('.tabs .tab').forEach(t => t.addEventListener('click', () => showView(t.dataset.v, 'push')));
 window.addEventListener('hashchange', () => { if (location.hash.slice(1) !== st.view) showView(location.hash.slice(1), 'replace'); });
@@ -572,6 +574,14 @@ if (/[?&]diag\b/.test(location.search)) setTimeout(() => {
   d.textContent = `ekran ${innerWidth} · strona ${document.documentElement.scrollWidth} · widok ${W}${window.visualViewport ? ' · vv ' + Math.round(visualViewport.width) + '×' + Math.round(visualViewport.height) : ''}\n${wy.join('\n') || 'nic nie wystaje'}\n(dotknij, aby zamknąć)`;
   d.addEventListener('click', () => d.remove()); document.body.appendChild(d);
 }, 2500);
+
+/* ── OGŁOSZENIA: wspólny widok (ogloszenia_ui.js). Pracownicy tylko czytają; administrator dodaje, zmienia i usuwa – uprawnień pilnuje baza. ── */
+const ogl = OGL.mount($('oglBox'), {pytaj: o => infAsk(o), api: async a => {
+  const r = a.op === 'zapisz' ? await sb.rpc('ogloszenie_zapisz', {p_id: a.id || null, p_tytul: a.tytul, p_opis: a.opis})
+    : a.op === 'usun' ? await sb.rpc('ogloszenie_usun', {p_id: a.id}) : await sb.rpc('ogloszenia_stan');
+  if (r.error) throw new Error(errText(r.error));
+  return r.data;
+}});
 
 /* ── GRAFIK DYŻURÓW: dyspozycje pracowników (każdy zaznacza swoje kwadraty, widzi innych), obsada zamkniętego tygodnia;
    Kalendarz – kto kiedy miał dyżur (miesiąc w kafelkach, tylko do podglądu) i godziny w miesiącu;

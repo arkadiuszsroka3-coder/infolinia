@@ -21,7 +21,7 @@
     : '{' + Object.keys(v).filter(k => v[k] !== undefined).sort().map(k => JSON.stringify(k) + ':' + kan(v[k])).join(',') + '}';
   const skrot = d => h53(kan(d));
 
-  const zewn = {rola: '', email: '', imie: '', imiona: new Map(), wyloguj, konta, grafik, skrot};
+  const zewn = {rola: '', email: '', imie: '', imiona: new Map(), wyloguj, konta, grafik, ogloszenia, skrot};
   const S = {dok: new Map(), zm: new Map(), skr: new Map(), inf: new Map(), podb: new Map(), pId: new Set(), sl: new Map(), kD: '', kZ: '', kP: 0};
   let gotoweR; const gotowe = new Promise(r => { gotoweR = r; });
 
@@ -310,6 +310,14 @@
     else if (op === 'osoba') await call('grafik_osoba', {em: a.email, nazwa: a.info800 || ''});
     else if (op !== 'stan') throw new Error('Nieznana operacja grafiku.');
     return call('grafik_stan', {od: a.od || t, do_: a.do || t});
+  }
+  /* ogłoszenia (Infolinia → Ogłoszenia) – te same funkcje bazy co aplikacja infolinii; uprawnień pilnuje baza */
+  async function ogloszenia(a) {
+    a = a || {};
+    const {data, error} = a.op === 'zapisz' ? await sb.rpc('ogloszenie_zapisz', {p_id: a.id || null, p_tytul: a.tytul, p_opis: a.opis})
+      : a.op === 'usun' ? await sb.rpc('ogloszenie_usun', {p_id: a.id}) : await sb.rpc('ogloszenia_stan');
+    if (error) throw new Error(tekstBledu(error));
+    return data;
   }
   async function wyloguj() { try { await sb.auth.signOut(); } catch (_) {} location.replace('../'); }
 

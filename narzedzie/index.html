@@ -2,9 +2,9 @@
 <html lang="pl">
 <head>
 <meta name="robots" content="noindex, nofollow">
-<script src="../supabase.js?v=20261216-1240"></script>
-<script src="../config.js?v=20261216-1240"></script>
-<script src="zewn.js?v=20261216-1240"></script>
+<script src="../supabase.js?v=20261216-1340"></script>
+<script src="../config.js?v=20261216-1340"></script>
+<script src="zewn.js?v=20261216-1340"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Serwis i Przegląd – moderator</title>
@@ -146,6 +146,29 @@ button,input,select{font:inherit}:focus-visible{outline:3px solid var(--focus);o
 /* „Gotowe”: przycisk pracownika po kliknięciu i przycisk administratora, gdy wszyscy gotowi – zielone (stan) */
 .btn.gr-ggot[aria-pressed="true"],.btn.gr-gotok{border-color:var(--k-ok);background:var(--k-ok-bg)}
 .gr-ggotl{margin:6px 0}
+</style>
+<style id="oglCss">
+/* OGŁOSZENIA – wspólny wygląd (aplikacja infolinii, narzędzie, strona moderatora) */
+.ogl{max-width:760px}
+.ogl-bar{margin:0 0 10px}
+.ogl .status{margin:0 0 8px}
+.ogl .status:empty{display:none}
+.ogl-l{display:grid;gap:8px}
+.ogl-k{border:1.5px solid var(--line2);border-radius:10px;padding:9px 12px;background:var(--panel)}
+.ogl-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.ogl-t{font-size:15px;line-height:1.25;font-weight:700;margin:0;min-width:0;overflow-wrap:anywhere}
+.ogl-d{font-size:12.5px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.ogl-o{font-size:14px;line-height:1.4;margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.ogl-a{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.ogl-k .ogl-a .btn{min-height:36px;padding:4px 12px;font-size:14px}
+.ogl-f{display:grid;gap:8px;border:1.5px solid var(--ink);border-radius:10px;padding:10px 12px;background:var(--bg);margin:0}
+.ogl>.ogl-f{margin-bottom:8px}
+.ogl-f label{display:grid;gap:3px;font-size:13px;font-weight:600}
+.ogl-f input,.ogl-f textarea{font:inherit;font-size:16px;font-weight:400;line-height:1.35;padding:7px 9px;min-height:40px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%;box-sizing:border-box}
+.ogl-f textarea{min-height:104px;resize:vertical}
+.ogl-f .err{margin:0}
+.ogl-f .err:empty{display:none}
+.ogl-f .ogl-a{margin-top:0}
 </style>
 <style>
 body.zewn #cDot,body.zewn #cPop,body.zewn #sbAlert,body.zewn #sbBox,body.zewn #infExpBox,body.zewn #cenBox,body.zewn #mkForm,body.zewn #mkOutAll,body.zewn .tylko-narz{display:none!important}
@@ -748,6 +771,9 @@ a.ib1{display:inline-flex;align-items:center;text-decoration:none}
     </div>
   </div></div>
 </section>
+<section id="inf-ogloszenia" role="tabpanel" aria-labelledby="tab-infolinia" hidden>
+  <div class="band"><div class="wrap"><div id="oglBox"></div></div></div>
+</section>
 <section id="stacjonarne" role="tabpanel" aria-labelledby="tab-dane" hidden>
   <div class="band"><div class="wrap">
     <div class="ibar"><label class="search"><span class="sr">Szukaj</span><input id="stq" type="search" placeholder="Szukaj: kod, miejsce, klient" autocomplete="off"></label><button class="btn pri" type="button" id="stAdd">+ Dodaj automat</button><span class="sp"></span></div>
@@ -1181,7 +1207,7 @@ body.locked>*:not(#login):not(script){display:none!important}
           <li><b>Zamknięcie tygodnia – niedziela 18:00</b> (albo wcześniej przyciskiem „Gotowe”): obsada układa się sama. Każda zmiana trafia do kogoś, kto ją zgłosił. Najważniejsze: godziny w tym tygodniu jak najbardziej po równo między chętnych (kto zgłosił mało zmian, dostaje wszystkie swoje). Gdy po równo się nie da (np. 14 zmian na 3 osoby: 5, 5 i 4), więcej dostaje ten, kto miał mniej godzin w 4 poprzednich tygodniach.</li>
           <li><b>Wiersz „Obsada”</b> (tydzień zamknięty) – lista w każdej zmianie: zmiana pierwszego konsultanta, także w tygodniu, który już trwa. ✓ przy imieniu – ta osoba zgłosiła dyspozycję na tę zmianę. <b>„Przelicz obsadę”</b> – układa obsadę od nowa z dyspozycji; ręczne zmiany obsady w tym tygodniu znikają.</li>
           <li><b>Karta „info800”</b> (nad grafikiem) – czy tydzień jest w centrali telefonicznej info800: <b>zielona</b> – wpisany i sprawdzony (zgodny z obsadą, bez dziur); <b>pomarańczowa</b> – czeka na wpisanie (po rozpisaniu grafiku, najpóźniej w niedzielę do 24:00) albo wpisywanie trwa; <b>czerwona</b> – po niedzieli 24:00 nie wpisany, wpisywanie się nie udało (lista powodów pod spodem) albo obsadę zmieniono po wpisaniu.</li>
-          <li class="tylko-narz"><b>Wpisanie do info800</b> – na MacBooku, w aplikacji Claude, w projekcie SERWIS napisz w czacie „aktualizuj info800” i podaj tydzień, np. „aktualizuj info800 21–27.12” (gdy nie podasz tygodnia, Claude o niego zapyta). Claude otwiera info800 w przeglądarce w aplikacji Claude; gdy trzeba, prosi o zalogowanie – login i hasło wpisujesz sam. Potem, jeśli wpisy w info800 różnią się od obsady, wpisuje cały tydzień od nowa: kolejne zmiany tej samej osoby to jeden wpis, który zaczyna się sekundę po końcu poprzedniego (np. 07:00:01–19:00:00). Na koniec sprawdza liczbę wpisów, zgodność z obsadą, brak dziur i nakładek i drugiego konsultanta, a wynik pokazuje ta karta. Wpisuje się po rozpisaniu grafiku, najpóźniej w niedzielę do 24:00, i jeszcze raz po zmianie obsady w trwającym tygodniu.</li>
+          <li class="tylko-narz"><b>Wpisanie do info800</b> – na MacBooku, w aplikacji Claude, w projekcie SERWIS napisz w czacie „rozpisz na 21–27” albo „aktualizuj info800 21–27.12” – zawsze z tygodniem (gdy go nie podasz, Claude o niego zapyta). Claude najpierw sprawdza, czy wszyscy pracownicy kliknęli „Gotowe”; jeśli nie – pisze, kto nie kliknął, i pyta, czy mimo to wpisać. Potem otwiera info800 w przeglądarce w aplikacji Claude; gdy trzeba, prosi o zalogowanie – login i hasło wpisujesz sam. Jeśli wpisy w info800 różnią się od obsady, wpisuje cały tydzień od nowa: kolejne zmiany tej samej osoby to jeden wpis, który zaczyna się sekundę po końcu poprzedniego (np. 07:00:01–19:00:00). Na koniec zawsze sprawdza liczbę wpisów, zgodność z obsadą, brak dziur i nakładek i drugiego konsultanta i pisze, czy wszystko się udało; wynik pokazuje też ta karta. Wpisuje się po rozpisaniu grafiku, najpóźniej w niedzielę do 24:00, i jeszcze raz po zmianie obsady w trwającym tygodniu.</li>
           <li class="tylko-zewn"><b>Wpisanie do info800</b> robi administrator; tutaj karta pokazuje tylko, czy tydzień jest wpisany.</li>
           <li><b>Ostatnia kolumna:</b> przed zamknięciem – „zgłoszone godziny” (ile godzin ktoś zaznaczył), po zamknięciu – „suma godzin” dyżurów; „nie może” – pracownik zgłosił „W tym tygodniu nie mogę”.</li>
           <li><b>Przełącznik „Tydzień” / „Kalendarz”</b> (na górze widoku). „Tydzień” – grafik opisany wyżej.</li>
@@ -1189,6 +1215,18 @@ body.locked>*:not(#login):not(script){display:none!important}
           <li><b>Godziny – miesiąc</b> (pod kalendarzem) – godziny dyżurów każdej osoby w miesiącu i razem – do rozliczenia; te same widzą pracownicy. Miesiąc trwa od 1. dnia 7:00 do 1. dnia następnego miesiąca 7:00, więc liczy się całymi zmianami: 31.12 19:00 – 1.01 7:00 = 12 h w grudniu.</li>
           <li><b>Nazwy w info800</b> (na dole) – jak pracownik nazywa się na liście „Konsultant” w info800. Bez nazwy tygodnia z jego dyżurem nie da się wpisać.</li>
           <li><b>Pracownicy infolinii</b> mają tę samą zakładkę w aplikacji; na najbliższy tydzień klikają tam „Gotowe”. Od soboty 18:00, jeśli ktoś nie zaznaczył nic na następny tydzień ani „W tym tygodniu nie mogę” (a grafik nie jest jeszcze rozpisany), widzi u góry czerwony pasek „Wprowadź grafik”.</li>
+        </ul>
+      </article>
+      <article class="exc" id="ex-ogloszenia"><h2>Ogłoszenia dla infolinii</h2>
+        <p class="exw"><span class="path">Infolinia → Ogłoszenia</span><button type="button" class="exgo" data-go="inf-ogloszenia">Przejdź →</button></p>
+        <ul>
+          <li><b>Co tu jest:</b> wiadomości dla pracowników infolinii. Pracownicy czytają je w aplikacji infolinii, w zakładce „Ogłoszenia” (obok „Grafik”), i niczego tam nie zmieniają. Najnowsze ogłoszenie jest u góry.</li>
+          <li><b>„Dodaj ogłoszenie”</b> (nad listą) – otwiera formularz: tytuł (obowiązkowy, do 120 znaków) i opis (do 4000 znaków; podział na wiersze zostaje). „Zapisz” – ogłoszenie pojawia się u pracowników od razu, bez odświeżania. „Anuluj” – zamyka formularz bez zapisu.</li>
+          <li><b>Ogłoszenie na liście:</b> tytuł, po prawej data dodania, pod spodem opis.</li>
+          <li><b>„Edytuj”</b> (pod ogłoszeniem) – ten sam formularz w miejscu ogłoszenia. Data dodania i miejsce na liście się nie zmieniają.</li>
+          <li><b>„Usuń”</b> (pod ogłoszeniem) – po potwierdzeniu usuwa ogłoszenie na stałe, także u pracowników.</li>
+          <li><b>Kto może:</b> dodaje, zmienia i usuwa administrator (w narzędziu) i moderator (na stronie moderatora); obaj widzą tę samą listę.</li>
+          <li class="tylko-narz"><b>Gdzie są dane:</b> ogłoszenia są zapisane w Supabase, tak jak grafik. Narzędzie łączy się z nim przez łącznik Supabase, dlatego ta podzakładka działa w narzędziu na claude.ai w przeglądarce na komputerze.</li>
         </ul>
       </article>
       <article class="exc" id="ex-konta"><h2>Logowanie i konta</h2>
@@ -1891,6 +1929,84 @@ const GRAF = (() => {
   return {DNI, model, poziomo, pionowo, godziny, stanTyg, odcinki, tydzienDla, blokada, przypomnienie, blokStart, blokNazwa, zakres, plus, dm, kiedy, nazwa, zlozyl, mozeDys, godzDys, mozeGotowe, gotowosc,
     KAL_OD, miesiacDla, miesPlus, miesNazwa, miesZakres, kalendarz, kalStan, godzMies};
 })();
+/* OGŁOSZENIA – wspólny widok (aplikacja infolinii, narzędzie „Serwis i Przegląd”, strona moderatora; ten sam kod we wszystkich).
+   Lista ogłoszeń, najnowsze u góry: tytuł, data dodania, opis. Kto ma prawo zmiany (administrator, moderator – decyduje baza: stan.moze),
+   widzi „Dodaj ogłoszenie”, a przy każdym ogłoszeniu „Edytuj” i „Usuń”; formularz otwiera się w miejscu ogłoszenia. Pozostali tylko czytają.
+   Stan z bazy: funkcja ogloszenia_stan → {moze, lista: [{id, tytul, opis, dodano, zmieniono}]}.
+   OGL.mount(korzeń, {api, pytaj, moze}): api({op: 'stan' | 'zapisz' | 'usun', id, tytul, opis}) zwraca nowy stan; pytaj({t, p, ok}) – potwierdzenie
+   usunięcia; moze() – czy ten widok w ogóle pozwala pisać. Zwraca {wczytaj}. Gdy formularz jest otwarty, odświeżenie nie przerysowuje widoku. */
+const OGL = (() => {
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+  const blad = e => String((e && e.message) || e || 'błąd').replace(/^ERROR:\s*/, '').replace(/\s+/g, ' ').slice(0, 200);
+  const dzien = v => { const d = new Date(v); return isNaN(d) ? '' : d.toLocaleDateString('pl-PL', {timeZone: 'Europe/Warsaw', day: '2-digit', month: '2-digit', year: 'numeric'}); };
+  const TYT_MAX = 120, OPIS_MAX = 4000;
+  const form = o => `<form class="ogl-f" data-of="${esc(o ? o.id : '')}" novalidate>
+<label>Tytuł<input name="tytul" maxlength="${TYT_MAX}" autocomplete="off" value="${esc(o ? o.tytul : '')}"></label>
+<label>Opis<textarea name="opis" maxlength="${OPIS_MAX}" rows="4">${esc(o ? o.opis : '')}</textarea></label>
+<p class="err" role="alert"></p>
+<div class="ogl-a"><button class="btn pri" type="submit">Zapisz</button><button class="btn" type="button" data-oa="anuluj">Anuluj</button></div>
+</form>`;
+  const karta = (o, moze) => `<article class="ogl-k" data-ok="${esc(o.id)}">
+<div class="ogl-h"><h3 class="ogl-t">${esc(o.tytul)}</h3><span class="ogl-d">${esc(dzien(o.dodano))}</span></div>${o.opis ? `
+<p class="ogl-o">${esc(o.opis)}</p>` : ''}${moze ? `
+<div class="ogl-a"><button class="btn" type="button" data-oa="edytuj" data-oid="${esc(o.id)}">Edytuj</button><button class="btn" type="button" data-oa="usun" data-oid="${esc(o.id)}">Usuń</button></div>` : ''}
+</article>`;
+  /* V: {S: stan z bazy | null, ed: null | '' (nowe) | id (edycja), msg} */
+  function html(V, moze) {
+    const L = (V.S && V.S.lista) || [];
+    const st = V.msg || (!V.S ? 'Wczytuję…' : !L.length && V.ed !== '' ? 'Brak ogłoszeń.' : '');
+    return `<div class="ogl">${moze && V.ed === null ? '<div class="ogl-bar"><button class="btn pri" type="button" data-oa="nowe">Dodaj ogłoszenie</button></div>' : ''}${moze && V.ed === '' ? form(null) : ''}
+<p class="status" aria-live="polite">${esc(st)}</p>
+<div class="ogl-l">${L.map(o => moze && V.ed === o.id ? form(o) : karta(o, moze && V.ed === null)).join('')}</div></div>`;
+  }
+  function mount(root, opt) {
+    const V = {S: null, ed: null, msg: ''};
+    let busy = false, again = false;
+    const moze = () => !!(V.S && V.S.moze) && (!opt.moze || opt.moze());
+    const render = () => { root.innerHTML = html(V, moze()); };
+    const zamknij = () => { V.ed = null; render(); };
+    async function wczytaj() {
+      if (busy) { again = true; return; }
+      busy = true;
+      try { V.S = await opt.api({op: 'stan'}); V.msg = ''; }
+      catch (e) { V.msg = 'Nie udało się wczytać ogłoszeń: ' + blad(e); }
+      finally {
+        busy = false;
+        if (V.ed !== null && !moze()) V.ed = null;
+        if (V.ed === null || !root.querySelector('.ogl-f')) render();
+        if (again) { again = false; wczytaj(); }
+      }
+    }
+    root.addEventListener('click', async e => {
+      const b = e.target.closest && e.target.closest('[data-oa]'); if (!b || !root.contains(b) || !moze()) return;
+      const a = b.dataset.oa, id = b.dataset.oid || '';
+      if (a === 'nowe' || a === 'edytuj') { V.ed = a === 'nowe' ? '' : id; V.msg = ''; render(); const i = root.querySelector('.ogl-f input'); if (i) i.focus(); }
+      else if (a === 'anuluj') zamknij();
+      else if (a === 'usun') {
+        const o = ((V.S && V.S.lista) || []).find(x => x.id === id); if (!o) return;
+        if (!await opt.pytaj({t: 'Usuń ogłoszenie', p: `Usunąć ogłoszenie „${o.tytul}”? Tego nie da się cofnąć.`, ok: 'Usuń'})) return;
+        try { V.S = await opt.api({op: 'usun', id}); V.msg = ''; }
+        catch (er) { V.msg = 'Nie usunięto: ' + blad(er); }
+        render();
+      }
+    });
+    root.addEventListener('submit', async e => {
+      const f = e.target.closest && e.target.closest('.ogl-f'); if (!f) return;
+      e.preventDefault();
+      const err = f.querySelector('.err'), ok = f.querySelector('[type="submit"]');
+      const tytul = f.elements.tytul.value.trim(), opis = f.elements.opis.value.trim();
+      if (!tytul) { err.textContent = 'Wpisz tytuł ogłoszenia.'; f.elements.tytul.focus(); return; }
+      if (ok.disabled) return;
+      ok.disabled = true; err.textContent = '';
+      try { V.S = await opt.api({op: 'zapisz', id: f.dataset.of || '', tytul, opis}); V.msg = ''; zamknij(); }
+      catch (er) { err.textContent = 'Nie zapisano: ' + blad(er); ok.disabled = false; }
+    });
+    root.addEventListener('input', e => { const f = e.target.closest && e.target.closest('.ogl-f'); if (f) f.querySelector('.err').textContent = ''; });
+    render();
+    return {wczytaj};
+  }
+  return {mount, html, dzien};
+})();
 const PROJ = ['EX-PESA', 'REMTRAK', 'ED74'];
 const PCOL = {'EX-PESA': 'var(--pesa)', 'REMTRAK': 'var(--rem)', 'ED74': 'var(--ed)'};
 const $ = id => document.getElementById(id);
@@ -1952,13 +2068,13 @@ function gCell(g, r) {
 
 /* zakładki */
 const INF_VIEWS_ALL = ['inf-tablica', 'inf-tabela'];   /* pracownik infolinii z kontem narzędzia: tylko te podzakładki */
-const views = ['tabela-ven', 'stacjonarne', 'grupy-przegladowe', 'lista-przegladow', 'kalendarz', 'zaplanowane', 'jednorazowe-plan', 'sprawdz', 'serwis-lista', 'inf-tablica', 'inf-tabela', 'inf-grafik', 'ust-konta', 'ust-inf', 'ust-moje', 'jednorazowe-przeglady', 'pracownicy-magazyny', 'objasnienia'];
+const views = ['tabela-ven', 'stacjonarne', 'grupy-przegladowe', 'lista-przegladow', 'kalendarz', 'zaplanowane', 'jednorazowe-plan', 'sprawdz', 'serwis-lista', 'inf-tablica', 'inf-tabela', 'inf-grafik', 'inf-ogloszenia', 'ust-konta', 'ust-inf', 'ust-moje', 'jednorazowe-przeglady', 'pracownicy-magazyny', 'objasnienia'];
 /* nawigacja: zakładka → podzakładki; podzakładka może mieć kilka widoków (Lista przeglądów: harmonogramowe / jednorazowe) */
 const NAV = {
   dane: [['tabela-ven', 'Tabela VEN'], ['stacjonarne', 'Stacjonarne'], ['pracownicy-magazyny', 'Lokalizacje'], ['grupy-przegladowe', 'Grupy przeglądowe'], ['lista-przegladow', 'Lista przeglądów', ['lista-przegladow', 'jednorazowe-przeglady']], ['objasnienia', 'Objaśnienia']],
   przeglad: [['kalendarz', 'Kalendarz'], ['zaplanowane', 'Zaplanowane'], ['jednorazowe-plan', 'Jednorazowe'], ['sprawdz', 'Sprawdź']],
   serwis: [['serwis-lista', 'Lista serwisów']],
-  infolinia: [['inf-tablica', 'Tablica'], ['inf-tabela', 'Tabela zgłoszeń'], ['inf-grafik', 'Grafik']],
+  infolinia: [['inf-tablica', 'Tablica'], ['inf-tabela', 'Tabela zgłoszeń'], ['inf-grafik', 'Grafik'], ['inf-ogloszenia', 'Ogłoszenia']],
   ustawienia: [['ust-konta', 'Konta'], ['ust-inf', 'Listy infolinii'], ['ust-moje', 'Moje konto']]
 };
 const subOf = v => { for (const g in NAV) for (const sb of NAV[g]) if ((sb[2] || [sb[0]]).includes(v)) return [g, sb]; return ['', null]; };
@@ -1986,6 +2102,7 @@ function showView(v) {
   document.querySelectorAll('[data-lsw]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lsw === v)));
   if (v === 'ust-konta' && typeof kontaWczytaj === 'function' && st.konto) setTimeout(() => kontaWczytaj(), 0);
   if (v === 'inf-grafik' && typeof grWczytaj === 'function' && st.konto) setTimeout(() => grWczytaj(), 0);
+  if (v === 'inf-ogloszenia' && typeof oglWczytaj === 'function' && st.konto) setTimeout(() => oglWczytaj(), 0);
   if (v === 'lista-przegladow') fitSoon('lrows'); if (v === 'kalendarz') setTimeout(() => renderKal(), 0); if (v === 'zaplanowane') setTimeout(() => renderZap(), 0); if (v === 'jednorazowe-plan') setTimeout(() => renderJp(), 0); if (v === 'sprawdz') setTimeout(() => renderChk(), 0); if (v === 'serwis-lista') setTimeout(() => renderSv(), 0); if (v.startsWith('inf-') || v === 'stacjonarne') setTimeout(() => renderInf(), 0); if (v.startsWith('ust-')) setTimeout(() => { renderKonta(); renderMoje(); renderUl(); }, 0);
 }
 const goView = v => { try { history.replaceState(null, '', '#' + v); } catch (_) {} showView(v); };
@@ -4105,6 +4222,19 @@ async function cenSygnal() {
 setInterval(() => { try { cenSygnal(); renderCDot(); } catch (_) {} }, 60e3);
 window.addEventListener('online', () => { try { cenSygnal(); } catch (_) {} });
 
+/* INFOLINIA → OGŁOSZENIA: ogłoszenia dla pracowników infolinii (baza Supabase, jak grafik; narzędzie – przez łącznik Supabase,
+   strona moderatora – bezpośrednio). Administrator i moderator dodają, zmieniają i usuwają; pracownicy czytają w aplikacji infolinii.
+   Widok – wspólny kod OGL (ten sam co w aplikacji). Uprawnień pilnuje baza (funkcje ogloszenia_stan, ogloszenie_zapisz, ogloszenie_usun). */
+async function oglApi(a) {
+  if (ZEWN) return ZEWN.ogloszenia(a);
+  for (let i = 0; i < 50 && !st.mcpGotowe; i++) await new Promise(r => setTimeout(r, 200));
+  if (!st.mcp) throw new Error('W tym widoku narzędzie nie łączy się z Supabase. Ogłoszenia otwórz w narzędziu na claude.ai w przeglądarce na komputerze.');
+  return sbSql('ogloszenia64', a);
+}
+const oglWidok = OGL.mount($('oglBox'), {api: oglApi, pytaj: o => infAsk(o), moze: () => canW()});
+function oglWczytaj() { if (isKier()) oglWidok.wczytaj(); }
+setInterval(() => { if ($('inf-ogloszenia') && !$('inf-ogloszenia').hidden && document.visibilityState === 'visible') oglWczytaj(); }, 60000);
+/* /INFOLINIA → OGŁOSZENIA */
 /* INFOLINIA → GRAFIK: dyspozycje pracowników infolinii i obsada dyżurów (baza Supabase; narzędzie – przez łącznik Supabase,
    strona moderatora – bezpośrednio). Administrator zmienia dyspozycje każdego, obsadę (także zaczętego tygodnia), nazwy w info800
    i może przeliczyć obsadę. Do info800 wpisuje czat w aplikacji Claude na MacBooku (projekt SERWIS, „aktualizuj info800”,
