@@ -2,9 +2,9 @@
 <html lang="pl">
 <head>
 <meta name="robots" content="noindex, nofollow">
-<script src="../supabase.js?v=20261213-2145"></script>
-<script src="../config.js?v=20261213-2145"></script>
-<script src="zewn.js?v=20261213-2145"></script>
+<script src="../supabase.js?v=20261216-1225"></script>
+<script src="../config.js?v=20261216-1225"></script>
+<script src="zewn.js?v=20261216-1225"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Serwis i Przegląd – moderator</title>
@@ -1181,11 +1181,11 @@ body.locked>*:not(#login):not(script){display:none!important}
           <li><b>Zamknięcie tygodnia – niedziela 18:00</b> (albo wcześniej przyciskiem „Gotowe”): obsada układa się sama. Każda zmiana trafia do kogoś, kto ją zgłosił. Najważniejsze: godziny w tym tygodniu jak najbardziej po równo między chętnych (kto zgłosił mało zmian, dostaje wszystkie swoje). Gdy po równo się nie da (np. 14 zmian na 3 osoby: 5, 5 i 4), więcej dostaje ten, kto miał mniej godzin w 4 poprzednich tygodniach.</li>
           <li><b>Wiersz „Obsada”</b> (tydzień zamknięty) – lista w każdej zmianie: zmiana pierwszego konsultanta, także w tygodniu, który już trwa. ✓ przy imieniu – ta osoba zgłosiła dyspozycję na tę zmianę. <b>„Przelicz obsadę”</b> – układa obsadę od nowa z dyspozycji; ręczne zmiany obsady w tym tygodniu znikają.</li>
           <li><b>Karta „info800”</b> (nad grafikiem) – czy tydzień jest w centrali telefonicznej info800: <b>zielona</b> – wpisany i sprawdzony (zgodny z obsadą, bez dziur); <b>pomarańczowa</b> – czeka na wpisanie (po rozpisaniu grafiku, najpóźniej w niedzielę do 24:00) albo wpisywanie trwa; <b>czerwona</b> – po niedzieli 24:00 nie wpisany, wpisywanie się nie udało (lista powodów pod spodem) albo obsadę zmieniono po wpisaniu.</li>
-          <li class="tylko-narz"><b>„Wpisz do info800” / „Aktualizuj info800”</b> (na karcie, tydzień zamknięty) – uruchamia zadanie w aplikacji Claude na MacBooku. Zadanie korzysta z info800 w przeglądarce w aplikacji Claude na komputerze, na którym działa: zaloguj się tam do info800 przed kliknięciem (sesja trwa ok. 20 minut). Gdy nie jesteś zalogowany, przychodzi powiadomienie – zaloguj się wtedy w tej przeglądarce; zadanie czeka do 15 minut. Zadanie usuwa wpisy tego tygodnia w info800 i wpisuje cały tydzień od nowa: kolejne zmiany tej samej osoby to jeden wpis, który zaczyna się sekundę po końcu poprzedniego (np. 07:00:01–19:00:00). Potem sprawdza: brak dziur i nakładek, zgodność z obsadą, drugi konsultant; wynik pokazuje karta. Wpisuje się po rozpisaniu grafiku, najpóźniej w niedzielę do 24:00; „Aktualizuj” – po zmianie obsady w trwającym tygodniu.</li>
-          <li class="tylko-zewn"><b>Wpisanie do info800</b> uruchamia administrator w swoim narzędziu; tutaj karta pokazuje tylko, czy tydzień jest wpisany.</li>
+          <li class="tylko-narz"><b>Wpisanie do info800</b> – na MacBooku, w aplikacji Claude, w projekcie SERWIS napisz w czacie „aktualizuj info800” (albo z datą poniedziałku, np. „aktualizuj info800 21.12”; bez daty – najbliższy tydzień z rozpisanym grafikiem). Claude otwiera info800 w przeglądarce w aplikacji Claude; gdy trzeba, prosi o zalogowanie – login i hasło wpisujesz sam. Potem wpisuje cały tydzień od nowa: kolejne zmiany tej samej osoby to jeden wpis, który zaczyna się sekundę po końcu poprzedniego (np. 07:00:01–19:00:00). Na koniec sprawdza liczbę wpisów, zgodność z obsadą, brak dziur i nakładek i drugiego konsultanta, a wynik pokazuje ta karta. Wpisuje się po rozpisaniu grafiku, najpóźniej w niedzielę do 24:00, i jeszcze raz po zmianie obsady w trwającym tygodniu.</li>
+          <li class="tylko-zewn"><b>Wpisanie do info800</b> robi administrator; tutaj karta pokazuje tylko, czy tydzień jest wpisany.</li>
           <li><b>Ostatnia kolumna:</b> przed zamknięciem – „zgłoszone godziny” (ile godzin ktoś zaznaczył), po zamknięciu – „suma godzin” dyżurów; „nie może” – pracownik zgłosił „W tym tygodniu nie mogę”.</li>
           <li><b>Przełącznik „Tydzień” / „Kalendarz”</b> (na górze widoku). „Tydzień” – grafik opisany wyżej.</li>
-          <li><b>Kalendarz</b> – kto kiedy miał dyżur, tylko do podglądu (nic tu nie zmienisz); ten sam widzą moderator i pracownicy w aplikacji. Miesiąc w kafelkach: kafelek to jeden dzień, górna połowa – zmiana 7–19, dolna – 19–7; w każdej połowie osoba, która miała dyżur jako pierwszy konsultant (zmiana bez dyspozycji – Arkadiusz). „—” – dla tego dnia nie ma jeszcze obsady (tydzień niezamknięty). Kafelki dni są na przemian jaśniejsze i ciemniejsze, żeby się nie zlewały; dzisiejszy dzień ma grubą ramkę. Strzałki ‹ › – poprzedni i następny miesiąc. Kalendarz obejmuje dyżury od 1 grudnia 2026 (do 13.12 przepisane z info800). Kalendarz pokazuje obsadę z grafiku – po zmianie obsady w trwającym tygodniu pamiętaj o „Aktualizuj info800”.</li>
+          <li><b>Kalendarz</b> – kto kiedy miał dyżur, tylko do podglądu (nic tu nie zmienisz); ten sam widzą moderator i pracownicy w aplikacji. Miesiąc w kafelkach: kafelek to jeden dzień, górna połowa – zmiana 7–19, dolna – 19–7; w każdej połowie osoba, która miała dyżur jako pierwszy konsultant (zmiana bez dyspozycji – Arkadiusz). „—” – dla tego dnia nie ma jeszcze obsady (tydzień niezamknięty). Kafelki dni są na przemian jaśniejsze i ciemniejsze, żeby się nie zlewały; dzisiejszy dzień ma grubą ramkę. Strzałki ‹ › – poprzedni i następny miesiąc. Kalendarz obejmuje dyżury od 1 grudnia 2026 (do 13.12 przepisane z info800). Kalendarz pokazuje obsadę z grafiku – po zmianie obsady w trwającym tygodniu pamiętaj, żeby wpisać ją do info800 jeszcze raz.</li>
           <li><b>Godziny – miesiąc</b> (pod kalendarzem) – godziny dyżurów każdej osoby w miesiącu i razem – do rozliczenia; te same widzą pracownicy. Miesiąc trwa od 1. dnia 7:00 do 1. dnia następnego miesiąca 7:00, więc liczy się całymi zmianami: 31.12 19:00 – 1.01 7:00 = 12 h w grudniu.</li>
           <li><b>Nazwy w info800</b> (na dole) – jak pracownik nazywa się na liście „Konsultant” w info800. Bez nazwy tygodnia z jego dyżurem nie da się wpisać.</li>
           <li><b>Pracownicy infolinii</b> mają tę samą zakładkę w aplikacji; na najbliższy tydzień klikają tam „Gotowe”. Od soboty 18:00, jeśli ktoś nie zaznaczył nic na następny tydzień ani „W tym tygodniu nie mogę” (a grafik nie jest jeszcze rozpisany), widzi u góry czerwony pasek „Wprowadź grafik”.</li>
@@ -4107,11 +4107,11 @@ window.addEventListener('online', () => { try { cenSygnal(); } catch (_) {} });
 
 /* INFOLINIA → GRAFIK: dyspozycje pracowników infolinii i obsada dyżurów (baza Supabase; narzędzie – przez łącznik Supabase,
    strona moderatora – bezpośrednio). Administrator zmienia dyspozycje każdego, obsadę (także zaczętego tygodnia), nazwy w info800
-   i może przeliczyć obsadę. „Wpisz do info800” / „Aktualizuj info800” zapisuje zadanie w ustawieniach (ustawienia/info800)
-   i uruchamia zadanie (łącznik Claude Code Remote): ono otwiera info800 w przeglądarce w aplikacji Claude (zalogowanym przez
-   administratora), wpisuje cały tydzień od nowa, sprawdza ciągłość i zapisuje wynik. Wynik – karta info800 tutaj i czwarta linia kropki centrali.
+   i może przeliczyć obsadę. Do info800 wpisuje czat w aplikacji Claude na MacBooku (projekt SERWIS, „aktualizuj info800”,
+   procedura claude/info800_zadanie.md): wpisy z Supabase (narzedzie.info800_wpisy), logowanie robi administrator, czat wpisuje
+   i sprawdza tydzień i zapisuje wynik w ustawienia/info800. Wynik – karta info800 tutaj i czwarta linia kropki centrali.
    Kalendarz – kto kiedy miał dyżur (miesiąc w kafelkach, tylko do podglądu) i godziny w miesiącu. */
-Object.assign(st, {grT: '', grS: null, grBusy: false, grAgain: false, grMsg: '', grInfoMsg: '', grZlecam: false, grWid: 'tydzien', grK: '', grKS: null, grKBusy: false, grKAgain: false, grKMsg: '', grKT: 0});
+Object.assign(st, {grT: '', grS: null, grBusy: false, grAgain: false, grMsg: '', grWid: 'tydzien', grK: '', grKS: null, grKBusy: false, grKAgain: false, grKMsg: '', grKT: 0});
 const grTeraz = () => new Date().toLocaleString('sv-SE', {timeZone: 'Europe/Warsaw'}).replace(' ', 'T');
 const grDoc = () => (st.ustDocs && st.ustDocs.info800) || {};
 async function grApi(a) {
@@ -4153,9 +4153,9 @@ function grStatus(t, tyg) {
   if (t < start) return {kl: '', txt: 'Tydzień sprzed grafiku w narzędziu – w info800 bez zmian.'};
   if (teraz < GRAF.blokada(t) && !tyg) return {kl: '', txt: `Do info800 – po rozpisaniu grafiku (najpóźniej w niedzielę ${GRAF.dm(GRAF.plus(t, -1))}, 18:00–24:00).`};
   const z = d.zadanie && d.zadanie.tydzien === t && ['czeka', 'w_toku'].includes(Sx(d.stan)) ? d.zadanie : null;
-  if (z && Date.now() - (Date.parse(Sx(z.prosba)) || 0) < 45 * 60e3) return {kl: 'due', txt: `Wpisywanie do info800 trwa (zlecone ${asCzas(z.prosba)}). Gdy przyjdzie powiadomienie, zaloguj się do info800 w przeglądarce w aplikacji Claude na komputerze z zadaniem.`};
+  if (z && Date.now() - (Date.parse(Sx(z.prosba)) || 0) < 45 * 60e3) return {kl: 'due', txt: `Wpisywanie do info800 trwa (od ${asCzas(z.prosba)}).`};
   if (w && /^ok/i.test(Sx(w.wynik))) {
-    if (tyg && Sx(w.plan_zmieniono) && Sx(tyg.zmieniono) && Sx(tyg.zmieniono) !== Sx(w.plan_zmieniono)) return {kl: 'late', txt: `Obsada zmieniona po wpisaniu do info800 (${asCzas(w.sprawdzono)}) – kliknij „Aktualizuj info800”.`};
+    if (tyg && Sx(w.plan_zmieniono) && Sx(tyg.zmieniono) && Sx(tyg.zmieniono) !== Sx(w.plan_zmieniono)) return {kl: 'late', txt: `Obsada zmieniona po wpisaniu do info800 (${asCzas(w.sprawdzono)}) – trzeba ją wpisać jeszcze raz.`};
     return {kl: 'ok', txt: `W info800: wpisany i sprawdzony ${asCzas(w.sprawdzono || w.wpisano)} – zgodny z obsadą, bez dziur.`};
   }
   if (w && Sx(w.wynik)) return {kl: 'late', txt: `Wpisywanie do info800 nie udało się (${asCzas(w.wpisano || w.proba)}): ${Sx(w.wynik).replace(/^błąd:?\s*/i, '')}`};
@@ -4168,12 +4168,9 @@ function grKontrolka() {
   return {ok, txt: `Grafik infolinii w info800 (tydzień ${GRAF.zakres(t)}): ${s.txt}`};
 }
 function grKarta(M) {
-  const s = grStatus(M.t, M.tyg), adm = !ZEWN, mozna = M.plan && M.zamkniety && M.t >= (Sx(grDoc().start) || '2026-12-14');
-  const w = (grDoc().tygodnie || {})[M.t], wpis = w && /^ok/i.test(Sx(w.wynik));
+  const s = grStatus(M.t, M.tyg), w = (grDoc().tygodnie || {})[M.t];
   const bl = w && Array.isArray(w.bledy) && w.bledy.length ? `<ul style="margin:4px 0 0;padding-left:20px">${w.bledy.slice(0, 10).map(x => `<li>${esc(Sx(x.opis || x))}</li>`).join('')}</ul>` : '';
-  const btn = mozna && adm ? `<div class="gr-gakcje"><button class="btn pri" type="button" id="grWpisz" data-grz="${wpis ? 'aktualizuj' : 'wpisz'}"${st.grZlecam ? ' disabled' : ''}>${wpis ? 'Aktualizuj info800' : 'Wpisz do info800'}</button></div>` : '';
-  const mod = mozna && !adm ? '<p class="hint">Wpisanie do info800 uruchamia administrator w narzędziu.</p>' : '';
-  return `<div class="gr-gkarta${s.kl ? ' gr-' + s.kl : ''}"><p><b>info800:</b> ${esc(s.txt)}</p>${bl}${st.grInfoMsg ? `<p>${esc(st.grInfoMsg)}</p>` : ''}${btn}${mod}</div>`;
+  return `<div class="gr-gkarta${s.kl ? ' gr-' + s.kl : ''}"><p><b>info800:</b> ${esc(s.txt)}</p>${bl}</div>`;
 }
 function grOsobyHtml(M) {
   const os = (M.S.osoby || []).filter(o => o.pracownik);
@@ -4215,25 +4212,6 @@ function renderGrafikT() {
     : `<b>„Gotowe”:</b> ${tak || 'jeszcze nikt'} · <b>jeszcze nie:</b> ${G.nie.map(nm).join(', ')}`;
 }
 matchMedia('(max-width:760px)').addEventListener('change', () => renderGrafikT());
-async function grZlec(tryb) {
-  const M = GRAF.model(st.grS, st.grT), d = grDoc(), trig = Sx(d.trigger);
-  const wpisy = GRAF.odcinki(M, 0).map(x => ({od: x.od, do: x.do, pierwszy: x.pierwszy, drugi: x.drugi}));
-  const say = t => { st.grInfoMsg = t; renderGrafikT(); };
-  const brak = GRAF.odcinki(M, 0).filter(x => !x.pierwszy).map(x => x.email);
-  if (brak.length) return say(`Brak nazwy w info800 dla: ${[...new Set(brak)].join(', ')} – uzupełnij „Nazwy w info800” niżej.`);
-  if (!trig) return say('Zadanie wpisywania do info800 nie jest jeszcze ustawione.');
-  if (!st.mcp) return say('W tym widoku narzędzie nie łączy się z łącznikami – użyj narzędzia na claude.ai w przeglądarce na komputerze.');
-  if (!await infAsk({t: tryb === 'wpisz' ? 'Wpisz do info800' : 'Aktualizuj info800', p: `${tryb === 'wpisz' ? 'Wpisać' : 'Wpisać od nowa'} do info800 grafik na tydzień ${GRAF.zakres(M.t)} (${wpisy.length} ${wpisy.length === 1 ? 'wpis' : wpisy.length < 5 ? 'wpisy' : 'wpisów'})? Zadanie użyje info800 w przeglądarce w aplikacji Claude na komputerze z zadaniem – bądź tam zalogowany (sesja info800 trwa ok. 20 min).`, ok: tryb === 'wpisz' ? 'Wpisz' : 'Aktualizuj'})) return;
-  st.grZlecam = true; say('Uruchamiam zadanie…');
-  try {
-    const zad = {tydzien: M.t, tryb, wpisy, prosba: new Date().toISOString(), kto: (st.konto && st.konto.login) || '', plan_zmieniono: Sx(M.tyg && M.tyg.zmieniono), usluga: Sx(M.ust.usluga)};
-    if (st.ustDocs.info800) await st.db.doc('ustawienia/info800').update({zadanie: zad, stan: 'czeka'});
-    else await st.db.doc('ustawienia/info800').set({zadanie: zad, stan: 'czeka', tygodnie: {}});
-    await st.mcp.callTool('Claude Code Remote', 'fire_trigger', {trigger_id: trig, text: `Grafik infolinii: tydzień ${M.t}, tryb ${tryb}, ${wpisy.length} wpisów.`}, {cache: false});
-    say('Zadanie uruchomione – wynik pojawi się tutaj. Gdy przyjdzie powiadomienie o logowaniu, zaloguj się do info800 w przeglądarce w aplikacji Claude na komputerze z zadaniem.');
-  } catch (e) { say('Nie udało się uruchomić zadania: ' + kBlad(e)); }
-  finally { st.grZlecam = false; renderGrafikT(); }
-}
 document.addEventListener('click', async e => {
   if (!e.target.closest || !$('inf-grafik') || $('inf-grafik').hidden) return;
   const wid = e.target.closest('#inf-grafik [data-gwid]');
@@ -4241,7 +4219,7 @@ document.addEventListener('click', async e => {
   const km = e.target.closest('#inf-grafik [data-gkm]');
   if (km) { if (km.disabled || (+km.dataset.gkm < 0 && st.grK <= GRAF.KAL_OD)) return; st.grK = GRAF.miesPlus(st.grK || GRAF.miesiacDla(grTeraz()), +km.dataset.gkm); st.grKS = null; renderGrafikT(); grKWczytaj(); return; }
   const nav = e.target.closest('[data-grtyd]');
-  if (nav) { st.grT = GRAF.plus(st.grT, +nav.dataset.grtyd); st.grInfoMsg = ''; renderGrafikT(); grWczytaj(); return; }
+  if (nav) { st.grT = GRAF.plus(st.grT, +nav.dataset.grtyd); renderGrafikT(); grWczytaj(); return; }
   const k = e.target.closest('#inf-grafik [data-gb]');
   if (k && st.grS && canW()) {
     const M = GRAF.model(st.grS, st.grT), b = +k.dataset.gb, em = k.dataset.ge, tak = !M.dys.has(em + '|' + b);
@@ -4250,7 +4228,6 @@ document.addEventListener('click', async e => {
     grWczytaj({op: 'zaznacz', tydzien: st.grT, blok: b, email: em, wart: tak});
     return;
   }
-  const z = e.target.closest('#grWpisz'); if (z && !st.grZlecam) { grZlec(z.dataset.grz); return; }
   if (e.target.closest('#grGotowe') && st.grS && canW()) {
     const M = GRAF.model(st.grS, st.grT), G = GRAF.gotowosc(M);
     if (!M.nastepny || M.zamkniety) return;
