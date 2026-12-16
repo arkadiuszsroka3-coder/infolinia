@@ -2,9 +2,9 @@
 <html lang="pl">
 <head>
 <meta name="robots" content="noindex, nofollow">
-<script src="../supabase.js?v=20261216-1540"></script>
-<script src="../config.js?v=20261216-1540"></script>
-<script src="zewn.js?v=20261216-1540"></script>
+<script src="../supabase.js?v=20261216-1625"></script>
+<script src="../config.js?v=20261216-1625"></script>
+<script src="zewn.js?v=20261216-1625"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Serwis i Przegląd – moderator</title>
@@ -416,7 +416,7 @@ body:not(.zewn) .tylko-zewn{display:none!important}
       <div class="chips" role="group" aria-label="Grupy"><button class="chip" type="button" data-lsw="grupy-przegladowe">Grupy przeglądowe</button><button class="chip" type="button" data-lsw="projekty">Projekty</button></div>
       <button class="btn pri" id="prAdd" type="button" hidden>Dodaj projekt</button>
     </div>
-    <div class="scroll"><table class="tbl itbl prtbl"><thead><tr><th>Projekt</th><th>Rodzaj</th><th>Typ</th><th>Automaty</th><th></th></tr></thead><tbody id="prRows"></tbody></table></div>
+    <div class="scroll"><table class="tbl itbl prtbl"><thead><tr><th>Projekt</th><th>Rodzaj</th><th>Typ</th><th>Automaty</th><th>Infolinia</th><th></th></tr></thead><tbody id="prRows"></tbody></table></div>
     <p class="status" id="prStatus" aria-live="polite"></p>
   </div></div>
 </section>
@@ -428,6 +428,7 @@ body:not(.zewn) .tylko-zewn{display:none!important}
       <label>Rodzaj<select id="pr-t"><option value="kolejowe">Kolejowe</option><option value="stacjonarne">Stacjonarne</option></select><span class="hint" id="pr-th"></span></label>
       <label class="w2">Typ<select id="pr-u"><option value="zestaw">Zestaw</option><option value="pojedynczy">Pojedynczy</option></select><span class="hint" id="pr-uh"></span></label>
       <div class="w2" id="pr-tyW" hidden><span class="ptl">Typy do wyboru przy automacie</span><div id="pr-ty"></div><button class="btn" type="button" id="pr-tyAdd">+ Dodaj typ</button></div>
+      <label class="w2">Czy infolinia obsługuje ten projekt?<select id="pr-i"><option value="1">Tak</option><option value="0">Nie</option></select><span class="hint">Tak – automaty tego projektu można wybrać przy dodawaniu zgłoszenia w Infolinii.</span></label>
     </div>
     <p class="err" id="prErr" role="alert"></p>
     <div class="dact"><span class="sp"></span><button class="btn" type="button" id="prCancel">Anuluj</button><button class="btn pri" type="submit" id="prSave">Zapisz</button></div>
@@ -758,7 +759,6 @@ a.ib1{display:inline-flex;align-items:center;text-decoration:none}
     <div class="iasw" hidden></div>
     <div class="ibar">
       <label class="search"><span class="sr">Szukaj</span><input class="infq" type="search" placeholder="Szukaj: VEN, stacja, opis, przyjmujący" autocomplete="off"></label>
-      <div class="chips ikind" role="group" aria-label="Rodzaj automatu"></div>
       <div class="chips ilseg" role="group" aria-label="Lista"></div>
       <span class="sp"></span><span class="iwho"></span>
     </div>
@@ -807,7 +807,7 @@ a.ib1{display:inline-flex;align-items:center;text-decoration:none}
     <div class="ibar"><div class="chips" role="group" aria-label="Rodzaj automatów"><button class="chip" type="button" data-lsw="tabela-ven">Kolejowe</button><button class="chip" type="button" data-lsw="stacjonarne">Stacjonarne</button></div><label class="search"><span class="sr">Szukaj</span><input id="stq" type="search" placeholder="Szukaj: kod, projekt, typ, miejsce, klient" autocomplete="off"></label><div class="chips" id="stChips" role="group" aria-label="Filtr projektu"></div><span class="sp"></span><button class="btn pri" type="button" id="stAdd">+ Dodaj automat</button></div>
     <p class="count" id="stCount"></p>
     <p class="status" id="stStatus" aria-live="polite"></p>
-    <div class="scroll"><table class="tbl itbl"><thead><tr><th>Kod</th><th>Projekt</th><th>Typ</th><th>Grupa przeglądowa</th><th>Miejsce</th><th>Klient</th><th>Data odbioru</th><th>Zgłoszenia na infolinii</th><th></th></tr></thead><tbody id="stRows"></tbody></table></div>
+    <div class="scroll"><table class="tbl itbl"><thead><tr><th>Kod</th><th>Projekt</th><th>Typ</th><th>Grupa przeglądowa</th><th>Miejsce</th><th>Klient</th><th>Data odbioru</th><th></th></tr></thead><tbody id="stRows"></tbody></table></div>
   </div></div>
 </section>
 <div class="ovl iovl" id="idOvl" hidden>
@@ -829,7 +829,7 @@ a.ib1{display:inline-flex;align-items:center;text-decoration:none}
     <h2 id="ifT">Nowe zgłoszenie</h2>
     <p class="ifwho" id="ifWho"></p>
     <div class="fg">
-      <label>Nr vendingu (VEN)<input id="if-ven" list="ifVenL" autocomplete="off" autocapitalize="characters" placeholder="np. 94"><span class="hint" id="ifVenI"></span></label>
+      <label>Nr vendingu (VEN albo kod automatu)<input id="if-ven" list="ifVenL" autocomplete="off" autocapitalize="characters" placeholder="np. 94 albo STS5"><span class="hint" id="ifVenI"></span></label>
       <label>Stacja<input id="if-st" list="ifStL" autocomplete="off" placeholder="wpisz albo wybierz"></label>
     </div>
     <datalist id="ifVenL"></datalist><datalist id="ifStL"></datalist>
@@ -1049,12 +1049,12 @@ body.locked>*:not(#login):not(script){display:none!important}
         <p class="exw"><span class="path">Dane → Tabela VEN → przełącznik „Stacjonarne”</span><button type="button" class="exgo" data-go="stacjonarne">Przejdź →</button></p>
         <ul>
           <li><b>Co tu jest:</b> automaty stacjonarne (na dworcach, w hotelach, przy stacjach). Mają kody zaczynające się od litery, np. <b>S009</b> albo <b>K001</b>. Automaty w wagonach są w Tabeli VEN i mają same cyfry.</li>
-          <li><b>Kolumny:</b> kod, projekt, typ, grupa przeglądowa, miejsce, klient, data odbioru oraz liczba zgłoszeń tego automatu na infolinii.</li>
+          <li><b>Kolumny:</b> kod, projekt, typ, grupa przeglądowa, miejsce, klient, data odbioru.</li>
           <li><b>Kolumna „Grupa przeglądowa”</b> – grupa projektu i okres dla tego automatu (jak w Kolejowych); „brak grupy”, gdy projekt jej nie ma. Napis „przeglądy wstrzymane od …” – automat ma wstrzymane przeglądy.</li>
           <li><b>Kolumna „Typ”</b> – typ automatu (np. Kawa albo Snack), gdy jego projekt jest „Pojedynczy”. „brak” – typ nie został jeszcze wybrany. Kreska – projekt jest „Zestaw” i automat typu nie ma.</li>
           <li><b>Przełącznik projektów</b> (nad tabelą) – pokazuje automaty jednego projektu stacjonarnego; przy projekcie widać liczbę automatów. <b>„Bez projektu”</b> pojawia się tylko wtedy, gdy jakiś automat nie ma jeszcze wybranego projektu – w tabeli ma wtedy napis „brak”.</li>
           <li><b>Przycisk „+ Dodaj automat”</b> i <b>„Edytuj”</b> w wierszu – dopisujesz albo poprawiasz automat. Kod nie może się powtórzyć. <b>Projekt</b> wybierasz z listy projektów stacjonarnych (Dane → Grupy → Projekty); bez projektu automatu nie da się zapisać. Gdy projekt jest „Pojedynczy”, pod projektem pojawia się pole <b>Typ</b> – trzeba wybrać jeden z typów tego projektu.</li>
-          <li><b>Do czego służy:</b> zgłoszenia tych automatów są w Infolinia → Tabela zgłoszeń → Inne; ich miejsce i dane pokazuje karta automatu.</li>
+          <li><b>Zgłoszenia na infolinii:</b> zgłoszenia tych automatów są w Infolinia → Tabela zgłoszeń, razem z kolejowymi; dane automatu pokazuje karta automatu (kliknięcie kodu w tabeli). Nowe zgłoszenie można dodać dla automatu, którego projekt ma „Infolinia: Tak” (Dane → Grupy → Projekty).</li>
           <li><b>„Wstrzymaj przeglądy” / „Wznów przeglądy”</b> – przycisk w oknie automatu („Edytuj”), gdy automat ma grupę przeglądową. Działa tak samo jak dla automatów kolejowych (karta „Przegląd → Kalendarz”).</li>
         </ul>
       </article>
@@ -1090,8 +1090,9 @@ body.locked>*:not(#login):not(script){display:none!important}
           <li><b>Co tu jest:</b> lista projektów (kontraktów). Każdy automat należy do jednego projektu.</li>
           <li><b>Kolumna „Rodzaj”</b> – <b>Kolejowe</b>: automaty tego projektu są w Dane → Tabela VEN → Kolejowe. <b>Stacjonarne</b>: są w Dane → Tabela VEN → Stacjonarne.</li>
           <li><b>Kolumna „Typ”</b> – <b>Zestaw</b>: automaty tego projektu nie mają typu. <b>Pojedynczy</b>: projekt ma listę typów (np. Kawa, Snack) i każdy jego automat ma wybrany jeden z nich; typy są wypisane po dwukropku.</li>
+          <li><b>Kolumna „Infolinia”</b> – <b>Tak</b>: infolinia obsługuje ten projekt i jego automaty można wybrać przy dodawaniu zgłoszenia (Infolinia → „+ Nowe zgłoszenie”) – w narzędziu, na stronie moderatora i w aplikacji pracowników infolinii. <b>Nie</b>: automatów tego projektu nie da się wybrać w nowym zgłoszeniu; dotychczasowe zgłoszenia zostają w Tabeli zgłoszeń. Zmienia się to w oknie projektu („Edytuj”), polem „Czy infolinia obsługuje ten projekt?”.</li>
           <li><b>Kolumna „Automaty”</b> – ile automatów ma teraz ten projekt. Samych automatów tu nie ma – są w Tabeli VEN (tam przełącznik projektów pokaże automaty jednego projektu).</li>
-          <li><b>Przycisk „Dodaj projekt”</b> (u góry) – nazwa, rodzaj i typ. Nazwa nie może się powtórzyć.</li>
+          <li><b>Przycisk „Dodaj projekt”</b> (u góry) – nazwa, rodzaj, typ i to, czy infolinia obsługuje projekt. Nazwa nie może się powtórzyć.</li>
           <li><b>Pole „Typ” w oknie projektu</b> – po wybraniu „Pojedynczy” pojawia się lista <b>„Typy do wyboru przy automacie”</b>: wpisz typy (np. Kawa, Snack), „+ Dodaj typ” dodaje wiersz, „×” usuwa. Zmiana nazwy typu poprawia ją w automatach, które go mają. Typu, który ma automaty, nie da się usunąć – najpierw zmień im typ. Zmiana z „Pojedynczy” na „Zestaw” usuwa typ ze wszystkich automatów projektu (narzędzie najpierw o to zapyta).</li>
           <li><b>„Edytuj”</b> w wierszu – zmiana nazwy, rodzaju albo typu. Po zmianie nazwy nowa nazwa pokazuje się od razu przy wszystkich automatach, grupach przeglądowych i przeglądach seryjnych tego projektu. <b>Rodzaj</b> da się zmienić tylko wtedy, gdy projekt nie ma żadnego automatu ani grupy przeglądowej.</li>
           <li>Projektu nie da się usunąć.</li>
@@ -1199,7 +1200,7 @@ body.locked>*:not(#login):not(script){display:none!important}
       <article class="exc" id="ex-infz"><h2>Zgłoszenie – dodawanie, Szczegóły, edycja</h2>
         <p class="exw"><span class="path">Infolinia → Tablica → „+ Nowe zgłoszenie” albo kliknięcie kafelka / wiersza</span><button type="button" class="exgo" data-go="inf-tablica">Przejdź →</button></p>
         <ul>
-          <li><b>Formularz:</b> <b>Nr vendingu (VEN)</b> – numer albo oznaczenie (także z literami), ale tylko takie, które jest w Dane → Tabela VEN; pod polem pokazuje projekt i wagon albo błąd „Nie ma VEN …”. Na telefonie formularz otwiera się bez klawiatury – pole klika się samemu; <b>Stacja</b> – dowolny wpis, podpowiada stacje z listy; <b>Kto zgłasza?</b> i <b>Przedmiot zgłoszenia</b> – tylko wybór z list (listy ustawia administrator w Ustawienia → Listy infolinii); <b>Opis zgłoszenia</b>; Jaki błąd automatu? / terminala?; Wyłączono maszynę? / Usprawiono maszynę? (domyślnie Nie). Wymagane: VEN, stacja, kto zgłasza, przedmiot, opis.</li>
+          <li><b>Formularz:</b> <b>Nr vendingu (VEN albo kod automatu)</b> – numer VEN albo kod automatu stacjonarnego (np. STS5), ale tylko automat z Dane → Tabela VEN, którego projekt infolinia obsługuje (Dane → Grupy → Projekty, kolumna „Infolinia”); pod polem pokazuje projekt i wagon albo miejsce, a przy błędzie – „Nie ma VEN …” albo „Infolinia nie obsługuje projektu …”. Na telefonie formularz otwiera się bez klawiatury – pole klika się samemu; <b>Stacja</b> – dowolny wpis, podpowiada stacje z listy; <b>Kto zgłasza?</b> i <b>Przedmiot zgłoszenia</b> – tylko wybór z list (listy ustawia administrator w Ustawienia → Listy infolinii); <b>Opis zgłoszenia</b>; Jaki błąd automatu? / terminala?; Wyłączono maszynę? / Usprawiono maszynę? (domyślnie Nie). Wymagane: VEN, stacja, kto zgłasza, przedmiot, opis.</li>
           <li><b>Przyjmujący i data zgłoszenia</b> wpisują się same – zalogowana osoba i chwila zapisu. Nowe zgłoszenie dostaje status Przyjęte. Z „Usprawiono maszynę? Tak” trafia do listy Usprawnienia zdalne (widać je w Tabeli zgłoszeń), bez – na Tablicę.</li>
           <li><b>Szczegóły:</b> wszystkie pola zgłoszenia (puste jako „—”), lista podbić i przyciski. Kliknięcie numeru VEN otwiera kartę automatu z jego zgłoszeniami.</li>
           <li><b>Kto co może:</b> <b>pracownik infolinii</b> – dodaje zgłoszenia; na Tablicy podbija każde zgłoszenie i edytuje zgłoszenia z kolumny Przyjęte (także cudze); W realizacji, Zakończone i Archiwum edytuje tylko administrator; w Tabeli zgłoszeń pracownik tylko ogląda; <b>administrator</b> – do tego edytuje każde zgłoszenie, zmienia status („» W realizacji”, „» Zakończone”, „« …” cofnij), usuwa („Usuń” – zgłoszenie idzie do Kosza) i przywraca z Kosza („Przywróć z kosza”).</li>
@@ -1244,10 +1245,9 @@ body.locked>*:not(#login):not(script){display:none!important}
       <article class="exc" id="ex-inf"><h2>Tabela zgłoszeń</h2>
         <p class="exw"><span class="path">Infolinia → Tabela zgłoszeń</span><button type="button" class="exgo" data-go="inf-tabela">Przejdź →</button></p>
         <ul>
-          <li><b>Co tu jest:</b> wszystkie zgłoszenia infolinii, w każdym statusie. Numer automatu ze zgłoszenia to numer VEN (automat 5 = VEN 5).</li>
-          <li><b>Przełącznik „VEN / Inne”:</b> VEN – automaty z Tabeli VEN; <b>Inne</b> – automaty z przedrostkiem (np. S009, K001); w kolumnie Automat pod kodem widać miejsce z Dane → Tabela VEN → Stacjonarne.</li>
+          <li><b>Co tu jest:</b> wszystkie zgłoszenia infolinii, w każdym statusie – automatów kolejowych i stacjonarnych w jednej tabeli. W kolumnie Automat jest „VEN” z numerem (automat 5 = VEN 5) albo kod automatu stacjonarnego (np. S009, STS5); kliknięcie otwiera kartę automatu z jego zgłoszeniami.</li>
           <li><b>Kolumna Lista</b> i przełączniki listy: <b>Tablica zgłoszeń</b> (Przyjęte, W realizacji, Zakończone), <b>Usprawnienia zdalne</b> (usterka usunięta przez telefon), <b>Archiwum</b>, <b>Niepotwierdzone</b>, <b>Kosz</b> (usunięte – widzi tylko administrator; „Wszystkie” nie liczy Kosza).</li>
-          <li><b>Kolumny:</b> VEN, Lista, Status, Data zgłoszenia, Przyjmujący, Data podjęcia działania, Data wykonania serwisu, Data zakończenia działania, Kto zgłasza?, Stacja, Przedmiot zgłoszenia, Opis zgłoszenia, Jaki błąd automatu?, Jaki błąd terminala?, Wyłączono maszynę?, Usprawiono maszynę?</li>
+          <li><b>Kolumny:</b> Automat, Lista, Status, Data zgłoszenia, Przyjmujący, Data podjęcia działania, Data wykonania serwisu, Data zakończenia działania, Kto zgłasza?, Stacja, Przedmiot zgłoszenia, Opis zgłoszenia, Jaki błąd automatu?, Jaki błąd terminala?, Wyłączono maszynę?, Usprawiono maszynę?</li>
           <li><b>Sortowanie:</b> kliknięcie nagłówka kolumny (drugie – odwrotnie). Na start: najnowsze na górze. <b>Kliknięcie wiersza</b> – Szczegóły z przyciskami jak na Tablicy; <b>kliknięcie numeru VEN</b> – karta automatu.</li>
         </ul>
       </article>
@@ -1360,7 +1360,7 @@ body.locked>*:not(#login):not(script){display:none!important}
           <li><b>Podbicie</b> – zapis kolejnego telefonu w tej samej sprawie (data, godzina, osoba, treść); informacja wewnętrzna, nie liczy się do statystyk. <span class="exwh">(Infolinia → Szczegóły zgłoszenia)</span></li>
           <li><b>Kosz</b> – lista zgłoszeń usuniętych przez administratora; można je przywrócić. <span class="exwh">(Infolinia → Tabela zgłoszeń)</span></li>
           <li><b>Usprawnienie zdalne</b> – usterka usunięta przez telefon, bez wyjazdu serwisanta. <span class="exwh">(Infolinia → kolumna Lista)</span></li>
-          <li><b>Automat stacjonarny</b> – automat poza wagonem, z kodem S… albo K… <span class="exwh">(Dane → Tabela VEN → Stacjonarne, Infolinia → Tabela zgłoszeń → Inne)</span></li>
+          <li><b>Automat stacjonarny</b> – automat poza wagonem, z kodem S… albo K… <span class="exwh">(Dane → Tabela VEN → Stacjonarne, Infolinia → Tabela zgłoszeń)</span></li>
           <li><b>Administrator / Pracownik infolinii</b> – poziom konta; administrator może wszystko, pracownik infolinii widzi tylko Infolinię, dodaje zgłoszenia, a na Tablicy podbija i edytuje Przyjęte. <span class="exwh">(Ustawienia → Konta)</span></li>
         </ul>
       </article>
@@ -2066,14 +2066,15 @@ const OGL = (() => {
 /* PROJEKTY: lista w bazie (ustawienia/projekty → lista: [{id, nazwa, typ}]); typ „kolejowe” – automaty z Tabeli VEN (Kolejowe),
    „stacjonarne” – automaty stacjonarne. Automat, grupa i przegląd seryjny pamiętają NAZWĘ projektu, więc zmiana nazwy projektu
    poprawia ją we wszystkich tych miejscach (prZapisz). Gdy dokumentu jeszcze nie ma – lista startowa PROJ_DEF. */
-const PROJ_DEF = [['EX-PESA', 'kolejowe'], ['REMTRAK', 'kolejowe'], ['ED74', 'kolejowe'], ['NEWAG', 'kolejowe'], ['ST-WARS', 'stacjonarne'], ['ST-OWN', 'stacjonarne']].map(([nazwa, typ], i) => ({id: 'p' + (i + 1), nazwa, typ, uklad: typ === 'stacjonarne' ? 'pojedynczy' : 'zestaw', typy: typ === 'stacjonarne' ? ['Kawa', 'Snack'] : []}));
+const PROJ_DEF = [['EX-PESA', 'kolejowe'], ['REMTRAK', 'kolejowe'], ['ED74', 'kolejowe'], ['NEWAG', 'kolejowe'], ['ST-WARS', 'stacjonarne'], ['ST-OWN', 'stacjonarne']].map(([nazwa, typ], i) => ({id: 'p' + (i + 1), nazwa, typ, uklad: typ === 'stacjonarne' ? 'pojedynczy' : 'zestaw', typy: typ === 'stacjonarne' ? ['Kawa', 'Snack'] : [], infolinia: typ === 'kolejowe'}));
 const PTYP = {kolejowe: 'Kolejowe', stacjonarne: 'Stacjonarne'};
 /* „Typ” projektu (pole uklad): zestaw – automat bez typu; pojedynczy – projekt ma listę typów (typy), a każdy jego automat ma wybrany jeden z nich (pole typ automatu) */
 const PUKL = {zestaw: 'Zestaw', pojedynczy: 'Pojedynczy'};
 function projClean(x) {
   x = x || {}; const uklad = x.uklad === 'pojedynczy' ? 'pojedynczy' : 'zestaw', typy = [];
   if (uklad === 'pojedynczy' && Array.isArray(x.typy)) for (const t of x.typy) { const v = String(t ?? '').trim().replace(/\s+/g, ' '); if (v && !typy.some(y => y.toLocaleLowerCase('pl') === v.toLocaleLowerCase('pl'))) typy.push(v); }
-  return {id: String(x.id ?? '').trim(), nazwa: String(x.nazwa ?? '').trim().replace(/\s+/g, ' '), typ: x.typ === 'stacjonarne' ? 'stacjonarne' : 'kolejowe', uklad, typy};
+  return {id: String(x.id ?? '').trim(), nazwa: String(x.nazwa ?? '').trim().replace(/\s+/g, ' '), typ: x.typ === 'stacjonarne' ? 'stacjonarne' : 'kolejowe', uklad, typy,
+    infolinia: typeof x.infolinia === 'boolean' ? x.infolinia : x.typ !== 'stacjonarne'};   /* infolinia: czy infolinia obsługuje projekt (bez wpisu: kolejowe tak, stacjonarne nie – jak było) */
 }
 let projC = {d: null, a: PROJ_DEF};
 function projLista() {
@@ -2082,6 +2083,7 @@ function projLista() {
   return projC.a;
 }
 const projIdx = p => projLista().findIndex(x => x.nazwa === p);
+const projInf = n => { const p = projLista().find(x => x.nazwa === n); return !!(p && p.infolinia); };   /* czy automaty tego projektu można wybrać w nowym zgłoszeniu na infolinii */
 const projTypy = n => { const p = projLista().find(x => x.nazwa === n); return p && p.uklad === 'pojedynczy' ? p.typy : null; };   /* lista typów projektu „Pojedynczy”; null – projekt „Zestaw” (automat bez typu) */
 const typOpts = (ts, cur) => '<option value="">— wybierz typ —</option>' + [...new Set([...(ts || []), ...(cur ? [cur] : [])])].map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('');
 const pcol = p => { const i = projIdx(p); return i < 0 ? 'var(--muted)' : `var(--pk${i % 7})`; };
@@ -2340,7 +2342,7 @@ function renderProj() {
   if (!$('prRows')) return;
   const ed = canW(), L = projLista(), ord = [...L.filter(p => p.typ === 'kolejowe'), ...L.filter(p => p.typ === 'stacjonarne')];
   $('prAdd').hidden = !ed;
-  $('prRows').innerHTML = ord.map(p => `<tr><td><span class="tag ${pcls(p.nazwa)}">${esc(p.nazwa)}</span></td><td>${esc(PTYP[p.typ])}</td><td>${p.uklad === 'pojedynczy' ? `Pojedynczy: ${esc(p.typy.join(', '))}` : 'Zestaw'}</td><td class="pn">${projIle(p)}</td><td class="edit-ctl">${ed ? `<button class="eb" type="button" data-pre="${esc(p.id)}">Edytuj</button>` : ''}</td></tr>`).join('');
+  $('prRows').innerHTML = ord.map(p => `<tr><td><span class="tag ${pcls(p.nazwa)}">${esc(p.nazwa)}</span></td><td>${esc(PTYP[p.typ])}</td><td>${p.uklad === 'pojedynczy' ? `Pojedynczy: ${esc(p.typy.join(', '))}` : 'Zestaw'}</td><td class="pn">${projIle(p)}</td><td>${p.infolinia ? 'Tak' : 'Nie'}</td><td class="edit-ctl">${ed ? `<button class="eb" type="button" data-pre="${esc(p.id)}">Edytuj</button>` : ''}</td></tr>`).join('');
 }
 function prForm(p) {
   if (!canW()) return; st.prEdit = p ? p.id : 'new';
@@ -2349,6 +2351,7 @@ function prForm(p) {
   const n = p ? projIle(p) : 0, gr = p ? st.groups.filter(g => g.projekt === p.nazwa).length : 0;
   $('pr-t').disabled = n > 0 || gr > 0;
   $('pr-th').textContent = n > 0 ? `Projekt ma ${n} ${pl(n, 'automat', 'automaty', 'automatów')} – rodzaju nie da się zmienić.` : gr > 0 ? 'Projekt ma grupę przeglądową – rodzaju nie da się zmienić.' : 'Kolejowe – automaty w Tabela VEN → Kolejowe. Stacjonarne – w Tabela VEN → Stacjonarne.';
+  $('pr-i').value = p && !p.infolinia ? '0' : '1';
   $('pr-u').value = p ? p.uklad : 'zestaw'; st.prTy = p && p.uklad === 'pojedynczy' ? p.typy.map(t => ({orig: t, v: t})) : []; prTyp();
   $('prErr').textContent = ''; $('prSave').disabled = false; $('prOvl').hidden = false; $('pr-n').focus();
 }
@@ -2414,7 +2417,8 @@ $('prForm').addEventListener('submit', async e => {
     let k = 0;
     for (const [sc, d] of zm) { $('prErr').textContent = `Zapisuję zmianę w automatach: ${k} z ${zm.size}…`; try { await st.db.doc(sc).update(d); } catch (er) { throw Object.assign(er || {}, {czesc: `${k} z ${zm.size}`}); } k++; }
     if (cur && nazwa !== stara) for (const f of ['p', 'lp', 'kP', 'stP']) if (st[f] === stara) st[f] = nazwa;
-    if (cur) Object.assign(cur, {nazwa, typ, uklad, typy}); else L.push({id: 'p' + Date.now().toString(36), nazwa, typ, uklad, typy});
+    const infolinia = $('pr-i').value === '1';
+    if (cur) Object.assign(cur, {nazwa, typ, uklad, typy, infolinia}); else L.push({id: 'p' + Date.now().toString(36), nazwa, typ, uklad, typy, infolinia});
     await st.db.doc('ustawienia/projekty').set({lista: L, zmieniono: teraz});
     st.prBusy = false; prClose(); $('prStatus').textContent = cur ? (nazwa !== stara ? `Zmieniono nazwę projektu ${stara} na ${nazwa}.` : `Zapisano projekt ${nazwa}.`) : `Dodano projekt ${nazwa}.`;
   } catch (er) { err((er && er.czesc ? `Zmiana zapisana tylko w części miejsc (${er.czesc}). Kliknij „Zapisz” jeszcze raz. ` : 'Nie udało się zapisać: ') + errText(er)); }
@@ -3730,27 +3734,25 @@ function renderBoard() {
 
 /* TABELA ZGŁOSZEŃ: VEN albo Inne (automaty z przedrostkiem), lista, szukanie, sortowanie */
 const IT_COLS = [
-  ['ven', 'VEN', r => /^\d+$/.test(r.ven) ? Number(r.ven) : r.ven], ['lista', 'Lista', r => r.lista], ['status', 'Status', r => INF_ST.indexOf(r.status)],
+  ['ven', 'Automat', r => /^\d+$/.test(r.ven) ? Number(r.ven) : r.ven], ['lista', 'Lista', r => r.lista], ['status', 'Status', r => INF_ST.indexOf(r.status)],
   ['data', 'Data zgłoszenia', r => r.data], ['przyjal', 'Przyjmujący', r => osoba(r.przyjal, r.przyjalOs)],
   ['dataReal', 'Data podjęcia działania', r => r.dataReal], ['dataSerw', 'Data wykonania serwisu', r => r.dataSerw], ['dataZak', 'Data zakończenia działania', r => r.dataZak],
   ['zglaszajacy', 'Kto zgłasza?', r => r.zglaszajacy], ['stacja', 'Stacja', r => r.stacja], ['przedmiot', 'Przedmiot zgłoszenia', r => r.przedmiot], ['opis', 'Opis zgłoszenia', r => r.opis],
   ['bladAut', 'Jaki błąd automatu?', r => r.bladAut], ['bladTerm', 'Jaki błąd terminala?', r => r.bladTerm], ['wyl', 'Wyłączono maszynę?', r => r.wyl ? 1 : 0], ['uspr', 'Usprawiono maszynę?', r => r.uspr ? 1 : 0]
 ];
-const itKind = r => isVen(r.ven) ? 'ven' : 'inne';
 const itLists = () => INF_LISTY.filter(l => l !== 'Kosz' || isKier());
 const itRows = () => { const [k, d] = st.infSort, f = (IT_COLS.find(c => c[0] === k) || IT_COLS[3])[2], L = st.infL;
-  return st.inf.filter(r => itKind(r) === st.infK && (L === 'all' ? r.lista !== 'Kosz' : r.lista === L) && itMatch(r)).sort((a, b) => { const x = f(a), y = f(b); if (x === '' && y !== '') return 1; if (y === '' && x !== '') return -1; return (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), 'pl', {numeric: true})) * d || cmpS(b.data, a.data); }); };
+  return st.inf.filter(r => (L === 'all' ? r.lista !== 'Kosz' : r.lista === L) && itMatch(r)).sort((a, b) => { const x = f(a), y = f(b); if (x === '' && y !== '') return 1; if (y === '' && x !== '') return -1; return (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), 'pl', {numeric: true})) * d || cmpS(b.data, a.data); }); };
 function itRow(r) {
-  const s = stacBy(r.ven), venC = `<button class="lnkb" type="button" data-imv="${esc(r.ven)}" title="Pokaż automat i jego zgłoszenia">${esc(venTxt(r.ven))}</button>${!isVen(r.ven) && s ? `<br><span class="exwh">${esc(s.miejsce)}</span>` : ''}`;
+  const venC = `<button class="lnkb" type="button" data-imv="${esc(r.ven)}" title="Pokaż automat i jego zgłoszenia">${esc(venTxt(r.ven))}</button>`;
   return `<tr class="ir" data-inf="${esc(r.id)}" tabindex="0"><td class="iv">${venC}</td><td>${esc(r.lista)}</td><td>${istPill(r.status)}</td><td class="d">${esc(dmyhm(r.data))}</td><td>${esc(osoba(r.przyjal, r.przyjalOs))}</td><td class="d">${esc(dmyhm(r.dataReal))}</td><td class="d">${esc(dmy(r.dataSerw))}</td><td class="d">${esc(dmyhm(r.dataZak))}</td><td>${esc(r.zglaszajacy)}</td><td>${esc(r.stacja)}</td><td>${esc(r.przedmiot)}</td><td class="op"><div>${esc(r.opis)}</div></td><td>${esc(r.bladAut)}</td><td>${esc(r.bladTerm)}</td><td>${ynTxt(r.wyl)}</td><td>${ynTxt(r.uspr)}</td></tr>`;
 }
 function renderTabela() {
   const sec = $('inf-tabela'); if (!sec) return;
   if (!itLists().includes(st.infL)) st.infL = 'all';
-  const of = k => st.inf.filter(r => itKind(r) === k), all = of(st.infK), rs = itRows(), [sk, sd] = st.infSort;
-  sec.querySelector('.ikind').innerHTML = [['ven', 'VEN'], ['inne', 'Inne']].map(([k, l]) => `<button class="chip" type="button" data-ikind="${k}" aria-pressed="${st.infK === k}">${l} <span class="cnt">${st.infLoaded ? of(k).filter(r => r.lista !== 'Kosz').length : ''}</span></button>`).join('');
+  const all = st.inf, rs = itRows(), [sk, sd] = st.infSort;
   sec.querySelector('.ilseg').innerHTML = [['all', 'Wszystkie'], ...itLists().map(l => [l, l])].map(([val, lab]) => `<button class="chip" type="button" data-il="${esc(val)}" aria-pressed="${st.infL === val}">${esc(lab)} <span class="cnt">${val === 'all' ? all.filter(r => r.lista !== 'Kosz').length : all.filter(r => r.lista === val).length}</span></button>`).join('');
-  sec.querySelector('thead tr').innerHTML = IT_COLS.map(([key, lab]) => `<th data-ik="${key}"${key === sk ? ` aria-sort="${sd > 0 ? 'ascending' : 'descending'}"` : ''}><button type="button">${esc(st.infK === 'inne' && key === 'ven' ? 'Automat' : lab)}<span class="ar">${key === sk ? (sd > 0 ? '▲' : '▼') : '↕'}</span></button></th>`).join('');
+  sec.querySelector('thead tr').innerHTML = IT_COLS.map(([key, lab]) => `<th data-ik="${key}"${key === sk ? ` aria-sort="${sd > 0 ? 'ascending' : 'descending'}"` : ''}><button type="button">${esc(lab)}<span class="ar">${key === sk ? (sd > 0 ? '▲' : '▼') : '↕'}</span></button></th>`).join('');
   sec.querySelector('tbody').innerHTML = !st.infLoaded ? `<tr><td class="empty" colspan="${IT_COLS.length}">Wczytuję…</td></tr>` : rs.length ? rs.map(itRow).join('') : `<tr><td class="empty" colspan="${IT_COLS.length}">${st.infQ ? 'Brak zgłoszeń dla tego wyszukiwania.' : 'Brak zgłoszeń.'}</td></tr>`;
   const n = st.infL === 'all' ? all.filter(r => r.lista !== 'Kosz').length : all.filter(r => r.lista === st.infL).length;
   sec.querySelector('.count').textContent = st.infLoaded ? (rs.length === n ? `${n} ${pl(n, 'zgłoszenie', 'zgłoszenia', 'zgłoszeń')}.` : `Pokazano ${rs.length} z ${n}.`) : '';
@@ -3815,7 +3817,6 @@ document.addEventListener('click', e => {
   const cs = e.target.closest('[data-icol]'); if (cs) { st.infCol = cs.dataset.icol; infSoon(); return; }
   const a = e.target.closest('[data-ia]'); if (a) { e.stopPropagation(); infDo(a.dataset.id, a.dataset.ia); return; }
   const sec = e.target.closest('#inf-tablica, #inf-tabela'); if (!sec) return;
-  const kb = e.target.closest('[data-ikind]'); if (kb) { st.infK = kb.dataset.ikind; infSoon(); return; }
   const lb = e.target.closest('[data-il]'); if (lb) { st.infL = lb.dataset.il; infSoon(); return; }
   const th = e.target.closest('th[data-ik]'); if (th) { const s = st.infSort, k = th.dataset.ik; st.infSort = [k, s[0] === k ? -s[1] : (['data', 'dataReal', 'dataSerw', 'dataZak'].includes(k) ? -1 : 1)]; infSoon(); return; }
   const vb = e.target.closest('[data-imv]'); if (vb) { e.stopPropagation(); imOpen(vb.dataset.imv); return; }
@@ -3846,7 +3847,7 @@ function infActs(r) {
 function infFillD() {
   const r = st.inf.find(x => x.id === st.infOpen), close = '<span class="sp"></span><button class="btn" type="button" data-idx="close" id="idClose">Zamknij</button>';
   if (!r) { $('idT').textContent = 'Szczegóły'; $('idDet').innerHTML = '<dt>Zgłoszenie</dt><dd>Tego zgłoszenia już nie ma.</dd>'; $('idPodb').innerHTML = ''; $('idPodbF').hidden = true; $('idAct').innerHTML = close; return; }
-  const s = stacBy(r.ven), a = venRow(r.ven), pn = osoba(r.przyjal, r.przyjalOs), mach = a ? [a.projekt, a.wagon && 'wagon ' + a.wagon].filter(Boolean).join(' · ') : s ? [s.miejsce, s.klient].filter(Boolean).join(' · ') : '';
+  const s = stacBy(r.ven), a = venRow(r.ven), pn = osoba(r.przyjal, r.przyjalOs), mach = a ? [a.projekt, a.wagon && 'wagon ' + a.wagon].filter(Boolean).join(' · ') : s ? [s.projekt, s.typ, s.miejsce, s.klient].filter(Boolean).join(' · ') : '';
   const V = {lista: esc(r.lista), data: esc(dmyhm(r.data)), przyjal: esc(pn && pn !== r.przyjal && r.przyjal ? `${pn} (${r.przyjal})` : pn === '—' ? '' : pn), status: istPill(r.status), dataReal: esc(dmyhm(r.dataReal)), dataSerw: esc(dmy(r.dataSerw)), dataZak: esc(dmyhm(r.dataZak)),
     ven: r.ven ? `<button class="lnkb" type="button" data-imv="${esc(r.ven)}" title="Pokaż automat i jego zgłoszenia">${esc(venTxt(r.ven))}</button>` + (mach ? ` <span class="exwh">${esc(mach)}</span>` : '') : '',
     zglaszajacy: esc(r.zglaszajacy), stacja: esc(r.stacja), przedmiot: esc(r.przedmiot), opis: esc(r.opis), bladAut: esc(r.bladAut), bladTerm: esc(r.bladTerm), wyl: ynTxt(r.wyl), uspr: ynTxt(r.uspr)};
@@ -3936,10 +3937,15 @@ $('infExpBtn').addEventListener('click', async () => {
 const segH = (name, vals, cur) => vals.map(v => `<label><input type="radio" name="${name}" value="${esc(v)}"${v === cur ? ' checked' : ''}> ${esc(v)}</label>`).join('');
 const segV = id => { const i = document.querySelector(`#${id} input:checked`); return i ? i.value : ''; };
 const ifVenVal = () => $('if-ven').value.trim().toUpperCase().replace(/^VEN\s*/, '');
+/* automat do zgłoszenia: kolejowy (numer VEN) albo stacjonarny (kod); nowe zgłoszenie tylko dla automatu z projektu obsługiwanego przez infolinię */
+const machBy = v => { const k = String(v || '').trim().toUpperCase(); return k ? mach().find(r => String(r.ven).toUpperCase() === k) || null : null; };
+const infMach = () => mach().filter(r => projInf(r.projekt)).sort((a, b) => cmpV(a.ven, b.ven));
+const machOpis = a => [a.projekt, a.typ, a.stac ? a.miejsce : a.wagon && 'wagon ' + a.wagon, a.klient].filter(Boolean).join(' · ');
+const ifVenBlad = (v, a) => a ? `Infolinia nie obsługuje projektu ${a.projekt || '(brak projektu)'} – automatu ${mLbl(a.ven)} nie można wybrać (Dane → Grupy → Projekty).` : `Nie ma VEN ${v} na liście automatów (Dane → Tabela VEN).`;
 function ifVenInfo() {
-  const v = ifVenVal(), r = st.infEdit && st.infEdit !== 'new' ? st.inf.find(x => x.id === st.infEdit) : null, a = venRow(v), h = $('ifVenI');
-  h.classList.toggle('bad', !!v && !a && !(r && r.ven === v));
-  h.textContent = !v ? 'Wpisz numer automatu z Tabeli VEN.' : a ? [a.projekt, a.wagon && 'wagon ' + a.wagon, a.klient].filter(Boolean).join(' · ') : r && r.ven === v ? 'Numer jak w zgłoszeniu.' : `Nie ma VEN ${v} na liście automatów (Dane → Tabela VEN).`;
+  const v = ifVenVal(), r = st.infEdit && st.infEdit !== 'new' ? st.inf.find(x => x.id === st.infEdit) : null, a = machBy(v), ok = !!a && projInf(a.projekt), h = $('ifVenI');
+  h.classList.toggle('bad', !!v && !ok && !(r && r.ven === v));
+  h.textContent = !v ? 'Wpisz numer VEN albo kod automatu z Tabeli VEN.' : ok ? machOpis(a) : r && r.ven === v ? 'Numer jak w zgłoszeniu.' : ifVenBlad(v, a);
 }
 function infForm(r, pre) {
   if (r ? !infCanEd(r, st.infCtx) : !infCanAdd()) return;
@@ -3947,7 +3953,7 @@ function infForm(r, pre) {
   $('ifT').textContent = r ? `Edytuj zgłoszenie · ${venTxt(r.ven)}` : 'Nowe zgłoszenie';
   $('ifWho').innerHTML = r ? `Przyjmujący: <b>${esc(osoba(r.przyjal, r.przyjalOs))}</b> · ${esc(dmyhm(r.data))} · ${istPill(r.status)}` : `Przyjmujący: <b>${esc(osoba(infMe(), st.konto && st.konto.prac))}</b>`;
   $('if-ven').value = x.ven || ''; $('if-st').value = x.stacja || ''; $('if-opis').value = x.opis || ''; $('if-ba').value = x.bladAut || ''; $('if-bt').value = x.bladTerm || '';
-  $('ifVenL').innerHTML = [...st.rows].sort((p, q) => p.ven - q.ven).map(v => `<option value="${v.ven}">${esc([v.projekt, v.wagon && 'wagon ' + v.wagon].filter(Boolean).join(' · '))}</option>`).join('');
+  $('ifVenL').innerHTML = infMach().map(v => `<option value="${esc(v.ven)}">${esc(machOpis(v))}</option>`).join('');
   $('ifStL').innerHTML = L.stacje.map(v => `<option value="${esc(v)}">`).join('');
   $('if-zgl').innerHTML = segH('ifzgl', withCur(L.zglaszajacy, x.zglaszajacy), x.zglaszajacy || '');
   $('if-prz').innerHTML = segH('ifprz', withCur(L.przedmioty, x.przedmiot), x.przedmiot || '');
@@ -3966,7 +3972,8 @@ $('ifForm').addEventListener('submit', async e => {
   const ven = ifVenVal(), stacja = $('if-st').value.trim().replace(/\s+/g, ' '), zgl = segV('if-zgl'), przedmiot = segV('if-prz'), opis = $('if-opis').value.trim();
   const err = (t, f) => { $('ifErr').textContent = t; if (f) $(f).focus(); };
   if (!ven) return err('Wpisz numer VEN.', 'if-ven');
-  if (!venRow(ven) && !(r && r.ven === ven)) return err(`Nie ma VEN ${ven} na liście automatów (Dane → Tabela VEN). Wybierz numer z listy.`, 'if-ven');
+  const am = machBy(ven);
+  if (!(am && projInf(am.projekt)) && !(r && r.ven === ven)) return err(am ? ifVenBlad(ven, am) : `Nie ma VEN ${ven} na liście automatów (Dane → Tabela VEN). Wybierz numer z listy.`, 'if-ven');
   if (!stacja) return err('Wpisz stację.', 'if-st');
   if (!zgl) return err('Wybierz, kto zgłasza.');
   if (!przedmiot) return err('Wybierz przedmiot zgłoszenia.');
@@ -4059,7 +4066,7 @@ function renderStac() {
   $('stChips').innerHTML = `<button class="chip" type="button" data-p="all" aria-pressed="${st.stP === 'all'}">Wszystkie<span class="cn">${all.length}</span></button>`
     + ps.map(p => `<button class="chip" type="button" data-p="${esc(p)}" aria-pressed="${st.stP === p}">${esc(p)}<span class="cn">${all.filter(x => x.projekt === p).length}</span></button>`).join('')
     + (bez ? `<button class="chip" type="button" data-p="" aria-pressed="${st.stP === ''}">Bez projektu<span class="cn">${bez}</span></button>` : '');
-  $('stRows').innerHTML = !st.stacLoaded ? '<tr><td class="empty" colspan="9">Wczytuję…</td></tr>' : rs.length ? rs.map(x => { const n = st.inf.filter(i => i.ven === x.kod && i.lista !== 'Kosz').length; return `<tr><td class="iv">${esc(x.kod)}</td><td>${x.projekt ? `<span class="tag ${pcls(x.projekt)}">${esc(x.projekt)}</span>` : '<span class="miss">brak</span>'}</td><td>${x.typ ? esc(x.typ) : projTypy(x.projekt) ? '<span class="miss">brak</span>' : '—'}</td><td>${(r => activeGroups(x.projekt).length ? activeGroups(x.projekt).map(g => gCell(g, r)).join('') : `<span class="gn none">${st.gLoaded ? 'brak grupy' : '…'}</span>`)(stacRow(x))}${x.wstrzymany ? `<span class="gp hold">przeglądy wstrzymane od ${esc(dmy(x.wstrzymany.od))}</span>` : ''}</td><td>${esc(x.miejsce)}</td><td>${esc(x.klient)}</td><td class="d">${x.odbior ? esc(dmy(x.odbior)) : '<span class="miss">brak odbioru</span>'}</td><td>${n || '—'}</td><td class="edit-ctl">${canW() ? `<button class="eb" type="button" data-ste="${esc(x.id)}">Edytuj</button>` : ''}</td></tr>`; }).join('') : `<tr><td class="empty" colspan="9">${all.length ? 'Brak automatów dla tego wyszukiwania.' : 'Lista jest pusta.'}</td></tr>`;
+  $('stRows').innerHTML = !st.stacLoaded ? '<tr><td class="empty" colspan="8">Wczytuję…</td></tr>' : rs.length ? rs.map(x => { return `<tr><td class="iv">${esc(x.kod)}</td><td>${x.projekt ? `<span class="tag ${pcls(x.projekt)}">${esc(x.projekt)}</span>` : '<span class="miss">brak</span>'}</td><td>${x.typ ? esc(x.typ) : projTypy(x.projekt) ? '<span class="miss">brak</span>' : '—'}</td><td>${(r => activeGroups(x.projekt).length ? activeGroups(x.projekt).map(g => gCell(g, r)).join('') : `<span class="gn none">${st.gLoaded ? 'brak grupy' : '…'}</span>`)(stacRow(x))}${x.wstrzymany ? `<span class="gp hold">przeglądy wstrzymane od ${esc(dmy(x.wstrzymany.od))}</span>` : ''}</td><td>${esc(x.miejsce)}</td><td>${esc(x.klient)}</td><td class="d">${x.odbior ? esc(dmy(x.odbior)) : '<span class="miss">brak odbioru</span>'}</td><td class="edit-ctl">${canW() ? `<button class="eb" type="button" data-ste="${esc(x.id)}">Edytuj</button>` : ''}</td></tr>`; }).join('') : `<tr><td class="empty" colspan="8">${all.length ? 'Brak automatów dla tego wyszukiwania.' : 'Lista jest pusta.'}</td></tr>`;
   $('stCount').textContent = st.stacLoaded ? (rs.length === all.length ? `${all.length} ${pl(all.length, 'automat stacjonarny', 'automaty stacjonarne', 'automatów stacjonarnych')}.` : `Pokazano ${rs.length} z ${all.length}.`) : '';
   renderProj();
 }
@@ -4099,7 +4106,7 @@ $('stDel').addEventListener('click', async () => {
   const s = st.stac.find(x => x.id === st.stEdit); if (!s) return;
   const n = st.inf.filter(i => i.ven === s.kod).length;
   $('stOvl').hidden = true;
-  if (!await infAsk({t: 'Usuń automat', p: `Usunąć automat ${s.kod} (${s.miejsce}) z listy?${n ? ` Ma ${n} zgłoszeń na infolinii – zostaną, ale ich numer nie będzie już na liście.` : ''}`, ok: 'Usuń'})) { $('stOvl').hidden = false; return; }
+  if (!await infAsk({t: 'Usuń automat', p: `Usunąć automat ${s.kod} (${s.miejsce}) z listy?${n ? ' Ma zgłoszenia na infolinii – zostaną, ale ich numer nie będzie już na liście.' : ''}`, ok: 'Usuń'})) { $('stOvl').hidden = false; return; }
   try { await st.db.doc('stacjonarne/' + s.id).delete(); $('stStatus').textContent = `Usunięto automat ${s.kod}.`; } catch (er) { $('stStatus').textContent = 'Nie udało się usunąć: ' + errText(er); }
 });
 document.addEventListener('keydown', e => {
@@ -4635,7 +4642,8 @@ const sbDoBazy = ({r, raw, zP}) => ({id: r.id, data: r.data || null, przyjal: r.
   kosz_kiedy: r.kosz ? (isoDT(r.kosz.kiedy.slice(0, 19)) ? r.kosz.kiedy.slice(0, 19) : nowDT()) : null, kosz_kto: r.kosz ? r.kosz.kto : null,
   z_bazy: (sbSb(raw) || {}).z || null, zm: sbIso(raw.zmieniono) || sbIso(raw.utworzono),
   ...(zP ? {podbicia: r.podb.map(p => ({kiedy: p.kiedy, tekst: p.tekst, kto: p.kto, kto_imie: sbImie(p.kto, p.os)}))} : {})});
-const sbVen = () => st.rows.map(v => ({ven: String(v.ven), projekt: Sx(v.projekt), wagon: Sx(v.wagon), klient: Sx(v.klient), miejsce: Sx(v.miejsce), odbior: isoOk(v.odbior) ? v.odbior : null})).sort((a, b) => cmpS(a.ven, b.ven));
+/* lista automatów dla aplikacji infolinii: wszystkie automaty (kolejowe i stacjonarne); infolinia = projekt automatu jest obsługiwany przez infolinię (można wybrać w nowym zgłoszeniu) */
+const sbVen = () => mach().map(v => ({ven: String(v.ven), projekt: Sx(v.projekt), wagon: Sx(v.wagon), klient: Sx(v.klient), miejsce: Sx(v.miejsce), odbior: isoOk(v.odbior) ? v.odbior : null, typ: Sx(v.typ), stacjonarny: !!v.stac, infolinia: projInf(v.projekt)})).sort((a, b) => cmpS(a.ven, b.ven));
 const sbStac = () => st.stac.map(x => ({kod: x.kod, miejsce: x.miejsce, klient: x.klient, odbior: x.odbior || null})).sort((a, b) => cmpS(a.kod, b.kod));
 
 /* ZAPISY W NARZĘDZIU: baza narzędzia z zapamiętywaniem, co zmieniono na tym urządzeniu (to urządzenie wysyła to od razu samo).
