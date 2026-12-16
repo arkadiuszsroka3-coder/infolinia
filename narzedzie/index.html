@@ -2,9 +2,9 @@
 <html lang="pl">
 <head>
 <meta name="robots" content="noindex, nofollow">
-<script src="../supabase.js?v=20261216-1520"></script>
-<script src="../config.js?v=20261216-1520"></script>
-<script src="zewn.js?v=20261216-1520"></script>
+<script src="../supabase.js?v=20261216-1540"></script>
+<script src="../config.js?v=20261216-1540"></script>
+<script src="zewn.js?v=20261216-1540"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Serwis i Przegląd – moderator</title>
@@ -574,7 +574,7 @@ body:not(.zewn) .tylko-zewn{display:none!important}
       <div class="knav"><button class="btn ico" type="button" id="kPrev" aria-label="Poprzedni miesiąc">‹</button><span class="kmon" id="kMon" aria-live="polite"></span><button class="btn ico" type="button" id="kNext" aria-label="Następny miesiąc">›</button></div>
       <button class="btn" type="button" id="kToday">Dziś</button>
       <label><span class="sr">Miesiąc</span><input type="month" id="kPick"></label>
-      <label><span class="sr">Szukaj VEN</span><input type="search" id="kq" placeholder="VEN" inputmode="numeric" autocomplete="off" style="width:6.5em"></label>
+      <label><span class="sr">Szukaj: numer VEN albo kod automatu</span><input type="search" id="kq" placeholder="VEN / kod" autocomplete="off" autocapitalize="characters" style="width:7.5em"></label>
       <div class="chips" id="kchips" role="group" aria-label="Filtr projektu"></div>
     </div>
     <div class="kcal" id="kCal" role="grid" aria-label="Kalendarz przeglądów"></div>
@@ -807,7 +807,7 @@ a.ib1{display:inline-flex;align-items:center;text-decoration:none}
     <div class="ibar"><div class="chips" role="group" aria-label="Rodzaj automatów"><button class="chip" type="button" data-lsw="tabela-ven">Kolejowe</button><button class="chip" type="button" data-lsw="stacjonarne">Stacjonarne</button></div><label class="search"><span class="sr">Szukaj</span><input id="stq" type="search" placeholder="Szukaj: kod, projekt, typ, miejsce, klient" autocomplete="off"></label><div class="chips" id="stChips" role="group" aria-label="Filtr projektu"></div><span class="sp"></span><button class="btn pri" type="button" id="stAdd">+ Dodaj automat</button></div>
     <p class="count" id="stCount"></p>
     <p class="status" id="stStatus" aria-live="polite"></p>
-    <div class="scroll"><table class="tbl itbl"><thead><tr><th>Kod</th><th>Projekt</th><th>Typ</th><th>Miejsce</th><th>Klient</th><th>Data odbioru</th><th>Zgłoszenia na infolinii</th><th></th></tr></thead><tbody id="stRows"></tbody></table></div>
+    <div class="scroll"><table class="tbl itbl"><thead><tr><th>Kod</th><th>Projekt</th><th>Typ</th><th>Grupa przeglądowa</th><th>Miejsce</th><th>Klient</th><th>Data odbioru</th><th>Zgłoszenia na infolinii</th><th></th></tr></thead><tbody id="stRows"></tbody></table></div>
   </div></div>
 </section>
 <div class="ovl iovl" id="idOvl" hidden>
@@ -866,7 +866,7 @@ a.ib1{display:inline-flex;align-items:center;text-decoration:none}
       <label>Klient<input id="st-c" autocomplete="off"></label>
     </div>
     <p class="err" id="stErr" role="alert"></p>
-    <div class="dact"><button class="btn del" type="button" id="stDel" hidden>Usuń automat</button><span class="sp"></span><button class="btn" type="button" id="stCancel">Anuluj</button><button class="btn pri" type="submit" id="stSave">Zapisz</button></div>
+    <div class="dact"><button class="btn del" type="button" id="stDel" hidden>Usuń automat</button><button class="btn" type="button" id="stHold" hidden>Wstrzymaj przeglądy</button><span class="sp"></span><button class="btn" type="button" id="stCancel">Anuluj</button><button class="btn pri" type="submit" id="stSave">Zapisz</button></div>
   </form>
 </div>
 <div class="ovl" id="icOvl" hidden>
@@ -1049,11 +1049,13 @@ body.locked>*:not(#login):not(script){display:none!important}
         <p class="exw"><span class="path">Dane → Tabela VEN → przełącznik „Stacjonarne”</span><button type="button" class="exgo" data-go="stacjonarne">Przejdź →</button></p>
         <ul>
           <li><b>Co tu jest:</b> automaty stacjonarne (na dworcach, w hotelach, przy stacjach). Mają kody zaczynające się od litery, np. <b>S009</b> albo <b>K001</b>. Automaty w wagonach są w Tabeli VEN i mają same cyfry.</li>
-          <li><b>Kolumny:</b> kod, projekt, typ, miejsce, klient, data odbioru oraz liczba zgłoszeń tego automatu na infolinii.</li>
+          <li><b>Kolumny:</b> kod, projekt, typ, grupa przeglądowa, miejsce, klient, data odbioru oraz liczba zgłoszeń tego automatu na infolinii.</li>
+          <li><b>Kolumna „Grupa przeglądowa”</b> – grupa projektu i okres dla tego automatu (jak w Kolejowych); „brak grupy”, gdy projekt jej nie ma. Napis „przeglądy wstrzymane od …” – automat ma wstrzymane przeglądy.</li>
           <li><b>Kolumna „Typ”</b> – typ automatu (np. Kawa albo Snack), gdy jego projekt jest „Pojedynczy”. „brak” – typ nie został jeszcze wybrany. Kreska – projekt jest „Zestaw” i automat typu nie ma.</li>
           <li><b>Przełącznik projektów</b> (nad tabelą) – pokazuje automaty jednego projektu stacjonarnego; przy projekcie widać liczbę automatów. <b>„Bez projektu”</b> pojawia się tylko wtedy, gdy jakiś automat nie ma jeszcze wybranego projektu – w tabeli ma wtedy napis „brak”.</li>
           <li><b>Przycisk „+ Dodaj automat”</b> i <b>„Edytuj”</b> w wierszu – dopisujesz albo poprawiasz automat. Kod nie może się powtórzyć. <b>Projekt</b> wybierasz z listy projektów stacjonarnych (Dane → Grupy → Projekty); bez projektu automatu nie da się zapisać. Gdy projekt jest „Pojedynczy”, pod projektem pojawia się pole <b>Typ</b> – trzeba wybrać jeden z typów tego projektu.</li>
           <li><b>Do czego służy:</b> zgłoszenia tych automatów są w Infolinia → Tabela zgłoszeń → Inne; ich miejsce i dane pokazuje karta automatu.</li>
+          <li><b>„Wstrzymaj przeglądy” / „Wznów przeglądy”</b> – przycisk w oknie automatu („Edytuj”), gdy automat ma grupę przeglądową. Działa tak samo jak dla automatów kolejowych (karta „Przegląd → Kalendarz”).</li>
         </ul>
       </article>
       <article class="exc" id="ex-lok"><h2>Lokalizacje</h2>
@@ -1071,7 +1073,7 @@ body.locked>*:not(#login):not(script){display:none!important}
         <p class="exw"><span class="path">Dane → Grupy → przełącznik „Grupy przeglądowe”</span><button type="button" class="exgo" data-go="grupy-przegladowe">Przejdź →</button></p>
         <ul>
           <li><b>Przełącznik „Grupy przeglądowe / Projekty”</b> (u góry, z lewej) – Grupy przeglądowe to zasady przeglądów (ta karta), Projekty to lista projektów (następna karta).</li>
-          <li><b>Karta grupy</b> – zestaw zasad przeglądów dla jednego projektu (kontraktu). Dostają ją wszystkie automaty tego projektu. REMTRAK nie ma grupy, więc Kalendarz niczego dla niego nie planuje. Są tu tylko projekty kolejowe.</li>
+          <li><b>Karta grupy</b> – zestaw zasad przeglądów dla jednego projektu (kontraktu). Dostają ją wszystkie automaty tego projektu. REMTRAK nie ma grupy, więc Kalendarz niczego dla niego nie planuje. Są tu projekty kolejowe i stacjonarne.</li>
           <li><b>Przycisk „Dodaj grupę”</b> (u góry) – nowa grupa; projekt wybierasz w oknie. <b>„Edytuj”</b> na karcie grupy – zmiana zasad, „Usuń grupę”.</li>
           <li><b>Okres grupy</b> (w oknie grupy) – czas trwania kontraktu dla automatu, liczony od daty montażu, od daty odbioru albo od wpisanej daty, na podaną liczbę miesięcy. Do końca okresu Kalendarz planuje przeglądy.</li>
           <li><b>Zakresy P3, P4, P5</b> (w oknie grupy) – przegląd jest co najkrótszy odstęp (np. co 3 miesiące). Gdy w jednym terminie wypada kilka zakresów, robi się tylko najwyższy (P5 przed P4, P4 przed P3).</li>
@@ -1079,6 +1081,7 @@ body.locked>*:not(#login):not(script){display:none!important}
           <li><b>Wymiany części i inspekcje</b> (w oknie grupy) – każda ma swój odstęp i zawsze wypada przy przeglądzie. Inspekcja gaśnicy i filtr co 12 miesięcy – przy każdym P4, uszczelki co 24 miesiące – przy co drugim P4.</li>
           <li><b>Pole „Na czerwono po … dniach”</b> (w oknie grupy) – ile dni po terminie przegląd jest jeszcze pomarańczowy, potem robi się czerwony. Działa w Przegląd → Kalendarz, Zaplanowane i Sprawdź.</li>
           <li><b>Podgląd cyklu</b> (na karcie grupy i w oknie grupy) – kolejne przeglądy w okresie grupy („1. przegląd · ~3 mies.” itd.).</li>
+          <li><b>Automaty stacjonarne mają przeglądy tak samo jak kolejowe:</b> grupa projektu stacjonarnego (np. ST-OWN) planuje jego automatom przeglądy w Przegląd → Kalendarz i Zaplanowane; wykonane widać w Przegląd → Lista przeglądów i Sprawdź. Automat stacjonarny nie ma daty montażu, więc okres takiej grupy ustaw „od daty odbioru” albo „od konkretnej daty”.</li>
         </ul>
       </article>
       <article class="exc" id="ex-proj"><h2>Projekty</h2>
@@ -1107,6 +1110,7 @@ body.locked>*:not(#login):not(script){display:none!important}
           <li><b>Kliknięcie zielonego owalu</b> – okno przeglądu ze szczegółami i „Edytuj” (to samo co w Liście przeglądów).</li>
           <li><b>„Wstrzymaj przeglądy”</b> – przycisk w oknie automatu (Dane → Tabela VEN → „Edytuj”) i w okienku przeglądu w Kalendarzu. Gdy automat stoi (np. ED74 w fabryce): od wybranej daty Kalendarz nic nie planuje, a terminy, które w tym czasie miną, pokazuje szarym owalem „WSTRZYMANY”.</li>
           <li><b>„Wznów przeglądy”</b> – w tych samych miejscach. Terminy z czasu wstrzymania zostają zapisane na zawsze jako „WSTRZYMANE” i liczą się tak, jakby przeglądy były zrobione.</li>
+          <li><b>Automaty stacjonarne</b> – ich przeglądy są w tym samym kalendarzu. Na owalu jest kod automatu stacjonarnego (np. S001) zamiast „VEN” i numeru. Pole wyszukiwania (u góry) przyjmuje numer VEN albo kod automatu stacjonarnego; przełącznik projektów ma też projekty stacjonarne.</li>
         </ul>
       </article>
       <article class="exc" id="ex-zap"><h2>Zaplanowane</h2>
@@ -1138,6 +1142,7 @@ body.locked>*:not(#login):not(script){display:none!important}
           <li><b>Małe kropki nad kółkiem</b> – co wymieniono przy tym przeglądzie: filtr, inspekcja gaśnicy, uszczelki, „+” – inny dodatek. Mała legenda tych kropek jest w prawym górnym rogu, nad osią.</li>
           <li><b>Kreska między kółkami</b> – napis nad nią mówi, ile czasu minęło; kolor – czy przegląd był na czas: zielona – tak, pomarańczowa – trochę po terminie, czerwona – mocno po terminie, szara – bez oceny.</li>
           <li><b>Kliknięcie kółka</b> – okno przeglądu ze szczegółami; kliknięcie następnego – przenosi do Kalendarza.</li>
+          <li><b>Automaty stacjonarne</b> – są w wyborze automatu pod swoim projektem, z kodem zamiast „VEN”.</li>
         </ul>
       </article>
       <article class="exc" id="ex-harm"><h2>Lista przeglądów – harmonogramowe</h2>
@@ -1150,6 +1155,7 @@ body.locked>*:not(#login):not(script){display:none!important}
           <li><b>Kafelek z przerywaną ramką</b> – do sprawdzenia (np. dwa przeglądy jednego dnia albo data w przyszłości). <b>Szary kafelek w paski</b> – przegląd wstrzymany.</li>
           <li><b>Okno przeglądu</b> (kliknięcie kafelka) – szczegóły: data wykonania i planowana, zakres, wymiany, wykonawca, miejsce, uwaga, dodatki. „Edytuj” w tym oknie poprawia te dane. To samo okno otwiera się z Kalendarza i z osi w Sprawdź.</li>
           <li><b>Przycisk „Dodaj ręcznie”</b> (pod tabelą) – pojedynczy przegląd w grupie automatu. Zawsze wpływa na harmonogram i zaczyna kolejkę od nowa (po nim znów P3, P3, P3, P4). Przydaje się np. przy ED74 po powrocie z fabryki.</li>
+          <li><b>Automaty stacjonarne</b> – są na liście po automatach kolejowych, pod swoim kodem (np. S001). „Dodaj ręcznie” działa dla nich tak samo.</li>
         </ul>
       </article>
       <article class="exc" id="ex-jedn"><h2>Lista przeglądów – jednorazowe</h2>
@@ -1162,6 +1168,7 @@ body.locked>*:not(#login):not(script){display:none!important}
           <li><b>Tabela</b> – data (albo „zaplanowany” / „zrobione X z Y”), nazwa, automaty, projekt. Kliknij wiersz albo „Edytuj”, żeby zobaczyć i zmienić szczegóły: daty i wykonawców każdego automatu, zakres, wymiany, wpływ na harmonogram.</li>
           <li><b>„Wpływa na harmonogram”</b> (w oknie) – następny zwykły przegląd liczy się od daty tego jednorazowego. <b>„Nie wpływa”</b> – zrobiony przy okazji, terminy się nie zmieniają.</li>
           <li><b>„Pokazuj w Liście przeglądów i w kalendarzu”</b> (w oknie „Edytuj”) – pokazuje zrobione automaty tego przeglądu w Liście przeglądów (harmonogramowe) i w Kalendarzu. Niezrobiony (bez daty) nigdy się tam nie pokazuje i nie wpływa na harmonogram.</li>
+          <li><b>Automat stacjonarny</b> – w polu z numerami automatów wpisz jego kod, np. S001 (kilka po przecinku). Przegląd seryjny można zrobić także dla projektu stacjonarnego – „Wszystkie automaty projektu” wpisze wtedy kody.</li>
         </ul>
       </article>
       <article class="exc" id="ex-serwis"><h2>Lista serwisów</h2>
@@ -1592,8 +1599,8 @@ body.locked>*:not(#login):not(script){display:none!important}
     </div>
     <div class="sec">Okres obowiązywania grupy</div>
     <div class="zl" id="g-okr">
-      <label class="orow" data-o="odbior"><input type="radio" name="g-od" value="odbior"><span><b>Od daty odbioru</b> <small>każdy VEN od swojej daty odbioru</small></span></label>
-      <label class="orow" data-o="montaz"><input type="radio" name="g-od" value="montaz"><span><b>Od daty montażu</b> <small>każdy VEN od swojej daty zakończenia montażu</small></span></label>
+      <label class="orow" data-o="odbior"><input type="radio" name="g-od" value="odbior"><span><b>Od daty odbioru</b> <small>każdy automat od swojej daty odbioru</small></span></label>
+      <label class="orow" data-o="montaz"><input type="radio" name="g-od" value="montaz"><span><b>Od daty montażu</b> <small>każdy automat od swojej daty zakończenia montażu (stacjonarne jej nie mają)</small></span></label>
       <label class="orow" data-o="data"><input type="radio" name="g-od" value="data"><span><b>Od konkretnej daty</b> <small>wszystkie automaty od tego samego dnia</small></span><input type="date" id="g-oddata" aria-label="Data początku grupy"></label>
       <div class="orow mrow"><span class="co" style="justify-content:flex-start">Na <input inputmode="numeric" id="g-mies" aria-label="Na ile miesięcy" placeholder="24"> mies. <span class="hm" id="h-gmies"></span></span></div>
     </div>
@@ -2110,23 +2117,35 @@ function okresVen(g, r) {
 }
 function okresSum(g) {
   const o = g.okres; if (!o) return '';
-  const rs = st.rows.filter(r => r.projekt === g.projekt).sort((a, b) => a.ven - b.ven), n = rs.length;
+  const rs = mach().filter(r => r.projekt === g.projekt).sort((a, b) => cmpV(a.ven, b.ven)), n = rs.length;
   if (o.od === 'data') {
     const dok = addM(o.data, o.mies), s = stanOf(o.data, dok);
     return `<p class="okr"><b>Okres:</b> od ${esc(dmy(o.data))} do ${esc(dmy(dok))} (${esc(mies(o.mies))}) — tak samo dla wszystkich ${n} ${pl(n, 'automatu', 'automatów', 'automatów')}. <span class="os ${s}">${s === 'trwa' ? 'Trwa teraz' : s === 'koniec' ? 'Zakończona' : 'Jeszcze się nie zaczęła'}</span></p>`;
   }
   const per = rs.map(r => [r, okresVen(g, r)]), ok = per.filter(([, p]) => !p.brak), bez = per.filter(([, p]) => p.brak).map(([r]) => r.ven);
   const c = k => ok.filter(([, p]) => p.stan === k).length, tr = c('trwa'), ko = c('koniec'), pr = c('przed');
-  let t = `<p class="okr"><b>Okres:</b> ${esc(OD[o.od])} każdego automatu, na ${esc(mies(o.mies))} — dla każdego VEN inne daty.</p>`;
+  let t = `<p class="okr"><b>Okres:</b> ${esc(OD[o.od])} każdego automatu, na ${esc(mies(o.mies))} — dla każdego automatu inne daty.</p>`;
   if (ok.length) {
     const minOd = ok.map(([, p]) => p.od).sort()[0], maxDo = ok.map(([, p]) => p.do).sort().pop();
     const parts = [`trwa dla ${tr} z ${n} ${n === 1 ? 'automatu' : 'automatów'}`]; if (ko) parts.push(`zakończona dla ${ko}`); if (pr) parts.push(`jeszcze się nie zaczęła dla ${pr}`);
     t += `<p class="okr2">Dziś ${parts.join(', ')}. Najwcześniejszy początek ${esc(dmy(minOd))}, najpóźniejszy koniec ${esc(dmy(maxDo))}.</p>`;
   }
-  if (bez.length) t += `<p class="gwarn">Bez ${esc(ODD[o.od])} — okresu nie da się policzyć: ${bez.length <= 12 ? 'VEN ' + bez.join(', ') : `${bez.length} automatów`}.</p>`;
+  if (bez.length) t += `<p class="gwarn">Bez ${esc(ODD[o.od])} — okresu nie da się policzyć: ${bez.length <= 12 ? mLst(bez) : `${bez.length} automatów`}.</p>`;
   return t;
 }
-const activeGroups = p => st.groups.filter(g => g.projekt === p && g.aktywna).sort((a, b) => a.nazwa.localeCompare(b.nazwa, 'pl'));
+/* AUTOMATY W PRZEGLĄDACH: kolejowe (Tabela VEN → Kolejowe; numer VEN = liczba) i stacjonarne (kod z literą, np. S001) razem.
+   Klucz automatu w przeglądach (pole ven w przeglądach i przeglądach jednorazowych): liczba dla VEN, kod dla stacjonarnego. */
+const mKey = v => { const k = String(v ?? '').trim().toUpperCase(); return /^\d+$/.test(k) ? Number(k) : k; };
+const cmpV = (a, b) => typeof a === 'number' ? (typeof b === 'number' ? a - b : -1) : typeof b === 'number' ? 1 : String(a).localeCompare(String(b), 'pl', {numeric: true});
+const mLbl = v => typeof v === 'number' ? `VEN ${v}` : String(v);
+const mLst = vs => [vs.some(v => typeof v === 'number') ? 'VEN ' + ranges(vs.filter(v => typeof v === 'number')) : '', ...vs.filter(v => typeof v !== 'number').map(String).sort(cmpV)].filter(Boolean).join(', ');
+const stacRow = x => ({id: x.id, ven: x.kod, stac: true, wagon: '', projekt: x.projekt, typ: x.typ, klient: x.klient, miejsce: x.miejsce, zakonczenie: '', odbior: x.odbior, wstrzymany: x.wstrzymany || null, wstrzymania: x.wstrzymania || []});
+let machC = {a: null, b: null, v: []};
+const mach = () => { if (machC.a !== st.rows || machC.b !== st.stac) machC = {a: st.rows, b: st.stac, v: [...st.rows, ...(st.stac || []).map(stacRow)]}; return machC.v; };
+const mDoc = r => (r.stac ? 'stacjonarne/' : 'automaty/') + r.id;
+const mMiejsce = r => r && r.stac ? ['Miejsce', r.miejsce || 'brak'] : ['Numer wagonu', r && r.wagon ? r.wagon : 'brak'];
+const projectsAll = () => [...new Set([...projects(), ...projectsSt()])];   /* projekty kolejowe i stacjonarne – wszędzie, gdzie chodzi o przeglądy */
+const activeGroups = p => !p ? [] : st.groups.filter(g => g.projekt === p && g.aktywna).sort((a, b) => a.nazwa.localeCompare(b.nazwa, 'pl'));
 const gNames = p => activeGroups(p).map(g => g.nazwa).join(', ');
 let view = [];
 function gCell(g, r) {
@@ -2402,15 +2421,15 @@ $('prForm').addEventListener('submit', async e => {
   finally { st.prBusy = false; $('prSave').disabled = false; }
 });
 /* zmiana listy projektów (także z innego urządzenia): odśwież wszystko, co pokazuje projekty */
-function projZmiana() { try { renderHead(); render(); renderGroups(); renderLista(); renderJr(); renderStac(); const v = views.find(x => !$(x).hidden); if (v === 'kalendarz') renderKal(); } catch (_) {} }
+function projZmiana() { try { renderHead(); render(); renderGroups(); renderLista(); renderJr(); renderJp(); renderStac(); const v = views.find(x => !$(x).hidden); if (v === 'kalendarz') renderKal(); } catch (_) {} }
 
 /* grupy przeglądowe: lista */
 function renderGroups() {
   const ed = st.canWrite && st.db;
   if (!st.gLoaded) return;
-  const ps = projects();
+  const ps = projectsAll();
   $('gList').innerHTML = ps.map(p => {
-    const n = st.rows.filter(r => r.projekt === p).length, gs = st.groups.filter(g => g.projekt === p).sort((a, b) => (b.aktywna - a.aktywna) || a.nazwa.localeCompare(b.nazwa, 'pl'));
+    const n = mach().filter(r => r.projekt === p).length, gs = st.groups.filter(g => g.projekt === p).sort((a, b) => (b.aktywna - a.aktywna) || a.nazwa.localeCompare(b.nazwa, 'pl'));
     const act = gs.filter(g => g.aktywna).length;
     return `<div class="proj"><h2><span class="tag ${pcls(p)}">${esc(p)}</span> <small>${n} automatów · ${act ? `${act} ${act === 1 ? 'aktywna grupa' : act < 5 ? 'aktywne grupy' : 'aktywnych grup'}` : 'brak aktywnej grupy'}</small></h2>`
       + (gs.length ? gs.map(g => {
@@ -2445,7 +2464,7 @@ function gPreview() {
   for (const k of ZK) { document.querySelector(`[data-z="${k}"]`).classList.toggle('on', g.zakresy[k].wl); document.querySelector(`[data-zi="${k}"]`).disabled = !g.zakresy[k].wl; const h = document.querySelector(`[data-zh="${k}"]`); h.textContent = g.zakresy[k].wl && isInt(g.zakresy[k].co) && g.zakresy[k].co % 12 === 0 ? `= co ${mies(g.zakresy[k].co)}` : ''; }
   g.wymiany.forEach((x, i) => { const h = document.querySelector(`[data-wh="${i}"]`); if (h) h.textContent = isInt(x.co) && x.co % 12 === 0 ? `= co ${mies(x.co)}` : ''; });
   $('g-prev').innerHTML = cycleHtml(cycle(cleanGroup('x', g)));
-  const n = st.rows.filter(r => r.projekt === g.projekt).length; $('h-gproj').textContent = `Grupę dostaną wszystkie automaty projektu (${n}).`;
+  const n = mach().filter(r => r.projekt === g.projekt).length; $('h-gproj').textContent = `Grupę dostaną wszystkie automaty projektu (${n}).`;
   document.querySelectorAll('#g-okr [data-o]').forEach(el => el.classList.toggle('on', el.dataset.o === g.okres.od));
   $('h-gmies').textContent = isDur(g.okres.mies) && g.okres.mies % 12 === 0 ? `= ${mies(g.okres.mies)}` : '';
   const oe = okresErr(g.okres);
@@ -2454,8 +2473,8 @@ function gPreview() {
 function openG(g, proj) {
   st.gEditing = g || null;
   $('gDlgT').textContent = g ? `Edytuj grupę: ${g.nazwa}` : 'Dodaj grupę przeglądową';
-  $('g-projekt').innerHTML = projects().map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join('');
-  const d = g || {nazwa: '', projekt: proj || (st.p !== 'all' ? st.p : projects()[0] || ''), aktywna: true, zakresy: {P3: {wl: true, co: 3}, P4: {wl: true, co: 12}, P5: {wl: false, co: ''}}, wymiany: [], uwagi: '', okres: null};
+  $('g-projekt').innerHTML = projectsAll().map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join('');
+  const d = g || {nazwa: '', projekt: proj || (st.p !== 'all' ? st.p : projectsAll()[0] || ''), aktywna: true, zakresy: {P3: {wl: true, co: 3}, P4: {wl: true, co: 12}, P5: {wl: false, co: ''}}, wymiany: [], uwagi: '', okres: null};
   const o = d.okres || {od: '', data: '', mies: ''};
   document.querySelectorAll('[name="g-od"]').forEach(el => { el.checked = el.value === o.od; });
   $('g-oddata').value = o.od === 'data' ? o.data : ''; $('g-mies').value = o.mies === '' ? '' : String(o.mies);
@@ -2511,7 +2530,7 @@ const WKEY = n => /filtr/i.test(n) ? 'filtr' : /ga[sś]n/i.test(n) ? 'gasnica' :
 const WN = {filtr: 'Filtr', gasnica: 'Inspekcja gaśnicy', uszczelki: 'Uszczelki'};
 /* grupa przeglądu: grupy projektu, których okres dla tego VEN obejmuje datę przeglądu (grupa bez okresu – gdy aktywna) */
 function grpOf(r, d) {
-  if (!r) return [];
+  if (!r || !r.projekt) return [];
   return (st.groups || []).filter(g => g.projekt === r.projekt).filter(g => { const o = okresVen(g, r); return o ? !!o.od && isoOk(d) && d >= o.od && d <= o.do : g.aktywna; }).sort((a, b) => a.nazwa.localeCompare(b.nazwa, 'pl'));
 }
 const grpLbl = (r, d) => { if (!r || !(st.groups || []).some(g => g.projekt === r.projekt)) return ''; const gs = grpOf(r, d); return gs.length ? gs.map(g => g.nazwa).join(', ') : 'poza grupą'; };
@@ -2564,12 +2583,12 @@ const noPl = e => isMan(e);
 const grName = id => ((st.groups || []).find(g => g.id === id) || {}).nazwa || 'grupa usunięta';
 const zBadge = z0 => { const z = normZ(z0); return z === 'P3' || z === 'P4' || z === 'P5' ? `<span class="z z-${z}">${z}</span>` : z ? `<span class="z z-T">${esc(z)}</span>` : '<span class="z z-0">—</span>'; };
 function renderLista() {
-  $('lchips').innerHTML = `<button class="chip" type="button" data-p="all" aria-pressed="${st.lp === 'all'}">Wszystkie</button>` + projects().map(p => `<button class="chip" type="button" data-p="${esc(p)}" aria-pressed="${st.lp === p}">${esc(p)}</button>`).join('');
+  $('lchips').innerHTML = `<button class="chip" type="button" data-p="all" aria-pressed="${st.lp === 'all'}">Wszystkie</button>` + projectsAll().map(p => `<button class="chip" type="button" data-p="${esc(p)}" aria-pressed="${st.lp === p}">${esc(p)}</button>`).join('');
   if (!st.iLoaded || !st.loaded) return;
   const q = norm(st.lq.trim());
   const jm = new Map(); for (const x of st.jr.filter(y => y.wLiscie)) x.automaty.filter(a => isoOk(a.data)).forEach(a => { if (!jm.has(a.ven)) jm.set(a.ven, []); jm.get(a.ven).push({x, a}); });
   const seq = ven => [...(st.insp.get(ven) || []).map((e, i) => ({t: 'r', e, i, d: e.data})), ...(jm.get(ven) || []).map(j => ({t: 'j', j, d: j.a.data}))].sort((a, b) => a.d.localeCompare(b.d) || (a.t === b.t ? 0 : a.t === 'r' ? -1 : 1));
-  const rows = [...st.rows].sort((a, b) => a.ven - b.ven).filter(r => (st.lp === 'all' || r.projekt === st.lp) && (!q || norm([r.ven, ...(st.insp.get(r.ven) || []).flatMap(e => [e.kto, e.gdzie]), ...(jm.get(r.ven) || []).flatMap(j => [j.x.nazwa, j.a.kto, j.a.gdzie])].join(' ')).includes(q)));
+  const rows = [...mach()].sort((a, b) => cmpV(a.ven, b.ven)).filter(r => (st.lp === 'all' || r.projekt === st.lp) && (!q || norm([r.ven, ...(st.insp.get(r.ven) || []).flatMap(e => [e.kto, e.gdzie]), ...(jm.get(r.ven) || []).flatMap(j => [j.x.nazwa, j.a.kto, j.a.gdzie])].join(' ')).includes(q)));
   const maxN = Math.max(1, ...rows.map(r => seq(r.ven).length));
   $('lhead').innerHTML = `<tr><th class="vc">VEN</th>${Array.from({length: maxN}, (_, i) => `<th>${i + 1}.</th>`).join('')}</tr>`;
   let total = 0, withI = 0, jt = 0, dc = 0;
@@ -2578,9 +2597,9 @@ function renderLista() {
   $('lrows').innerHTML = rows.length ? rows.map(r => {
     const l = st.insp.get(r.ven) || [], sq = seq(r.ven), jn = sq.length - l.length; total += l.length; dc += l.filter(e => e.dec).length; jt += jn; if (sq.length) withI++;
     const cells = sq.map(c => {
-      if (c.t === 'j') { const x = c.j.x; return `<td><button class="pc jr ${x.rodzaj === 'seryjny' ? 'ser' : 'poj'}" type="button" data-v="${esc(r.ven)}" data-j="${esc(x.id)}" aria-label="VEN ${esc(r.ven)}, jednorazowy przegląd: ${esc(dmy(c.d))}"><span class="gr" title="${esc(x.nazwa)}">${esc(x.etykieta || x.nazwa)}</span><span class="dt">${esc(dmy(c.d))}</span><span class="zr">${x.zakres ? zBadge(x.zakres) : ''}${chips(x)}${x.inne ? '<span class="px o">inne</span>' : ''}</span>${stLine([['jl', x.rodzaj], x.wplyw && ['jl', 'wpływa']])}</button></td>`; }
+      if (c.t === 'j') { const x = c.j.x; return `<td><button class="pc jr ${x.rodzaj === 'seryjny' ? 'ser' : 'poj'}" type="button" data-v="${esc(r.ven)}" data-j="${esc(x.id)}" aria-label="${esc(mLbl(r.ven))}, jednorazowy przegląd: ${esc(dmy(c.d))}"><span class="gr" title="${esc(x.nazwa)}">${esc(x.etykieta || x.nazwa)}</span><span class="dt">${esc(dmy(c.d))}</span><span class="zr">${x.zakres ? zBadge(x.zakres) : ''}${chips(x)}${x.inne ? '<span class="px o">inne</span>' : ''}</span>${stLine([['jl', x.rodzaj], x.wplyw && ['jl', 'wpływa']])}</button></td>`; }
       const e = c.e, i = c.i, f = flags(l, i);
-      return `<td><button class="pc${e.hold ? ' hold' : f.length ? ' flag' : isMan(e) ? ' man' : ''}" type="button" data-v="${esc(r.ven)}" data-i="${i}" aria-label="VEN ${esc(r.ven)}, przegląd ${i + 1}: ${esc(dmy(e.data))}">${(gl => `<span class="gr"${gl ? ' title="Grupa przeglądowa"' : ''}>${esc(gl)}</span>`)(isMan(e) ? grName(e.grupa) : grpLbl(r, e.data))}<span class="dt">${esc(dmy(e.data))}</span><span class="zr">${zBadge(e.zakres)}${chips(effW(e, r))}${dodChips(e.dodatki)}</span>${stLine([e.hold && ['jl ed', 'wstrzymany'], f.length && ['fl', 'do sprawdzenia'], e.start && ['jl ed', isMan(e) ? 'ręcznie · nowy cykl' : 'początek cyklu'], Object.keys(e.oryg).length && ['jl ed', 'zmieniony ręcznie']])}</button></td>`;
+      return `<td><button class="pc${e.hold ? ' hold' : f.length ? ' flag' : isMan(e) ? ' man' : ''}" type="button" data-v="${esc(r.ven)}" data-i="${i}" aria-label="${esc(mLbl(r.ven))}, przegląd ${i + 1}: ${esc(dmy(e.data))}">${(gl => `<span class="gr"${gl ? ' title="Grupa przeglądowa"' : ''}>${esc(gl)}</span>`)(isMan(e) ? grName(e.grupa) : grpLbl(r, e.data))}<span class="dt">${esc(dmy(e.data))}</span><span class="zr">${zBadge(e.zakres)}${chips(effW(e, r))}${dodChips(e.dodatki)}</span>${stLine([e.hold && ['jl ed', 'wstrzymany'], f.length && ['fl', 'do sprawdzenia'], e.start && ['jl ed', isMan(e) ? 'ręcznie · nowy cykl' : 'początek cyklu'], Object.keys(e.oryg).length && ['jl ed', 'zmieniony ręcznie']])}</button></td>`;
     }).join('');
     const rest = maxN - sq.length;
     return `<tr><td class="vc"><span class="vn">${esc(r.ven)}<span class="vp ${pcls(r.projekt)}">${esc(r.projekt)}</span></span>${r.odbior ? `<span class="vd" title="Data odbioru">${esc(dmy(r.odbior))}</span>` : '<span class="vd none">brak odbioru</span>'}</td>${cells}${sq.length ? (rest ? `<td colspan="${rest}"></td>` : '') : `<td class="lnone" colspan="${maxN}">brak wykonanych przeglądów</td>`}</tr>`;
@@ -2592,18 +2611,18 @@ $('lq').addEventListener('input', e => { st.lq = e.target.value; renderLista(); 
 $('lchips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; st.lp = b.dataset.p; renderLista(); });
 $('lrows').addEventListener('click', e => {
   const b = e.target.closest('.pc'); if (!b) return;
-  if (b.dataset.j) return openJrPop(Number(b.dataset.v), b.dataset.j);
-  const ven = Number(b.dataset.v), x = (st.insp.get(ven) || [])[Number(b.dataset.i)]; if (!x) return;
+  if (b.dataset.j) return openJrPop(mKey(b.dataset.v), b.dataset.j);
+  const ven = mKey(b.dataset.v), x = (st.insp.get(ven) || [])[Number(b.dataset.i)]; if (!x) return;
   openPop({col: INSP_COL, ven, k: x._k});
 });
 function fillInsp(ven, k) {
   const l = st.insp.get(ven) || [], i = l.findIndex(y => y._k === k), x = l[i];
   if (!x) return false;
-  const r = st.rows.find(y => y.ven === ven), ef = effW(x, r), man = isMan(x);
+  const r = mach().find(y => y.ven === ven), ef = effW(x, r), man = isMan(x);
   const wym = man ? ([x.filtr && 'Filtr', x.gasnica && 'Inspekcja gaśnicy', x.uszczelki && 'Uszczelki'].filter(Boolean).join(', ') || 'brak') : ([ef.filtr && 'Filtr', ef.gasnica && 'Inspekcja gaśnicy', ef.uszczelki && 'Uszczelki'].filter(Boolean).join(', ') || 'brak');
-  $('pT').textContent = `VEN ${ven} · przegląd ${i + 1} z ${l.length}`;
-  if (x.hold) { $('pDet').innerHTML = [['Status', 'WSTRZYMANY – przegląd nie był wykonany, automat miał wstrzymane przeglądy. W harmonogramie liczony tak, jakby był zrobiony.'], ['Termin', dmy(x.data)], ['Zakres', x.zakres || 'bez zakresu'], ['Wymiany i inspekcje', wym], ...(x.uwaga ? [['Uwaga', x.uwaga]] : []), ['Grupa przeglądowa', grpLbl(r, x.data) || 'brak'], ['Kontrakt', r ? r.projekt : ''], ['Numer wagonu', r && r.wagon ? r.wagon : 'brak']].map(([k2, v]) => `<dt>${esc(k2)}</dt><dd>${esc(v)}</dd>`).join(''); $('pWarn').textContent = ''; return true; }
-  const rows = [['Data wykonania', dmy(x.data)], ...(x.planowana ? [['Data planowana', dmy(x.planowana)]] : []), ...(man ? [['Dodany ręcznie', `${x.dodano ? whenTxt(x.dodano) + ' – ' : ''}wpływa na harmonogram`]] : []), ['Zakres', x.zakres || 'bez zakresu'], ['Wymiany i inspekcje', wym], ['Wykonawca', wykTxt('p', ven, x)], ['Gdzie', x.gdzie || 'brak danych'], ...(x.uwaga ? [['Uwaga', x.uwaga]] : []), ...(x.harm && x.harm.uszczelki && x.uszczelki ? [['Harmonogram uszczelek', harmTxt(x.harm.uszczelki, r)]] : []), ...(x.start || man ? [[man ? 'Cykl' : 'Początek cyklu', startTxt(x, r)]] : []), ...edRow(x), ['Grupa przeglądowa', man ? grName(x.grupa) : (grpLbl(r, x.data) || 'brak – projekt bez grupy')], ['Kontrakt', r ? r.projekt : ''], ['Numer wagonu', r && r.wagon ? r.wagon : 'brak']];
+  $('pT').textContent = `${mLbl(ven)} · przegląd ${i + 1} z ${l.length}`;
+  if (x.hold) { $('pDet').innerHTML = [['Status', 'WSTRZYMANY – przegląd nie był wykonany, automat miał wstrzymane przeglądy. W harmonogramie liczony tak, jakby był zrobiony.'], ['Termin', dmy(x.data)], ['Zakres', x.zakres || 'bez zakresu'], ['Wymiany i inspekcje', wym], ...(x.uwaga ? [['Uwaga', x.uwaga]] : []), ['Grupa przeglądowa', grpLbl(r, x.data) || 'brak'], ['Kontrakt', r ? r.projekt : ''], mMiejsce(r)].map(([k2, v]) => `<dt>${esc(k2)}</dt><dd>${esc(v)}</dd>`).join(''); $('pWarn').textContent = ''; return true; }
+  const rows = [['Data wykonania', dmy(x.data)], ...(x.planowana ? [['Data planowana', dmy(x.planowana)]] : []), ...(man ? [['Dodany ręcznie', `${x.dodano ? whenTxt(x.dodano) + ' – ' : ''}wpływa na harmonogram`]] : []), ['Zakres', x.zakres || 'bez zakresu'], ['Wymiany i inspekcje', wym], ['Wykonawca', wykTxt('p', ven, x)], ['Gdzie', x.gdzie || 'brak danych'], ...(x.uwaga ? [['Uwaga', x.uwaga]] : []), ...(x.harm && x.harm.uszczelki && x.uszczelki ? [['Harmonogram uszczelek', harmTxt(x.harm.uszczelki, r)]] : []), ...(x.start || man ? [[man ? 'Cykl' : 'Początek cyklu', startTxt(x, r)]] : []), ...edRow(x), ['Grupa przeglądowa', man ? grName(x.grupa) : (grpLbl(r, x.data) || 'brak – projekt bez grupy')], ['Kontrakt', r ? r.projekt : ''], mMiejsce(r)];
   $('pDet').innerHTML = rows.map(([k2, v]) => `<dt>${esc(k2)}</dt><dd>${esc(v)}</dd>`).join('');
   $('pWarn').textContent = flags(l, i).join(' ');
   return true;
@@ -2619,28 +2638,30 @@ const JR_H = {pojedynczy: 'przegląd dodatkowy, np. po kolizji; zwykle nie wpły
 st.jrTab = 'pojedynczy';
 function cleanJr(id, x) {
   x = x || {}; const S = v => String(v ?? '');
-  const au = Array.isArray(x.automaty) ? x.automaty.filter(a => a && Number.isFinite(Number(a.ven))).map(a => ({ven: Number(a.ven), data: S(a.data), nr: S(a.nr), kto: S(a.kto), gdzie: S(a.gdzie), uwaga: S(a.uwaga)})) : [];
-  au.sort((a, b) => a.ven - b.ven || a.data.localeCompare(b.data));
+  const au = Array.isArray(x.automaty) ? x.automaty.filter(a => a && mKey(a.ven) !== '').map(a => ({ven: mKey(a.ven), data: S(a.data), nr: S(a.nr), kto: S(a.kto), gdzie: S(a.gdzie), uwaga: S(a.uwaga)})) : [];
+  au.sort((a, b) => cmpV(a.ven, b.ven) || a.data.localeCompare(b.data));
   const rodzaj = JR_R[x.rodzaj] ? x.rodzaj : au.length > 1 ? 'seryjny' : 'pojedynczy';
   return {id, rodzaj, wLiscie: x.wLiscie !== false, etykieta: S(x.etykieta).trim(), nazwa: S(x.nazwa).trim() || 'Jednorazowy przegląd', zakres: JZ.includes(x.zakres) ? x.zakres : '', filtr: x.filtr === true, gasnica: x.gasnica === true, uszczelki: x.uszczelki === true, inne: S(x.inne).trim(), wplyw: x.wplyw === true, automaty: au, uwagi: S(x.uwagi), projekt: S(x.projekt).trim()};
 }
-const ranges = vs => { const r = []; for (const v of [...vs].sort((a, b) => a - b)) { const L = r[r.length - 1]; if (L && v === L[1] + 1) L[1] = v; else if (!L || v !== L[1]) r.push([v, v]); } return r.map(([a, b]) => a === b ? `${a}` : `${a}–${b}`).join(', '); };
+const ranges = vs => { const r = []; for (const v of vs.filter(x => typeof x === 'number').sort((a, b) => a - b)) { const L = r[r.length - 1]; if (L && v === L[1] + 1) L[1] = v; else if (!L || v !== L[1]) r.push([v, v]); } return [...r.map(([a, b]) => a === b ? `${a}` : `${a}–${b}`), ...vs.filter(x => typeof x !== 'number').map(String).sort(cmpV)].join(', '); };
 function parseVens(t) {
-  const known = new Set(st.rows.map(r => r.ven)), out = new Set(), bad = [], unknown = [];
-  const s = String(t).toLowerCase().replace(/ven/g, ' ').replace(/\s*[-–—]\s*/g, '-').trim();
-  for (const tok of s.split(/[\s,;]+/).filter(Boolean)) {
+  const known = new Set(mach().map(r => r.ven)), out = new Set(), bad = [], unknown = [];
+  const txt = String(t).toLowerCase().replace(/ven/g, ' ').replace(/\s*[-–—]\s*/g, '-').trim();
+  for (const tok of txt.split(/[\s,;]+/).filter(Boolean)) {
     const m = tok.match(/^(\d+)-(\d+)$/); let a, b;
     if (m) { a = +m[1]; b = +m[2]; if (a > b) [a, b] = [b, a]; if (b - a > 1000) { bad.push(tok); continue; } }
-    else if (/^\d+$/.test(tok)) a = b = +tok; else { bad.push(tok); continue; }
+    else if (/^\d+$/.test(tok)) a = b = +tok;
+    else if (/^[a-z][a-z0-9]*$/.test(tok)) { const k = tok.toUpperCase(); if (known.has(k)) out.add(k); else unknown.push(k); continue; }   /* kod automatu stacjonarnego, np. S001 */
+    else { bad.push(tok); continue; }
     for (let v = a; v <= b; v++) { if (known.has(v)) out.add(v); else unknown.push(v); }
   }
-  return {vens: [...out].sort((x, y) => x - y), bad, unknown};
+  return {vens: [...out].sort(cmpV), bad, unknown};
 }
 const doneTxt = x => [x.zakres, x.filtr && 'wymiana filtra', x.gasnica && 'inspekcja gaśnicy', x.uszczelki && 'wymiana uszczelek', x.inne].filter(Boolean).join(', ') || 'nic nie zaznaczono';
 const wplTxt = w => w ? 'Tak, wpływa: następny zwykły przegląd liczy się od tej daty.' : 'Nie wpływa: wykonany równolegle, harmonogram bez zmian.';
 function renderJr() {
   if (!st.jrLoaded || !st.loaded) return;
-  const ed = st.canWrite && st.db, proj = new Map(st.rows.map(r => [r.ven, r.projekt]));
+  const ed = st.canWrite && st.db, proj = new Map(mach().map(r => [r.ven, r.projekt]));
   const last = x => x.automaty.reduce((m, a) => isoOk(a.data) && a.data > m ? a.data : m, '');
   const cnt = r => st.jr.filter(x => x.rodzaj === r).length;
   $('jtabs').innerHTML = Object.entries(JR_R).map(([k, t]) => `<button class="chip" type="button" data-jr="${k}" aria-pressed="${st.jrTab === k}">${t} (${cnt(k)})</button>`).join('');
@@ -2649,31 +2670,31 @@ function renderJr() {
   $('jList').innerHTML = list.length ? `<div class="scroll"><table class="tbl jtbl"><thead><tr><th>Data</th><th>Nazwa</th><th>Automaty</th><th>Projekt</th>${ed ? '<th class="x"><span class="sr">Edycja</span></th>' : ''}</tr></thead><tbody>${list.map(x => {
     const ds = x.automaty.map(a => a.data).filter(isoOk).sort(), vs = x.automaty.map(a => a.ven), ps = x.projekt ? [x.projekt] : [...new Set(vs.map(v => proj.get(v)).filter(Boolean))];
     const dr = (ds.length ? (ds[0] === ds.at(-1) ? dmy(ds[0]) : `${dmy(ds[0])} – ${dmy(ds.at(-1))}`) : 'zaplanowany') + (ds.length && ds.length < vs.length ? ` (zrobione ${ds.length} z ${vs.length})` : '');
-    return `<tr${ed ? ` class="jrow" data-jid="${esc(x.id)}"` : ''}><td class="d">${esc(dr)}</td><td class="jn">${esc(x.nazwa)}</td><td class="d">VEN ${esc(ranges(vs))}${vs.length > 1 ? ` <small>(${vs.length})</small>` : ''}</td><td>${ps.map(p => `<span class="tag ${pcls(p)}">${esc(p)}</span>`).join(' ')}</td>${ed ? `<td class="x"><button class="eb" type="button" data-jid="${esc(x.id)}">Edytuj</button></td>` : ''}</tr>`;
+    return `<tr${ed ? ` class="jrow" data-jid="${esc(x.id)}"` : ''}><td class="d">${esc(dr)}</td><td class="jn">${esc(x.nazwa)}</td><td class="d">${esc(mLst(vs))}${vs.length > 1 ? ` <small>(${vs.length})</small>` : ''}</td><td>${ps.map(p => `<span class="tag ${pcls(p)}">${esc(p)}</span>`).join(' ')}</td>${ed ? `<td class="x"><button class="eb" type="button" data-jid="${esc(x.id)}">Edytuj</button></td>` : ''}</tr>`;
   }).join('')}</tbody></table></div>` : `<p class="noG">Nie ma jeszcze ${st.jrTab === 'seryjny' ? 'seryjnych' : 'pojedynczych'} przeglądów jednorazowych.</p>`;
 }
 $('jList').addEventListener('click', e => { const b = e.target.closest('[data-jid]'); if (b) { const x = st.jr.find(y => y.id === b.dataset.jid); if (x) openJ(x); } });
 $('jAdd').addEventListener('click', () => openJ(null));
 $('jtabs').addEventListener('click', e => { const b = e.target.closest('[data-jr]'); if (!b) return; st.jrTab = b.dataset.jr; renderJr(); });
 function jDatesRender() {
-  const vs = [...st.jItems.keys()].sort((a, b) => a - b), proj = new Map(st.rows.map(r => [r.ven, r.projekt]));
-  $('j-daty').innerHTML = vs.length ? vs.map(v => { const it = st.jItems.get(v), pj = proj.get(v) ? ', ' + esc(proj.get(v)) : ''; return `<div class="jr1"><b>VEN ${esc(v)}</b><input type="date" data-jv="${esc(v)}" data-jf="data" value="${esc(it.data)}" aria-label="Data dla VEN ${esc(v)}${pj}"><input type="text" list="eKtoL" autocomplete="off" data-jv="${esc(v)}" data-jf="kto" value="${esc(it.kto)}" placeholder="kto wykonał" aria-label="Kto wykonał, VEN ${esc(v)}"><input type="text" list="eGdzieL" autocomplete="off" data-jv="${esc(v)}" data-jf="gdzie" value="${esc(it.gdzie)}" placeholder="gdzie" aria-label="Gdzie, VEN ${esc(v)}"></div>`; }).join('') : '<p class="none">Wpisz numery automatów powyżej.</p>';
+  const vs = [...st.jItems.keys()].sort(cmpV), proj = new Map(mach().map(r => [r.ven, r.projekt]));
+  $('j-daty').innerHTML = vs.length ? vs.map(v => { const it = st.jItems.get(v), pj = proj.get(v) ? ', ' + esc(proj.get(v)) : ''; return `<div class="jr1"><b>${esc(mLbl(v))}</b><input type="date" data-jv="${esc(v)}" data-jf="data" value="${esc(it.data)}" aria-label="Data dla ${esc(mLbl(v))}${pj}"><input type="text" list="eKtoL" autocomplete="off" data-jv="${esc(v)}" data-jf="kto" value="${esc(it.kto)}" placeholder="kto wykonał" aria-label="Kto wykonał, ${esc(mLbl(v))}"><input type="text" list="eGdzieL" autocomplete="off" data-jv="${esc(v)}" data-jf="gdzie" value="${esc(it.gdzie)}" placeholder="gdzie" aria-label="Gdzie, ${esc(mLbl(v))}"></div>`; }).join('') : '<p class="none">Wpisz numery automatów powyżej.</p>';
 }
 const jProjSel = () => { const c = document.querySelector('[name="j-r"]:checked'); return c && c.value === 'seryjny' ? $('j-proj').value : ''; };
 $('j-proj').addEventListener('change', () => jVenChange());
-$('jAllProj').addEventListener('click', () => { const pj = $('j-proj').value; if (!pj) { $('jErr').textContent = 'Najpierw wybierz projekt.'; $('j-proj').focus(); return; } $('jErr').textContent = ''; $('j-ven').value = ranges(st.rows.filter(r => r.projekt === pj).map(r => r.ven)).replace(/–/g, '-'); jVenChange(); });
+$('jAllProj').addEventListener('click', () => { const pj = $('j-proj').value; if (!pj) { $('jErr').textContent = 'Najpierw wybierz projekt.'; $('j-proj').focus(); return; } $('jErr').textContent = ''; $('j-ven').value = ranges(mach().filter(r => r.projekt === pj).map(r => r.ven)).replace(/–/g, '-'); jVenChange(); });
 function jVenChange() {
   const p = parseVens($('j-ven').value), h = $('h-jven'), m = new Map();
   for (const v of p.vens) m.set(v, st.jItems.get(v) || {data: $('j-data').value, nr: '', kto: $('j-kto').value.trim(), gdzie: $('j-gdzie').value.trim(), uwaga: ''});
   st.jItems = m; jDatesRender();
-  const proj = [...new Set(p.vens.map(v => (st.rows.find(r => r.ven === v) || {}).projekt).filter(Boolean))];
+  const proj = [...new Set(p.vens.map(v => (mach().find(r => r.ven === v) || {}).projekt).filter(Boolean))];
   const msg = [];
-  if (p.vens.length) msg.push(`${p.vens.length} ${pl(p.vens.length, 'automat', 'automaty', 'automatów')}: VEN ${ranges(p.vens)}${proj.length ? ` (${proj.join(', ')})` : ''}.`);
-  if (p.unknown.length) msg.push(`Nie ma w Tabeli VEN: ${ranges(p.unknown)}.`);
-  const jp = jProjSel(); p.outside = jp ? p.vens.filter(v => (st.rows.find(r => r.ven === v) || {}).projekt !== jp) : [];
-  if (p.outside.length) msg.push(`Spoza projektu ${jp}: VEN ${ranges(p.outside)}.`);
+  if (p.vens.length) msg.push(`${p.vens.length} ${pl(p.vens.length, 'automat', 'automaty', 'automatów')}: ${mLst(p.vens)}${proj.length ? ` (${proj.join(', ')})` : ''}.`);
+  if (p.unknown.length) msg.push(`Nie ma takich automatów w Tabeli VEN: ${ranges(p.unknown)}.`);
+  const jp = jProjSel(); p.outside = jp ? p.vens.filter(v => (mach().find(r => r.ven === v) || {}).projekt !== jp) : [];
+  if (p.outside.length) msg.push(`Spoza projektu ${jp}: ${mLst(p.outside)}.`);
   if (p.bad.length) msg.push(`Nie rozumiem: ${p.bad.join(' ')}.`);
-  h.textContent = msg.join(' ') || 'Jeden numer, zakres (16-29) albo kilka zakresów po przecinku.';
+  h.textContent = msg.join(' ') || 'Jeden numer, zakres (16-29) albo kilka zakresów po przecinku. Automat stacjonarny – kod, np. S001.';
   h.classList.toggle('bad', !!(p.unknown.length || p.bad.length));
   return p;
 }
@@ -2689,8 +2710,8 @@ function openJ(x) {
   for (const f of Object.keys(JF)) { const u = [...new Set(d.automaty.map(a => a[f]))]; $(JF[f]).value = u.length === 1 ? u[0] : ''; st.jPrev[f] = $(JF[f]).value; }
   fillLists();
   st.jItems = new Map(d.automaty.map(a => [a.ven, {data: a.data, nr: a.nr, kto: a.kto, gdzie: a.gdzie, uwaga: a.uwaga || ''}]));
-  const dp = d.projekt || (() => { const ps = [...new Set(d.automaty.map(a => (st.rows.find(r => r.ven === a.ven) || {}).projekt).filter(Boolean))]; return ps.length === 1 ? ps[0] : ''; })();
-  $('j-proj').innerHTML = '<option value="">— wybierz projekt —</option>' + projects().map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join(''); $('j-proj').value = dp || (st.p !== 'all' ? st.p : '');
+  const dp = d.projekt || (() => { const ps = [...new Set(d.automaty.map(a => (mach().find(r => r.ven === a.ven) || {}).projekt).filter(Boolean))]; return ps.length === 1 ? ps[0] : ''; })();
+  $('j-proj').innerHTML = '<option value="">— wybierz projekt —</option>' + projectsAll().map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join(''); $('j-proj').value = dp || (st.p !== 'all' ? st.p : '');
   $('j-ven').value = ranges(d.automaty.map(a => a.ven)).replace(/–/g, '-');
   jVenChange(); jWpl();
   $('jDel').hidden = !x; $('jConfirm').hidden = true; $('jErr').textContent = '';
@@ -2706,7 +2727,7 @@ $('jSetAll').addEventListener('click', () => {
   if (!Object.keys(vals).length) { $('jErr').textContent = 'Najpierw wpisz datę, wykonawcę albo miejsce.'; $('j-data').focus(); return; }
   for (const it of st.jItems.values()) Object.assign(it, vals); Object.assign(st.jPrev, vals); jDatesRender(); $('jErr').textContent = '';
 });
-$('j-daty').addEventListener('input', e => { const i = e.target.closest('[data-jv]'); if (!i) return; const it = st.jItems.get(Number(i.dataset.jv)); if (it) it[i.dataset.jf] = i.dataset.jf === 'data' ? i.value : i.value.trim(); });
+$('j-daty').addEventListener('input', e => { const i = e.target.closest('[data-jv]'); if (!i) return; const it = st.jItems.get(mKey(i.dataset.jv)); if (it) it[i.dataset.jf] = i.dataset.jf === 'data' ? i.value : i.value.trim(); });
 $('jForm').addEventListener('change', e => { if (e.target.name === 'j-w') jWpl(); if (e.target.name === 'j-r') jRodz(); });
 $('jCancel').addEventListener('click', closeJ);
 $('jOvl').addEventListener('click', e => { if (e.target === $('jOvl')) closeJ(); });
@@ -2726,9 +2747,9 @@ $('jForm').addEventListener('submit', async e => {
   if (!p.vens.length) { err.textContent = 'Wpisz, których automatów dotyczy przegląd.'; $('j-ven').focus(); return; }
   const ser = ((document.querySelector('[name="j-r"]:checked') || {}).value) === 'seryjny';
   if (ser && !$('j-proj').value) { err.textContent = 'Wybierz projekt, którego dotyczy przegląd seryjny.'; $('j-proj').focus(); return; }
-  if (p.outside && p.outside.length) { err.textContent = `Te automaty nie należą do projektu ${$('j-proj').value}: VEN ${ranges(p.outside)}.`; $('j-ven').focus(); return; }
+  if (p.outside && p.outside.length) { err.textContent = `Te automaty nie należą do projektu ${$('j-proj').value}: ${mLst(p.outside)}.`; $('j-ven').focus(); return; }
   const fut = p.vens.filter(v => isoOk(st.jItems.get(v).data) && st.jItems.get(v).data > todayISO);
-  if (fut.length) { err.textContent = `Data wykonania z przyszłości dla VEN ${ranges(fut)}. Zostaw puste, jeśli przegląd jest dopiero zaplanowany.`; return; }
+  if (fut.length) { err.textContent = `Data wykonania z przyszłości dla ${mLst(fut)}. Zostaw puste, jeśli przegląd jest dopiero zaplanowany.`; return; }
   const z = (document.querySelector('[name="j-z"]:checked') || {}).value || '';
   const data = {zakres: z, filtr: $('j-f').checked, gasnica: $('j-g').checked, uszczelki: $('j-u').checked, inne: $('j-inne').value.trim()};
   if (!data.zakres && !data.filtr && !data.gasnica && !data.uszczelki && !data.inne) { err.textContent = 'Zaznacz, co jest (albo ma być) zrobione.'; return; }
@@ -2737,8 +2758,8 @@ $('jForm').addEventListener('submit', async e => {
   data.wplyw = w.value === '1'; data.wLiscie = $('j-vis').checked;
   data.rodzaj = (document.querySelector('[name="j-r"]:checked') || {}).value || (p.vens.length > 1 ? 'seryjny' : 'pojedynczy');
   data.automaty = p.vens.map(v => { const it = st.jItems.get(v), o = {ven: v, data: isoOk(it.data) ? it.data : ''}; if (it.kto) o.kto = it.kto; if (it.gdzie) o.gdzie = it.gdzie; if (it.uwaga) o.uwaga = it.uwaga; return o; });
-  data.projekt = ser ? $('j-proj').value : ((st.rows.find(r => r.ven === p.vens[0]) || {}).projekt || '');
-  const auto = `${doneTxt(data)} – VEN ${ranges(p.vens)}`;
+  data.projekt = ser ? $('j-proj').value : ((mach().find(r => r.ven === p.vens[0]) || {}).projekt || '');
+  const auto = `${doneTxt(data)} – ${mLst(p.vens)}`;
   data.nazwa = $('j-nazwa').value.trim() || auto.charAt(0).toLocaleUpperCase('pl') + auto.slice(1);
   data.uwagi = $('j-uw').value.trim(); data.etykieta = $('j-ety').value.trim(); data.zmieniono = new Date().toISOString();
   $('jSave').disabled = true;
@@ -2749,12 +2770,12 @@ $('jForm').addEventListener('submit', async e => {
   finally { $('jSave').disabled = false; }
 });
 function openJrPop(ven, id) {
-  const x = st.jr.find(y => y.id === id); if (!x) return; const a = x.automaty.find(y => y.ven === ven) || {}; const r = st.rows.find(y => y.ven === ven);
+  const x = st.jr.find(y => y.id === id); if (!x) return; const a = x.automaty.find(y => y.ven === ven) || {}; const r = mach().find(y => y.ven === ven);
   const wym = [x.filtr && 'Filtr', x.gasnica && 'Inspekcja gaśnicy', x.uszczelki && 'Uszczelki'].filter(Boolean).join(', ') || 'brak';
-  $('pT').textContent = `VEN ${ven} · jednorazowy przegląd`;
-  const d = [['Nazwa', x.nazwa], ...(x.etykieta ? [['Na kafelku', x.etykieta]] : []), ['Rodzaj', x.rodzaj === 'seryjny' ? 'seryjny (akcja na serii automatów)' : 'pojedynczy (przegląd dodatkowy)'], ['Data wykonania', dmy(a.data)], ['Zakres', x.zakres || 'bez P3/P4/P5'], ['Wymiany i inspekcje', wym], ['Inne czynności', x.inne || '—'], ['Wpływ na inne przeglądy', wplTxt(x.wplyw)], ['Automaty w tym przeglądzie', `VEN ${ranges(x.automaty.map(y => y.ven))}`]];
+  $('pT').textContent = `${mLbl(ven)} · jednorazowy przegląd`;
+  const d = [['Nazwa', x.nazwa], ...(x.etykieta ? [['Na kafelku', x.etykieta]] : []), ['Rodzaj', x.rodzaj === 'seryjny' ? 'seryjny (akcja na serii automatów)' : 'pojedynczy (przegląd dodatkowy)'], ['Data wykonania', dmy(a.data)], ['Zakres', x.zakres || 'bez P3/P4/P5'], ['Wymiany i inspekcje', wym], ['Inne czynności', x.inne || '—'], ['Wpływ na inne przeglądy', wplTxt(x.wplyw)], ['Automaty w tym przeglądzie', `${mLst(x.automaty.map(y => y.ven))}`]];
   d.push(['Wykonawca', wykTxt('j', ven, a, x.id)]); if (a.gdzie) d.push(['Gdzie', a.gdzie]);
-  if (x.uwagi) d.push(['Uwagi', x.uwagi]); d.push(['Projekt', r ? r.projekt : ''], ['Numer wagonu', r && r.wagon ? r.wagon : 'brak']);
+  if (x.uwagi) d.push(['Uwagi', x.uwagi]); d.push(['Projekt', r ? r.projekt : ''], mMiejsce(r));
   $('pDet').innerHTML = d.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
   $('pWarn').textContent = ''; $('pSt').textContent = ''; st.pView = {col: 'jr', ven, id}; setEdit(false); showDod(null); pBtns(); $('pOvl').hidden = false; $('pClose').focus();
 }
@@ -2832,7 +2853,7 @@ function startEdit() {
   fillLists(); eWgUpd(); setEdit(true); $('pT').textContent = 'Edycja · ' + $('pT').textContent; $('e-data').focus();
 }
 function eWgUpd() {
-  const v = st.pView, r = v && st.rows.find(y => y.ven === v.ven), z = (document.querySelector('[name="e-z"]:checked') || {}).value || '';
+  const v = st.pView, r = v && mach().find(y => y.ven === v.ven), z = (document.querySelector('[name="e-z"]:checked') || {}).value || '';
   if (v && isMan((rawOf(v.col).get(v.ven) || [])[v.k])) { $('eWg').textContent = ''; return; }
   const d = [...zGrupy(r, z, $('e-data').value).entries()]; $('eWg').textContent = d.length ? `Przy ${z} wg grupy zawsze: ${d.map(([k]) => WN[k]).join(', ')} – pokazywane także bez zaznaczenia.` : '';
 }
@@ -2845,13 +2866,13 @@ $('eDelYes').addEventListener('click', async () => {
   const v = st.pView, live = v ? rawOf(v.col).get(v.ven) || [] : [];
   if (!v || !isMan(live[v.k]) || JSON.stringify(live[v.k]) !== st.pBase) { $('eErr').textContent = 'Ten przegląd zmienił się w międzyczasie. Kliknij „Anuluj” i spróbuj jeszcze raz.'; return; }
   $('eDelYes').disabled = true;
-  try { await st.db.doc(`${v.col}/ven${v.ven}`).update({lista: live.filter((_, k) => k !== v.k)}); const ven = v.ven; closePop(); mSay(`Usunięto ręcznie dodany przegląd VEN ${ven}.`); }
+  try { await st.db.doc(`${v.col}/ven${v.ven}`).update({lista: live.filter((_, k) => k !== v.k)}); const ven = v.ven; closePop(); mSay(`Usunięto ręcznie dodany przegląd ${mLbl(ven)}.`); }
   catch (er) { $('eErr').textContent = 'Nie udało się usunąć: ' + errText(er); }
   finally { $('eDelYes').disabled = false; }
 });
 /* ręczne dodanie przeglądu w grupie przeglądowej automatu */
 let mT; function mSay(t) { $('mStatus').textContent = t; clearTimeout(mT); mT = setTimeout(() => { $('mStatus').textContent = ''; }, 6000); }
-const mRow = () => st.rows.find(r => r.ven === Number($('m-ven').value));
+const mRow = () => mach().find(r => r.ven === mKey($('m-ven').value));
 const mGrp = () => (st.groups || []).find(g => g.id === $('m-g').value);
 function mFillG() {
   const r = mRow(), gs = r ? (st.groups || []).filter(g => g.projekt === r.projekt).sort((a, b) => (b.aktywna ? 1 : 0) - (a.aktywna ? 1 : 0) || a.nazwa.localeCompare(b.nazwa, 'pl')) : [];
@@ -2863,7 +2884,7 @@ function mFillZ() {
   const r = mRow(), g = mGrp(), h = $('h-mg');
   if (!r) h.textContent = 'Najpierw wybierz automat.';
   else if (!g) h.textContent = `Projekt ${r.projekt || '—'} nie ma grupy przeglądowej. Taki przegląd dodaj w zakładce Jednorazowe przeglądy.`;
-  else { const o = okresVen(g, r); h.textContent = o ? (o.od ? `Okres grupy dla VEN ${r.ven}: ${dmy(o.od)} – ${dmy(o.do)}` : `Okres grupy: ${o.brak}`) : 'Grupa bez okresu.'; }
+  else { const o = okresVen(g, r); h.textContent = o ? (o.od ? `Okres grupy dla ${mLbl(r.ven)}: ${dmy(o.od)} – ${dmy(o.do)}` : `Okres grupy: ${o.brak}`) : 'Grupa bez okresu.'; }
   h.classList.toggle('bad', !!r && !g);
   const prevZ = (document.querySelector('[name="m-z"]:checked') || {}).value;
   $('m-zak').innerHTML = g ? ZK.filter(k => g.zakresy[k].wl).map(k => `<label><input type="radio" name="m-z" value="${k}"${prevZ === k ? ' checked' : ''}> ${zBadge(k)}</label>`).join('') : '<span class="hint">—</span>';
@@ -2876,8 +2897,8 @@ function mPrev() {
   $('m-prev').textContent = g && isoOk(d) && z && nx.length ? `Po tym ${z} cykl zaczyna się od nowa: ${nx.join(', ')} (terminy orientacyjne, każdy następny liczony od rzeczywistej daty poprzedniego).` : '';
 }
 function openM() {
-  const vs = [...st.rows].sort((a, b) => a.ven - b.ven);
-  $('m-ven').innerHTML = '<option value="">wybierz…</option>' + vs.map(r => `<option value="${esc(r.ven)}">VEN ${esc(r.ven)} · ${esc(r.projekt || '—')}</option>`).join('');
+  const vs = [...mach()].sort((a, b) => cmpV(a.ven, b.ven));
+  $('m-ven').innerHTML = '<option value="">wybierz…</option>' + vs.map(r => `<option value="${esc(r.ven)}">${esc(mLbl(r.ven))} · ${esc(r.projekt || '—')}</option>`).join('');
   $('m-data').value = ''; $('m-data').max = todayISO; $('m-kto').value = ''; $('m-gdzie').value = ''; $('m-uw').value = ''; $('mErr').textContent = '';
   $('m-zak').innerHTML = ''; $('m-w').innerHTML = ''; fillLists(); mFillG();
   $('mOvl').hidden = false; $('m-ven').focus();
@@ -2900,8 +2921,8 @@ $('mForm').addEventListener('submit', async ev => {
   if (!isoOk(d)) { err.textContent = 'Wybierz datę wykonania.'; $('m-data').focus(); return; }
   if (d > todayISO) { err.textContent = 'Data wykonania nie może być w przyszłości – dodajesz przegląd, który już się odbył.'; $('m-data').focus(); return; }
   const o = okresVen(g, r);
-  if (o && !o.od) { err.textContent = `Nie da się sprawdzić okresu grupy: ${o.brak} dla VEN ${r.ven}.`; return; }
-  if (o && (d < o.od || d > o.do)) { err.textContent = `Data ${dmy(d)} jest poza okresem grupy ${g.nazwa} dla VEN ${r.ven} (${dmy(o.od)} – ${dmy(o.do)}).`; $('m-data').focus(); return; }
+  if (o && !o.od) { err.textContent = `Nie da się sprawdzić okresu grupy: ${o.brak} dla ${mLbl(r.ven)}.`; return; }
+  if (o && (d < o.od || d > o.do)) { err.textContent = `Data ${dmy(d)} jest poza okresem grupy ${g.nazwa} dla ${mLbl(r.ven)} (${dmy(o.od)} – ${dmy(o.do)}).`; $('m-data').focus(); return; }
   if (!z) { err.textContent = 'Zaznacz zakres przeglądu.'; return; }
   const e = {data: d, zakres: z, src: 'reczny', grupa: g.id, startCyklu: true, dodano: new Date().toISOString()};
   const dod = [];
@@ -2912,7 +2933,7 @@ $('mForm').addEventListener('submit', async ev => {
   try {
     if (st.inspRaw.has(r.ven)) await st.db.doc(`${INSP_COL}/ven${r.ven}`).update({lista: [...st.inspRaw.get(r.ven), e]});
     else await st.db.doc(`${INSP_COL}/ven${r.ven}`).set({ven: r.ven, zrodlo: 'Dodane ręcznie', lista: [e]});
-    closeM(); mSay(`Dodano ${z} dla VEN ${r.ven} (${dmy(d)}, grupa ${g.nazwa}). Cykl liczy się od niego od nowa.`);
+    closeM(); mSay(`Dodano ${z} dla ${mLbl(r.ven)} (${dmy(d)}, grupa ${g.nazwa}). Cykl liczy się od niego od nowa.`);
   } catch (er) { err.textContent = 'Nie udało się zapisać: ' + errText(er); }
   finally { $('mSave').disabled = false; }
 });
@@ -3121,11 +3142,11 @@ function kStat(it) { if (it.held) return 'hold'; if (!it.first) return 'plan'; c
 function kBuild() {
   if (st.kCache) return st.kCache;
   const byDay = new Map(), add = (d, x) => { if (!byDay.has(d)) byDay.set(d, []); byDay.get(d).push(x); }, plan = [];
-  for (const r of st.rows) {
+  for (const r of mach()) {
     for (const e of st.insp.get(r.ven) || []) if (isoOk(e.data)) add(e.data, {t: 'p', ven: r.ven, r, e});
     for (const it of planVen(r)) { it.s = kStat(it); add(it.d, it); plan.push(it); }
   }
-  for (const j of st.jr) if (j.wLiscie) for (const a of j.automaty) if (isoOk(a.data)) { const r = st.rows.find(y => y.ven === a.ven); if (r) add(a.data, {t: 'j', ven: a.ven, r, j, a}); }
+  for (const j of st.jr) if (j.wLiscie) for (const a of j.automaty) if (isoOk(a.data)) { const r = mach().find(y => y.ven === a.ven); if (r) add(a.data, {t: 'j', ven: a.ven, r, j, a}); }
   const days = [...byDay.keys()].sort();
   st.kCache = {byDay, plan, min: days[0] || todayISO, max: days.at(-1) || todayISO};
   return st.kCache;
@@ -3152,20 +3173,21 @@ $('zpBody').addEventListener('click', e => {
   st.kM = (d || todayISO).slice(0, 7); st.kP = 'all'; st.kq = ''; if ($('kq')) $('kq').value = '';
   st.kFlash = {v: b.dataset.v, d}; goView('kalendarz');
 });
-const kVis = x => (st.kP === 'all' || x.r.projekt === st.kP) && (!st.kq || String(x.ven) === st.kq.replace(/\D/g, ''));
+const kqHit = v => { const q = st.kq.toUpperCase().replace(/\s+/g, ''); if (typeof v !== 'number') return v === q; return String(v) === q.replace(/\D/g, '') && !(st.stac || []).some(x => x.kod === q); };   /* numer VEN albo kod automatu stacjonarnego */
+const kVis = x => (st.kP === 'all' || x.r.projekt === st.kP) && (!st.kq || kqHit(x.ven));
 function kPill(x) {
   let cls, z, w, dod = false, title;
   let hl = false;
-  if (x.t === 'p') { const ef = effW(x.e, x.r); cls = x.e.hold ? 'hold' : 'ok'; hl = x.e.hold; z = x.e.zakres; w = {f: ef.filtr, g: ef.gasnica, u: ef.uszczelki}; dod = x.e.dodatki.length > 0; title = `VEN ${x.ven} · ${z || 'bez zakresu'} · wykonany ${dmy(x.e.data)}${x.e.planowana ? ` (planowany ${dmy(x.e.planowana)})` : ''} · ${x.r.projekt}`; }
-  else if (x.t === 'j') { cls = 'jr'; z = x.j.zakres; w = {f: x.j.filtr, g: x.j.gasnica, u: x.j.uszczelki}; title = `VEN ${x.ven} · jednorazowy: ${x.j.etykieta || x.j.nazwa} · ${dmy(x.a.data)}`; }
-  else { cls = x.s; hl = x.held; z = x.z; w = {f: x.w.filtr, g: x.w.gasnica, u: x.w.uszczelki}; title = `VEN ${x.ven} · ${z} · ${x.held ? 'WSTRZYMANY, termin' : 'planowany'} ${dmy(x.d)} · ${x.r.projekt}, ${x.g.nazwa}${x.s === 'late' ? ' · po terminie' : x.s === 'due' ? ' · do zrobienia' : ''}`; }
+  if (x.t === 'p') { const ef = effW(x.e, x.r); cls = x.e.hold ? 'hold' : 'ok'; hl = x.e.hold; z = x.e.zakres; w = {f: ef.filtr, g: ef.gasnica, u: ef.uszczelki}; dod = x.e.dodatki.length > 0; title = `${mLbl(x.ven)} · ${z || 'bez zakresu'} · wykonany ${dmy(x.e.data)}${x.e.planowana ? ` (planowany ${dmy(x.e.planowana)})` : ''} · ${x.r.projekt}`; }
+  else if (x.t === 'j') { cls = 'jr'; z = x.j.zakres; w = {f: x.j.filtr, g: x.j.gasnica, u: x.j.uszczelki}; title = `${mLbl(x.ven)} · jednorazowy: ${x.j.etykieta || x.j.nazwa} · ${dmy(x.a.data)}`; }
+  else { cls = x.s; hl = x.held; z = x.z; w = {f: x.w.filtr, g: x.w.gasnica, u: x.w.uszczelki}; title = `${mLbl(x.ven)} · ${z} · ${x.held ? 'WSTRZYMANY, termin' : 'planowany'} ${dmy(x.d)} · ${x.r.projekt}, ${x.g.nazwa}${x.s === 'late' ? ' · po terminie' : x.s === 'due' ? ' · do zrobienia' : ''}`; }
   const data = x.t === 'p' ? `data-kt="p" data-v="${esc(x.ven)}" data-k="${esc(x.e._k)}"` : x.t === 'j' ? `data-kt="j" data-v="${esc(x.ven)}" data-j="${esc(x.j.id)}"` : `data-kt="n" data-v="${esc(x.ven)}" data-d="${esc(x.d)}"`;
-  return `<button class="kp ${cls}" type="button" ${data} title="${esc(title)}"><span class="kv">VEN</span><b>${esc(x.ven)}</b>${z ? `<span class="kz z-${esc(z)}">${esc(z)}</span>` : ''}${w.f ? ICON.f : ''}${w.g ? ICON.g : ''}${w.u ? ICON.u : ''}${dod ? '<span class="kd">+</span>' : ''}${hl ? '<svg class="kh" viewBox="0 0 8 10" aria-hidden="true"><rect x=".5" y=".5" width="2.4" height="9" rx=".6" fill="currentColor"/><rect x="5.1" y=".5" width="2.4" height="9" rx=".6" fill="currentColor"/></svg>' : ''}</button>`;
+  return `<button class="kp ${cls}" type="button" ${data} title="${esc(title)}">${typeof x.ven === 'number' ? '<span class="kv">VEN</span>' : ''}<b>${esc(x.ven)}</b>${z ? `<span class="kz z-${esc(z)}">${esc(z)}</span>` : ''}${w.f ? ICON.f : ''}${w.g ? ICON.g : ''}${w.u ? ICON.u : ''}${dod ? '<span class="kd">+</span>' : ''}${hl ? '<svg class="kh" viewBox="0 0 8 10" aria-hidden="true"><rect x=".5" y=".5" width="2.4" height="9" rx=".6" fill="currentColor"/><rect x="5.1" y=".5" width="2.4" height="9" rx=".6" fill="currentColor"/></svg>' : ''}</button>`;
 }
 const kOrd = x => [x.t === 'n' ? ({late: 0, due: 1, plan: 2}[x.s] ?? 3) : x.t === 'p' && x.e.hold ? 3 : 4, x.ven];
 function renderKal() {
   if (!$('kCal')) return;
-  $('kchips').innerHTML = `<button class="chip" type="button" data-p="all" aria-pressed="${st.kP === 'all'}">Wszystkie</button>` + projects().map(p => `<button class="chip" type="button" data-p="${esc(p)}" aria-pressed="${st.kP === p}">${esc(p)}</button>`).join('');
+  $('kchips').innerHTML = `<button class="chip" type="button" data-p="all" aria-pressed="${st.kP === 'all'}">Wszystkie</button>` + projectsAll().map(p => `<button class="chip" type="button" data-p="${esc(p)}" aria-pressed="${st.kP === p}">${esc(p)}</button>`).join('');
   if (!st.loaded || !st.iLoaded || !st.gLoaded) { $('kStatus').textContent = 'Wczytuję…'; return; }
   if ($('kStatus').textContent === 'Wczytuję…') $('kStatus').textContent = '';
   const {byDay, plan, min, max} = kBuild(), y = +st.kM.slice(0, 4), m = +st.kM.slice(5, 7);
@@ -3232,7 +3254,7 @@ function jpOpts(sel, raw) { return kEmpOpts(sel) + (raw ? `<option value="raw:${
 function renderJp() {
   const box = $('jpList'); if (!box || $('jednorazowe-plan').hidden) return;
   if (!st.jrLoaded || !st.loaded) { box.innerHTML = '<p class="noG">Wczytuję…</p>'; return; }
-  const ed = !!(st.canWrite && st.db), all = $('jpAll').checked, wag = new Map(st.rows.map(r => [r.ven, r]));
+  const ed = !!(st.canWrite && st.db), all = $('jpAll').checked, wag = new Map(mach().map(r => [r.ven, r]));
   $('jpGdzieL').innerHTML = [...new Set([...st.prac.map(p => p.lokalizacja), ...st.lok.map(l => l.miasto)].filter(c => c && c !== 'Zdalny'))].sort((a, b) => a.localeCompare(b, 'pl')).map(c => `<option value="${esc(c)}">`).join('');
   const list = st.jr.filter(x => all || x.rodzaj === 'seryjny' || x.automaty.some(a => !isoOk(a.data))).sort((a, b) => a.automaty.every(y => isoOk(y.data)) - b.automaty.every(y => isoOk(y.data)) || a.nazwa.localeCompare(b.nazwa, 'pl'));
   if (!list.length) { box.innerHTML = `<p class="noG">Nie ma zaplanowanych przeglądów jednorazowych. Dodaj go w Przegląd → Lista przeglądów → Jednorazowe (bez daty wykonania) – pojawi się tutaj.</p>`; return; }
@@ -3242,14 +3264,14 @@ function renderJp() {
     const rows = fold ? '' : x.automaty.map(a => {
       const key = `${x.id}|${a.ven}`, dr = st.jpDraft.get(key), cur = jpIds(a.kto), v = dr || {data: a.data, w1: cur.ids[0] || (cur.raw ? 'raw:' + cur.raw : ''), w2: cur.ids[1] || '', gdzie: a.gdzie, uwaga: a.uwaga};
       const done = isoOk(a.data), r = wag.get(a.ven) || {}, edit = ed && (!done || st.jpEdit.has(key) || !!dr), kt = String(a.kto || '').split(/\s*\/\s*/);
-      return `<tr data-jp="${esc(key)}" class="${dr ? 'jpd' : ''}${done && !edit ? ' jplock' : ''}"><td class="n">VEN ${esc(a.ven)}</td><td class="d">${esc(r.wagon || '—')}</td><td><span class="jst ${done ? 'ok' : 'todo'}">${done ? 'zrobiony' : 'do zrobienia'}</span></td>`
-        + (edit ? `<td><input type="date" data-f="data" max="${todayISO}" value="${esc(v.data)}" aria-label="Data wykonania VEN ${esc(a.ven)}"></td><td><select data-f="w1" aria-label="Wykonawca VEN ${esc(a.ven)}">${jpOpts(v.w1, cur.raw)}</select></td><td><select data-f="w2" aria-label="Drugi wykonawca VEN ${esc(a.ven)}">${jpOpts(v.w2, '')}</select></td><td><input data-f="gdzie" list="jpGdzieL" value="${esc(v.gdzie)}" aria-label="Gdzie VEN ${esc(a.ven)}"></td><td><input data-f="uwaga" value="${esc(v.uwaga)}" aria-label="Uwagi VEN ${esc(a.ven)}"></td><td class="x"><span class="jpbt"><button class="btn pri" type="button" data-jps="${esc(key)}">Zapisz</button>${done ? `<button class="btn" type="button" data-jpc="${esc(key)}">Anuluj</button>` : ''}</span></td>`
+      return `<tr data-jp="${esc(key)}" class="${dr ? 'jpd' : ''}${done && !edit ? ' jplock' : ''}"><td class="n">${esc(mLbl(a.ven))}</td><td class="d">${esc((r.stac ? r.miejsce : r.wagon) || '—')}</td><td><span class="jst ${done ? 'ok' : 'todo'}">${done ? 'zrobiony' : 'do zrobienia'}</span></td>`
+        + (edit ? `<td><input type="date" data-f="data" max="${todayISO}" value="${esc(v.data)}" aria-label="Data wykonania ${esc(mLbl(a.ven))}"></td><td><select data-f="w1" aria-label="Wykonawca ${esc(mLbl(a.ven))}">${jpOpts(v.w1, cur.raw)}</select></td><td><select data-f="w2" aria-label="Drugi wykonawca ${esc(mLbl(a.ven))}">${jpOpts(v.w2, '')}</select></td><td><input data-f="gdzie" list="jpGdzieL" value="${esc(v.gdzie)}" aria-label="Gdzie ${esc(mLbl(a.ven))}"></td><td><input data-f="uwaga" value="${esc(v.uwaga)}" aria-label="Uwagi ${esc(mLbl(a.ven))}"></td><td class="x"><span class="jpbt"><button class="btn pri" type="button" data-jps="${esc(key)}">Zapisz</button>${done ? `<button class="btn" type="button" data-jpc="${esc(key)}">Anuluj</button>` : ''}</span></td>`
           : `<td class="d">${esc(done ? dmy(a.data) : '—')}</td><td>${esc(kt[0] || '—')}</td><td>${esc(kt.slice(1).join(' / ') || '—')}</td><td>${esc(a.gdzie || '—')}</td><td>${esc(a.uwaga || '')}</td><td class="x">${ed ? `<button class="eb" type="button" data-jpr="${esc(key)}">Edytuj</button>` : ''}</td>`) + '</tr>';
     }).join('');
     return `<article class="jpc${full ? ' done' : ''}"><div class="jph"><h3>${esc(x.nazwa)}</h3><span class="jpr">${ser ? 'seryjny' : 'pojedynczy'}</span>${pj ? `<span class="tag ${pcls(pj)}">${esc(pj)}</span>` : ''}<span class="jpp${full ? ' all' : ''}">${full ? (ser ? `wykonany w całości · ${d} z ${n}` : 'wykonany') : `zrobione ${d} z ${n}`}</span><span class="jpw">${esc(doneTxt(x))}${x.wplyw ? ' · wpływa na harmonogram' : ''}</span><span class="sp"></span>`
       + (ser && full ? `<button class="eb" type="button" data-jpo="${esc(x.id)}" aria-expanded="${!fold}">${fold ? `Pokaż automaty (${n})` : 'Zwiń'}</button>` : '')
       + (ed ? `<button class="eb" type="button" data-jpe="${esc(x.id)}">Edytuj przegląd</button>` : '') + `</div>`
-      + `${x.uwagi ? `<p class="jpu">${esc(x.uwagi)}</p>` : ''}${fold ? '' : `<div class="scroll"><table class="tbl jpt"><thead><tr><th>VEN</th><th>Wagon</th><th>Status</th><th>Data wykonania</th><th>Wykonawca</th><th>Drugi wykonawca</th><th>Gdzie</th><th>Uwagi</th><th class="x"></th></tr></thead><tbody>${rows}</tbody></table></div>`}</article>`;
+      + `${x.uwagi ? `<p class="jpu">${esc(x.uwagi)}</p>` : ''}${fold ? '' : `<div class="scroll"><table class="tbl jpt"><thead><tr><th>Automat</th><th>Wagon / miejsce</th><th>Status</th><th>Data wykonania</th><th>Wykonawca</th><th>Drugi wykonawca</th><th>Gdzie</th><th>Uwagi</th><th class="x"></th></tr></thead><tbody>${rows}</tbody></table></div>`}</article>`;
   }).join('');
 }
 $('jpAll').addEventListener('change', renderJp);
@@ -3264,17 +3286,17 @@ $('jpList').addEventListener('click', async e => {
   const cb = e.target.closest('[data-jpc]'); if (cb) { st.jpEdit.delete(cb.dataset.jpc); st.jpDraft.delete(cb.dataset.jpc); renderJp(); return; }
   const ob = e.target.closest('[data-jpo]'); if (ob) { const id = ob.dataset.jpo; if (st.jpOpen.has(id)) st.jpOpen.delete(id); else st.jpOpen.add(id); renderJp(); return; }
   const b = e.target.closest('[data-jps]'); if (!b || !st.db) return;
-  const key = b.dataset.jps, [id, vs] = key.split('|'), ven = Number(vs), x = st.jr.find(y => y.id === id); if (!x) return;
+  const key = b.dataset.jps, [id, vs] = key.split('|'), ven = mKey(vs), x = st.jr.find(y => y.id === id); if (!x) return;
   const tr = b.closest('tr'), g = f => { const el = tr.querySelector(`[data-f="${f}"]`); return el ? el.value.trim() : ''; };
   const data = g('data'), w1 = g('w1'), w2 = g('w2');
-  if (data && !isoOk(data)) { jpSay(`VEN ${ven}: niepoprawna data.`); return; }
-  if (data > todayISO) { jpSay(`VEN ${ven}: data wykonania nie może być z przyszłości.`); return; }
-  if (data && !w1) { jpSay(`VEN ${ven}: wybierz wykonawcę.`); tr.querySelector('[data-f="w1"]').focus(); return; }
-  if (w2 && w2 === w1) { jpSay(`VEN ${ven}: drugi wykonawca jest taki sam jak pierwszy.`); return; }
+  if (data && !isoOk(data)) { jpSay(`${mLbl(ven)}: niepoprawna data.`); return; }
+  if (data > todayISO) { jpSay(`${mLbl(ven)}: data wykonania nie może być z przyszłości.`); return; }
+  if (data && !w1) { jpSay(`${mLbl(ven)}: wybierz wykonawcę.`); tr.querySelector('[data-f="w1"]').focus(); return; }
+  if (w2 && w2 === w1) { jpSay(`${mLbl(ven)}: drugi wykonawca jest taki sam jak pierwszy.`); return; }
   const kto = [w1, w2].filter(Boolean).map(v => v.startsWith('raw:') ? v.slice(4) : (pById(v) ? fullNm(pById(v)) : v)).join(' / ');
   const au = x.automaty.map(a => { const o = {ven: a.ven, data: isoOk(a.data) ? a.data : ''}; if (a.nr) o.nr = a.nr; if (a.kto) o.kto = a.kto; if (a.gdzie) o.gdzie = a.gdzie; if (a.uwaga) o.uwaga = a.uwaga; if (a.ven === ven) { o.data = data; if (kto) o.kto = kto; else delete o.kto; if (g('gdzie')) o.gdzie = g('gdzie'); else delete o.gdzie; if (g('uwaga')) o.uwaga = g('uwaga'); else delete o.uwaga; } return o; });
   b.disabled = true;
-  try { await st.db.doc('jednorazowe/' + x.id).update({automaty: au, zmieniono: new Date().toISOString()}); st.jpDraft.delete(key); st.jpEdit.delete(key); jpSay(data ? `Zapisano: VEN ${ven} zrobiony ${dmy(data)} (${kto}).` : `Zapisano: VEN ${ven} – zaplanowany, bez daty.`); renderJp(); }
+  try { await st.db.doc('jednorazowe/' + x.id).update({automaty: au, zmieniono: new Date().toISOString()}); st.jpDraft.delete(key); st.jpEdit.delete(key); jpSay(data ? `Zapisano: ${mLbl(ven)} zrobiony ${dmy(data)} (${kto}).` : `Zapisano: ${mLbl(ven)} – zaplanowany, bez daty.`); renderJp(); }
   catch (er) { jpSay('Nie udało się zapisać: ' + errText(er)); }
   finally { b.disabled = false; }
 });
@@ -3301,7 +3323,7 @@ $('kPick').addEventListener('change', e => { if (/^\d{4}-\d{2}$/.test(e.target.v
 $('kq').addEventListener('input', e => { st.kq = e.target.value.trim(); renderKal(); });
 $('kchips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; st.kP = b.dataset.p; renderKal(); });
 function kClick(e) {
-  const b = e.target.closest('.kp[data-kt]'); if (!b) return; const ven = Number(b.dataset.v);
+  const b = e.target.closest('.kp[data-kt]'); if (!b) return; const ven = mKey(b.dataset.v);
   if (b.dataset.kt === 'p') { openPop({col: INSP_COL, ven, k: Number(b.dataset.k)}); return; }
   if (b.dataset.kt === 'j') { openJrPop(ven, b.dataset.j); return; }
   const it = kBuild().plan.find(x => x.ven === ven && x.d === b.dataset.d); if (it) openK(it);
@@ -3318,9 +3340,9 @@ function kDodAdd(n) { n = String(n || '').trim(); if (!n) { $('kErr').textConten
 function openK(it) {
   st.kItem = it; st.kDod = []; const r = it.r, s = it.s || kStat(it);
   const lastE = (st.insp.get(r.ven) || []).filter(e => e.gdzie).slice().sort((a, b) => a.data.localeCompare(b.data)).pop();
-  $('kT').textContent = `VEN ${r.ven} · ${it.held ? 'przegląd wstrzymany' : 'przegląd do wykonania'}`;
+  $('kT').textContent = `${mLbl(r.ven)} · ${it.held ? 'przegląd wstrzymany' : 'przegląd do wykonania'}`;
   const stTxt = s === 'hold' ? 'wstrzymany' : s === 'late' ? `po terminie ${dDiff(it.d, todayISO)} ${pl(dDiff(it.d, todayISO), 'dzień', 'dni', 'dni')}` : s === 'due' ? (it.d === todayISO ? 'termin dziś' : `po terminie ${dDiff(it.d, todayISO)} ${pl(dDiff(it.d, todayISO), 'dzień', 'dni', 'dni')}`) : `za ${dDiff(todayISO, it.d)} ${pl(dDiff(todayISO, it.d), 'dzień', 'dni', 'dni')}`;
-  $('kInfo').innerHTML = [['Kontrakt', r.projekt], ['Grupa przeglądowa', `${it.g.nazwa} (do ${dmy(it.end)})`], ['Data planowana', dmy(it.d)], ['Status', `<span class="kst ${s}">${esc(stTxt)}</span>`], ['Zakres planowany', it.z], ['Wymiany planowane', kWTxt(it.w)], ['Numer wagonu', r.wagon || 'brak'], ['Na czerwono', `po ${redOf(it.g)} ${pl(redOf(it.g), 'dniu', 'dniach', 'dniach')} po terminie (ustawienie grupy)`]].map(([k, v]) => `<dt>${esc(k)}</dt><dd>${k === 'Status' ? v : esc(v)}</dd>`).join('');
+  $('kInfo').innerHTML = [['Kontrakt', r.projekt], ['Grupa przeglądowa', `${it.g.nazwa} (do ${dmy(it.end)})`], ['Data planowana', dmy(it.d)], ['Status', `<span class="kst ${s}">${esc(stTxt)}</span>`], ['Zakres planowany', it.z], ['Wymiany planowane', kWTxt(it.w)], mMiejsce(r), ['Na czerwono', `po ${redOf(it.g)} ${pl(redOf(it.g), 'dniu', 'dniach', 'dniach')} po terminie (ustawienie grupy)`]].map(([k, v]) => `<dt>${esc(k)}</dt><dd>${k === 'Status' ? v : esc(v)}</dd>`).join('');
   const ed = canEd() && it.first && !it.held;
   $('kOnly').hidden = ed; $('kOnly').textContent = !canEd() ? 'Masz tylko podgląd – nie możesz potwierdzać przeglądów.' : it.held ? `Automat ma wstrzymane przeglądy od ${dmy(r.wstrzymany.od)}. Ten termin minął w czasie wstrzymania – po wznowieniu zostanie zapisany jako WSTRZYMANY i policzony tak, jakby był zrobiony.` : 'To przegląd zaplanowany dalej w cyklu. Najpierw potwierdź wcześniejszy przegląd tego automatu – terminy przeliczą się od jego daty.';
   $('kHold').hidden = !canEd(); $('kHold').textContent = r.wstrzymany ? 'Wznów przeglądy' : 'Wstrzymaj przeglądy';
@@ -3360,7 +3382,7 @@ $('kForm').addEventListener('submit', async ev => {
   $('kSave').disabled = true;
   try {
     if (has) await st.db.doc(`${INSP_COL}/ven${it.ven}`).update({lista: raw}); else await st.db.doc(`${INSP_COL}/ven${it.ven}`).set({ven: it.ven, lista: raw});
-    $('kStatus').textContent = `Zapisano: VEN ${it.ven}, ${z}, wykonany ${dmy(d)} (planowany ${dmy(it.d)}). Następny termin liczy się od ${dmy(d)}.`;
+    $('kStatus').textContent = `Zapisano: ${mLbl(it.ven)}, ${z}, wykonany ${dmy(d)} (planowany ${dmy(it.d)}). Następny termin liczy się od ${dmy(d)}.`;
     closeK();
   } catch (er) { err.textContent = 'Nie udało się zapisać: ' + errText(er); }
   finally { $('kSave').disabled = false; }
@@ -3371,7 +3393,7 @@ st.hR = null;
 const heldOf = r => planVen(r).filter(x => x.held);
 function openHold(r) {
   if (!r || !canEd()) return; st.hR = r; const on = !!r.wstrzymany;
-  $('hT').textContent = on ? `Wznów przeglądy – VEN ${r.ven}` : `Wstrzymaj przeglądy – VEN ${r.ven}`;
+  $('hT').textContent = on ? `Wznów przeglądy – ${mLbl(r.ven)}` : `Wstrzymaj przeglądy – ${mLbl(r.ven)}`;
   $('hSave').textContent = on ? 'Wznów przeglądy' : 'Wstrzymaj';
   $('hPause').hidden = on;
   if (!on) {
@@ -3394,8 +3416,8 @@ $('hForm').addEventListener('submit', async ev => {
   try {
     if (!r.wstrzymany) {
       const od = $('h-od').value; if (!isoOk(od)) { err.textContent = 'Wybierz datę, od kiedy przeglądy są wstrzymane.'; $('h-od').focus(); return; }
-      await st.db.doc(`automaty/${r.id}`).update({wstrzymany: {od}, zmieniono: new Date().toISOString()});
-      say(`VEN ${r.ven}: przeglądy wstrzymane od ${dmy(od)}.`); $('kStatus').textContent = `VEN ${r.ven}: przeglądy wstrzymane od ${dmy(od)}.`;
+      await st.db.doc(mDoc(r)).update({wstrzymany: {od}, zmieniono: new Date().toISOString()});
+      say(`${mLbl(r.ven)}: przeglądy wstrzymane od ${dmy(od)}.`); $('kStatus').textContent = `${mLbl(r.ven)}: przeglądy wstrzymane od ${dmy(od)}.`; if (r.stac) $('stStatus').textContent = `${r.ven}: przeglądy wstrzymane od ${dmy(od)}.`;
     } else {
       const h = heldOf(r);
       if (h.length) {
@@ -3403,15 +3425,15 @@ $('hForm').addEventListener('submit', async ev => {
         const has = st.inspRaw.has(r.ven), raw = [...(st.inspRaw.get(r.ven) || []).map(x => ({...x})), ...add];
         if (has) await st.db.doc(`${INSP_COL}/ven${r.ven}`).update({lista: raw}); else await st.db.doc(`${INSP_COL}/ven${r.ven}`).set({ven: r.ven, lista: raw});
       }
-      await st.db.doc(`automaty/${r.id}`).update({wstrzymany: null, wstrzymania: [...(r.wstrzymania || []), {od: r.wstrzymany.od, do: todayISO}], zmieniono: new Date().toISOString()});
-      const t = `VEN ${r.ven}: przeglądy wznowione${h.length ? `, ${h.length} ${pl(h.length, 'termin zapisany', 'terminy zapisane', 'terminów zapisanych')} jako wstrzymane` : ''}.`; say(t); $('kStatus').textContent = t;
+      await st.db.doc(mDoc(r)).update({wstrzymany: null, wstrzymania: [...(r.wstrzymania || []), {od: r.wstrzymany.od, do: todayISO}], zmieniono: new Date().toISOString()});
+      const t = `${mLbl(r.ven)}: przeglądy wznowione${h.length ? `, ${h.length} ${pl(h.length, 'termin zapisany', 'terminy zapisane', 'terminów zapisanych')} jako wstrzymane` : ''}.`; say(t); $('kStatus').textContent = t; if (r.stac) $('stStatus').textContent = t;
     }
     closeHold();
   } catch (er) { err.textContent = 'Nie udało się zapisać: ' + errText(er); }
   finally { $('hSave').disabled = false; }
 });
-$('kHold').addEventListener('click', () => { const it = st.kItem; if (!it) return; closeK(); openHold(st.rows.find(x => x.ven === it.ven)); });
-$('fHold').addEventListener('click', () => { const r = st.editing; if (!r) return; closeForm(); openHold(st.rows.find(x => x.ven === r.ven)); });
+$('kHold').addEventListener('click', () => { const it = st.kItem; if (!it) return; closeK(); openHold(mach().find(x => x.ven === it.ven)); });
+$('fHold').addEventListener('click', () => { const r = st.editing; if (!r) return; closeForm(); openHold(mach().find(x => x.ven === r.ven)); });
 
 /* Serwis: lista serwisów i akcji dodatkowych (kolekcja „serwisy”), indeks wg daty Startu systemu (ustawienia/start) */
 const SVT = {serwis: 'Serwis', akcja: 'Akcja dodatkowa'};
@@ -3465,7 +3487,7 @@ async function svSetType(ids, t, sayId) {
 /* Sprawdź: oś czasu jednego automatu – odbiór, każdy przegląd, wymiany, dodatki, wstrzymania, serwisy i plan */
 const CKW = ['filtr', 'gasnica', 'uszczelki'], CKC = {filtr: 'F', gasnica: 'G', uszczelki: 'U'}, CKI = {filtr: 'f', gasnica: 'g', uszczelki: 'u'};
 const MIES3 = ['sty', 'lut', 'mar', 'kwi', 'maj', 'cze', 'lip', 'sie', 'wrz', 'paź', 'lis', 'gru'];
-st.ckVen = (() => { try { return Number(localStorage.getItem('sip.ckVen')) || 0; } catch (_) { return 0; } })(); st.ckSig = '';
+st.ckVen = (() => { try { return mKey(localStorage.getItem('sip.ckVen')) || 0; } catch (_) { return 0; } })(); st.ckSig = '';
 const dmy2 = i => isoOk(i) ? `${i.slice(8, 10)}.${i.slice(5, 7)}.${i.slice(2, 4)}` : '';
 const ckAddD = (iso, n) => new Date(Date.parse(iso) + n * 864e5).toISOString().slice(0, 10);
 function mdOf(a, b) { let m = (+b.slice(0, 4) - +a.slice(0, 4)) * 12 + (+b.slice(5, 7) - +a.slice(5, 7)); while (m > 0 && addM(a, m) > b) m--; return {m: Math.max(0, m), d: dDiff(addM(a, Math.max(0, m)), b)}; }
@@ -3556,16 +3578,16 @@ function ckSvg(r, M, W) {
     const px = X(nx.d), z = ckZ(nx.z) || 'T', late = nx.first && (nx.s === 'due' || nx.s === 'late');
     out.push(icons(px, nx.w, []), `<g data-ck="n" data-d="${nx.d}" tabindex="0" role="button" aria-label="Następny ${esc(nx.z)} ${dmy(nx.d)}"><circle cx="${px}" cy="${Y}" r="16" class="mk nx2 ${late ? (nx.s === 'late' ? 'nxL' : 'nxD') : 's' + z}"/><text x="${px}" y="${Y + 4.5}" text-anchor="middle" class="mt2 x${z}">${esc(nx.z)}</text><title>${esc(`Następny: ${nx.z} · ${dmy(nx.d)}`)}</title></g><text x="${px}" y="${Y + 34 + row(px) * 14}" text-anchor="middle" class="dt mu">${dmy2(nx.d)}</text>`);
   }
-  return `<svg class="ck" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Oś czasu VEN ${r.ven}">${out.join('')}</svg>`;
+  return `<svg class="ck" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Oś czasu ${mLbl(r.ven)}">${out.join('')}</svg>`;
 }
 function renderChk() {
   const box = $('ckBody'); if (!box || $('sprawdz').hidden) return;
   if (!st.loaded || !st.iLoaded) { box.innerHTML = '<p class="noG">Wczytuję…</p>'; return; }
-  const rows = st.rows.slice().sort((a, b) => a.ven - b.ven);
+  const rows = mach().slice().sort((a, b) => cmpV(a.ven, b.ven));
   if (!rows.length) { box.innerHTML = '<p class="noG">Nie ma automatów w Tabeli VEN.</p>'; return; }
   const r = rows.find(x => x.ven === st.ckVen) || rows[0]; st.ckVen = r.ven;
   const sig = rows.map(x => x.ven + x.projekt).join();
-  if (sig !== st.ckSig) { st.ckSig = sig; const ps = [...new Set(rows.map(x => x.projekt || 'bez projektu'))]; $('ckVen').innerHTML = ps.map(p => `<optgroup label="${esc(p)}">${rows.filter(x => (x.projekt || 'bez projektu') === p).map(x => `<option value="${x.ven}">VEN ${x.ven}</option>`).join('')}</optgroup>`).join(''); }
+  if (sig !== st.ckSig) { st.ckSig = sig; const ps = [...new Set(rows.map(x => x.projekt || 'bez projektu'))]; $('ckVen').innerHTML = ps.map(p => `<optgroup label="${esc(p)}">${rows.filter(x => (x.projekt || 'bez projektu') === p).map(x => `<option value="${esc(x.ven)}">${esc(mLbl(x.ven))}</option>`).join('')}</optgroup>`).join(''); }
   $('ckVen').value = String(r.ven);
   const M = chkModel(r), V = ckVerdict(r, M);
   $('ckInfo').innerHTML = `<span class="ckpill ${V.c}">${esc(V.t)}</span>`;
@@ -3575,8 +3597,8 @@ function renderChk() {
 const ckDot = (cls, inner) => `<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="6.5" fill="var(--${cls})"/>${inner}</svg>`;
 $('ckLeg').innerHTML = [['filtr', 'cF'], ['gasnica', 'cG'], ['uszczelki', 'cU']].map(([k, c]) => `<span>${ckDot(c, `<g style="color:#fff">${ICON[CKI[k]].replace('<svg ', '<svg x="3.5" y="2" width="7" height="10" ')}</g>`)}${k === 'gasnica' ? 'gaśnica' : k}</span>`).join('') + `<span>${ckDot('cD', '<text x="7" y="10.5" text-anchor="middle" font-size="11" font-weight="900" fill="#fff">+</text>')}inny dodatek</span>`;
 function ckGo(v) { st.ckVen = v; try { localStorage.setItem('sip.ckVen', String(v)); } catch (_) {} renderChk(); }
-$('ckVen').addEventListener('change', e => ckGo(Number(e.target.value)));
-['ckPrev', 'ckNext'].forEach((id, i) => $(id).addEventListener('click', () => { const vs = st.rows.map(r => r.ven).sort((a, b) => a - b), k = vs.indexOf(st.ckVen); if (vs.length) ckGo(vs[(k + (i ? 1 : -1) + vs.length) % vs.length]); }));
+$('ckVen').addEventListener('change', e => ckGo(mKey(e.target.value)));
+['ckPrev', 'ckNext'].forEach((id, i) => $(id).addEventListener('click', () => { const vs = mach().map(r => r.ven).sort(cmpV), k = vs.indexOf(st.ckVen); if (vs.length) ckGo(vs[(k + (i ? 1 : -1) + vs.length) % vs.length]); }));
 function ckAct(el) {
   const v = st.ckVen, t = el.dataset.ck;
   if (t === 'p') openPop({col: INSP_COL, ven: v, k: Number(el.dataset.k)});
@@ -3639,7 +3661,7 @@ const cleanPodb = a => Array.isArray(a) ? a.filter(p => p && typeof p === 'objec
 const cleanKosz = k => k && typeof k === 'object' && Sx(k.kiedy) ? {kiedy: Sx(k.kiedy), kto: Sx(k.kto).toLowerCase()} : null;
 const listaOf = x => x.kosz ? 'Kosz' : x.status === 'Archiwum' ? 'Archiwum' : x.status === 'Niepotwierdzone' ? 'Niepotwierdzone' : x.uspr === true ? 'Usprawnienia zdalne' : 'Tablica zgłoszeń';
 const cleanInf = (id, x) => { x = x || {}; const r = {id, data: isoDT(x.data) ? x.data : '', przyjal: Sx(x.przyjal).toLowerCase(), przyjalOs: Sx(x.przyjalOs), opis: String(x.opis ?? '').trim(), status: INF_ST.includes(x.status) ? x.status : 'Przyjęte', dataReal: isoDT(x.dataReal) ? x.dataReal : '', dataZak: isoDT(x.dataZak) ? x.dataZak : '', dataSerw: isoOk(x.dataSerw) ? x.dataSerw : '', ven: Sx(x.ven).toUpperCase(), stacja: Sx(x.stacja), przedmiot: Sx(x.przedmiot), wyl: x.wyl === true, uspr: x.uspr === true, bladAut: Sx(x.bladAut), bladTerm: Sx(x.bladTerm), zglaszajacy: Sx(x.zglaszajacy), podb: cleanPodb(x.podbicia), kosz: cleanKosz(x.kosz)}; r.lista = listaOf(r); return r; };
-const cleanStac = (id, x) => { x = x || {}; return {id, kod: Sx(x.kod).toUpperCase(), projekt: Sx(x.projekt), typ: Sx(x.typ), klient: Sx(x.klient), miejsce: Sx(x.miejsce), odbior: isoOk(x.odbior) ? x.odbior : ''}; };
+const cleanStac = (id, x) => { x = x || {}; return {id, kod: Sx(x.kod).toUpperCase(), projekt: Sx(x.projekt), typ: Sx(x.typ), klient: Sx(x.klient), miejsce: Sx(x.miejsce), odbior: isoOk(x.odbior) ? x.odbior : '', wstrzymany: x.wstrzymany && isoOk(String(x.wstrzymany.od || '')) ? {od: String(x.wstrzymany.od)} : null, wstrzymania: Array.isArray(x.wstrzymania) ? x.wstrzymania.filter(o => o && isoOk(String(o.od || ''))).map(o => ({od: String(o.od), do: String(o.do || '')})) : []}; };
 const pracNm = id => { const p = (st.prac || []).find(x => x.id === id); return p ? `${p.imie} ${p.nazwisko}`.trim() : ''; };
 const osobaId = e => { const k = String(e || '').toLowerCase(), a = k ? (st.konta || []).find(x => x.email === k || x.login.toLowerCase() === k) : null; return (k && INF_OSOBY[osKlucz(k)]) || (a && a.prac) || ''; };
 const osoba = (e, id) => pracNm(id || osobaId(e)) || (ZEWN && ZEWN.imiona && ZEWN.imiona.get(String(e || '').toLowerCase())) || e || '—';
@@ -4032,12 +4054,12 @@ function renderStac() {
   const ps = projectsSt(), bez = all.filter(x => !x.projekt).length;
   if (st.stP !== 'all' && st.stP !== '' && !ps.includes(st.stP)) st.stP = 'all';
   if (st.stP === '' && !bez) st.stP = 'all';
-  const rs = all.filter(x => (st.stP === 'all' || x.projekt === st.stP) && (!q || norm([x.kod, x.projekt, x.typ, x.miejsce, x.klient, dmy(x.odbior)].join(' ')).includes(q)));
+  const rs = all.filter(x => (st.stP === 'all' || x.projekt === st.stP) && (!q || norm([x.kod, x.projekt, x.typ, gNames(x.projekt), x.miejsce, x.klient, dmy(x.odbior)].join(' ')).includes(q)));
   $('stAdd').hidden = !canW();
   $('stChips').innerHTML = `<button class="chip" type="button" data-p="all" aria-pressed="${st.stP === 'all'}">Wszystkie<span class="cn">${all.length}</span></button>`
     + ps.map(p => `<button class="chip" type="button" data-p="${esc(p)}" aria-pressed="${st.stP === p}">${esc(p)}<span class="cn">${all.filter(x => x.projekt === p).length}</span></button>`).join('')
     + (bez ? `<button class="chip" type="button" data-p="" aria-pressed="${st.stP === ''}">Bez projektu<span class="cn">${bez}</span></button>` : '');
-  $('stRows').innerHTML = !st.stacLoaded ? '<tr><td class="empty" colspan="8">Wczytuję…</td></tr>' : rs.length ? rs.map(x => { const n = st.inf.filter(i => i.ven === x.kod && i.lista !== 'Kosz').length; return `<tr><td class="iv">${esc(x.kod)}</td><td>${x.projekt ? `<span class="tag ${pcls(x.projekt)}">${esc(x.projekt)}</span>` : '<span class="miss">brak</span>'}</td><td>${x.typ ? esc(x.typ) : projTypy(x.projekt) ? '<span class="miss">brak</span>' : '—'}</td><td>${esc(x.miejsce)}</td><td>${esc(x.klient)}</td><td class="d">${x.odbior ? esc(dmy(x.odbior)) : '<span class="miss">brak odbioru</span>'}</td><td>${n || '—'}</td><td class="edit-ctl">${canW() ? `<button class="eb" type="button" data-ste="${esc(x.id)}">Edytuj</button>` : ''}</td></tr>`; }).join('') : `<tr><td class="empty" colspan="8">${all.length ? 'Brak automatów dla tego wyszukiwania.' : 'Lista jest pusta.'}</td></tr>`;
+  $('stRows').innerHTML = !st.stacLoaded ? '<tr><td class="empty" colspan="9">Wczytuję…</td></tr>' : rs.length ? rs.map(x => { const n = st.inf.filter(i => i.ven === x.kod && i.lista !== 'Kosz').length; return `<tr><td class="iv">${esc(x.kod)}</td><td>${x.projekt ? `<span class="tag ${pcls(x.projekt)}">${esc(x.projekt)}</span>` : '<span class="miss">brak</span>'}</td><td>${x.typ ? esc(x.typ) : projTypy(x.projekt) ? '<span class="miss">brak</span>' : '—'}</td><td>${(r => activeGroups(x.projekt).length ? activeGroups(x.projekt).map(g => gCell(g, r)).join('') : `<span class="gn none">${st.gLoaded ? 'brak grupy' : '…'}</span>`)(stacRow(x))}${x.wstrzymany ? `<span class="gp hold">przeglądy wstrzymane od ${esc(dmy(x.wstrzymany.od))}</span>` : ''}</td><td>${esc(x.miejsce)}</td><td>${esc(x.klient)}</td><td class="d">${x.odbior ? esc(dmy(x.odbior)) : '<span class="miss">brak odbioru</span>'}</td><td>${n || '—'}</td><td class="edit-ctl">${canW() ? `<button class="eb" type="button" data-ste="${esc(x.id)}">Edytuj</button>` : ''}</td></tr>`; }).join('') : `<tr><td class="empty" colspan="9">${all.length ? 'Brak automatów dla tego wyszukiwania.' : 'Lista jest pusta.'}</td></tr>`;
   $('stCount').textContent = st.stacLoaded ? (rs.length === all.length ? `${all.length} ${pl(all.length, 'automat stacjonarny', 'automaty stacjonarne', 'automatów stacjonarnych')}.` : `Pokazano ${rs.length} z ${all.length}.`) : '';
   renderProj();
 }
@@ -4049,8 +4071,10 @@ function stForm(x) {
   const ps = projectsSt(), cur = x ? x.projekt : (ps.includes(st.stP) ? st.stP : '');
   $('st-p').innerHTML = '<option value="">— wybierz projekt —</option>' + ps.map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join(''); $('st-p').value = cur; stTyp(x ? x.typ : '');
   $('st-k').value = x ? x.kod : ''; $('st-m').value = x ? x.miejsce : ''; $('st-c').value = x ? x.klient : ''; $('st-o').value = x ? x.odbior : '';
-  $('stDel').hidden = !x; $('stErr').textContent = ''; $('stOvl').hidden = false; $('st-k').focus();
+  $('stDel').hidden = !x; $('stHold').hidden = !x || !canEd() || !(x.wstrzymany || venGroup(stacRow(x))); $('stHold').textContent = x && x.wstrzymany ? 'Wznów przeglądy' : 'Wstrzymaj przeglądy';
+  $('stErr').textContent = ''; $('stOvl').hidden = false; $('st-k').focus();
 }
+$('stHold').addEventListener('click', () => { const x = st.stac.find(y => y.id === st.stEdit); if (!x) return; $('stOvl').hidden = true; openHold(mach().find(r => r.stac && r.id === x.id)); });
 function stTyp(cur) { const ts = projTypy($('st-p').value); $('st-tL').hidden = !ts; $('st-t').innerHTML = ts ? typOpts(ts, cur) : ''; $('st-t').value = ts ? cur || '' : ''; }
 $('st-p').addEventListener('change', () => stTyp($('st-t').value));
 $('stAdd').addEventListener('click', () => stForm(null));
@@ -4060,6 +4084,8 @@ $('stForm').addEventListener('submit', async e => {
   e.preventDefault(); const kod = $('st-k').value.trim().toUpperCase(), id = st.stEdit;
   if (!/^[A-Z][A-Z0-9]*\d$/.test(kod)) { $('stErr').textContent = 'Wpisz kod automatu, np. S010 albo K016.'; $('st-k').focus(); return; }
   const dup = stacBy(kod); if (dup && dup.id !== id) { $('stErr').textContent = `Automat ${kod} jest już na liście.`; return; }
+  const byl = id === 'new' ? null : st.stac.find(x => x.id === id);
+  if (byl && byl.kod !== kod && ((st.insp.get(byl.kod) || []).length || (st.jr || []).some(j => j.automaty.some(y => y.ven === byl.kod)))) { $('stErr').textContent = `Automat ${byl.kod} ma zapisane przeglądy – jego kodu nie da się już zmienić.`; $('st-k').focus(); return; }
   const pj = $('st-p').value;
   if (!pj) { $('stErr').textContent = projectsSt().length ? 'Wybierz projekt.' : 'Nie ma żadnego projektu stacjonarnego. Dodaj go w Dane → Grupy → Projekty.'; $('st-p').focus(); return; }
   const sts = projTypy(pj), styp = sts ? $('st-t').value : '';
@@ -5303,8 +5329,8 @@ renderHead(); render();
   }, err => { clearTimeout(timer); $('src').textContent = 'Błąd połączenia z bazą danych'; if (!st.loaded) msg('Nie udało się wczytać automatów z bazy. Odśwież stronę.'); });
   db.collection(INSP_COL).onSnapshot(snap => {
     dokSnap(INSP_COL, snap);
-    st.insp = new Map(snap.docs.map(d => { const x = d.data() || {}; return [Number(x.ven), cleanInsp(x)]; }).filter(([v]) => Number.isFinite(v)));
-    st.inspRaw = new Map(snap.docs.map(d => { const x = d.data() || {}; return [Number(x.ven), Array.isArray(x.lista) ? x.lista : []]; }));
+    st.insp = new Map(snap.docs.map(d => { const x = d.data() || {}; return [mKey(x.ven), cleanInsp(x)]; }).filter(([v]) => v !== ''));
+    st.inspRaw = new Map(snap.docs.map(d => { const x = d.data() || {}; return [mKey(x.ven), Array.isArray(x.lista) ? x.lista : []]; }));
     st.iLoaded = true; renderLista(); if (st.pView && st.pView.col === INSP_COL && !st.pEdit && !$('pOvl').hidden) pFill(); if (st.pCtx && st.pCtx.col === INSP_COL) drawDod();
   }, err => { if (!st.iLoaded) $('lrows').innerHTML = '<tr><td class="lnone">Nie udało się wczytać przeglądów z bazy. Odśwież stronę.</td></tr>'; });
   db.collection('jednorazowe').onSnapshot(snap => {
@@ -5317,11 +5343,11 @@ renderHead(); render();
   db.collection('ustawienia').onSnapshot(snap => { dokSnap('ustawienia', snap); const d = snap.docs.find(x => x.id === 'start'), v = d ? String((d.data() || {}).data || '') : ''; const sv0 = st.svStart, sl0 = st.svStartLoaded; st.svStart = isoOk(v) ? v : ''; st.svStartLoaded = true; if (!sl0 || sv0 !== st.svStart) svSoon(); st.ustDocs = Object.fromEntries(snap.docs.map(x => [x.id, x.data() || {}])); st.ustLoaded = true; const uk = JSON.stringify(snap.docs.filter(x => x.id !== 'centrala' && x.id !== 'supabase').map(x => [x.id, x.data()])); if (uk !== st.ustKey) { st.ustKey = uk; infSoon(); sbZmiana(); } const pk = JSON.stringify((st.ustDocs.projekty || {}).lista || null); if (pk !== st.projKey) { st.projKey = pk; projZmiana(); } try { cenSygnal(); renderCDot(); renderSb(); renderGrafikT(); } catch (_) {} }, err => { st.svStartLoaded = true; st.ustLoaded = true; });
   db.collection('konta').onSnapshot(snap => { st.konta = snap.docs.map(d => cleanKonto(d.id, d.data())).filter(k => k.login); st.kontaLoaded = true; authCheck(); renderKonta(); infSoon(); }, err => { st.kontaLoaded = true; authUi('Nie udało się wczytać kont. Odśwież stronę.'); });
   db.collection('infolinia').onSnapshot(snap => { st.infRaw = new Map(snap.docs.map(d => [d.id, d.data() || {}])); st.inf = snap.docs.map(d => cleanInf(d.id, d.data())); st.infLoaded = true; infSoon(); sbZmiana(); }, err => { if (!st.infLoaded) infSay('Nie udało się wczytać zgłoszeń z bazy. Odśwież stronę.'); });
-  db.collection('stacjonarne').onSnapshot(snap => { dokSnap('stacjonarne', snap); st.stacRaw = new Map(snap.docs.map(d => [d.id, d.data() || {}])); st.stac = snap.docs.map(d => cleanStac(d.id, d.data())).filter(s => s.kod); st.stacLoaded = true; infSoon(); sbZmiana(); }, err => {});
+  db.collection('stacjonarne').onSnapshot(snap => { dokSnap('stacjonarne', snap); st.stacRaw = new Map(snap.docs.map(d => [d.id, d.data() || {}])); st.stac = snap.docs.map(d => cleanStac(d.id, d.data())).filter(s => s.kod); st.stacLoaded = true; infSoon(); sbZmiana(); try { renderGroups(); renderLista(); renderJr(); renderJp(); } catch (_) {} }, err => {});
   db.collection('grupy').onSnapshot(snap => {
     dokSnap('grupy', snap);
     st.groups = snap.docs.map(d => cleanGroup(d.id, d.data()));
-    st.gLoaded = true; renderGroups(); render(); renderLista(); if (st.pView && st.pView.col === INSP_COL && !st.pEdit && !$('pOvl').hidden) pFill();
+    st.gLoaded = true; renderGroups(); render(); renderStac(); renderLista(); if (st.pView && st.pView.col === INSP_COL && !st.pEdit && !$('pOvl').hidden) pFill();
   }, err => { if (!st.gLoaded) $('gList').innerHTML = '<p class="noG">Nie udało się wczytać grup z bazy. Odśwież stronę.</p>'; });
 })();
 }
