@@ -2,9 +2,9 @@
 <html lang="pl">
 <head>
 <meta name="robots" content="noindex, nofollow">
-<script src="../supabase.js?v=20261221-2150"></script>
-<script src="../config.js?v=20261221-2150"></script>
-<script src="zewn.js?v=20261221-2150"></script>
+<script src="../supabase.js?v=20261221-2235"></script>
+<script src="../config.js?v=20261221-2235"></script>
+<script src="zewn.js?v=20261221-2235"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Serwis i Przegląd – moderator</title>
@@ -1299,10 +1299,10 @@ body.locked>*:not(#login):not(script){display:none!important}
         <p class="exw"><span class="path">Ekran logowania · Ustawienia → Konta / Moje konto (zakładka po prawej)</span><button type="button" class="exgo" data-go="ust-konta">Przejdź →</button></p>
         <ul>
           <li class="tylko-narz"><b>Ekran logowania narzędzia:</b> login i hasło administratora. Wielkość liter w loginie nie ma znaczenia. Zaznaczone <b>„Zapamiętaj mnie – loguj automatycznie na tym urządzeniu”</b> – przy następnym otwarciu narzędzie loguje samo. Bez zaznaczenia logowanie trwa do zamknięcia karty przeglądarki.</li>
-          <li class="tylko-zewn"><b>Logowanie na stronie moderatora:</b> e-mail i hasło, te same co w aplikacji infolinii. Nie pamiętasz hasła? Na ekranie logowania „Nie pamiętasz hasła?” – przyjdzie e-mail z linkiem.</li>
-          <li><b>Ustawienia → Konta</b> – konta aplikacji infolinii i strony moderatora: imię i nazwisko, e-mail (login), poziom, czy ta osoba założyła już konto, ostatnie logowanie.</li>
-          <li><b>Trzy poziomy kont:</b> <b>Pracownik infolinii</b> – aplikacja infolinii: dodaje zgłoszenia, podbija je i poprawia te ze statusem Przyjęte. <b>Moderator</b> – strona moderatora: to samo narzędzie, wszystkie zakładki i funkcje; nie widzi kont administratora ani loginu i hasła do narzędzia; dodaje, poprawia i usuwa tylko pracowników infolinii. <b>Administrator</b> – wszystko.</li>
-          <li><b>„+ Dodaj konto”:</b> e-mail, imię i nazwisko, poziom. Hasło ta osoba ustawia sama: w aplikacji infolinii „Pierwszy raz? Załóż konto”, tym samym e-mailem. <b>„Edytuj”:</b> imię i nazwisko, poziom, „Usuń konto”. Jedynego administratora nie można usunąć ani zmienić mu poziomu.</li>
+          <li class="tylko-zewn"><b>Logowanie na stronie moderatora:</b> e-mail i hasło, te same co w aplikacji infolinii. Nie pamiętasz hasła? Poproś administratora o nowe.</li>
+          <li><b>Ustawienia → Konta</b> – lista osób, które mogą się logować do aplikacji infolinii i na stronę moderatora: imię i nazwisko, e-mail (login), poziom, czy ta osoba ma już założone konto do logowania („Konto założone”), ostatnie logowanie.</li>
+          <li><b>Trzy poziomy kont:</b> <b>Pracownik infolinii</b> – aplikacja infolinii: dodaje zgłoszenia, podbija je i poprawia te ze statusem Przyjęte. <b>Moderator</b> – strona moderatora: to samo narzędzie, te same zakładki, widoki i funkcje co administrator. Jedyna różnica jest w Kontach: moderator nie widzi administratora, a dodaje, poprawia i usuwa tylko pracowników infolinii. <b>Administrator</b> – to samo co moderator, a do tego dodaje i usuwa moderatorów i administratorów<span class="tylko-narz"> oraz ma sprawy techniczne narzędzia (centrala, wymiana z Supabase, login i hasło do narzędzia)</span>.</li>
+          <li><b>„+ Dodaj konto”:</b> e-mail, imię i nazwisko, poziom – dopisuje osobę do listy dostępu. <b>Konto do logowania</b> (ten sam e-mail i hasło) zakłada administrator w panelu Supabase i podaje je tej osobie; nowe hasło też ustawia tylko on. Bez wpisu na liście dostępu samo konto nic nie daje, a bez konta nie da się zalogować – potrzebne są oba. <b>„Edytuj”:</b> imię i nazwisko, poziom, „Usuń konto”. Jedynego administratora nie można usunąć ani zmienić mu poziomu.</li>
           <li class="tylko-narz"><b>Ustawienia → Moje konto:</b> login do narzędzia, czy działa logowanie automatyczne, zmiana własnego hasła, „Wyloguj” i „Wyloguj na wszystkich urządzeniach”, karta „Centrala (Surface Go)”. Login i hasło do narzędzia nie trafiają do Supabase.</li>
           <li class="tylko-zewn"><b>Ustawienia → Moje konto:</b> kto jest zalogowany i przycisk „Wyloguj”.</li>
           <li class="tylko-narz"><b>Kropka obok „Ustawienia” (u góry po prawej, tylko administrator) – czy Surface Go ma połączenie ze wszystkim, co trzeba:</b> <b>zielona</b> – Surface Go wysłał sygnał w ciągu ostatnich 15 minut, ostatnie przenoszenie do aplikacji infolinii (AppSheet) się udało, działa wymiana z Supabase <b>i</b> grafik infolinii jest wpisany do info800 (od niedzieli 24:00 – na tydzień, który się zaczyna); <b>czerwona</b> – brak sygnału z Surface Go od ponad 15 minut (wyłączony, bez internetu albo narzędzie na nim zamknięte), przenoszenie do AppSheet się nie udało / nie było go od ponad 20 godzin albo wymiana z Supabase nie działa albo grafik na zaczynający się tydzień nie jest wpisany do info800; <b>szara</b> – centrala jeszcze nie ustawiona. Kliknięcie kropki pokazuje, co dokładnie działa, a co nie.</li>
@@ -4273,7 +4273,8 @@ $('tabOut').addEventListener('click', () => wyloguj(false));
 $('mkOut').addEventListener('click', () => wyloguj(false));
 $('mkOutAll').addEventListener('click', () => wyloguj(true));
 
-/* Ustawienia → Konta: konta aplikacji infolinii i strony moderatora (baza Supabase; każdy sam ustawia hasło przy zakładaniu konta).
+/* Ustawienia → Konta: lista dostępu do aplikacji infolinii i strony moderatora (baza Supabase; konto do logowania – e-mail i hasło –
+   zakłada administrator w panelu Supabase, tu się go nie tworzy ani nie zmienia hasła).
    Administrator w narzędziu (przez łącznik Supabase) – wszystkie konta i wszystkie poziomy; moderator na swojej stronie – bez administratorów,
    dodaje, poprawia i usuwa tylko pracowników infolinii. Logowanie do samego narzędzia (konto administratora) jest w Moim koncie. */
 const pracOpts = cur => '<option value="">— brak —</option>' + [...(st.prac || [])].sort((a, b) => `${a.nazwisko} ${a.imie}`.localeCompare(`${b.nazwisko} ${b.imie}`, 'pl')).map(p => `<option value="${esc(p.id)}"${p.id === cur ? ' selected' : ''}>${esc(`${p.imie} ${p.nazwisko}`.trim())}</option>`).join('');
@@ -4311,8 +4312,8 @@ function koForm(k) {
   $('koT').textContent = k ? `Konto: ${k.imie || k.email}` : 'Dodaj konto';
   $('ko-e').value = k ? k.email : ''; $('ko-e').disabled = !!k; $('ko-i').value = k ? k.imie : '';
   $('ko-r').innerHTML = segH('kor', opc.map(r => ROLA_K[r]), k ? ROLA_K[k.rola] : opc.length === 1 ? ROLA_K[opc[0]] : '');
-  $('koHint').textContent = k ? (k.konto ? 'Hasło ta osoba zmienia sama (w aplikacji infolinii: „Nie pamiętasz hasła?”).' : 'Ta osoba jeszcze nie założyła konta: w aplikacji infolinii „Pierwszy raz? Załóż konto”, tym e-mailem.')
-    : 'Po dodaniu ta osoba sama zakłada konto w aplikacji infolinii tym e-mailem („Pierwszy raz? Załóż konto”) i ustawia hasło.';
+  $('koHint').textContent = k ? (k.konto ? 'Konto do logowania jest założone. Nowe hasło ustawia administrator w panelu Supabase.' : 'Ta osoba nie ma jeszcze konta do logowania – zakłada je administrator w panelu Supabase, tym samym e-mailem.')
+    : 'Tu dopisujesz osobę do listy dostępu. Konto do logowania (ten sam e-mail i hasło) zakłada administrator w panelu Supabase i podaje je tej osobie.';
   $('koDel').hidden = !k; $('koErr').textContent = ''; $('koOvl').hidden = false; (k ? $('ko-i') : $('ko-e')).focus();
 }
 $('koAdd').addEventListener('click', () => koForm(null));
@@ -4332,7 +4333,7 @@ $('koForm').addEventListener('submit', async e => {
     const r = await kontaApi({op: nowe ? 'dodaj' : 'zmien', email, rola, imie});
     if (r && Array.isArray(r.konta)) st.kApp = r.konta;
     $('koOvl').hidden = true; st.koEdit = null; renderKonta();
-    $('koStatus').textContent = nowe ? `Dodano ${email} (${ROLA_K[rola]}). Ta osoba zakłada konto w aplikacji infolinii tym e-mailem („Pierwszy raz? Załóż konto”).` : `Zapisano ${email}.`;
+    $('koStatus').textContent = nowe ? `Dodano ${email} (${ROLA_K[rola]}). Konto do logowania (ten e-mail i hasło) zakłada administrator w panelu Supabase.` : `Zapisano ${email}.`;
   } catch (er) { err('Nie udało się zapisać: ' + kBlad(er)); }
   finally { $('koSave').disabled = false; }
 });

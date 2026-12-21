@@ -490,7 +490,7 @@ $('dsForm').addEventListener('submit', async e => {
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { $('dsStatus').textContent = 'Wpisz poprawny e-mail.'; $('ds-e').focus(); return; }
   if (!im) { $('dsStatus').textContent = 'Wpisz imię i nazwisko (pokazuje się jako przyjmujący).'; $('ds-i').focus(); return; }
   if (st.dostep.some(d => d.email === em)) { $('dsStatus').textContent = `${em} jest już na liście.`; return; }
-  try { await zapisz(sb.from('dostep').insert({email: em, rola: ro, imie: im}).select('email')); $('ds-e').value = ''; $('ds-i').value = ''; $('dsStatus').textContent = `Dodano ${em}. Ta osoba zakłada konto w aplikacji tym e-mailem („Pierwszy raz? Załóż konto”).`; await loadAll(); }
+  try { await zapisz(sb.from('dostep').insert({email: em, rola: ro, imie: im}).select('email')); $('ds-e').value = ''; $('ds-i').value = ''; $('dsStatus').textContent = `Dodano ${em}. Konto do logowania (ten e-mail i hasło) zakłada się w panelu Supabase.`; await loadAll(); }
   catch (er) { $('dsStatus').textContent = 'Nie udało się zapisać: ' + errText(er); }
 });
 $('dsRows').addEventListener('change', async e => {
