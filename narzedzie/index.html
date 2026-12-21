@@ -2,9 +2,9 @@
 <html lang="pl">
 <head>
 <meta name="robots" content="noindex, nofollow">
-<script src="../supabase.js?v=20261221-2345"></script>
-<script src="../config.js?v=20261221-2345"></script>
-<script src="zewn.js?v=20261221-2345"></script>
+<script src="../supabase.js?v=20261222-0030"></script>
+<script src="../config.js?v=20261222-0030"></script>
+<script src="zewn.js?v=20261222-0030"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Serwis i Przegląd – moderator</title>
@@ -1222,11 +1222,12 @@ body.locked>*:not(#login):not(script){display:none!important}
         <ul>
           <li><b>Narzędzie, aplikacja infolinii dla pracowników i strona moderatora mają te same dane.</b> Wymiana idzie w obie strony, w ciągu kilku sekund.</li>
           <li><b>Z narzędzia do Supabase – od razu po kliknięciu</b> (zwykle 1–3 sekundy): urządzenie, na którym klikasz, wysyła zmianę samo. Idą zgłoszenia (nowe, edycja, status, Archiwum, Kosz, podbicia), listy z Infolinia → Ustawienia, Tabela VEN, automaty stacjonarne i wszystkie pozostałe dane narzędzia.</li>
-          <li><b>Z Supabase do narzędzia – co około 3 sekundy:</b> nowe zgłoszenia pracowników, ich poprawki i podbicia, zmiany list wyboru i zmiany moderatora. Pyta jedno urządzenie – centrala (Surface Go). Gdy jej sygnał jest starszy niż 30 sekund, pytanie przejmuje otwarte narzędzie administratora. Gdy narzędzie nigdzie nie jest otwarte, zmiany czekają w Supabase i przejdą po jego otwarciu.</li>
+          <li><b>Z Supabase do narzędzia – co około 3 sekundy:</b> nowe zgłoszenia pracowników, ich poprawki i podbicia, zmiany list wyboru i zmiany moderatora. Pyta tylko jedno urządzenie – centrala (Surface Go). Żadne inne urządzenie nie przejmuje wymiany: gdy centrala jest wyłączona albo narzędzie jest na niej zamknięte, zmiany czekają w Supabase i przejdą, gdy centrala znów zacznie działać (w tym czasie widać alarm „Wymiana z Supabase stoi”).</li>
+          <li><b>Kto prowadzi wymianę, ustawia się tylko poleceniem w czacie Claude</b> (projekt SERWIS). W narzędziu ani w Supabase nie ma przycisku ani ustawienia, którym dałoby się to zmienić, a baza odrzuca pytanie o zmiany od urządzenia, które nie jest centralą.</li>
           <li><b>To samo zgłoszenie albo te same dane zmienione w obu miejscach:</b> zmiany różnych pól łączą się – zostają obie. Gdy zmieniono to samo pole, zostaje późniejsza zmiana, a nad Tablicą i Tabelą zgłoszeń pojawia się ostrzeżenie <b>„Zmieniono to samo w narzędziu i w Supabase”</b> (co, które pole, czyja zmiana została, kiedy). Przycisk <b>„Widziałem – ukryj”</b> chowa ostrzeżenie. Podbicia się nie gubią – zostają wszystkie z obu miejsc.</li>
-          <li><b>Karta „Wymiana z Supabase”:</b> ✓ – wymiana działa (godzina ostatniej wymiany, urządzenie, które pyta o zmiany, średni czas jednego zapytania); ✗ – co nie działa. Lista „Nie przeniesiono do Supabase” – zgłoszenia i dane, których baza nie przyjęła (z powodem). <b>„Wymień teraz”</b> – wymienia dane od razu na tym urządzeniu.</li>
+          <li><b>Karta „Wymiana z Supabase”:</b> ✓ – wymiana działa (godzina ostatniej wymiany, urządzenie, które pyta o zmiany, średni czas jednego zapytania); ✗ – co nie działa. Lista „Nie przeniesiono do Supabase” – zgłoszenia i dane, których baza nie przyjęła (z powodem). <b>„Wymień teraz”</b> – na centrali wymienia dane od razu; na innym urządzeniu tylko wysyła jego zmiany i sprawdza stan (o zmiany z bazy pyta wyłącznie centrala).</li>
           <li><b>Pierwsze uruchomienie na urządzeniu:</b> claude.ai pyta o zgodę na łącznik Supabase – kliknij zezwolenie. Bez tej zgody to urządzenie nie wysyła i nie pobiera zmian.</li>
-          <li><b>Alert na górze każdej zakładki (administrator):</b> pasek <b>„⚠ Wymiana z Supabase”</b> pojawia się, gdy wymiana stoi dłużej niż 10 sekund, gdy któraś zmiana czeka na przeniesienie dłużej niż 10 sekund albo gdy łącznik czeka na Twoją zgodę. Błąd nie zatrzymuje wymiany – narzędzie samo próbuje znów po minucie. Gdy centrala przestała wymieniać dane, pasek mówi od kiedy i dlaczego. „Pokaż” – przechodzi do karty w Infolinia → Ustawienia.</li>
+          <li><b>Alert na górze każdej zakładki (administrator):</b> pasek <b>„⚠ Wymiana z Supabase”</b> pojawia się, gdy wymiana stoi dłużej niż 10 sekund, gdy któraś zmiana czeka na przeniesienie dłużej niż 10 sekund albo gdy łącznik czeka na Twoją zgodę. Błąd nie zatrzymuje wymiany na stałe – centrala sama próbuje znów po minucie. Gdy centrala przestała wymieniać dane, pasek mówi od kiedy i dlaczego. „Pokaż” – przechodzi do karty w Infolinia → Ustawienia.</li>
           <li><b>AppSheet bez zmian:</b> do AppSheet zgłoszenia idą tylko z narzędzia, 2× na dobę – także te, które przyszły z aplikacji infolinii.</li>
           <li><b>Kopia danych dla strony moderatora:</b> wymiana przenosi wszystkie dane narzędzia (Dane, Przegląd, Serwis, pracownicy i magazyny, grupy, automaty stacjonarne, listy infolinii) – bez kont i haseł narzędzia. Usunięcie przenosi się w obie strony.</li>
         </ul>
@@ -1310,7 +1311,7 @@ body.locked>*:not(#login):not(script){display:none!important}
           <li class="tylko-zewn"><b>Ustawienia → Moje konto:</b> kto jest zalogowany i przycisk „Wyloguj”.</li>
           <li class="tylko-narz"><b>Kropka obok „Ustawienia” (u góry po prawej, tylko administrator) – czy Surface Go ma połączenie ze wszystkim, co trzeba:</b> <b>zielona</b> – Surface Go wysłał sygnał w ciągu ostatnich 15 minut, ostatnie przenoszenie do aplikacji infolinii (AppSheet) się udało, działa wymiana z Supabase <b>i</b> grafik infolinii jest wpisany do info800 (od niedzieli 24:00 – na tydzień, który się zaczyna); <b>czerwona</b> – brak sygnału z Surface Go od ponad 15 minut (wyłączony, bez internetu albo narzędzie na nim zamknięte), przenoszenie do AppSheet się nie udało / nie było go od ponad 20 godzin albo wymiana z Supabase nie działa albo grafik na zaczynający się tydzień nie jest wpisany do info800; <b>szara</b> – centrala jeszcze nie ustawiona. Kliknięcie kropki pokazuje, co dokładnie działa, a co nie.</li>
           <li class="tylko-narz"><b>Jak często się odświeża:</b> Surface Go wysyła sygnał co 5 minut; przeglądarkę wbudowaną i AppSheet sprawdza przenoszenie (dwa razy na dobę, przed 5:00 i przed 23:00); wymiana z Supabase – co 10 sekund; kropka na Twoim ekranie przelicza się co minutę i od razu, gdy przyjdzie nowy sygnał.</li>
-          <li class="tylko-narz"><b>Karta „Centrala (Surface Go)” (Ustawienia → Moje konto):</b> na Surface Go, zalogowany jako administrator, kliknij <b>„To urządzenie jest centralą”</b> i zostaw na nim otwarte narzędzie – tylko wtedy wysyła sygnał. „To urządzenie nie jest już centralą” wyłącza sygnał. Centralą może być jedno urządzenie naraz.</li>
+          <li class="tylko-narz"><b>Karta „Centrala (Surface Go)” (Ustawienia → Moje konto):</b> pokazuje, które urządzenie jest centralą, kiedy wysłało ostatni sygnał i <b>identyfikator tego urządzenia</b>. Centrala to jedno urządzenie – Surface Go; trzeba zostawić na nim otwarte narzędzie, bo tylko ono wysyła sygnał i prowadzi wymianę z Supabase. Karta nie ma przycisków: centralę zmienia się tylko poleceniem w czacie Claude (projekt SERWIS) – podaje się wtedy identyfikator z tej karty, odczytany na nowym urządzeniu.</li>
           <li class="tylko-narz"><b>Nie pamiętasz hasła do narzędzia?</b> Na ekranie logowania właściciel narzędzia (konto claude.ai, na którym narzędzie powstało) może ustawić nowe hasło administratora.</li>
         </ul>
       </article>
@@ -4368,16 +4369,24 @@ $('mkForm').addEventListener('submit', async e => {
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('koOvl').hidden) { $('koOvl').hidden = true; st.koEdit = null; } });
 
-/* CENTRALA (Surface Go): kropka obok Ustawień. Urządzenie ustawione jako centrala (Ustawienia → Moje konto)
+/* CENTRALA (Surface Go): kropka obok Ustawień. Urządzenie ustawione jako centrala (wpis ustawienia/centrala – tylko poleceniem w Claude)
    zapisuje w ustawienia/centrala sygnał „widziano” co 5 min, dopóki jest na nim otwarte narzędzie i zalogowany administrator.
    Kropka: zielona = sygnał świeższy niż 15 min, ostatnie przenoszenie do AppSheet udane (nie starsze niż 14 h) i wymiana z aplikacją infolinii działa; czerwona = coś nie działa; szara = centrala nie ustawiona. */
 const CEN_CO = 5 * 60e3, CEN_STARY = 15 * 60e3;
-const cenTu = () => { try { return localStorage.getItem('sip.centrala') || ''; } catch (_) { return ''; } };
+/* identyfikator tego urządzenia (pamięć przeglądarki; nadawany przy pierwszym otwarciu narzędzia). Centralą jest urządzenie,
+   którego identyfikator stoi w ustawienia/centrala – wpis zmienia się tylko poleceniem w Claude, w narzędziu nie ma do tego przycisku. */
+const cenTu = () => {
+  try {
+    let id = localStorage.getItem('sip.centrala') || '';
+    if (!id) { localStorage.setItem('sip.centrala', 'u' + Math.random().toString(36).slice(2, 10)); id = localStorage.getItem('sip.centrala') || ''; }
+    return id;
+  } catch (_) { return ''; }
+};
 function cenStan() {
   const c = st.ustDocs.centrala || {}, a = st.ustDocs.appsheet || {}, now = Date.now();
   const w = Date.parse(Sx(c.widziano)) || 0, zyje = !!c.id && !!w && now - w <= CEN_STARY;
   const ok = asUdane(a), bl = /^błąd/i.test(Sx(a.wynik)), asOk = !bl && !!ok && now - ok <= AS_PRZERWA;
-  const l1 = !c.id ? [false, 'Centrala nie jest ustawiona. Na Surface Go: Ustawienia → Moje konto → „To urządzenie jest centralą”.']
+  const l1 = !c.id ? [false, 'Centrala nie jest ustawiona – ustawia się ją poleceniem w czacie Claude (projekt SERWIS).']
     : zyje ? [true, `Surface Go jest połączony z narzędziem – ostatni sygnał ${asCzas(w)} (wysyła co 5 min).`]
     : [false, w ? `Brak sygnału z Surface Go od ${asCzas(w)}. Sprawdź, czy jest włączony, ma internet i czy narzędzie jest na nim otwarte.` : 'Surface Go nie wysłał jeszcze sygnału – otwórz na nim narzędzie.'];
   const l2 = asOk ? [true, `Przeglądarka wbudowana i aplikacja infolinii (AppSheet) działają – ostatnie udane przenoszenie ${asCzas(ok)} (przenoszenie 2× na dobę: przed 5:00 i przed 23:00).`]
@@ -4414,27 +4423,10 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('cPop')
 function renderCentr() {
   if (!$('cenInfo')) return;
   const s = cenStan(), tu = cenTu(), jest = !!s.c.id && s.c.id === tu;
-  const kto = !s.c.id ? 'Centrala nie jest ustawiona.' : jest ? '<b>To urządzenie jest centralą.</b> Zostaw na nim otwarte narzędzie – co 5 minut wysyła sygnał.' : `Centralą jest inne urządzenie (${esc(Sx(s.c.nazwa) || 'Surface Go')}, ustawione ${esc(asCzas(s.c.ustawiono))}).`;
-  $('cenInfo').innerHTML = `<p style="margin:0 0 6px">${kto}</p>${cenLinie(s)}`;
-  $('cenBtns').innerHTML = jest ? '<button class="btn" type="button" id="cenOff">To urządzenie nie jest już centralą</button>' : `<button class="btn pri" type="button" id="cenOn">To urządzenie jest centralą${s.c.id ? ' (zamiast tamtego)' : ''}</button>`;
+  const kto = !s.c.id ? 'Centrala nie jest ustawiona.' : jest ? '<b>To urządzenie jest centralą.</b> Zostaw na nim otwarte narzędzie – co 5 minut wysyła sygnał i tylko ono prowadzi wymianę z Supabase.' : `Centralą jest inne urządzenie (${esc(Sx(s.c.nazwa) || 'Surface Go')}, ustawione ${esc(asCzas(s.c.ustawiono))}).`;
+  $('cenInfo').innerHTML = `<p style="margin:0 0 6px">${kto}</p>${cenLinie(s)}<p class="exwh" style="margin:8px 0 0">Identyfikator tego urządzenia: <span class="kpw" id="cenId">${esc(tu || 'brak – ta przeglądarka nie zapamiętuje ustawień')}</span>. Centralę zmienia się tylko poleceniem w czacie Claude (projekt SERWIS) – w narzędziu ani w Supabase nie da się jej przestawić.</p>`;
+  $('cenBtns').innerHTML = '';
 }
-$('cenBtns').addEventListener('click', async e => {
-  const say = t => { $('cenStatus').textContent = t; };
-  if (!canW()) return say('Brak prawa zapisu.');
-  const now = new Date().toISOString();
-  if (e.target.closest('#cenOn')) {
-    const id = 'c' + Math.random().toString(36).slice(2, 10);
-    try { localStorage.setItem('sip.centrala', id); } catch (_) {}
-    if (cenTu() !== id) return say('Ta przeglądarka nie pozwala zapamiętać ustawienia – otwórz narzędzie w innej przeglądarce albo w aplikacji Claude.');
-    try { await st.db.doc('ustawienia/centrala').set({id, nazwa: 'Surface Go', ustawiono: now, widziano: now}); say('Zapisano. To urządzenie jest centralą.'); }
-    catch (er) { say('Nie udało się zapisać: ' + errText(er)); }
-  } else if (e.target.closest('#cenOff')) {
-    try { localStorage.removeItem('sip.centrala'); } catch (_) {}
-    try { await st.db.doc('ustawienia/centrala').delete(); say('To urządzenie nie jest już centralą.'); }
-    catch (er) { say('Nie udało się zapisać: ' + errText(er)); }
-  }
-  renderCentr(); renderCDot();
-});
 async function cenSygnal() {
   const c = st.ustDocs.centrala || {};
   if (!st.ustLoaded || !c.id || c.id !== cenTu() || !isKier() || !canW() || st.cenBusy) return;
@@ -4604,8 +4596,10 @@ document.addEventListener('change', e => {
 /* WYMIANA Z SUPABASE (aplikacja infolinii i strona moderatora) – na bieżąco, w obie strony.
    Narzędzie łączy się z bazą przez łącznik Supabase w claude.ai (mcp → execute_sql; jedno wywołanie funkcji narzedzie.wymiana64 na obieg,
    dane jako base64 z JSON): najpierw wysyła swoje zmiany, potem pobiera zmiany z bazy od poprzedniego pytania.
-   O zmiany z bazy pyta jedno urządzenie – prowadzące wymianę: centrala (Surface Go), a gdy jej sygnał jest starszy niż 30 s – otwarte
-   narzędzie administratora, które zapisało się ostatnie. Pyta co ok. 3 s. Każde urządzenie od razu wysyła też samo swoje zmiany.
+   O zmiany z bazy pyta wyłącznie jedno urządzenie – centrala (Surface Go), co ok. 3 s. Żadne inne urządzenie nie przejmuje wymiany,
+   także gdy centrala nie działa (wtedy wymiana stoi i jest alarm). Każde urządzenie od razu wysyła samo swoje zmiany.
+   Centralę zmienia się tylko poleceniem w Claude: ustawienia/centrala (baza narzędzia) i wymiana_stan.centrala (Supabase –
+   baza odrzuca pytanie o zmiany od urządzenia, które nie jest centralą).
    Gdy to samo zgłoszenie albo dokument zmieniono w obu miejscach, urządzenie prowadzące scala zmiany po polach; gdy to samo pole –
    zostaje późniejsza zmiana i ostrzeżenie (ustawienia/supabase_uwagi). Błąd połączenia nie zatrzymuje wymiany – kolejna próba po minucie.
    Stan (ustawienia/supabase): kt – czas bazy przy ostatnim pobraniu zgłoszeń, kp – ostatni numer podbicia, hl/lz – listy wyboru,
@@ -4698,28 +4692,23 @@ async function sbStanZapisz(patch) {
 const sbJa = () => cenTu() || st.sbJaId;
 const sbCentrala = () => { const c = st.ustDocs.centrala || {}; return !!c.id && c.id === cenTu(); };
 const sbMoze = () => !!st.mcp && !!st.db && isKier() && canW() && st.loaded && st.infLoaded && st.stacLoaded && st.ustLoaded;
-function sbProwadzi() {
-  if (!sbMoze() || Date.now() < st.sbStopDo) return false;
-  if (sbCentrala()) return true;
-  const d = sbDok();
-  if (sbSwiezy(d.ostC)) return false;   /* centrala wymienia dane */
-  if (sbCentralaPyta()) return false;   /* według bazy centrala pyta o zmiany – kopia stanu na tym urządzeniu jest tylko spóźniona */
-  return d.kto === sbJa() || !sbSwiezy(d.ostatnio);
-}
-/* Wymianę prowadzi centrala (Surface Go) zawsze, gdy działa. Inne urządzenie, zanim przejmie wymianę (gdy jego kopia stanu
-   pokazuje stary sygnał centrali – np. przy zgaszonym ekranie kopia przychodzi z opóźnieniem), pyta bazę, kto ostatnio pytał
-   o zmiany: gdy centrala, w ciągu ostatnich 30 s – nie przejmuje. Pytanie najwyżej co 10 s i tylko wtedy, gdy sygnał w kopii jest stary. */
+/* Wymianę prowadzi wyłącznie centrala (Surface Go). Inne urządzenie nigdy jej nie przejmuje. */
+function sbProwadzi() { return sbMoze() && Date.now() >= st.sbStopDo && sbCentrala(); }
+/* Inne urządzenie, gdy jego kopia stanu pokazuje stary sygnał centrali (np. przy zgaszonym ekranie kopia przychodzi z opóźnieniem),
+   pyta bazę, kto ostatnio pytał o zmiany – tylko po to, żeby pokazać prawdziwy stan („działa” albo alarm „stoi”).
+   Pytanie najwyżej co 10 s i tylko wtedy, gdy sygnał w kopii jest stary. */
 const SB_SPR = 10e3;
 Object.assign(st, {sbSrv: {t: 0, ok: false, od: 0}, sbSrvBusy: false});
 const sbCentralaPyta = () => st.sbSrv.ok && Date.now() - st.sbSrv.t <= SB_ZYJE;
-async function sbSprawdzCentrale() {
-  if (st.sbSrvBusy || sbCentrala() || !sbMoze() || sbSwiezy(sbDok().ostC) || Date.now() - st.sbSrv.t < SB_SPR) return;
+async function sbSprawdzCentrale(wymus) {
+  if (st.sbSrvBusy || sbCentrala() || !sbMoze() || (!wymus && (sbSwiezy(sbDok().ostC) || Date.now() - st.sbSrv.t < SB_SPR))) return;
   st.sbSrvBusy = true;
   try {
     const r = await sbSql('wymiana_stan64', {}), c = Sx((st.ustDocs.centrala || {}).id), s = Number(r && r.puls_s);
     const ok = !!c && Sx(r && r.kto) === c && Number.isFinite(s) && s * 1000 <= SB_ZYJE;
     st.sbSrv = {t: Date.now(), ok, od: ok ? Date.now() - s * 1000 : 0};
-  } catch (_) { st.sbSrv = {t: Date.now(), ok: false, od: 0}; }
+    if (wymus) st.sbMsg = '';
+  } catch (er) { st.sbSrv = {t: Date.now(), ok: false, od: 0}; if (wymus) st.sbMsg = sbBladTxt(er); }   /* po „Wymień teraz” – pokaż, dlaczego to urządzenie nie łączy się z bazą */
   finally { st.sbSrvBusy = false; }
 }
 
@@ -5201,7 +5190,7 @@ async function sbCykl(reczne, zmiana) {
   if (!sbMoze()) return;
   if (st.sbBusy) { st.sbAgain = true; return; }
   if (!reczne) await sbSprawdzCentrale();
-  const lider = !!reczne || sbProwadzi();
+  const lider = sbCentrala() && (!!reczne || sbProwadzi());   /* także „Wymień teraz” pyta o zmiany tylko na centrali */
   if (!lider && !st.mojeZm.size) { st.sbS = null; return; }
   if (!reczne && Date.now() < st.sbPauza) return;
   if (zmiana && !reczne && !sbJestCoWyslac(lider)) return;
@@ -5224,7 +5213,7 @@ async function sbCykl(reczne, zmiana) {
   } catch (er) {
     st.sbMsg = sbBladTxt(er);
     const c = er && er.code, stop = !!(c && SB_STOP.includes(c));
-    /* błąd nie zatrzymuje wymiany na stałe: to urządzenie spróbuje znów po minucie (a w tym czasie wymianę może przejąć inne) */
+    /* błąd nie zatrzymuje wymiany na stałe: to urządzenie spróbuje znów po minucie */
     if (stop || c === 'rate_limited') { st.sbPauza = Date.now() + SB_PAUZA; if (stop) st.sbStopDo = st.sbPauza; }
     else if (['sql', 'tool_error', 'response_too_large'].includes(c)) st.sbPauza = Date.now() + 15e3;
     dzBlad(st.sbMsg, c, lider, stop);
@@ -5242,7 +5231,7 @@ function sbZajety() { return !!st.sbBusy; }
 function sbDbg() { return {msg: st.sbMsg, busy: st.sbBusy, stopDo: st.sbStopDo - Date.now(), pauza: st.sbPauza - Date.now(), lider: sbProwadzi(), moje: [...st.mojeZm.keys()], potw: st.potwQ.length, od: st.sbOd.size, T: st.sbT}; }
 function dokStan() { return {gotowe: dokGotowe(), kol: Object.keys(st.dokL), R: st.dokR ? st.dokR.size : null, zle: [...st.dokZle], msg: st.sbMsg, moje: st.mojeZm.size, potw: st.potwQ.length, lider: sbProwadzi()}; }
 let sbZT = 0; function sbZmiana() { clearTimeout(sbZT); sbZT = setTimeout(() => { try { sbCykl(false, true); } catch (_) {} }, 300); }
-/* pytanie o zmiany co ok. 3 s (urządzenie prowadzące); inne urządzenie sprawdza co 5 s, czy nie musi przejąć wymiany */
+/* pytanie o zmiany co ok. 3 s (centrala); inne urządzenie co 5 s wysyła swoje zmiany i sprawdza stan wymiany */
 function sbPetla() {
   clearTimeout(st.sbPT);
   let ms = 5e3; try { if (sbProwadzi()) ms = Math.max(250, SB_CO - (Date.now() - st.sbT.start)); } catch (_) {}
@@ -5266,6 +5255,7 @@ function sbZdrowie() {
   const kto = lider ? ' (to urządzenie)' : srv ? ' (Surface Go)' : d.kto === sbJa() ? ' (to urządzenie)' : d.nazwa ? ` (${Sx(d.nazwa)})` : '';
   const ostC = Date.parse(Sx(d.ostC)) || 0, cb = Sx(d.cBlad) && !sbSwiezy(d.ostC) ? ` Surface Go nie wymienia danych od ${asCzas(ostC || Date.parse(Sx(d.cBladKiedy)))}: ${Sx(d.cBlad)}` : '';
   const cz = sbCzeka(), czTxt = cz.n ? ` ${cz.n === 1 ? 'Jedna zmiana czeka' : cz.n + ' zmian czeka'} na przeniesienie do Supabase od ${asCzas(cz.od)}.` : '';
+  if (!ZEWN && st.ustLoaded && !Sx((st.ustDocs.centrala || {}).id)) return {ok: false, start: true, txt: 'Centrala nie jest ustawiona – wymiana z Supabase nie działa. Centralę ustawia się poleceniem w czacie Claude (projekt SERWIS).' + czTxt};
   if (!d.start && !last) return {ok: false, start: false, txt: 'Wymiana z Supabase jeszcze nie ruszyła. Na centrali (Surface Go) otwórz narzędzie: Infolinia → Ustawienia → „Wymień teraz”.'};
   if (st.sbMsg && (now < st.sbStopDo || (lider && now - last > SB_ALARM))) return {ok: false, start: true, txt: st.sbMsg + czTxt};
   if (Sx(d.blad) && bk >= last && (d.bladStop || now - last > prog)) return {ok: false, start: true, txt: `${Sx(d.blad)} (${asCzas(bk)}${kto}).${czTxt}`};
@@ -5292,7 +5282,7 @@ function renderSb() {
   if (al) { const on = adm && z.start && !z.ok; al.hidden = !on; al.innerHTML = on ? `<b>⚠ Wymiana z Supabase:</b> ${esc(z.txt)} <button class="lnkb" type="button" data-sbgo>Pokaż</button>` : ''; }
   if (!$('sbInfo')) return;
   const d = sbDok(), bl = Array.isArray(d.bledy) ? d.bledy : [];
-  const tu = !st.mcpGotowe ? 'Sprawdzam połączenie z Supabase…' : !st.mcp ? 'W tym widoku narzędzie nie łączy się z Supabase – wymianę prowadzi centrala (Surface Go).' : st.sbMsg ? st.sbMsg : sbProwadzi() ? 'To urządzenie prowadzi wymianę (pyta o zmiany co 3 s).' : 'Wymianę prowadzi inne urządzenie; zmiany zrobione tutaj to urządzenie wysyła samo.';
+  const tu = !st.mcpGotowe ? 'Sprawdzam połączenie z Supabase…' : !st.mcp ? 'W tym widoku narzędzie nie łączy się z Supabase – wymianę prowadzi centrala (Surface Go).' : st.sbMsg ? st.sbMsg : sbProwadzi() ? 'To urządzenie jest centralą i prowadzi wymianę (pyta o zmiany co 3 s).' : 'Wymianę prowadzi tylko centrala (Surface Go); zmiany zrobione tutaj to urządzenie wysyła samo.';
   const czas = d.ms ? `<p class="muted" style="margin:2px 0 0">Jedno zapytanie trwa średnio ${(Number(d.ms) / 1000).toFixed(1)} s${d.okres ? `, pytania co ${(Number(d.okres) / 1000).toFixed(1)} s` : ''}.</p>` : '';
   $('sbInfo').innerHTML = cenLinie({linie: [[z.ok, z.txt]]}) + `<p class="muted" style="margin:4px 0 0">${esc(tu)}</p>` + czas + (bl.length ? `<p style="margin:6px 0 2px"><b>Nie przeniesiono do Supabase:</b></p><ul style="margin:0;padding-left:20px">${bl.map(x => `<li>${esc(x.dok ? 'dane narzędzia: ' + Sx(x.id) : x.ven ? venTxt(Sx(x.ven)) : 'zgłoszenie ' + Sx(x.id))} – ${esc(Sx(x.opis))}</li>`).join('')}</ul>` : '');
   $('sbGo').hidden = !st.mcp || !canW() || !isKier(); $('sbGo').disabled = st.sbBusy;
@@ -5301,8 +5291,10 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
 $('sbGo').addEventListener('click', async () => {
   $('sbSt').textContent = 'Wymieniam dane…'; $('sbGo').disabled = true;
   for (let i = 0; i < 240 && st.sbBusy; i++) await new Promise(r => setTimeout(r, 250));
+  /* centrala: pełna wymiana od razu; inne urządzenie: wysyła swoje zmiany i sprawdza w bazie, czy centrala pyta (o zmiany z bazy nie pyta) */
+  if (!sbCentrala()) await sbSprawdzCentrale(true);
   await sbCykl(true);
-  $('sbSt').textContent = st.sbMsg ? '' : 'Wymieniono dane z Supabase.';
+  $('sbSt').textContent = st.sbMsg ? '' : sbCentrala() ? 'Wymieniono dane z Supabase.' : 'Zmiany z tego urządzenia są wysłane. O zmiany z bazy pyta tylko centrala (Surface Go).';
   renderSb();
 });
 setInterval(() => { try { renderSb(); } catch (_) {} }, 5e3);

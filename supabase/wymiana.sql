@@ -3,6 +3,9 @@
 --   Jedno wywołanie łącznika na obieg (narzedzie.wymiana64): najpierw zapis zmian z narzędzia (zgłoszenia, listy, lista VEN,
 --   automaty stacjonarne, kopia danych narzędzia, potwierdzenia), potem – gdy pyta urządzenie prowadzące wymianę – zmiany z bazy
 --   od ostatniego pytania. Urządzenie prowadzące (centrala) pyta co ok. 3 s; inne urządzenie wysyła tylko swoje zmiany.
+--   Od 21.12.2026 wymianę prowadzi WYŁĄCZNIE centrala: baza odrzuca pytanie o zmiany (pobierz) od urządzenia innego niż
+--   wpisane w wymiana_stan.centrala. Tego wpisu nie zmienia żadna funkcja – tylko polecenie SQL (rola postgres):
+--   update public.wymiana_stan set centrala = '<identyfikator urządzenia>' where id = 1;
 --   Gdy to samo zmieniono w obu miejscach, baza nie rozstrzyga – odsyła swoją wersję, a narzędzie scala zmiany po polach.
 --   wymiana_stan: kiedy narzędzie ostatnio pytało o zmiany i do jakiego miejsca je ma – kontrolka na stronie moderatora
 --   (public.wymiana_kontrola) i alarm, gdy coś czeka dłużej niż 10 s.
@@ -19,6 +22,8 @@ create table if not exists public.wymiana_stan (
   kz    timestamptz,              -- zgłoszenia zmienione do tej chwili narzędzie już ma
   kd    timestamptz               -- dokumenty zmienione do tej chwili narzędzie już ma
 );
+-- centrala: identyfikator jedynego urządzenia, które może prowadzić wymianę (pytać o zmiany z bazy); pusty = nikt nie prowadzi
+alter table public.wymiana_stan add column if not exists centrala text not null default '';
 insert into public.wymiana_stan (id) values (1) on conflict do nothing;
 alter table public.wymiana_stan enable row level security;
 revoke all on public.wymiana_stan from anon, authenticated;
@@ -41,8 +46,18 @@ declare
   ile_zg int := coalesce(jsonb_array_length(case when jsonb_typeof(a->'zgloszenia') = 'array' then a->'zgloszenia' end), 0);
   ile_dok int := coalesce(jsonb_array_length(case when jsonb_typeof(a->'dok') = 'array' then a->'dok' end), 0);
   ile_potw int := coalesce(jsonb_array_length(case when jsonb_typeof(a->'potw') = 'array' then a->'potw' end), 0);
-  zg_dalej boolean; dok_dalej boolean;
+  zg_dalej boolean; dok_dalej boolean; cen text;
 begin
+  -- 0. pytać o zmiany z bazy może tylko centrala (wpis wymiana_stan.centrala); sprawdzane przed jakimkolwiek zapisem
+  if coalesce((a->>'pobierz')::boolean, false) then
+    select w.centrala into cen from public.wymiana_stan w where w.id = 1;
+    if coalesce(cen, '') = '' then
+      raise exception 'Wymiana z Supabase: centrala nie jest ustawiona w bazie – ustawia się ją poleceniem w czacie Claude.' using errcode = '42501';
+    end if;
+    if coalesce(a->>'ja', '') <> cen then
+      raise exception 'Wymianę z Supabase prowadzi tylko centrala (Surface Go) – to urządzenie nie może pytać o zmiany.' using errcode = '42501';
+    end if;
+  end if;
   -- 1. zapis zmian z narzędzia
   if ile_zg > 0 or jsonb_typeof(a->'listy') = 'object' or jsonb_typeof(a->'ven_lista') = 'array' or jsonb_typeof(a->'stacjonarne') = 'array' then
     z := narzedzie.zapisz(jsonb_build_object('tryb', 'scal', 'zgloszenia', case when ile_zg > 0 then a->'zgloszenia' else '[]'::jsonb end)
