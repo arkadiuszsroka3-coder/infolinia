@@ -528,7 +528,7 @@ $('ulGrid').addEventListener('click', async e => {
   catch (er) { $('ulStatus').textContent = 'Nie udało się zapisać: ' + errText(er); }
 });
 
-/* DANE Z NARZĘDZIA „Serwis i Przegląd” (administrator): plik .json z narzędzia (Ustawienia → Listy infolinii → „Pobierz plik”)
+/* DANE Z NARZĘDZIA „Serwis i Przegląd” (administrator): plik .json z narzędzia (Infolinia → Ustawienia → „Pobierz plik z danymi”)
    – zgłoszenia, podbicia, lista VEN, automaty stacjonarne i listy formularza; można wczytać ponownie (bez powtórek) */
 let impData = null;
 const podbKlucz = p => p.zgl_id + '|' + String(p.kiedy || '').replace(' ', 'T').slice(0, 19) + '|' + String(p.tekst || '').trim();

@@ -2,9 +2,9 @@
 <html lang="pl">
 <head>
 <meta name="robots" content="noindex, nofollow">
-<script src="../supabase.js?v=20261216-1625"></script>
-<script src="../config.js?v=20261216-1625"></script>
-<script src="zewn.js?v=20261216-1625"></script>
+<script src="../supabase.js?v=20261221-2150"></script>
+<script src="../config.js?v=20261221-2150"></script>
+<script src="zewn.js?v=20261221-2150"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Serwis i Przegląd – moderator</title>
@@ -952,7 +952,7 @@ body.locked>*:not(#login):not(script){display:none!important}
     <div class="scroll"><table class="tbl itbl"><thead><tr><th>Imię i nazwisko</th><th>E-mail</th><th>Poziom konta</th><th>Konto założone</th><th>Ostatnie logowanie</th><th></th></tr></thead><tbody id="koRows"></tbody></table></div>
   </div></div>
 </section>
-<section id="ust-inf" role="tabpanel" aria-labelledby="tab-ustawienia" hidden>
+<section id="ust-inf" role="tabpanel" aria-labelledby="tab-infolinia" hidden>
   <div class="band"><div class="wrap">
     <p class="status" id="ulStatus" aria-live="polite"></p>
     <div class="ulgrid" id="ulGrid"></div>
@@ -1014,8 +1014,8 @@ body.locked>*:not(#login):not(script){display:none!important}
       <span class="exg"><b>Dane</b><button type="button" data-ex="ex-ven">Tabela VEN – kolejowe</button><button type="button" data-ex="ex-stac">Tabela VEN – stacjonarne</button><button type="button" data-ex="ex-lok">Lokalizacje</button><button type="button" data-ex="ex-grupy">Grupy przeglądowe</button><button type="button" data-ex="ex-proj">Projekty</button></span>
       <span class="exg"><b>Przegląd</b><button type="button" data-ex="ex-kal">Kalendarz</button><button type="button" data-ex="ex-zap">Zaplanowane</button><button type="button" data-ex="ex-jplan">Jednorazowe</button><button type="button" data-ex="ex-chk">Sprawdź</button><button type="button" data-ex="ex-harm">Lista – harmonogramowe</button><button type="button" data-ex="ex-jedn">Lista – jednorazowe</button></span>
       <span class="exg"><b>Serwis</b><button type="button" data-ex="ex-serwis">Lista serwisów</button></span>
-      <span class="exg"><b>Infolinia</b><button type="button" data-ex="ex-inft">Tablica</button><button type="button" data-ex="ex-infz">Zgłoszenie</button><button type="button" data-ex="ex-infp">Podbij zgłoszenie</button><button type="button" data-ex="ex-inf">Tabela zgłoszeń</button><button type="button" data-ex="ex-infs" class="tylko-narz">Wymiana z aplikacją</button><button type="button" data-ex="ex-infa">Przenoszenie do AppSheet</button></span>
-      <span class="exg"><b>Ustawienia</b><button type="button" data-ex="ex-grafik">Grafik infolinii</button><button type="button" data-ex="ex-konta">Logowanie i konta</button><button type="button" data-ex="ex-mod" class="tylko-zewn">Strona moderatora</button><button type="button" data-ex="ex-infl">Listy infolinii</button></span>
+      <span class="exg"><b>Infolinia</b><button type="button" data-ex="ex-inft">Tablica</button><button type="button" data-ex="ex-infz">Zgłoszenie</button><button type="button" data-ex="ex-infp">Podbij zgłoszenie</button><button type="button" data-ex="ex-inf">Tabela zgłoszeń</button><button type="button" data-ex="ex-grafik">Grafik</button><button type="button" data-ex="ex-ogloszenia">Ogłoszenia</button><button type="button" data-ex="ex-infl">Ustawienia</button><button type="button" data-ex="ex-infs" class="tylko-narz">Wymiana z aplikacją</button><button type="button" data-ex="ex-infa">Przenoszenie do AppSheet</button></span>
+      <span class="exg"><b>Ustawienia</b><button type="button" data-ex="ex-konta">Logowanie i konta</button><button type="button" data-ex="ex-mod" class="tylko-zewn">Strona moderatora</button></span>
       <span class="exg"><b>Pomoc</b><button type="button" data-ex="ex-leg">Legenda</button><button type="button" data-ex="ex-slow">Słowniczek</button></span>
     </div>
     <div class="exl">
@@ -1200,7 +1200,7 @@ body.locked>*:not(#login):not(script){display:none!important}
       <article class="exc" id="ex-infz"><h2>Zgłoszenie – dodawanie, Szczegóły, edycja</h2>
         <p class="exw"><span class="path">Infolinia → Tablica → „+ Nowe zgłoszenie” albo kliknięcie kafelka / wiersza</span><button type="button" class="exgo" data-go="inf-tablica">Przejdź →</button></p>
         <ul>
-          <li><b>Formularz:</b> <b>Nr vendingu (VEN albo kod automatu)</b> – numer VEN albo kod automatu stacjonarnego (np. STS5), ale tylko automat z Dane → Tabela VEN, którego projekt infolinia obsługuje (Dane → Grupy → Projekty, kolumna „Infolinia”); pod polem pokazuje projekt i wagon albo miejsce, a przy błędzie – „Nie ma VEN …” albo „Infolinia nie obsługuje projektu …”. Na telefonie formularz otwiera się bez klawiatury – pole klika się samemu; <b>Stacja</b> – dowolny wpis, podpowiada stacje z listy; <b>Kto zgłasza?</b> i <b>Przedmiot zgłoszenia</b> – tylko wybór z list (listy ustawia administrator w Ustawienia → Listy infolinii); <b>Opis zgłoszenia</b>; Jaki błąd automatu? / terminala?; Wyłączono maszynę? / Usprawiono maszynę? (domyślnie Nie). Wymagane: VEN, stacja, kto zgłasza, przedmiot, opis.</li>
+          <li><b>Formularz:</b> <b>Nr vendingu (VEN albo kod automatu)</b> – numer VEN albo kod automatu stacjonarnego (np. STS5), ale tylko automat z Dane → Tabela VEN, którego projekt infolinia obsługuje (Dane → Grupy → Projekty, kolumna „Infolinia”); pod polem pokazuje projekt i wagon albo miejsce, a przy błędzie – „Nie ma VEN …” albo „Infolinia nie obsługuje projektu …”. Na telefonie formularz otwiera się bez klawiatury – pole klika się samemu; <b>Stacja</b> – dowolny wpis, podpowiada stacje z listy; <b>Kto zgłasza?</b> i <b>Przedmiot zgłoszenia</b> – tylko wybór z list (listy ustawia administrator albo moderator w Infolinia → Ustawienia); <b>Opis zgłoszenia</b>; Jaki błąd automatu? / terminala?; Wyłączono maszynę? / Usprawiono maszynę? (domyślnie Nie). Wymagane: VEN, stacja, kto zgłasza, przedmiot, opis.</li>
           <li><b>Przyjmujący i data zgłoszenia</b> wpisują się same – zalogowana osoba i chwila zapisu. Nowe zgłoszenie dostaje status Przyjęte. Z „Usprawiono maszynę? Tak” trafia do listy Usprawnienia zdalne (widać je w Tabeli zgłoszeń), bez – na Tablicę.</li>
           <li><b>Szczegóły:</b> wszystkie pola zgłoszenia (puste jako „—”), lista podbić i przyciski. Kliknięcie numeru VEN otwiera kartę automatu z jego zgłoszeniami.</li>
           <li><b>Kto co może:</b> <b>pracownik infolinii</b> – dodaje zgłoszenia; na Tablicy podbija każde zgłoszenie i edytuje zgłoszenia z kolumny Przyjęte (także cudze); W realizacji, Zakończone i Archiwum edytuje tylko administrator; w Tabeli zgłoszeń pracownik tylko ogląda; <b>administrator</b> – do tego edytuje każde zgłoszenie, zmienia status („» W realizacji”, „» Zakończone”, „« …” cofnij), usuwa („Usuń” – zgłoszenie idzie do Kosza) i przywraca z Kosza („Przywróć z kosza”).</li>
@@ -1216,15 +1216,15 @@ body.locked>*:not(#login):not(script){display:none!important}
         </ul>
       </article>
       <article class="exc tylko-narz" id="ex-infs"><h2>Wymiana z Supabase (aplikacja infolinii i strona moderatora)</h2>
-        <p class="exw"><span class="path">Ustawienia → Listy infolinii → karta „Wymiana z Supabase” (tylko administrator)</span><button type="button" class="exgo" data-go="ust-inf">Przejdź →</button></p>
+        <p class="exw"><span class="path">Infolinia → Ustawienia → karta „Wymiana z Supabase” (tylko administrator)</span><button type="button" class="exgo" data-go="ust-inf">Przejdź →</button></p>
         <ul>
           <li><b>Narzędzie, aplikacja infolinii dla pracowników i strona moderatora mają te same dane.</b> Wymiana idzie w obie strony, w ciągu kilku sekund.</li>
-          <li><b>Z narzędzia do Supabase – od razu po kliknięciu</b> (zwykle 1–3 sekundy): urządzenie, na którym klikasz, wysyła zmianę samo. Idą zgłoszenia (nowe, edycja, status, Archiwum, Kosz, podbicia), listy z Ustawienia → Listy infolinii, Tabela VEN, automaty stacjonarne i wszystkie pozostałe dane narzędzia.</li>
+          <li><b>Z narzędzia do Supabase – od razu po kliknięciu</b> (zwykle 1–3 sekundy): urządzenie, na którym klikasz, wysyła zmianę samo. Idą zgłoszenia (nowe, edycja, status, Archiwum, Kosz, podbicia), listy z Infolinia → Ustawienia, Tabela VEN, automaty stacjonarne i wszystkie pozostałe dane narzędzia.</li>
           <li><b>Z Supabase do narzędzia – co około 3 sekundy:</b> nowe zgłoszenia pracowników, ich poprawki i podbicia, zmiany list wyboru i zmiany moderatora. Pyta jedno urządzenie – centrala (Surface Go). Gdy jej sygnał jest starszy niż 30 sekund, pytanie przejmuje otwarte narzędzie administratora. Gdy narzędzie nigdzie nie jest otwarte, zmiany czekają w Supabase i przejdą po jego otwarciu.</li>
           <li><b>To samo zgłoszenie albo te same dane zmienione w obu miejscach:</b> zmiany różnych pól łączą się – zostają obie. Gdy zmieniono to samo pole, zostaje późniejsza zmiana, a nad Tablicą i Tabelą zgłoszeń pojawia się ostrzeżenie <b>„Zmieniono to samo w narzędziu i w Supabase”</b> (co, które pole, czyja zmiana została, kiedy). Przycisk <b>„Widziałem – ukryj”</b> chowa ostrzeżenie. Podbicia się nie gubią – zostają wszystkie z obu miejsc.</li>
           <li><b>Karta „Wymiana z Supabase”:</b> ✓ – wymiana działa (godzina ostatniej wymiany, urządzenie, które pyta o zmiany, średni czas jednego zapytania); ✗ – co nie działa. Lista „Nie przeniesiono do Supabase” – zgłoszenia i dane, których baza nie przyjęła (z powodem). <b>„Wymień teraz”</b> – wymienia dane od razu na tym urządzeniu.</li>
           <li><b>Pierwsze uruchomienie na urządzeniu:</b> claude.ai pyta o zgodę na łącznik Supabase – kliknij zezwolenie. Bez tej zgody to urządzenie nie wysyła i nie pobiera zmian.</li>
-          <li><b>Alert na górze każdej zakładki (administrator):</b> pasek <b>„⚠ Wymiana z Supabase”</b> pojawia się, gdy wymiana stoi dłużej niż 10 sekund, gdy któraś zmiana czeka na przeniesienie dłużej niż 10 sekund albo gdy łącznik czeka na Twoją zgodę. Błąd nie zatrzymuje wymiany – narzędzie samo próbuje znów po minucie. Gdy centrala przestała wymieniać dane, pasek mówi od kiedy i dlaczego. „Pokaż” – przechodzi do karty w Ustawieniach.</li>
+          <li><b>Alert na górze każdej zakładki (administrator):</b> pasek <b>„⚠ Wymiana z Supabase”</b> pojawia się, gdy wymiana stoi dłużej niż 10 sekund, gdy któraś zmiana czeka na przeniesienie dłużej niż 10 sekund albo gdy łącznik czeka na Twoją zgodę. Błąd nie zatrzymuje wymiany – narzędzie samo próbuje znów po minucie. Gdy centrala przestała wymieniać dane, pasek mówi od kiedy i dlaczego. „Pokaż” – przechodzi do karty w Infolinia → Ustawienia.</li>
           <li><b>AppSheet bez zmian:</b> do AppSheet zgłoszenia idą tylko z narzędzia, 2× na dobę – także te, które przyszły z aplikacji infolinii.</li>
           <li><b>Kopia danych dla strony moderatora:</b> wymiana przenosi wszystkie dane narzędzia (Dane, Przegląd, Serwis, pracownicy i magazyny, grupy, automaty stacjonarne, listy infolinii) – bez kont i haseł narzędzia. Usunięcie przenosi się w obie strony.</li>
         </ul>
@@ -1284,6 +1284,17 @@ body.locked>*:not(#login):not(script){display:none!important}
           <li class="tylko-narz"><b>Gdzie są dane:</b> ogłoszenia są zapisane w Supabase, tak jak grafik. Narzędzie łączy się z nim przez łącznik Supabase, dlatego ta podzakładka działa w narzędziu na claude.ai w przeglądarce na komputerze.</li>
         </ul>
       </article>
+      <article class="exc" id="ex-infl"><h2>Ustawienia infolinii</h2>
+        <p class="exw"><span class="path">Infolinia → Ustawienia (administrator i moderator)</span><button type="button" class="exgo" data-go="ust-inf">Przejdź →</button></p>
+        <ul>
+          <li><b>Co tu jest:</b> trzy listy do formularza zgłoszenia<span class="tylko-narz">, a pod nimi karty „Wymiana z Supabase” i „Dane dla aplikacji infolinii”</span>.</li>
+          <li><b>Trzy listy do formularza zgłoszenia:</b> <b>Przedmiot zgłoszenia</b> i <b>Kto zgłasza?</b> – w formularzu można wybrać tylko pozycję z listy; <b>Stacje</b> – podpowiedzi przy wpisywaniu stacji (można wpisać też inną).</li>
+          <li><b>Zmiana listy:</b> popraw wpis w polu, „×” usuwa pozycję, „+ Dodaj” dodaje pustą pozycję na końcu, „Zapisz” zapisuje listę (puste pozycje i powtórki znikają, stacje układają się alfabetycznie), „Cofnij zmiany” – wraca do zapisanej listy.</li>
+          <li><b>Stare zgłoszenia</b> zostają bez zmian – usunięcie pozycji z listy nie zmienia zgłoszeń, w których już jest.</li>
+          <li><b>Listy są wspólne z aplikacją infolinii</b> – zmiana zapisana tutaj od razu trafia do aplikacji, a zmiana w aplikacji – tutaj (karta „Wymiana z Supabase” pod listami, szczegóły w objaśnieniu „Wymiana z aplikacją”).</li>
+          <li class="tylko-narz"><b>„Pobierz plik z danymi” (karta „Dane dla aplikacji infolinii”, pod listami):</b> zapisuje na komputerze plik .json ze wszystkimi zgłoszeniami (także z Kosza), podbiciami, listą VEN, automatami stacjonarnymi i tymi trzema listami. Ten plik wczytuje się w aplikacji infolinii dla pracowników: Ustawienia → „Dane z narzędzia „Serwis i Przegląd”” → „Wybierz plik…” → „Wczytaj do aplikacji”.</li>
+        </ul>
+      </article>
       <article class="exc" id="ex-konta"><h2>Logowanie i konta</h2>
         <p class="exw"><span class="path">Ekran logowania · Ustawienia → Konta / Moje konto (zakładka po prawej)</span><button type="button" class="exgo" data-go="ust-konta">Przejdź →</button></p>
         <ul>
@@ -1310,16 +1321,6 @@ body.locked>*:not(#login):not(script){display:none!important}
           <li><b>Bez internetu:</b> zmiana zostaje na ekranie i czeka w tej przeglądarce; wyśle się sama, gdy wróci połączenie.</li>
           <li><b>Pasek „⚠ Wymiana z narzędziem” na górze:</b> pojawia się tylko, gdy coś nie działa – brak internetu i zmiany czekające na wysłanie, zmiana, której baza nie przyjęła, narzędzie (centrala) nie odbiera zmian albo któraś zmiana czeka na przeniesienie dłużej niż 10 sekund.</li>
           <li><b>Czego tu nie ma:</b> kont administratora, loginu i hasła do narzędzia, karty centrali i wymiany z Supabase – to sprawy administratora.</li>
-        </ul>
-      </article>
-      <article class="exc" id="ex-infl"><h2>Listy infolinii</h2>
-        <p class="exw"><span class="path">Ustawienia → Listy infolinii (tylko administrator)</span><button type="button" class="exgo" data-go="ust-inf">Przejdź →</button></p>
-        <ul>
-          <li><b>Trzy listy do formularza zgłoszenia:</b> <b>Przedmiot zgłoszenia</b> i <b>Kto zgłasza?</b> – w formularzu można wybrać tylko pozycję z listy; <b>Stacje</b> – podpowiedzi przy wpisywaniu stacji (można wpisać też inną).</li>
-          <li><b>Zmiana listy:</b> popraw wpis w polu, „×” usuwa pozycję, „+ Dodaj” dodaje pustą pozycję na końcu, „Zapisz” zapisuje listę (puste pozycje i powtórki znikają, stacje układają się alfabetycznie), „Cofnij zmiany” – wraca do zapisanej listy.</li>
-          <li><b>Stare zgłoszenia</b> zostają bez zmian – usunięcie pozycji z listy nie zmienia zgłoszeń, w których już jest.</li>
-          <li><b>Listy są wspólne z aplikacją infolinii</b> – zmiana zapisana tutaj od razu trafia do aplikacji, a zmiana w aplikacji – tutaj (karta „Wymiana z Supabase” pod listami, szczegóły w objaśnieniu „Wymiana z aplikacją”).</li>
-          <li class="tylko-narz"><b>„Pobierz plik z danymi” (karta „Dane dla aplikacji infolinii”, pod listami):</b> zapisuje na komputerze plik .json ze wszystkimi zgłoszeniami (także z Kosza), podbiciami, listą VEN, automatami stacjonarnymi i tymi trzema listami. Ten plik wczytuje się w aplikacji infolinii dla pracowników: Ustawienia → „Dane z narzędzia „Serwis i Przegląd”” → „Wybierz plik…” → „Wczytaj do aplikacji”.</li>
         </ul>
       </article>
       <article class="exc" id="ex-leg"><h2>Legenda</h2>
@@ -2165,8 +2166,8 @@ const NAV = {
   dane: [['tabela-ven', 'Tabela VEN', ['tabela-ven', 'stacjonarne']], ['pracownicy-magazyny', 'Lokalizacje'], ['grupy-przegladowe', 'Grupy', ['grupy-przegladowe', 'projekty']], ['objasnienia', 'Objaśnienia']],
   przeglad: [['kalendarz', 'Kalendarz'], ['zaplanowane', 'Zaplanowane'], ['jednorazowe-plan', 'Jednorazowe'], ['sprawdz', 'Sprawdź'], ['lista-przegladow', 'Lista przeglądów', ['lista-przegladow', 'jednorazowe-przeglady']]],
   serwis: [['serwis-lista', 'Lista serwisów']],
-  infolinia: [['inf-tablica', 'Tablica'], ['inf-tabela', 'Tabela zgłoszeń'], ['inf-grafik', 'Grafik'], ['inf-ogloszenia', 'Ogłoszenia']],
-  ustawienia: [['ust-konta', 'Konta'], ['ust-inf', 'Listy infolinii'], ['ust-moje', 'Moje konto']]
+  infolinia: [['inf-tablica', 'Tablica'], ['inf-tabela', 'Tabela zgłoszeń'], ['inf-grafik', 'Grafik'], ['inf-ogloszenia', 'Ogłoszenia'], ['ust-inf', 'Ustawienia']],
+  ustawienia: [['ust-konta', 'Konta'], ['ust-moje', 'Moje konto']]
 };
 const subOf = v => { for (const g in NAV) for (const sb of NAV[g]) if ((sb[2] || [sb[0]]).includes(v)) return [g, sb]; return ['', null]; };
 const vSub = {dane: 'tabela-ven', przeglad: 'kalendarz', serwis: 'serwis-lista', infolinia: 'inf-tablica', ustawienia: 'ust-konta'}, vLeaf = {};
@@ -3646,7 +3647,7 @@ $('ssForm').addEventListener('submit', async e => {
   catch (er) { $('ssErr').textContent = 'Nie udało się zapisać: ' + errText(er); }
   finally { $('ssSave').disabled = false; }
 });
-/* INFOLINIA: Tablica (Przyjęte / W realizacji / Zakończone), Tabela zgłoszeń (VEN i Inne, listy, Kosz), Szczegóły z podbiciami, formularz zgłoszenia, Ustawienia → Listy infolinii */
+/* INFOLINIA: Tablica (Przyjęte / W realizacji / Zakończone), Tabela zgłoszeń (VEN i Inne, listy, Kosz), Szczegóły z podbiciami, formularz zgłoszenia, Infolinia → Ustawienia (listy) */
 const INF_ST = ['Przyjęte', 'W realizacji', 'Zakończone', 'Archiwum', 'Niepotwierdzone'];
 const INF_LISTY = ['Tablica zgłoszeń', 'Usprawnienia zdalne', 'Archiwum', 'Niepotwierdzone', 'Kosz'];
 const INF_PRZ0 = ['Kawomat', 'Snack', 'Szafka górna', 'Szafka techniczna', 'Terminal', 'Inna'];
@@ -3689,7 +3690,7 @@ const ynTxt = b => b ? 'Tak' : 'Nie';
 let infSayT; function infSay(t) { document.querySelectorAll('.infst').forEach(p => { p.textContent = t; }); clearTimeout(infSayT); infSayT = setTimeout(() => document.querySelectorAll('.infst').forEach(p => { p.textContent = ''; }), 6000); }
 let infT = 0; const infSoon = () => { cancelAnimationFrame(infT); infT = requestAnimationFrame(renderInf); };
 
-/* listy do wyboru w formularzu (Ustawienia → Listy infolinii); bez zapisanej listy – wartości z dotychczasowych zgłoszeń */
+/* listy do wyboru w formularzu (Infolinia → Ustawienia); bez zapisanej listy – wartości z dotychczasowych zgłoszeń */
 const ulArr = v => Array.isArray(v) ? [...new Set(v.map(Sx).filter(Boolean))] : null;
 function infStacje0() { const m = new Map(); for (const r of st.inf) { if (!r.stacja) continue; const k = norm(r.stacja).replace(/[\s-]+/g, ''), e = m.get(k) || {}; e[r.stacja] = (e[r.stacja] || 0) + 1; m.set(k, e); } return [...m.values()].map(e => Object.entries(e).sort((a, b) => b[1] - a[1])[0][0]).sort((a, b) => a.localeCompare(b, 'pl')); }
 const infListy = () => { const d = st.ustDocs.infolinia_listy || {}; return {przedmioty: ulArr(d.przedmioty) || INF_PRZ0, stacje: ulArr(d.stacje) || infStacje0(), zglaszajacy: ulArr(d.zglaszajacy) || INF_ZGL0}; };
@@ -4027,7 +4028,7 @@ const infAskEnd = v => { $('icOvl').hidden = true; const r = st.infAskRes; st.in
 $('icForm').addEventListener('submit', e => { e.preventDefault(); let v = true; if (!$('icDL').hidden) { v = $('ic-d').value; if (!isoOk(v) || v <= '1990-01-01' || v > todayISO) { $('icErr').textContent = 'Wpisz datę wykonania serwisu (nie późniejszą niż dziś).'; $('ic-d').focus(); return; } } infAskEnd(v); });
 $('icNo').addEventListener('click', () => infAskEnd(false));
 
-/* USTAWIENIA → Listy infolinii (administrator): przedmiot zgłoszenia, stacje, kto zgłasza */
+/* INFOLINIA → Ustawienia (administrator, moderator): przedmiot zgłoszenia, stacje, kto zgłasza */
 const ulVals = box => [...box.querySelectorAll('[data-uli]')].map(i => i.value);
 function renderUl() {
   const g = $('ulGrid'); if (!g) return;
@@ -5246,7 +5247,7 @@ sbPetla();
 window.addEventListener('online', () => { try { sbCykl(); } catch (_) {} });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) try { sbCykl(); } catch (_) {} });
 
-/* stan wymiany: karta w Ustawieniach → Listy infolinii, alert na każdej zakładce, linia w kropce centrali, ostrzeżenia nad Tablicą i Tabelą */
+/* stan wymiany: karta w Infolinia → Ustawienia, alert na każdej zakładce, linia w kropce centrali, ostrzeżenia nad Tablicą i Tabelą */
 function sbCzeka() {
   const now = Date.now(), lider = sbProwadzi();
   let n = 0, od = now;
@@ -5260,7 +5261,7 @@ function sbZdrowie() {
   const kto = lider ? ' (to urządzenie)' : srv ? ' (Surface Go)' : d.kto === sbJa() ? ' (to urządzenie)' : d.nazwa ? ` (${Sx(d.nazwa)})` : '';
   const ostC = Date.parse(Sx(d.ostC)) || 0, cb = Sx(d.cBlad) && !sbSwiezy(d.ostC) ? ` Surface Go nie wymienia danych od ${asCzas(ostC || Date.parse(Sx(d.cBladKiedy)))}: ${Sx(d.cBlad)}` : '';
   const cz = sbCzeka(), czTxt = cz.n ? ` ${cz.n === 1 ? 'Jedna zmiana czeka' : cz.n + ' zmian czeka'} na przeniesienie do Supabase od ${asCzas(cz.od)}.` : '';
-  if (!d.start && !last) return {ok: false, start: false, txt: 'Wymiana z Supabase jeszcze nie ruszyła. Na centrali (Surface Go) otwórz narzędzie: Ustawienia → Listy infolinii → „Wymień teraz”.'};
+  if (!d.start && !last) return {ok: false, start: false, txt: 'Wymiana z Supabase jeszcze nie ruszyła. Na centrali (Surface Go) otwórz narzędzie: Infolinia → Ustawienia → „Wymień teraz”.'};
   if (st.sbMsg && (now < st.sbStopDo || (lider && now - last > SB_ALARM))) return {ok: false, start: true, txt: st.sbMsg + czTxt};
   if (Sx(d.blad) && bk >= last && (d.bladStop || now - last > prog)) return {ok: false, start: true, txt: `${Sx(d.blad)} (${asCzas(bk)}${kto}).${czTxt}`};
   if (now - last > prog) return {ok: false, start: true, txt: `Wymiana z Supabase stoi od ${asCzas(last)}${kto}.${cb || ' Sprawdź, czy narzędzie jest otwarte na centrali (Surface Go).'}${czTxt}`};
@@ -5270,7 +5271,7 @@ function sbZdrowie() {
 function sbUwagiHtml() {
   const l = Array.isArray((st.ustDocs.supabase_uwagi || {}).lista) ? st.ustDocs.supabase_uwagi.lista : [];
   if (!isKier() || !l.length) return '';
-  const co = x => x.listy ? 'Listy wyboru (Ustawienia → Listy infolinii)' : x.dok ? `dane narzędzia: ${Sx(x.dok)}/${Sx(x.id)}` : x.ven ? venTxt(Sx(x.ven)) : 'zgłoszenie ' + Sx(x.id);
+  const co = x => x.listy ? 'Listy wyboru (Infolinia → Ustawienia)' : x.dok ? `dane narzędzia: ${Sx(x.dok)}/${Sx(x.id)}` : x.ven ? venTxt(Sx(x.ven)) : 'zgłoszenie ' + Sx(x.id);
   const kto = x => x.zostala === 'aplikacja' ? 'aplikacji' : x.zostala === 'moderator' ? 'strony moderatora' : 'narzędzia';
   const li = x => `<li>${esc(co(x))}${Array.isArray(x.pola) && x.pola.length ? ` (${esc(x.pola.join(', '))})` : ''} – została zmiana z ${kto(x)} <span class="exwh">(${esc(asCzas(x.kiedy))})</span></li>`;
   return `<p><b>⚠ Zmieniono to samo w narzędziu i w Supabase</b> – została późniejsza zmiana:</p><ul>${l.slice(-30).reverse().map(li).join('')}</ul>${canW() ? '<div class="dact"><button class="btn" type="button" data-isbok>Widziałem – ukryj</button></div>' : ''}`;
