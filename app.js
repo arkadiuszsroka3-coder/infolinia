@@ -2,6 +2,14 @@
 /* INFOLINIA – aplikacja dla pracowników infolinii i administratora.
    Dane w bazie Supabase; uprawnień pilnuje baza (reguły RLS), strona tylko pokazuje przyciski zgodne z poziomem. */
 const CFG = window.INFOLINIA_CFG || {};
+/* EKRAN DOTYKOWY (telefon, tablet): strona nie ustawia sama kursora w polu do pisania, więc klawiatura ekranowa nie wyskakuje przy otwarciu
+   okna, dodaniu wiersza ani przy komunikacie o błędzie – pojawia się dopiero po dotknięciu pola (to samo co w narzędziu „Serwis i Przegląd”).
+   Dotyczy pól tekstowych, liczb i dat; pola wyboru, listy i przyciski działają jak dotąd. Bez ekranu dotykowego nic się nie zmienia. */
+const DOTYK = navigator.maxTouchPoints > 0;
+if (DOTYK) for (const P of [HTMLInputElement.prototype, HTMLTextAreaElement.prototype]) {
+  const f = P.focus;
+  P.focus = function (o) { if (this instanceof HTMLInputElement && /^(checkbox|radio|button|submit|reset|file|range|color)$/.test(this.type)) return f.call(this, o); };
+}
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const dmy = i => /^\d{4}-\d{2}-\d{2}$/.test(i || '') ? `${i.slice(8, 10)}.${i.slice(5, 7)}.${i.slice(0, 4)}` : '';

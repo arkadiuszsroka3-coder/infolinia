@@ -6,9 +6,9 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="../ikona-192.png">
 <meta name="apple-mobile-web-app-title" content="Serwis">
-<script src="../supabase.js?v=20261222-1230"></script>
-<script src="../config.js?v=20261222-1230"></script>
-<script src="zewn.js?v=20261222-1230"></script>
+<script src="../supabase.js?v=20261222-1330"></script>
+<script src="../config.js?v=20261222-1330"></script>
+<script src="zewn.js?v=20261222-1330"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>Serwis i Przegląd – moderator</title>
@@ -180,6 +180,7 @@ body:not(.zewn) .tylko-zewn{display:none!important}
 </style>
 <header class="top">
   <div class="topbar">
+    <button class="bck" type="button" id="navBack" hidden disabled aria-label="Cofnij do poprzedniego widoku" title="Cofnij do poprzedniego widoku"><span class="bcka" aria-hidden="true">‹</span><span class="bckt">Cofnij</span></button>
     <span class="logo" title="Nadzór montaży i przeglądów">VEN</span>
     <nav class="tabs" role="tablist" aria-label="Zakładki">
       <button class="tab" role="tab" id="tab-dane" data-g="dane" aria-selected="true">Dane</button>
@@ -1030,6 +1031,7 @@ body.locked>*:not(#login):not(script){display:none!important}
         <p class="exw"><span class="path">Całe narzędzie</span></p>
         <ul>
           <li><b>Na górze strony</b> jest pięć zakładek: <b>Dane</b>, <b>Przegląd</b>, <b>Serwis</b>, <b>Infolinia</b> i – po prawej – <b>Ustawienia</b>. Pod nimi, w cienkim szarym pasku, są podzakładki wybranej zakładki.</li>
+          <li><b>Przycisk „‹ Cofnij”</b> (lewy górny róg, przed znakiem VEN) – wraca do widoku, który był otwarty poprzednio, także z innej zakładki, i do tego samego miejsca na stronie. Przykład: w Liście przeglądów klikasz numer VEN, otwiera się Sprawdź – „Cofnij” wraca do Listy przeglądów. Można cofać kilka razy z rzędu. Zmienia tylko widok – zapisanych danych nie cofa. Przycisk jest szary, gdy nie ma do czego wracać (zaraz po otwarciu strony). Na telefonie to sama strzałka „‹”.</li>
           <li><b>Dane →</b> Tabela VEN (automaty; w środku przełącznik Kolejowe / Stacjonarne) · Lokalizacje (miasta, pracownicy, magazyny terenowe) · Grupy (w środku przełącznik Grupy przeglądowe / Projekty).</li>
           <li><b>Przegląd →</b> Kalendarz (miesiąc dzień po dniu) · Zaplanowane (zaległe i najbliższe 30 dni) · Jednorazowe (wpisywanie wykonania przeglądów jednorazowych) · Lista przeglądów (co zostało zrobione; w środku przełącznik Harmonogramowe / Jednorazowe) · Sprawdź (oś czasu jednego automatu; osobno, po prawej stronie paska).</li>
           <li><b>Serwis →</b> Lista serwisów (naprawy i akcje dodatkowe, każde z indeksem Historyczny albo Statystyczny).</li>
@@ -1819,14 +1821,22 @@ body{background:var(--page)}
    okna: wysokość liczona od widocznej części ekranu; tabele-karty (Tabela VEN, Stacjonarne, Projekty, Konta): etykieta pola po lewej, wartość po prawej */
 .stab{min-height:34px}
 .stab[data-s="sprawdz"]{margin-left:auto}
+/* „Cofnij” – lewy górny róg (administrator i moderator); na telefonie sama strzałka */
+.bck{align-self:center;display:inline-flex;align-items:center;gap:4px;min-height:26px;padding:2px 9px 2px 7px;border:1px solid var(--line2);border-radius:6px;background:var(--bg);color:var(--ink);font:600 13px/1 Barlow,sans-serif;cursor:pointer;white-space:nowrap}
+.bck[hidden]{display:none}.bck:disabled{opacity:.4;cursor:default}.bck:focus-visible{outline:3px solid var(--focus);outline-offset:1px}
+.bck .bcka{font-size:17px;line-height:.8;margin-top:-2px}
 .itbl th:not(:has(button)){padding:7px 10px}
 @media(max-width:760px){
+  .bck{padding:2px 6px}.bck .bckt{display:none}
+  .topbar{gap:2px 6px}.tab{padding:8px 5px}.logo{padding:4px 6px 3px}   /* miejsce na „Cofnij” – zakładki zostają w jednym rzędzie */
   .stabs{gap:0 2px}
   .kday .kp{flex-wrap:wrap;justify-content:center;gap:1px 3px;padding:2px 3px;font-size:12px;line-height:1.15;white-space:normal;min-height:22px}
   .kday .kp .kz{font-size:11.5px;padding:0 3px}
   .ovl:not(.iovl){padding:12px}
   .dlg{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px)}
 }
+@media(max-width:400px){.tab{font-size:13.5px}}
+@media(max-width:380px){.tab{padding:8px 4px;font-size:13px}}
 @media(max-width:600px){
   .tbl.stack td{padding:3px 0;padding-inline-start:130px;border:0;text-align:start}
   .tbl.stack td::before{font:400 13px/1.4 Barlow,sans-serif;text-align:start;width:122px;margin-inline-start:-130px}
@@ -2230,9 +2240,22 @@ function fitTiles(root) {
 }
 const fitSoon = id => (window.requestAnimationFrame || (f => setTimeout(f, 16)))(() => fitTiles($(id)));
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fitSoon('lrows'); });
+/* „COFNIJ” (lewy górny róg; administrator i moderator): wraca do widoku otwartego poprzednio – także z innej zakładki – i do tego samego
+   miejsca przewinięcia. Pamięta do 30 przejść od zalogowania; cofać można kilka razy z rzędu. Bez poprzedniego widoku przycisk jest szary. */
+const navHist = []; let navCur = '', navCofam = false, navKto = null;
+function navPoz() { const s = $(navCur); return {v: navCur, y: window.scrollY, sc: s ? [...s.querySelectorAll('.scroll')].map(e => [e.scrollLeft, e.scrollTop]) : []}; }
+function navBtn() { const b = $('navBack'); if (b) b.disabled = !navHist.length; }
+function navBack() {
+  const p = navHist.pop(); if (!p) { navBtn(); return; }
+  navCofam = true; try { goView(p.v); } finally { navCofam = false; }
+  const wroc = () => { if (navCur !== p.v) return; const s = $(p.v); if (s) [...s.querySelectorAll('.scroll')].forEach((e, i) => { if (p.sc[i]) { e.scrollLeft = p.sc[i][0]; e.scrollTop = p.sc[i][1]; } }); window.scrollTo(0, p.y); };
+  setTimeout(wroc, 60); setTimeout(wroc, 320);
+}
 function showView(v) {
   if (!views.includes(v)) v = 'tabela-ven';
   if (st.konto && st.konto.rola !== 'admin' && !['inf-tablica', 'inf-tabela'].includes(v)) v = 'inf-tablica';
+  if (navCur && v !== navCur && !navCofam) { navHist.push(navPoz()); if (navHist.length > 30) navHist.shift(); }
+  navCur = v; navBtn();
   const [g, sub] = subOf(v); if (g) vSub[g] = v; if (sub && sub[2]) vLeaf[sub[0]] = v;
   for (const x of views) $(x).hidden = x !== v;
   document.querySelectorAll('.tabs .tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.g ? t.dataset.g === g : t.dataset.v === v)));
@@ -2251,6 +2274,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-lsw]
 $('objasnienia').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) goView(b.dataset.go); });
 $('exToc').addEventListener('click', e => { const b = e.target.closest('[data-ex]'); if (b) { const t = $(b.dataset.ex); if (t) t.scrollIntoView({behavior: 'smooth', block: 'start'}); } });
 window.addEventListener('hashchange', () => showView(location.hash.slice(1)));
+$('navBack').addEventListener('click', navBack);
 showView(location.hash.slice(1));
 
 /* tabela */
@@ -4272,6 +4296,7 @@ function authUi(msg) {
   const adm = isAdmin();
   document.querySelectorAll('.tabs .tab').forEach(t => { t.hidden = !adm && t.dataset.g !== 'infolinia'; });
   $('tab-ustawienia').hidden = !adm; $('tabOut').hidden = adm;
+  $('navBack').hidden = !adm; if (navKto !== st.konto.id) { navKto = st.konto.id; navHist.length = 0; } navBtn();
   try { renderCDot(); } catch (_) {}
   $('tabOut').textContent = `Wyloguj (${st.konto.login})`;
   const cur = views.find(x => !$(x).hidden);
