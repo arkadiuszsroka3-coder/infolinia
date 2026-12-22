@@ -234,3 +234,25 @@ body{overflow-x:clip;overscroll-behavior-x:none;max-width:100%}
 
 /* dwa czerwone paski naraz („Wprowadź grafik…” i „Nowe ogłoszenie”) – cienka jasna kreska między nimi */
 .gr-galert:not([hidden])+.gr-galert{border-top:1px solid rgba(255,255,255,.5)}
+
+/* NASZE AUTOMATY (22.12.2026): lista automatów do podglądu; opis projektu małym drukiem pod nazwą projektu */
+.tab .tshort{display:none}
+.popis{display:block;margin-top:2px;max-width:34ch;font-size:12.5px;line-height:1.25;font-weight:400;color:var(--muted);white-space:normal}
+.autab{min-width:100%;margin-top:8px}.autab th{padding:7px 10px}.autab td{vertical-align:top}
+.autab .iv{font:700 17px/1.2 "Barlow Condensed",sans-serif;white-space:nowrap}
+#automaty .count{margin:10px 0 0}
+@media(max-width:600px){
+  .autab.stack td{padding:3px 0;padding-inline-start:130px;border:0;text-align:start}
+  .autab.stack td::before{font:400 13px/1.4 Barlow,sans-serif;text-align:start;width:122px;margin-inline-start:-130px}
+  .autab.stack tbody tr{border-bottom:1px solid var(--line)}
+  .autab.stack td.empty{padding:24px 0;text-align:center}.autab.stack td.empty::before{content:none}
+}
+/* telefon: sześć zakładek (z „Automatami”) nie mieści się w jednym rzędzie bez ucinania napisów – pasek ma dwa rzędy:
+   pracownik 3 + 3, administrator (z „Ustawieniami”) 4 + 3; kolumny równej szerokości, napisy w całości */
+@media(max-width:760px){
+  .tab .tlong{display:none}.tab .tshort{display:inline}
+  .tabs,body.kbd .tabs{grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-columns:auto}
+  .tabs:has(.tset:not([hidden])),body.kbd .tabs:has(.tset:not([hidden])){grid-template-columns:repeat(4,minmax(0,1fr))}
+  .tabs .tab{min-height:38px;font-size:14px}
+  .topbar{grid-template-rows:54px auto}
+}

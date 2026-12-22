@@ -55,7 +55,7 @@ async function loadAll() {
   try {
     const [z, p, v, s, l, d] = await Promise.all([fetchAll('zgloszenia'), fetchAll('podbicia'), fetchAll('ven_lista'), fetchAll('stacjonarne'), sb.from('listy').select('*').eq('id', 1).maybeSingle(), st.rola === 'admin' ? fetchAll('dostep') : Promise.resolve([])]);
     const pm = new Map(); for (const x of p.map(cleanPodb).sort((a, b) => cmpS(a.kiedy, b.kiedy))) { if (!pm.has(x.zgl)) pm.set(x.zgl, []); pm.get(x.zgl).push(x); }
-    st.podb = pm; st.inf = z.map(cleanInf); st.rows = v.map(x => ({ven: Sx(x.ven).toUpperCase(), projekt: Sx(x.projekt), wagon: Sx(x.wagon), klient: Sx(x.klient), miejsce: Sx(x.miejsce), odbior: Sx(x.odbior).slice(0, 10), typ: Sx(x.typ), stac: x.stacjonarny === true, infolinia: x.infolinia !== false}));
+    st.podb = pm; st.inf = z.map(cleanInf); st.rows = v.map(x => ({ven: Sx(x.ven).toUpperCase(), projekt: Sx(x.projekt), wagon: Sx(x.wagon), klient: Sx(x.klient), miejsce: Sx(x.miejsce), odbior: Sx(x.odbior).slice(0, 10), typ: Sx(x.typ), stac: x.stacjonarny === true, infolinia: x.infolinia !== false, opisProj: Sx(x.opis_projektu), uklad: Sx(x.uklad)}));
     st.stac = s.map(x => ({kod: Sx(x.kod).toUpperCase(), miejsce: Sx(x.miejsce), klient: Sx(x.klient), odbior: Sx(x.odbior).slice(0, 10)}));
     st.listy = l && l.data ? l.data : null; st.dostep = d; st.loaded = true; infSay('');
   } catch (e) { infSay('Nie udało się wczytać zgłoszeń: ' + errText(e)); }
@@ -133,8 +133,8 @@ sb.auth.onAuthStateChange((ev, s) => {
 });
 
 /* ── widoki ──────────────────────────────────────────────────────────────── */
-const VIEWS = ['inf-tablica', 'inf-tabela', 'grafik', 'ogloszenia', 'pomoc', 'ustawienia'];
-const VTTL = {'inf-tablica': 'Tablica', 'inf-tabela': 'Tabela zgłoszeń', 'grafik': 'Grafik', 'ogloszenia': 'Ogłoszenia', 'pomoc': 'Objaśnienia', 'ustawienia': 'Ustawienia'};
+const VIEWS = ['inf-tablica', 'inf-tabela', 'grafik', 'ogloszenia', 'automaty', 'pomoc', 'ustawienia'];
+const VTTL = {'inf-tablica': 'Tablica', 'inf-tabela': 'Tabela zgłoszeń', 'grafik': 'Grafik', 'ogloszenia': 'Ogłoszenia', 'automaty': 'Nasze automaty', 'pomoc': 'Objaśnienia', 'ustawienia': 'Ustawienia'};
 /* jak: 'push' – nowy krok w historii (kliknięta zakładka), 'replace' – bez nowego kroku, 'none' – historia już ustawiona (przycisk Wróć) */
 function showView(v, jak = 'replace') {
   if (!VIEWS.includes(v) || (v === 'ustawienia' && st.rola !== 'admin')) v = 'inf-tablica';
@@ -302,13 +302,35 @@ function renderTabela() {
   sec.querySelector('.count').textContent = st.loaded ? (rs.length === n ? `${n} ${pl(n, 'zgłoszenie', 'zgłoszenia', 'zgłoszeń')}.` : `Pokazano ${rs.length} z ${n}.`) : '';
 }
 
+/* ── NASZE AUTOMATY: lista do podglądu – Kolejowe i Stacjonarne z projektów, które obsługuje infolinia, oraz Nieobsługiwane.
+   Kolumny: automat, projekt z opisem, numer wagonu albo miejsce, typ („Zestaw” albo typ automatu), klient. To samo pokazuje narzędzie
+   „Serwis i Przegląd” w Infolinia → Nasze automaty. */
+st.auT = 'kol'; st.auQ = '';
+const AU_T = [['kol', 'Kolejowe'], ['stac', 'Stacjonarne'], ['nie', 'Nieobsługiwane']];
+const auJaki = r => !r.infolinia ? 'nie' : r.stac ? 'stac' : 'kol';
+const auTyp = r => r.typ ? r.typ : r.uklad === 'zestaw' ? 'Zestaw' : '';
+const auCmp = (a, b) => { const x = /^\d+$/.test(a.ven), y = /^\d+$/.test(b.ven); return x && y ? Number(a.ven) - Number(b.ven) : x ? -1 : y ? 1 : cmpS(a.ven, b.ven); };
+function renderAut() {
+  if (!$('auRows') || $('automaty').hidden) return;
+  const all = st.rows.slice().sort(auCmp), ile = {kol: 0, stac: 0, nie: 0}; for (const r of all) ile[auJaki(r)]++;
+  $('auSeg').innerHTML = AU_T.map(([k, n]) => `<button class="chip" type="button" data-au="${k}" aria-pressed="${st.auT === k}">${n} <span class="cnt">${st.loaded ? ile[k] : ''}</span></button>`).join('');
+  const mh = st.auT === 'kol' ? 'Numer wagonu' : st.auT === 'stac' ? 'Miejsce' : 'Wagon / miejsce'; $('auMh').textContent = mh;
+  if (!st.loaded) { $('auRows').innerHTML = '<tr><td class="empty" colspan="5">Wczytuję…</td></tr>'; $('auCount').textContent = ''; return; }
+  const q = norm(st.auQ.trim()), nr = r => r.stac ? r.ven : 'VEN ' + r.ven, gdzie = r => (r.stac ? r.miejsce : r.wagon) || '';
+  const rs = all.filter(r => auJaki(r) === st.auT && (!q || norm([nr(r), r.projekt, r.opisProj, gdzie(r), auTyp(r), r.klient].join(' ')).includes(q)));
+  $('auRows').innerHTML = rs.length ? rs.map(r => `<tr><td class="iv" data-l="Automat">${esc(nr(r))}</td><td data-l="Projekt">${r.projekt ? `<span class="tag">${esc(r.projekt)}</span>${r.opisProj ? `<span class="popis">${esc(r.opisProj)}</span>` : ''}` : '<span class="miss">brak</span>'}</td><td data-l="${mh}">${esc(gdzie(r) || '—')}</td><td data-l="Typ">${esc(auTyp(r) || '—')}</td><td data-l="Klient">${esc(r.klient || '—')}</td></tr>`).join('')
+    : `<tr><td class="empty" colspan="5">${q ? 'Brak automatów dla tego wyszukiwania.' : st.auT === 'nie' ? 'Infolinia obsługuje wszystkie automaty.' : st.auT === 'stac' ? 'Infolinia nie obsługuje żadnego automatu stacjonarnego.' : 'Infolinia nie obsługuje żadnego automatu kolejowego.'}</td></tr>`;
+  $('auCount').textContent = rs.length === ile[st.auT] ? `${rs.length} ${pl(rs.length, 'automat', 'automaty', 'automatów')}.` : `Pokazano ${rs.length} z ${ile[st.auT]}.`;
+}
+$('auSeg').addEventListener('click', e => { const b = e.target.closest('[data-au]'); if (!b) return; st.auT = b.dataset.au; renderAut(); });
+$('auq').addEventListener('input', e => { st.auQ = e.target.value; renderAut(); });
 function renderAll() {
   if (!st.rola) return;
   const who = `${st.imie || st.me} · ${ROLA[st.rola] || ''}`;
   document.querySelectorAll('.iwho').forEach(e => { e.textContent = 'Ty: ' + who; }); $('vWho').textContent = who;
   document.querySelectorAll('.infq').forEach(i => { if (i.value !== st.infQ) i.value = st.infQ; });
   document.querySelectorAll('[data-inew]').forEach(b => { b.hidden = !infCanAdd(); });
-  renderBoard(); renderTabela();
+  renderBoard(); renderTabela(); renderAut();
   if (st.infOpen && !$('idOvl').hidden) infFillD();
   if (st.imVen && !$('imOvl').hidden) imFill();
   if (st.view === 'ustawienia') { renderDostep(); if (!$('ulGrid').contains(document.activeElement)) renderUl(); }

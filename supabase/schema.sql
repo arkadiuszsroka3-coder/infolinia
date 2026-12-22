@@ -66,6 +66,9 @@ create table if not exists public.ven_lista (
 alter table public.ven_lista add column if not exists typ         text    not null default '';
 alter table public.ven_lista add column if not exists stacjonarny boolean not null default false;
 alter table public.ven_lista add column if not exists infolinia   boolean not null default true;
+-- opis projektu (prostymi słowami, z Dane → Grupy → Projekty) i „uklad” projektu (zestaw | pojedynczy | '' – brak projektu): do zakładki „Nasze automaty”
+alter table public.ven_lista add column if not exists opis_projektu text not null default '';
+alter table public.ven_lista add column if not exists uklad         text not null default '';
 -- automaty stacjonarne (S…, K…) – do zgłoszeń z listy „Inne”
 create table if not exists public.stacjonarne (
   kod     text primary key,
