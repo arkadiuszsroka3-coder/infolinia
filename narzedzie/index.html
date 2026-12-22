@@ -6,9 +6,9 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="../ikona-192.png">
 <meta name="apple-mobile-web-app-title" content="Serwis">
-<script src="../supabase.js?v=20261222-1415"></script>
-<script src="../config.js?v=20261222-1415"></script>
-<script src="zewn.js?v=20261222-1415"></script>
+<script src="../supabase.js?v=20261222-1436"></script>
+<script src="../config.js?v=20261222-1436"></script>
+<script src="zewn.js?v=20261222-1436"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>Serwis i Przegląd – moderator</title>
@@ -1193,7 +1193,7 @@ body.locked>*:not(#login):not(script){display:none!important}
           <li><b>Przyciski projektów</b> (obok pola) – zawężają listę automatów i strzałki ‹ › do jednego projektu, czyli do automatów jego grup przeglądowych; „Wszystkie” pokazuje wszystkie.</li>
           <li><b>Lista automatów i strzałki ‹ ›</b> (pod spodem) – wybór automatu; strona pamięta ostatnio wybrany.</li>
           <li><b>Wejście z innych miejsc</b> – kliknięcie napisu „VEN …” w Przegląd → Jednorazowe albo numeru VEN w Przegląd → Lista przeglądów otwiera tę oś dla tego automatu.</li>
-          <li><b>Napis obok listy</b> – stan automatu: zielony „W porządku” (z datą następnego przeglądu), pomarańczowy „Po terminie”, czerwony „Zaległy”, szary „Bez harmonogramu” (automat bez grupy) albo „Wstrzymane”.</li>
+          <li><b>Napis obok listy</b> – stan automatu: zielony „W porządku” (z datą następnego przeglądu harmonogramowego i tym, ile do niego zostało, np. „za 6 dni” albo „za 2 mies. 3 dni”), pomarańczowy „Po terminie”, czerwony „Zaległy”, szary „Bez harmonogramu” (automat bez grupy) albo „Wstrzymane”.</li>
           <li><b>Oś</b> – od odbioru (czarna etykieta) do dziś (pionowa kreska) i następny przegląd.</li>
           <li><b>Kółka na osi</b> – przeglądy: P3 szary, P4 niebieski, P5 fioletowy, pod spodem data. Przerywana obwódka – przegląd jednorazowy albo następny zaplanowany; szare przerywane – termin w czasie wstrzymania.</li>
           <li><b>Małe kropki nad kółkiem</b> – co wymieniono przy tym przeglądzie: filtr, inspekcja gaśnicy, uszczelki, „+” – inny dodatek. Mała legenda tych kropek jest w prawym górnym rogu, nad osią.</li>
@@ -3679,8 +3679,10 @@ function ckVerdict(r, M) {
   const dl = dDiff(n.d, todayISO);
   if (n.first && n.s === 'late') return {c: 'late', t: `Zaległy ${dl} ${pl(dl, 'dzień', 'dni', 'dni')}`};
   if (n.first && n.s === 'due') return {c: 'due', t: dl ? `Po terminie ${dl} ${pl(dl, 'dzień', 'dni', 'dni')}` : 'Przegląd dziś'};
-  return {c: 'ok', t: `W porządku · następny ${n.z} ${dmy(n.d)}`};
+  return {c: 'ok', t: `W porządku · następny ${n.z} ${dmy(n.d)} · ${ckZa(n.d)}`};
 }
+/* ile zostało do terminu najbliższego przeglądu harmonogramowego: „za 6 dni”, „za 2 mies. 3 dni”, „dziś” */
+function ckZa(d) { return dDiff(todayISO, d) > 0 ? 'za ' + durTxt(todayISO, d) : 'dziś'; }
 const ckSt = s => ({ok: 'sOk', due: 'sDue', late: 'sLate', hold: 'sHold'}[s] || 'sNone');
 function ckSvg(r, M, W) {
   const L = 46, R = W - 46, Y = 96, H = 178, out = [];
@@ -3710,7 +3712,7 @@ function ckSvg(r, M, W) {
   }
   if (nx) {
     const px = X(nx.d), z = ckZ(nx.z) || 'T', late = nx.first && (nx.s === 'due' || nx.s === 'late');
-    out.push(icons(px, nx.w, []), `<g data-ck="n" data-d="${nx.d}" tabindex="0" role="button" aria-label="Następny ${esc(nx.z)} ${dmy(nx.d)}"><circle cx="${px}" cy="${Y}" r="16" class="mk nx2 ${late ? (nx.s === 'late' ? 'nxL' : 'nxD') : 's' + z}"/><text x="${px}" y="${Y + 4.5}" text-anchor="middle" class="mt2 x${z}">${esc(nx.z)}</text><title>${esc(`Następny: ${nx.z} · ${dmy(nx.d)}`)}</title></g><text x="${px}" y="${Y + 34 + row(px) * 14}" text-anchor="middle" class="dt mu">${dmy2(nx.d)}</text>`);
+    out.push(icons(px, nx.w, []), `<g data-ck="n" data-d="${nx.d}" tabindex="0" role="button" aria-label="Następny ${esc(nx.z)} ${dmy(nx.d)}"><circle cx="${px}" cy="${Y}" r="16" class="mk nx2 ${late ? (nx.s === 'late' ? 'nxL' : 'nxD') : 's' + z}"/><text x="${px}" y="${Y + 4.5}" text-anchor="middle" class="mt2 x${z}">${esc(nx.z)}</text><title>${esc(`Następny: ${nx.z} · ${dmy(nx.d)}${late ? '' : ' · ' + ckZa(nx.d)}`)}</title></g><text x="${px}" y="${Y + 34 + row(px) * 14}" text-anchor="middle" class="dt mu">${dmy2(nx.d)}</text>`);
   }
   return `<svg class="ck" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Oś czasu ${mLbl(r.ven)}">${out.join('')}</svg>`;
 }
