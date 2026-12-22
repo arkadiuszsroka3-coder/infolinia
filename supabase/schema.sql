@@ -228,9 +228,12 @@ drop policy if exists zgl_dodaj on public.zgloszenia;
 create policy zgl_dodaj on public.zgloszenia for insert to authenticated with check (public.ma_dostep());
 drop policy if exists zgl_admin on public.zgloszenia;
 create policy zgl_admin on public.zgloszenia for update to authenticated using (public.jest_admin()) with check (public.jest_admin());
+-- pracownik infolinii poprawia: zgłoszenie z Tablicy ze statusem „Przyjęte” (bez limitu czasu) oraz zgłoszenie z listy
+-- „Usprawnienia zdalne” przez 24 godziny od daty zgłoszenia (np. gdy „Usprawiono maszynę?” zaznaczyło się przez pomyłkę)
 drop policy if exists zgl_prac on public.zgloszenia;
 create policy zgl_prac on public.zgloszenia for update to authenticated
-  using (public.moja_rola() = 'infolinia' and status = 'Przyjęte' and not uspr and kosz_kiedy is null)
+  using (public.moja_rola() = 'infolinia' and status = 'Przyjęte' and kosz_kiedy is null
+         and (not uspr or data > public.teraz_pl() - interval '24 hours'))
   with check (public.moja_rola() = 'infolinia' and kosz_kiedy is null);
 
 drop policy if exists podb_czytaj on public.podbicia;

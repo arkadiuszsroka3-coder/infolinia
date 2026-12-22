@@ -215,7 +215,9 @@ const isKier = () => st.rola === 'admin';
 const canW = () => !!st.rola;
 const naTablicy = (r, ctx) => ctx === 'tablica' && r.lista === 'Tablica zgłoszeń';
 const infCanAdd = () => canW();
-const infCanEd = (r, ctx) => canW() && !r.kosz && (isKier() || (naTablicy(r, ctx) && r.status === 'Przyjęte'));
+/* zgłoszenie z listy „Usprawnienia zdalne” pracownik poprawia przez 24 godziny od daty zgłoszenia (to samo sprawdza baza – reguła zgl_prac) */
+const uspr24 = r => r.lista === 'Usprawnienia zdalne' && r.status === 'Przyjęte' && !!r.data && Date.parse(new Date().toLocaleString('sv-SE', {timeZone: 'Europe/Warsaw'}).replace(' ', 'T') + 'Z') - Date.parse(String(r.data).slice(0, 19) + 'Z') < 864e5;
+const infCanEd = (r, ctx) => canW() && !r.kosz && (isKier() || (naTablicy(r, ctx) && r.status === 'Przyjęte') || uspr24(r));
 const infCanPodb = (r, ctx) => canW() && !r.kosz && (isKier() || naTablicy(r, ctx));
 const infAdm = () => isKier();
 const venRow = v => { const k = String(v || '').toUpperCase(); return k ? st.rows.find(r => r.ven === k) : null; };
@@ -430,7 +432,7 @@ $('ifForm').addEventListener('submit', async e => {
   e.preventDefault(); if (!st.infEdit) return;
   const r = st.infEdit === 'new' ? null : st.inf.find(x => x.id === st.infEdit);
   if (st.infEdit !== 'new' && !r) { $('ifErr').textContent = 'To zgłoszenie zostało w międzyczasie usunięte.'; return; }
-  if (r ? !infCanEd(r, st.infCtx) : !infCanAdd()) { $('ifErr').textContent = 'Nie możesz już edytować tego zgłoszenia (zmienił się jego status).'; return; }
+  if (r ? !infCanEd(r, st.infCtx) : !infCanAdd()) { $('ifErr').textContent = 'Nie możesz już edytować tego zgłoszenia (zmienił się jego status albo minęły 24 godziny).'; return; }
   const ven = ifVenVal(), stacja = $('if-st').value.trim().replace(/\s+/g, ' '), zgl = segV('if-zgl'), przedmiot = segV('if-prz'), opis = $('if-opis').value.trim();
   const err = (t, f) => { $('ifErr').textContent = t; if (f) $(f).focus(); };
   if (!ven) return err('Wpisz numer VEN.', 'if-ven');

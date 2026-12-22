@@ -6,9 +6,9 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="../ikona-192.png">
 <meta name="apple-mobile-web-app-title" content="Serwis">
-<script src="../supabase.js?v=20261222-1100"></script>
-<script src="../config.js?v=20261222-1100"></script>
-<script src="zewn.js?v=20261222-1100"></script>
+<script src="../supabase.js?v=20261222-1230"></script>
+<script src="../config.js?v=20261222-1230"></script>
+<script src="zewn.js?v=20261222-1230"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>Serwis i Przegląd – moderator</title>
@@ -602,6 +602,7 @@ body:not(.zewn) .tylko-zewn{display:none!important}
 </section>
 <section id="sprawdz" role="tabpanel" aria-labelledby="tab-przeglad" hidden>
   <div class="band"><div class="wrap">
+    <div class="ckbar ckfil"><label><span class="sr">Wpisz numer VEN albo kod automatu</span><input type="search" id="ckq" placeholder="VEN / kod" autocomplete="off" autocapitalize="characters" enterkeyhint="go"></label><div class="chips" id="ckChips" role="group" aria-label="Filtr projektu"></div><span class="ckmsg" id="ckMsg" role="status"></span></div>
     <div class="ckbar"><button class="btn" type="button" id="ckPrev" aria-label="Poprzedni automat">‹</button><label class="sr" for="ckVen">Automat</label><select id="ckVen"></select><button class="btn" type="button" id="ckNext" aria-label="Następny automat">›</button><span class="ckinfo" id="ckInfo"></span><span class="ckmini" id="ckLeg" aria-label="Legenda"></span></div>
     <div id="ckBody"><p class="noG">Wczytuję…</p></div>
   </div></div>
@@ -890,7 +891,7 @@ a.ib1{display:inline-flex;align-items:center;text-decoration:none}
 .kpw{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;white-space:nowrap}
 .cdot{margin-left:auto;align-self:center;border:0;background:transparent;padding:6px 2px 6px 8px;cursor:pointer;display:flex;align-items:center}
 .cdot[hidden]{display:none}
-.cdot:not([hidden])+.tab.tset{margin-left:0;padding-left:6px}
+body:not(.zewn) .cdot:not([hidden])+.tab.tset{margin-left:0;padding-left:6px}
 .cdot i{display:block;width:11px;height:11px;border-radius:50%;background:var(--muted);box-shadow:0 0 0 2px var(--bg)}
 .cdot.ok i{background:var(--k-ok)}.cdot.zle i{background:var(--k-late)}
 .cpop{position:fixed;z-index:40;top:44px;right:10px;width:min(400px,calc(100vw - 20px));background:var(--bg);border:1px solid var(--line2);border-radius:8px;box-shadow:0 6px 24px rgba(0,0,0,.12);padding:10px 12px;font-size:13.5px;display:grid;gap:6px}
@@ -1012,13 +1013,13 @@ body.locked>*:not(#login):not(script){display:none!important}
 .exc .kp{cursor:default;vertical-align:middle}
 .exc .legend,.exc .kleg{margin:4px 0 6px;padding-top:0;border-top:0;font-size:15px;color:var(--ink)}
 </style>
-<section id="objasnienia" role="tabpanel" aria-labelledby="tab-dane" hidden>
+<section id="objasnienia" role="tabpanel" aria-labelledby="tab-ustawienia" hidden>
   <div class="band"><div class="wrap">
     <p style="margin:8px 0 0;color:var(--muted);max-width:80ch">Jak działa narzędzie – prostymi słowami. Tematy są ułożone tak jak zakładki. Kliknij temat, żeby do niego przejść.</p>
     <div class="extoc" id="exToc">
       <span class="exg"><b>Ogólnie</b><button type="button" data-ex="ex-ogolne">Jak to jest poukładane</button></span>
       <span class="exg"><b>Dane</b><button type="button" data-ex="ex-ven">Tabela VEN – kolejowe</button><button type="button" data-ex="ex-stac">Tabela VEN – stacjonarne</button><button type="button" data-ex="ex-lok">Lokalizacje</button><button type="button" data-ex="ex-grupy">Grupy przeglądowe</button><button type="button" data-ex="ex-proj">Projekty</button></span>
-      <span class="exg"><b>Przegląd</b><button type="button" data-ex="ex-kal">Kalendarz</button><button type="button" data-ex="ex-zap">Zaplanowane</button><button type="button" data-ex="ex-jplan">Jednorazowe</button><button type="button" data-ex="ex-chk">Sprawdź</button><button type="button" data-ex="ex-harm">Lista – harmonogramowe</button><button type="button" data-ex="ex-jedn">Lista – jednorazowe</button></span>
+      <span class="exg"><b>Przegląd</b><button type="button" data-ex="ex-kal">Kalendarz</button><button type="button" data-ex="ex-zap">Zaplanowane</button><button type="button" data-ex="ex-jplan">Jednorazowe</button><button type="button" data-ex="ex-harm">Lista – harmonogramowe</button><button type="button" data-ex="ex-jedn">Lista – jednorazowe</button><button type="button" data-ex="ex-chk">Sprawdź</button></span>
       <span class="exg"><b>Serwis</b><button type="button" data-ex="ex-serwis">Lista serwisów</button></span>
       <span class="exg"><b>Infolinia</b><button type="button" data-ex="ex-inft">Tablica</button><button type="button" data-ex="ex-infz">Zgłoszenie</button><button type="button" data-ex="ex-infp">Podbij zgłoszenie</button><button type="button" data-ex="ex-inf">Tabela zgłoszeń</button><button type="button" data-ex="ex-grafik">Grafik</button><button type="button" data-ex="ex-ogloszenia">Ogłoszenia</button><button type="button" data-ex="ex-infl">Ustawienia</button><button type="button" data-ex="ex-infs" class="tylko-narz">Wymiana z aplikacją</button><button type="button" data-ex="ex-infa">Przenoszenie do AppSheet</button></span>
       <span class="exg"><b>Ustawienia</b><button type="button" data-ex="ex-konta">Logowanie i konta</button><button type="button" data-ex="ex-mod" class="tylko-zewn">Strona moderatora</button></span>
@@ -1029,12 +1030,12 @@ body.locked>*:not(#login):not(script){display:none!important}
         <p class="exw"><span class="path">Całe narzędzie</span></p>
         <ul>
           <li><b>Na górze strony</b> jest pięć zakładek: <b>Dane</b>, <b>Przegląd</b>, <b>Serwis</b>, <b>Infolinia</b> i – po prawej – <b>Ustawienia</b>. Pod nimi, w cienkim szarym pasku, są podzakładki wybranej zakładki.</li>
-          <li><b>Dane →</b> Tabela VEN (automaty; w środku przełącznik Kolejowe / Stacjonarne) · Lokalizacje (miasta, pracownicy, magazyny terenowe) · Grupy (w środku przełącznik Grupy przeglądowe / Projekty) · Objaśnienia (ta strona).</li>
-          <li><b>Przegląd →</b> Kalendarz (miesiąc dzień po dniu) · Zaplanowane (zaległe i najbliższe 30 dni) · Jednorazowe (wpisywanie wykonania przeglądów jednorazowych) · Sprawdź (oś czasu jednego automatu) · Lista przeglądów (co zostało zrobione; w środku przełącznik Harmonogramowe / Jednorazowe).</li>
+          <li><b>Dane →</b> Tabela VEN (automaty; w środku przełącznik Kolejowe / Stacjonarne) · Lokalizacje (miasta, pracownicy, magazyny terenowe) · Grupy (w środku przełącznik Grupy przeglądowe / Projekty).</li>
+          <li><b>Przegląd →</b> Kalendarz (miesiąc dzień po dniu) · Zaplanowane (zaległe i najbliższe 30 dni) · Jednorazowe (wpisywanie wykonania przeglądów jednorazowych) · Lista przeglądów (co zostało zrobione; w środku przełącznik Harmonogramowe / Jednorazowe) · Sprawdź (oś czasu jednego automatu; osobno, po prawej stronie paska).</li>
           <li><b>Serwis →</b> Lista serwisów (naprawy i akcje dodatkowe, każde z indeksem Historyczny albo Statystyczny).</li>
           <li><b>Infolinia →</b> Tablica (zgłoszenia w trzech kolumnach) · Tabela zgłoszeń (wszystkie zgłoszenia) · Grafik (dyżury infolinii) · Ogłoszenia (dla pracowników infolinii) · Ustawienia (listy do formularza zgłoszenia).</li>
-          <li><b>Ustawienia →</b> Konta (kto może się logować do aplikacji infolinii i na stronę moderatora) · Moje konto.</li>
-          <li><b>Na telefonie</b> układ jest ten sam. Podzakładki mogą ułożyć się w dwóch rzędach, szerokie tabele przewija się palcem w bok, a Tabela VEN (kolejowe i stacjonarne), Projekty i Konta pokazują każdą pozycję jako kartę (nazwa pola po lewej, wartość po prawej, „Edytuj” na dole karty).</li>
+          <li><b>Ustawienia →</b> Konta (kto może się logować do aplikacji infolinii i na stronę moderatora) · Moje konto · Objaśnienia (ta strona).</li>
+          <li><b>Na telefonie</b> układ jest ten sam. Podzakładki mogą ułożyć się w dwóch rzędach, szerokie tabele przewija się palcem w bok, a Tabela VEN (kolejowe i stacjonarne), Projekty i Konta pokazują każdą pozycję jako kartę (nazwa pola po lewej, wartość po prawej, „Edytuj” na dole karty). Na ekranie dotykowym (telefon, tablet) okna otwierają się bez klawiatury – pojawia się dopiero po dotknięciu pola.</li>
           <li>Każda karta poniżej zaczyna się od ścieżki – np. „Dane → Tabela VEN” – która mówi, której zakładki dotyczy. Przycisk „Przejdź →” od razu tam przenosi.</li>
         </ul>
         <p>Wszystko zapisuje się od razu w bazie, nic nie trzeba zapisywać na komputerze. To, co widać w tabelach, jest jedyną obowiązującą wersją danych.</p>
@@ -1136,30 +1137,18 @@ body.locked>*:not(#login):not(script){display:none!important}
         <ul>
           <li><b>Karta przeglądu</b> – każdy zaplanowany przegląd jednorazowy (dodany w Przegląd → Lista przeglądów → Jednorazowe) z napisem „seryjny” albo „pojedynczy” i licznikiem „zrobione X z Y”. Tutaj nie ma przycisku dodawania.</li>
           <li><b>Tabelka automatów</b> – po wykonaniu wpisujesz w wierszu datę, wykonawcę (i ewentualnie drugiego), miejsce i uwagi, potem „Zapisz”. Wiersz z niezapisanymi zmianami ma niebieskie tło.</li>
+          <li><b>Napis „VEN …” na początku wiersza</b> – kliknięcie przenosi do Przegląd → Sprawdź, na oś czasu tego automatu.</li>
           <li><b>Wiersz już zrobiony</b> jest zablokowany, żeby nic nie zmienić przypadkiem – zmieniasz go po kliknięciu „Edytuj” w tym wierszu („Zapisz” albo „Anuluj”).</li>
           <li><b>Seryjny wykonany w całości</b> – zwinięty na dole z napisem „wykonany w całości”; listę otwiera „Pokaż automaty”. <b>Pojedynczy po wykonaniu</b> znika z tej listy.</li>
           <li><b>Przełącznik „Pokaż też zakończone”</b> (u góry) – pokazuje też zakończone pojedyncze.</li>
           <li><b>„Edytuj przegląd”</b> (na karcie) – otwiera okno tego przeglądu z Przegląd → Lista przeglądów → Jednorazowe.</li>
         </ul>
       </article>
-      <article class="exc" id="ex-chk"><h2>Sprawdź – oś czasu automatu</h2>
-        <p class="exw"><span class="path">Przegląd → Sprawdź</span><button type="button" class="exgo" data-go="sprawdz">Przejdź →</button></p>
-        <ul>
-          <li><b>Lista automatów i strzałki ‹ ›</b> (u góry) – wybór automatu; strona pamięta ostatnio wybrany.</li>
-          <li><b>Napis obok listy</b> – stan automatu: zielony „W porządku” (z datą następnego przeglądu), pomarańczowy „Po terminie”, czerwony „Zaległy”, szary „Bez harmonogramu” (automat bez grupy) albo „Wstrzymane”.</li>
-          <li><b>Oś</b> – od odbioru (czarna etykieta) do dziś (pionowa kreska) i następny przegląd.</li>
-          <li><b>Kółka na osi</b> – przeglądy: P3 szary, P4 niebieski, P5 fioletowy, pod spodem data. Przerywana obwódka – przegląd jednorazowy albo następny zaplanowany; szare przerywane – termin w czasie wstrzymania.</li>
-          <li><b>Małe kropki nad kółkiem</b> – co wymieniono przy tym przeglądzie: filtr, inspekcja gaśnicy, uszczelki, „+” – inny dodatek. Mała legenda tych kropek jest w prawym górnym rogu, nad osią.</li>
-          <li><b>Kreska między kółkami</b> – napis nad nią mówi, ile czasu minęło; kolor – czy przegląd był na czas: zielona – tak, pomarańczowa – trochę po terminie, czerwona – mocno po terminie, szara – bez oceny.</li>
-          <li><b>Kliknięcie kółka</b> – okno przeglądu ze szczegółami; kliknięcie następnego – przenosi do Kalendarza.</li>
-          <li><b>Automaty stacjonarne</b> – są w wyborze automatu pod swoim projektem, z kodem zamiast „VEN”.</li>
-        </ul>
-      </article>
       <article class="exc" id="ex-harm"><h2>Lista przeglądów – harmonogramowe</h2>
         <p class="exw"><span class="path">Przegląd → Lista przeglądów → przełącznik „Harmonogramowe”</span><button type="button" class="exgo" data-go="lista-przegladow">Przejdź →</button></p>
         <ul>
           <li><b>Przełącznik „Harmonogramowe / Jednorazowe”</b> (nad tabelą) – przełącza między zwykłymi przeglądami a jednorazowymi (następna karta).</li>
-          <li><b>Wiersz</b> – jeden automat; pod numerem VEN jest data odbioru. <b>Kafelki</b> to zrobione przeglądy po kolei od lewej, w rogu kafelka nazwa grupy.</li>
+          <li><b>Wiersz</b> – jeden automat; pod numerem VEN jest data odbioru. Kliknięcie numeru VEN przenosi do Przegląd → Sprawdź, na oś czasu tego automatu. <b>Kafelki</b> to zrobione przeglądy po kolei od lewej, w rogu kafelka nazwa grupy.</li>
           <li><b>Na kafelku:</b> data, zakres (P3, P4, P5) i co wymieniono (Filtr, Insp. gaśnicy, Uszczelki). „Uszczelki*” z gwiazdką to wymiana poza terminem, którą w harmonogramie liczymy tak, jakby była w terminie.</li>
           <li><b>„+ Filtr” itp. na kafelku</b> – dodatek, czyli coś zrobione ponad zakres przeglądu. Pełne tło: wpływa na harmonogram (następna taka wymiana liczy się od tej). Przerywana ramka: nie wpływa.</li>
           <li><b>Kafelek z przerywaną ramką</b> – do sprawdzenia (np. dwa przeglądy jednego dnia albo data w przyszłości). <b>Szary kafelek w paski</b> – przegląd wstrzymany.</li>
@@ -1179,6 +1168,22 @@ body.locked>*:not(#login):not(script){display:none!important}
           <li><b>„Wpływa na harmonogram”</b> (w oknie) – następny zwykły przegląd liczy się od daty tego jednorazowego. <b>„Nie wpływa”</b> – zrobiony przy okazji, terminy się nie zmieniają.</li>
           <li><b>„Pokazuj w Liście przeglądów i w kalendarzu”</b> (w oknie „Edytuj”) – pokazuje zrobione automaty tego przeglądu w Liście przeglądów (harmonogramowe) i w Kalendarzu. Niezrobiony (bez daty) nigdy się tam nie pokazuje i nie wpływa na harmonogram.</li>
           <li><b>Automat stacjonarny</b> – w polu z numerami automatów wpisz jego kod, np. S001 (kilka po przecinku). Przegląd seryjny można zrobić także dla projektu stacjonarnego – „Wszystkie automaty projektu” wpisze wtedy kody.</li>
+        </ul>
+      </article>
+      <article class="exc" id="ex-chk"><h2>Sprawdź – oś czasu automatu</h2>
+        <p class="exw"><span class="path">Przegląd → Sprawdź</span><button type="button" class="exgo" data-go="sprawdz">Przejdź →</button></p>
+        <ul>
+          <li><b>Pole „VEN / kod”</b> (u góry) – wpisz numer VEN albo kod automatu stacjonarnego; oś od razu pokazuje ten automat. Gdy takiego nie ma, obok pojawia się napis „Nie ma automatu…”.</li>
+          <li><b>Przyciski projektów</b> (obok pola) – zawężają listę automatów i strzałki ‹ › do jednego projektu, czyli do automatów jego grup przeglądowych; „Wszystkie” pokazuje wszystkie.</li>
+          <li><b>Lista automatów i strzałki ‹ ›</b> (pod spodem) – wybór automatu; strona pamięta ostatnio wybrany.</li>
+          <li><b>Wejście z innych miejsc</b> – kliknięcie napisu „VEN …” w Przegląd → Jednorazowe albo numeru VEN w Przegląd → Lista przeglądów otwiera tę oś dla tego automatu.</li>
+          <li><b>Napis obok listy</b> – stan automatu: zielony „W porządku” (z datą następnego przeglądu), pomarańczowy „Po terminie”, czerwony „Zaległy”, szary „Bez harmonogramu” (automat bez grupy) albo „Wstrzymane”.</li>
+          <li><b>Oś</b> – od odbioru (czarna etykieta) do dziś (pionowa kreska) i następny przegląd.</li>
+          <li><b>Kółka na osi</b> – przeglądy: P3 szary, P4 niebieski, P5 fioletowy, pod spodem data. Przerywana obwódka – przegląd jednorazowy albo następny zaplanowany; szare przerywane – termin w czasie wstrzymania.</li>
+          <li><b>Małe kropki nad kółkiem</b> – co wymieniono przy tym przeglądzie: filtr, inspekcja gaśnicy, uszczelki, „+” – inny dodatek. Mała legenda tych kropek jest w prawym górnym rogu, nad osią.</li>
+          <li><b>Kreska między kółkami</b> – napis nad nią mówi, ile czasu minęło; kolor – czy przegląd był na czas: zielona – tak, pomarańczowa – trochę po terminie, czerwona – mocno po terminie, szara – bez oceny.</li>
+          <li><b>Kliknięcie kółka</b> – okno przeglądu ze szczegółami; kliknięcie następnego – przenosi do Kalendarza.</li>
+          <li><b>Automaty stacjonarne</b> – są w wyborze automatu pod swoim projektem, z kodem zamiast „VEN”.</li>
         </ul>
       </article>
       <article class="exc" id="ex-serwis"><h2>Lista serwisów</h2>
@@ -1312,7 +1317,7 @@ body.locked>*:not(#login):not(script){display:none!important}
           <li class="tylko-zewn"><b>Logowanie na stronie moderatora:</b> e-mail i hasło, te same co w aplikacji infolinii. Nie pamiętasz hasła? Poproś administratora o nowe.</li>
           <li><b>Ustawienia → Konta</b> – lista osób, które mogą się logować do aplikacji infolinii i na stronę moderatora: imię i nazwisko, e-mail (login), poziom, czy ta osoba ma już założone konto do logowania („Konto założone”), ostatnie logowanie.</li>
           <li><b>Kolumna „Hasło”</b> – notatka administratora: hasło, które ustawił tej osobie w panelu Supabase, wpisane ręcznie, żeby było wiadomo, jakie hasło ma pracownik. Wpisuje i zmienia ją tylko administrator<span class="tylko-narz"> („Edytuj” → pole „Hasło (do wglądu)”)</span>. Moderator widzi hasła wszystkich poza administratorem; pracownik infolinii nie widzi żadnego. Wpisanie hasła tutaj nie zmienia hasła do logowania.</li>
-          <li><b>Trzy poziomy kont:</b> <b>Pracownik infolinii</b> – aplikacja infolinii: dodaje zgłoszenia, podbija je i poprawia te ze statusem Przyjęte. <b>Moderator</b> – strona moderatora: to samo narzędzie, te same zakładki, widoki i funkcje co administrator. Jedyna różnica jest w Kontach: moderator nie widzi administratora, dodaje, poprawia i usuwa tylko pracowników infolinii, a kolumnę „Hasło” tylko ogląda. <b>Administrator</b> – to samo co moderator, a do tego dodaje i usuwa moderatorów i administratorów<span class="tylko-narz"> oraz ma sprawy techniczne narzędzia (centrala, wymiana z Supabase, login i hasło do narzędzia)</span>.</li>
+          <li><b>Trzy poziomy kont:</b> <b>Pracownik infolinii</b> – aplikacja infolinii: dodaje zgłoszenia, podbija je i poprawia te ze statusem Przyjęte, a zgłoszenia z listy „Usprawnienia zdalne” – przez 24 godziny od ich daty (np. gdy „Usprawiono maszynę?” zaznaczyło się przez pomyłkę). <b>Moderator</b> – strona moderatora: to samo narzędzie, te same zakładki, widoki i funkcje co administrator. Jedyna różnica jest w Kontach: moderator nie widzi administratora, dodaje, poprawia i usuwa tylko pracowników infolinii, a kolumnę „Hasło” tylko ogląda. <b>Administrator</b> – to samo co moderator, a do tego dodaje i usuwa moderatorów i administratorów<span class="tylko-narz"> oraz ma sprawy techniczne narzędzia (centrala, wymiana z Supabase, login i hasło do narzędzia)</span>.</li>
           <li><b>„+ Dodaj konto”:</b> e-mail, imię i nazwisko, poziom – dopisuje osobę do listy dostępu. <b>Konto do logowania</b> (ten sam e-mail i hasło) zakłada administrator w panelu Supabase i podaje je tej osobie. Nowe hasło też ustawia tylko on: usuwa konto w panelu Supabase i zakłada je od nowa tym samym e-mailem (zgłoszenia i grafik zostają – są przypisane do e-maila), a potem poprawia kolumnę „Hasło”. Bez wpisu na liście dostępu samo konto nic nie daje, a bez konta nie da się zalogować – potrzebne są oba. <b>„Edytuj”:</b> imię i nazwisko, poziom, „Usuń konto”. Jedynego administratora nie można usunąć ani zmienić mu poziomu.</li>
           <li class="tylko-narz"><b>Ustawienia → Moje konto:</b> login do narzędzia, czy działa logowanie automatyczne, zmiana własnego hasła, „Wyloguj” i „Wyloguj na wszystkich urządzeniach”, karta „Centrala (Surface Go)”. Login i hasło do narzędzia nie trafiają do Supabase.</li>
           <li class="tylko-zewn"><b>Ustawienia → Moje konto:</b> kto jest zalogowany i przycisk „Wyloguj”.</li>
@@ -1373,7 +1378,7 @@ body.locked>*:not(#login):not(script){display:none!important}
           <li><b>Kosz</b> – lista zgłoszeń usuniętych przez administratora; można je przywrócić. <span class="exwh">(Infolinia → Tabela zgłoszeń)</span></li>
           <li><b>Usprawnienie zdalne</b> – usterka usunięta przez telefon, bez wyjazdu serwisanta. <span class="exwh">(Infolinia → kolumna Lista)</span></li>
           <li><b>Automat stacjonarny</b> – automat poza wagonem, z kodem S… albo K… <span class="exwh">(Dane → Tabela VEN → Stacjonarne, Infolinia → Tabela zgłoszeń)</span></li>
-          <li><b>Administrator / Pracownik infolinii</b> – poziom konta; administrator może wszystko, pracownik infolinii widzi tylko Infolinię, dodaje zgłoszenia, a na Tablicy podbija i edytuje Przyjęte. <span class="exwh">(Ustawienia → Konta)</span></li>
+          <li><b>Administrator / Pracownik infolinii</b> – poziom konta; administrator może wszystko, pracownik infolinii widzi tylko Infolinię, dodaje zgłoszenia, na Tablicy podbija i edytuje Przyjęte, a zgłoszenia z „Usprawnień zdalnych” poprawia przez 24 godziny od ich daty. <span class="exwh">(Ustawienia → Konta)</span></li>
         </ul>
       </article>
     </div>
@@ -1788,6 +1793,8 @@ body{background:var(--page)}
 .ix{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;white-space:nowrap;border:1.5px solid var(--line2)}.ix.h{color:var(--muted);background:var(--zebra)}.ix.s{background:var(--zP4);border-color:var(--zP4);color:#fff}
 :root{--zP3:light-dark(#4a5568,#6b7a90);--zP4:light-dark(#0b4ea2,#3b7be0);--zP5:light-dark(#4b2d7f,#8f74d6);--zT:light-dark(#7a6a4f,#a08d6c);--cF:light-dark(#0e7490,#38bdf8);--cG:light-dark(#8a5a24,#e0b07a);--cU:light-dark(#4338ca,#a5b4fc);--cD:light-dark(#a21caf,#e879f9);--okb:light-dark(#edf3fc,#121b2b)}
 .ckbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}.ckbar select{min-width:200px;min-height:34px;font-size:15px;font-weight:700}.ckbar .btn{min-width:36px}
+.ckbar input[type=search]{width:7.5em;min-height:32px;padding:3px 10px;font-size:14px;border:1px solid var(--line2);border-radius:6px;background:var(--bg);color:var(--ink)}.ckmsg{font-size:13.5px;color:var(--muted)}
+.ltbl .vn .lnkb{font:inherit}
 .ckmini{margin-left:auto;display:inline-flex;flex-wrap:wrap;gap:4px 12px;align-items:center;font-size:12px;color:var(--muted)}.ckmini span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}.ckmini svg{display:block}
 .ckpill{display:inline-block;font-size:14px;font-weight:700;padding:3px 12px;border-radius:999px;border:1.5px solid var(--line2);background:var(--bg)}.ckpill.ok{border-color:var(--k-ok);background:var(--k-ok-bg)}.ckpill.due{border-color:var(--k-due);background:var(--k-due-bg)}.ckpill.late{border-color:var(--k-late);background:var(--k-late-bg);color:var(--k-late-t)}.ckpill.hold{border-style:dashed;color:var(--muted)}.ckpill.none{color:var(--muted)}
 .ckwrap{overflow-x:auto;border:1px solid var(--line2);border-radius:10px;background:var(--bg)}.ck{display:block}.ck text{font-family:inherit;fill:var(--ink)}.ck .mu{fill:var(--muted)}
@@ -1811,6 +1818,7 @@ body{background:var(--page)}
    pasek podzakładek: gdy nie mieści się w jednym rzędzie, każdy rząd ma pełną wysokość; kalendarz: kafelek łamie się w komórce;
    okna: wysokość liczona od widocznej części ekranu; tabele-karty (Tabela VEN, Stacjonarne, Projekty, Konta): etykieta pola po lewej, wartość po prawej */
 .stab{min-height:34px}
+.stab[data-s="sprawdz"]{margin-left:auto}
 .itbl th:not(:has(button)){padding:7px 10px}
 @media(max-width:760px){
   .stabs{gap:0 2px}
@@ -1833,6 +1841,14 @@ body{background:var(--page)}
    a window.claude.zewn mówi, kto jest zalogowany. Wtedy nie ma kont narzędzia, centrali ani wymiany z Supabase (to robi narzędzie). */
 const ZEWN = (window.claude && window.claude.zewn) || null;
 if (ZEWN) document.body.classList.add('zewn');
+/* EKRAN DOTYKOWY (telefon, tablet, Surface z klawiaturą ekranową): strona nie ustawia sama kursora w polu do pisania, więc klawiatura
+   ekranowa nie wyskakuje przy otwarciu okna, dodaniu wiersza ani przy komunikacie o błędzie – pojawia się dopiero po dotknięciu pola.
+   Dotyczy pól tekstowych, liczb i dat; pola wyboru, listy i przyciski działają jak dotąd. Bez ekranu dotykowego nic się nie zmienia. */
+const DOTYK = navigator.maxTouchPoints > 0;
+if (DOTYK) for (const P of [HTMLInputElement.prototype, HTMLTextAreaElement.prototype]) {
+  const f = P.focus;
+  P.focus = function (o) { if (this instanceof HTMLInputElement && /^(checkbox|radio|button|submit|reset|file|range|color)$/.test(this.type)) return f.call(this, o); };
+}
 /* GRAFIK DYŻURÓW INFOLINII – wspólny widok (aplikacja infolinii i narzędzie „Serwis i Przegląd”; ten sam kod w obu).
    Tydzień grafiku: poniedziałek 7:00 → następny poniedziałek 7:00, 14 bloków po 12 h: blok 2·d = dzień d 7–19, 2·d+1 = dzień d 19–7.
    Kwadrat: zielony – ta osoba może mieć dyżur (dyspozycja); „12” – ma dyżur jako pierwsza osoba (obsada zamkniętego tygodnia).
@@ -2193,11 +2209,11 @@ const views = ['tabela-ven', 'stacjonarne', 'grupy-przegladowe', 'projekty', 'li
 /* nawigacja: zakładka → podzakładki; podzakładka może mieć kilka widoków, między którymi przełącza się przyciskami [data-lsw]
    (Tabela VEN: kolejowe / stacjonarne; Grupy: grupy przeglądowe / projekty; Lista przeglądów: harmonogramowe / jednorazowe) */
 const NAV = {
-  dane: [['tabela-ven', 'Tabela VEN', ['tabela-ven', 'stacjonarne']], ['pracownicy-magazyny', 'Lokalizacje'], ['grupy-przegladowe', 'Grupy', ['grupy-przegladowe', 'projekty']], ['objasnienia', 'Objaśnienia']],
-  przeglad: [['kalendarz', 'Kalendarz'], ['zaplanowane', 'Zaplanowane'], ['jednorazowe-plan', 'Jednorazowe'], ['sprawdz', 'Sprawdź'], ['lista-przegladow', 'Lista przeglądów', ['lista-przegladow', 'jednorazowe-przeglady']]],
+  dane: [['tabela-ven', 'Tabela VEN', ['tabela-ven', 'stacjonarne']], ['pracownicy-magazyny', 'Lokalizacje'], ['grupy-przegladowe', 'Grupy', ['grupy-przegladowe', 'projekty']]],
+  przeglad: [['kalendarz', 'Kalendarz'], ['zaplanowane', 'Zaplanowane'], ['jednorazowe-plan', 'Jednorazowe'], ['lista-przegladow', 'Lista przeglądów', ['lista-przegladow', 'jednorazowe-przeglady']], ['sprawdz', 'Sprawdź']],   /* Sprawdź – ostatnia, po prawej stronie paska (.stab[data-s=sprawdz]) */
   serwis: [['serwis-lista', 'Lista serwisów']],
   infolinia: [['inf-tablica', 'Tablica'], ['inf-tabela', 'Tabela zgłoszeń'], ['inf-grafik', 'Grafik'], ['inf-ogloszenia', 'Ogłoszenia'], ['ust-inf', 'Ustawienia']],
-  ustawienia: [['ust-konta', 'Konta'], ['ust-moje', 'Moje konto']]
+  ustawienia: [['ust-konta', 'Konta'], ['ust-moje', 'Moje konto'], ['objasnienia', 'Objaśnienia']]
 };
 const subOf = v => { for (const g in NAV) for (const sb of NAV[g]) if ((sb[2] || [sb[0]]).includes(v)) return [g, sb]; return ['', null]; };
 const vSub = {dane: 'tabela-ven', przeglad: 'kalendarz', serwis: 'serwis-lista', infolinia: 'inf-tablica', ustawienia: 'ust-konta'}, vLeaf = {};
@@ -2637,7 +2653,7 @@ function renderLista() {
       return `<td><button class="pc${e.hold ? ' hold' : f.length ? ' flag' : isMan(e) ? ' man' : ''}" type="button" data-v="${esc(r.ven)}" data-i="${i}" aria-label="${esc(mLbl(r.ven))}, przegląd ${i + 1}: ${esc(dmy(e.data))}">${(gl => `<span class="gr"${gl ? ' title="Grupa przeglądowa"' : ''}>${esc(gl)}</span>`)(isMan(e) ? grName(e.grupa) : grpLbl(r, e.data))}<span class="dt">${esc(dmy(e.data))}</span><span class="zr">${zBadge(e.zakres)}${chips(effW(e, r))}${dodChips(e.dodatki)}</span>${stLine([e.hold && ['jl ed', 'wstrzymany'], f.length && ['fl', 'do sprawdzenia'], e.start && ['jl ed', isMan(e) ? 'ręcznie · nowy cykl' : 'początek cyklu'], Object.keys(e.oryg).length && ['jl ed', 'zmieniony ręcznie']])}</button></td>`;
     }).join('');
     const rest = maxN - sq.length;
-    return `<tr><td class="vc"><span class="vn">${esc(r.ven)}<span class="vp ${pcls(r.projekt)}">${esc(r.projekt)}</span></span>${r.odbior ? `<span class="vd" title="Data odbioru">${esc(dmy(r.odbior))}</span>` : '<span class="vd none">brak odbioru</span>'}</td>${cells}${sq.length ? (rest ? `<td colspan="${rest}"></td>` : '') : `<td class="lnone" colspan="${maxN}">brak wykonanych przeglądów</td>`}</tr>`;
+    return `<tr><td class="vc"><span class="vn">${ckLnk(r.ven, r.ven)}<span class="vp ${pcls(r.projekt)}">${esc(r.projekt)}</span></span>${r.odbior ? `<span class="vd" title="Data odbioru">${esc(dmy(r.odbior))}</span>` : '<span class="vd none">brak odbioru</span>'}</td>${cells}${sq.length ? (rest ? `<td colspan="${rest}"></td>` : '') : `<td class="lnone" colspan="${maxN}">brak wykonanych przeglądów</td>`}</tr>`;
   }).join('') : `<tr><td class="lnone">Brak automatów dla tego filtra.</td></tr>`;
   $('lcount').textContent = `${rows.length} ${pl(rows.length, 'automat', 'automaty', 'automatów')} · ${withI} z przeglądami · przeglądy zwykłe: ${total}${jt ? ` · jednorazowe: ${jt}` : ''}.`;
   fitSoon('lrows'); kSoon();
@@ -2645,6 +2661,7 @@ function renderLista() {
 $('lq').addEventListener('input', e => { st.lq = e.target.value; renderLista(); });
 $('lchips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; st.lp = b.dataset.p; renderLista(); });
 $('lrows').addEventListener('click', e => {
+  const cv = e.target.closest('[data-cv]'); if (cv) return ckOpen(cv.dataset.cv);
   const b = e.target.closest('.pc'); if (!b) return;
   if (b.dataset.j) return openJrPop(mKey(b.dataset.v), b.dataset.j);
   const ven = mKey(b.dataset.v), x = (st.insp.get(ven) || [])[Number(b.dataset.i)]; if (!x) return;
@@ -3300,7 +3317,7 @@ function renderJp() {
     const rows = fold ? '' : x.automaty.map(a => {
       const key = `${x.id}|${a.ven}`, dr = st.jpDraft.get(key), cur = jpIds(a.kto), v = dr || {data: a.data, w1: cur.ids[0] || (cur.raw ? 'raw:' + cur.raw : ''), w2: cur.ids[1] || '', gdzie: a.gdzie, uwaga: a.uwaga};
       const done = isoOk(a.data), r = wag.get(a.ven) || {}, edit = ed && (!done || st.jpEdit.has(key) || !!dr), kt = String(a.kto || '').split(/\s*\/\s*/);
-      return `<tr data-jp="${esc(key)}" class="${dr ? 'jpd' : ''}${done && !edit ? ' jplock' : ''}"><td class="n">${esc(mLbl(a.ven))}</td><td class="d">${esc((r.stac ? r.miejsce : r.wagon) || '—')}</td><td><span class="jst ${done ? 'ok' : 'todo'}">${done ? 'zrobiony' : 'do zrobienia'}</span></td>`
+      return `<tr data-jp="${esc(key)}" class="${dr ? 'jpd' : ''}${done && !edit ? ' jplock' : ''}"><td class="n">${wag.has(a.ven) ? ckLnk(a.ven, mLbl(a.ven)) : esc(mLbl(a.ven))}</td><td class="d">${esc((r.stac ? r.miejsce : r.wagon) || '—')}</td><td><span class="jst ${done ? 'ok' : 'todo'}">${done ? 'zrobiony' : 'do zrobienia'}</span></td>`
         + (edit ? `<td><input type="date" data-f="data" max="${todayISO}" value="${esc(v.data)}" aria-label="Data wykonania ${esc(mLbl(a.ven))}"></td><td><select data-f="w1" aria-label="Wykonawca ${esc(mLbl(a.ven))}">${jpOpts(v.w1, cur.raw)}</select></td><td><select data-f="w2" aria-label="Drugi wykonawca ${esc(mLbl(a.ven))}">${jpOpts(v.w2, '')}</select></td><td><input data-f="gdzie" list="jpGdzieL" value="${esc(v.gdzie)}" aria-label="Gdzie ${esc(mLbl(a.ven))}"></td><td><input data-f="uwaga" value="${esc(v.uwaga)}" aria-label="Uwagi ${esc(mLbl(a.ven))}"></td><td class="x"><span class="jpbt"><button class="btn pri" type="button" data-jps="${esc(key)}">Zapisz</button>${done ? `<button class="btn" type="button" data-jpc="${esc(key)}">Anuluj</button>` : ''}</span></td>`
           : `<td class="d">${esc(done ? dmy(a.data) : '—')}</td><td>${esc(kt[0] || '—')}</td><td>${esc(kt.slice(1).join(' / ') || '—')}</td><td>${esc(a.gdzie || '—')}</td><td>${esc(a.uwaga || '')}</td><td class="x">${ed ? `<button class="eb" type="button" data-jpr="${esc(key)}">Edytuj</button>` : ''}</td>`) + '</tr>';
     }).join('');
@@ -3317,6 +3334,7 @@ $('jpList').addEventListener('input', e => {
   st.jpDraft.set(tr.dataset.jp, {data: g('data'), w1: g('w1'), w2: g('w2'), gdzie: g('gdzie'), uwaga: g('uwaga')}); tr.classList.add('jpd');
 });
 $('jpList').addEventListener('click', async e => {
+  const cv = e.target.closest('[data-cv]'); if (cv) { ckOpen(cv.dataset.cv); return; }
   const eb = e.target.closest('[data-jpe]'); if (eb) { const x = st.jr.find(y => y.id === eb.dataset.jpe); if (x) openJ(x); return; }
   const rb = e.target.closest('[data-jpr]'); if (rb) { st.jpEdit.add(rb.dataset.jpr); renderJp(); const el = document.querySelector(`#jpList tr[data-jp="${rb.dataset.jpr}"] [data-f="data"]`); if (el) el.focus(); return; }
   const cb = e.target.closest('[data-jpc]'); if (cb) { st.jpEdit.delete(cb.dataset.jpc); st.jpDraft.delete(cb.dataset.jpc); renderJp(); return; }
@@ -3523,7 +3541,8 @@ async function svSetType(ids, t, sayId) {
 /* Sprawdź: oś czasu jednego automatu – odbiór, każdy przegląd, wymiany, dodatki, wstrzymania, serwisy i plan */
 const CKW = ['filtr', 'gasnica', 'uszczelki'], CKC = {filtr: 'F', gasnica: 'G', uszczelki: 'U'}, CKI = {filtr: 'f', gasnica: 'g', uszczelki: 'u'};
 const MIES3 = ['sty', 'lut', 'mar', 'kwi', 'maj', 'cze', 'lip', 'sie', 'wrz', 'paź', 'lis', 'gru'];
-st.ckVen = (() => { try { return mKey(localStorage.getItem('sip.ckVen')) || 0; } catch (_) { return 0; } })(); st.ckSig = '';
+st.ckVen = (() => { try { return mKey(localStorage.getItem('sip.ckVen')) || 0; } catch (_) { return 0; } })(); st.ckSig = ''; st.ckP = 'all';
+function ckRows() { return mach().filter(x => st.ckP === 'all' || x.projekt === st.ckP).sort((a, b) => cmpV(a.ven, b.ven)); }   /* automaty wybranego projektu – lista i strzałki */
 const dmy2 = i => isoOk(i) ? `${i.slice(8, 10)}.${i.slice(5, 7)}.${i.slice(2, 4)}` : '';
 const ckAddD = (iso, n) => new Date(Date.parse(iso) + n * 864e5).toISOString().slice(0, 10);
 function mdOf(a, b) { let m = (+b.slice(0, 4) - +a.slice(0, 4)) * 12 + (+b.slice(5, 7) - +a.slice(5, 7)); while (m > 0 && addM(a, m) > b) m--; return {m: Math.max(0, m), d: dDiff(addM(a, Math.max(0, m)), b)}; }
@@ -3619,8 +3638,11 @@ function ckSvg(r, M, W) {
 function renderChk() {
   const box = $('ckBody'); if (!box || $('sprawdz').hidden) return;
   if (!st.loaded || !st.iLoaded) { box.innerHTML = '<p class="noG">Wczytuję…</p>'; return; }
-  const rows = mach().slice().sort((a, b) => cmpV(a.ven, b.ven));
-  if (!rows.length) { box.innerHTML = '<p class="noG">Nie ma automatów w Tabeli VEN.</p>'; return; }
+  if (st.ckP !== 'all' && !projectsAll().includes(st.ckP)) st.ckP = 'all';
+  $('ckChips').innerHTML = `<button class="chip" type="button" data-p="all" aria-pressed="${st.ckP === 'all'}">Wszystkie</button>` + projectsAll().map(p => `<button class="chip" type="button" data-p="${esc(p)}" aria-pressed="${st.ckP === p}">${esc(p)}</button>`).join('');
+  const rows = ckRows();
+  for (const id of ['ckPrev', 'ckVen', 'ckNext']) $(id).disabled = !rows.length;
+  if (!rows.length) { st.ckSig = ''; $('ckVen').innerHTML = ''; $('ckInfo').innerHTML = ''; box.innerHTML = `<p class="noG">${st.ckP === 'all' ? 'Nie ma automatów w Tabeli VEN.' : `Projekt ${esc(st.ckP)} nie ma automatów.`}</p>`; return; }
   const r = rows.find(x => x.ven === st.ckVen) || rows[0]; st.ckVen = r.ven;
   const sig = rows.map(x => x.ven + x.projekt).join();
   if (sig !== st.ckSig) { st.ckSig = sig; const ps = [...new Set(rows.map(x => x.projekt || 'bez projektu'))]; $('ckVen').innerHTML = ps.map(p => `<optgroup label="${esc(p)}">${rows.filter(x => (x.projekt || 'bez projektu') === p).map(x => `<option value="${esc(x.ven)}">${esc(mLbl(x.ven))}</option>`).join('')}</optgroup>`).join(''); }
@@ -3633,8 +3655,19 @@ function renderChk() {
 const ckDot = (cls, inner) => `<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="6.5" fill="var(--${cls})"/>${inner}</svg>`;
 $('ckLeg').innerHTML = [['filtr', 'cF'], ['gasnica', 'cG'], ['uszczelki', 'cU']].map(([k, c]) => `<span>${ckDot(c, `<g style="color:#fff">${ICON[CKI[k]].replace('<svg ', '<svg x="3.5" y="2" width="7" height="10" ')}</g>`)}${k === 'gasnica' ? 'gaśnica' : k}</span>`).join('') + `<span>${ckDot('cD', '<text x="7" y="10.5" text-anchor="middle" font-size="11" font-weight="900" fill="#fff">+</text>')}inny dodatek</span>`;
 function ckGo(v) { st.ckVen = v; try { localStorage.setItem('sip.ckVen', String(v)); } catch (_) {} renderChk(); }
-$('ckVen').addEventListener('change', e => ckGo(mKey(e.target.value)));
-['ckPrev', 'ckNext'].forEach((id, i) => $(id).addEventListener('click', () => { const vs = mach().map(r => r.ven).sort(cmpV), k = vs.indexOf(st.ckVen); if (vs.length) ckGo(vs[(k + (i ? 1 : -1) + vs.length) % vs.length]); }));
+const ckCzysc = () => { $('ckq').value = ''; $('ckMsg').textContent = ''; };
+$('ckVen').addEventListener('change', e => { ckCzysc(); ckGo(mKey(e.target.value)); });
+['ckPrev', 'ckNext'].forEach((id, i) => $(id).addEventListener('click', () => { const vs = ckRows().map(r => r.ven), k = vs.indexOf(st.ckVen); if (vs.length) { ckCzysc(); ckGo(vs[(k + (i ? 1 : -1) + vs.length) % vs.length]); } }));
+/* pole „VEN / kod”: numer VEN („10”, „VEN 10”) albo kod automatu stacjonarnego („S010”) – trafiony automat pokazuje się od razu */
+const ckSzuk = q => { const k = mKey(String(q).replace(/\s+/g, '').replace(/^VEN/i, '')); return k === '' ? null : mach().find(x => x.ven === k) || null; };
+const ckBrak = () => { const q = $('ckq').value.trim(); $('ckMsg').textContent = q && !ckSzuk(q) ? `Nie ma automatu „${q}”.` : ''; };
+$('ckq').addEventListener('input', e => { $('ckMsg').textContent = ''; const r = ckSzuk(e.target.value); if (!r) return; if (st.ckP !== 'all' && r.projekt !== st.ckP) st.ckP = 'all'; ckGo(r.ven); });
+$('ckq').addEventListener('change', ckBrak);
+$('ckq').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); ckBrak(); e.target.blur(); } });
+$('ckChips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; st.ckP = b.dataset.p; ckCzysc(); renderChk(); try { localStorage.setItem('sip.ckVen', String(st.ckVen)); } catch (_) {} });
+/* wejście z innych widoków zakładki Przegląd: napis „VEN …” (Jednorazowe) i numer VEN (Lista przeglądów) → oś czasu tego automatu */
+function ckOpen(v) { const k = mKey(v); if (!mach().some(x => x.ven === k)) return; st.ckP = 'all'; ckCzysc(); st.ckVen = k; try { localStorage.setItem('sip.ckVen', String(k)); } catch (_) {} goView('sprawdz'); }
+function ckLnk(v, txt) { return `<button class="lnkb" type="button" data-cv="${esc(v)}" title="Pokaż oś czasu tego automatu (Przegląd → Sprawdź)" aria-label="${esc(mLbl(v))} – pokaż w Sprawdź">${esc(txt)}</button>`; }
 function ckAct(el) {
   const v = st.ckVen, t = el.dataset.ck;
   if (t === 'p') openPop({col: INSP_COL, ven: v, k: Number(el.dataset.k)});
@@ -3705,10 +3738,12 @@ const isKier = () => typeof isAdmin === 'function' && isAdmin();
 function infKierSafe() { try { return isKier(); } catch (_) { return false; } }
 const canW = () => !!st.db && st.canWrite;
 const infMe = () => st.konto ? (st.konto.email || st.konto.login.toLowerCase()) : '';
-/* uprawnienia: administrator – wszystko; pracownik infolinii – dodaje, a na Tablicy podbija każde zgłoszenie i edytuje „Przyjęte” (w Tabeli zgłoszeń tylko ogląda) */
+/* uprawnienia: administrator – wszystko; pracownik infolinii – dodaje, a na Tablicy podbija każde zgłoszenie i edytuje „Przyjęte”;
+   w Tabeli zgłoszeń ogląda, a zgłoszenie z listy „Usprawnienia zdalne” poprawia przez 24 godziny od daty zgłoszenia */
 const infCanAdd = () => canW() && !!st.konto;
 const naTablicy = (r, ctx) => ctx === 'tablica' && r.lista === 'Tablica zgłoszeń';
-const infCanEd = (r, ctx) => infCanAdd() && !r.kosz && (isKier() || (naTablicy(r, ctx) && r.status === 'Przyjęte'));
+const uspr24 = r => r.lista === 'Usprawnienia zdalne' && r.status === 'Przyjęte' && !!r.data && Date.parse(new Date().toLocaleString('sv-SE', {timeZone: 'Europe/Warsaw'}).replace(' ', 'T') + 'Z') - Date.parse(String(r.data).slice(0, 19) + 'Z') < 864e5;
+const infCanEd = (r, ctx) => infCanAdd() && !r.kosz && (isKier() || (naTablicy(r, ctx) && r.status === 'Przyjęte') || uspr24(r));
 const infCanPodb = (r, ctx) => infCanAdd() && !r.kosz && (isKier() || naTablicy(r, ctx));
 const infAdm = () => canW() && isKier();
 const stacBy = v => st.stac.find(s => s.kod === String(v || '').toUpperCase());
@@ -4000,7 +4035,7 @@ $('ifForm').addEventListener('submit', async e => {
   e.preventDefault(); if (!st.infEdit) return;
   const r = st.infEdit === 'new' ? null : st.inf.find(x => x.id === st.infEdit);
   if (st.infEdit !== 'new' && !r) { $('ifErr').textContent = 'To zgłoszenie zostało w międzyczasie usunięte.'; return; }
-  if (r ? !infCanEd(r, st.infCtx) : !infCanAdd()) { $('ifErr').textContent = 'Nie możesz już edytować tego zgłoszenia (zmienił się jego status).'; return; }
+  if (r ? !infCanEd(r, st.infCtx) : !infCanAdd()) { $('ifErr').textContent = 'Nie możesz już edytować tego zgłoszenia (zmienił się jego status albo minęły 24 godziny).'; return; }
   const ven = ifVenVal(), stacja = $('if-st').value.trim().replace(/\s+/g, ' '), zgl = segV('if-zgl'), przedmiot = segV('if-prz'), opis = $('if-opis').value.trim();
   const err = (t, f) => { $('ifErr').textContent = t; if (f) $(f).focus(); };
   if (!ven) return err('Wpisz numer VEN.', 'if-ven');
