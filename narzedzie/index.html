@@ -2,11 +2,15 @@
 <html lang="pl">
 <head>
 <meta name="robots" content="noindex, nofollow">
-<script src="../supabase.js?v=20261222-0030"></script>
-<script src="../config.js?v=20261222-0030"></script>
-<script src="zewn.js?v=20261222-0030"></script>
+<meta name="theme-color" content="#121212">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="../ikona-192.png">
+<meta name="apple-mobile-web-app-title" content="Serwis">
+<script src="../supabase.js?v=20261222-1100"></script>
+<script src="../config.js?v=20261222-1100"></script>
+<script src="zewn.js?v=20261222-1100"></script>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>Serwis i Przegląd – moderator</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
@@ -27,7 +31,7 @@ button,input,select{font:inherit}:focus-visible{outline:3px solid var(--focus);o
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;white-space:normal;color:var(--muted);font-size:13px}.stack td:empty{display:none}}
 </style>
-<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=(c.closest('table').rows[0].cells[i]?.textContent||'').replace(/[▲▼↕]/g,'').trim()}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body class="locked">
 
@@ -417,7 +421,7 @@ body:not(.zewn) .tylko-zewn{display:none!important}
       <div class="chips" role="group" aria-label="Grupy"><button class="chip" type="button" data-lsw="grupy-przegladowe">Grupy przeglądowe</button><button class="chip" type="button" data-lsw="projekty">Projekty</button></div>
       <button class="btn pri" id="prAdd" type="button" hidden>Dodaj projekt</button>
     </div>
-    <div class="scroll"><table class="tbl itbl prtbl"><thead><tr><th>Projekt</th><th>Rodzaj</th><th>Typ</th><th>Automaty</th><th>Infolinia</th><th></th></tr></thead><tbody id="prRows"></tbody></table></div>
+    <div class="scroll"><table class="tbl itbl prtbl stack"><thead><tr><th>Projekt</th><th>Rodzaj</th><th>Typ</th><th>Automaty</th><th>Infolinia</th><th></th></tr></thead><tbody id="prRows"></tbody></table></div>
     <p class="status" id="prStatus" aria-live="polite"></p>
   </div></div>
 </section>
@@ -808,7 +812,7 @@ a.ib1{display:inline-flex;align-items:center;text-decoration:none}
     <div class="ibar"><div class="chips" role="group" aria-label="Rodzaj automatów"><button class="chip" type="button" data-lsw="tabela-ven">Kolejowe</button><button class="chip" type="button" data-lsw="stacjonarne">Stacjonarne</button></div><label class="search"><span class="sr">Szukaj</span><input id="stq" type="search" placeholder="Szukaj: kod, projekt, typ, miejsce, klient" autocomplete="off"></label><div class="chips" id="stChips" role="group" aria-label="Filtr projektu"></div><span class="sp"></span><button class="btn pri" type="button" id="stAdd">+ Dodaj automat</button></div>
     <p class="count" id="stCount"></p>
     <p class="status" id="stStatus" aria-live="polite"></p>
-    <div class="scroll"><table class="tbl itbl"><thead><tr><th>Kod</th><th>Projekt</th><th>Typ</th><th>Grupa przeglądowa</th><th>Miejsce</th><th>Klient</th><th>Data odbioru</th><th></th></tr></thead><tbody id="stRows"></tbody></table></div>
+    <div class="scroll"><table class="tbl itbl stack"><thead><tr><th>Kod</th><th>Projekt</th><th>Typ</th><th>Grupa przeglądowa</th><th>Miejsce</th><th>Klient</th><th>Data odbioru</th><th></th></tr></thead><tbody id="stRows"></tbody></table></div>
   </div></div>
 </section>
 <div class="ovl iovl" id="idOvl" hidden>
@@ -950,7 +954,7 @@ body.locked>*:not(#login):not(script){display:none!important}
   <div class="band"><div class="wrap">
     <div class="ibar"><button class="btn pri" type="button" id="koAdd">+ Dodaj konto</button><span class="sp"></span><span class="iwho"></span></div>
     <p class="status" id="koStatus" aria-live="polite"></p>
-    <div class="scroll"><table class="tbl itbl"><thead><tr><th>Imię i nazwisko</th><th>E-mail</th><th>Poziom konta</th><th>Hasło</th><th>Konto założone</th><th>Ostatnie logowanie</th><th></th></tr></thead><tbody id="koRows"></tbody></table></div>
+    <div class="scroll"><table class="tbl itbl stack"><thead><tr><th>Imię i nazwisko</th><th>E-mail</th><th>Poziom konta</th><th>Hasło</th><th>Konto założone</th><th>Ostatnie logowanie</th><th></th></tr></thead><tbody id="koRows"></tbody></table></div>
   </div></div>
 </section>
 <section id="ust-inf" role="tabpanel" aria-labelledby="tab-infolinia" hidden>
@@ -1024,10 +1028,13 @@ body.locked>*:not(#login):not(script){display:none!important}
       <article class="exc" id="ex-ogolne"><h2>Jak to jest poukładane</h2>
         <p class="exw"><span class="path">Całe narzędzie</span></p>
         <ul>
-          <li><b>Na górze strony</b> są trzy zakładki: <b>Dane</b>, <b>Przegląd</b>, <b>Serwis</b>. Pod nimi, w cienkim szarym pasku, są podzakładki wybranej zakładki.</li>
+          <li><b>Na górze strony</b> jest pięć zakładek: <b>Dane</b>, <b>Przegląd</b>, <b>Serwis</b>, <b>Infolinia</b> i – po prawej – <b>Ustawienia</b>. Pod nimi, w cienkim szarym pasku, są podzakładki wybranej zakładki.</li>
           <li><b>Dane →</b> Tabela VEN (automaty; w środku przełącznik Kolejowe / Stacjonarne) · Lokalizacje (miasta, pracownicy, magazyny terenowe) · Grupy (w środku przełącznik Grupy przeglądowe / Projekty) · Objaśnienia (ta strona).</li>
           <li><b>Przegląd →</b> Kalendarz (miesiąc dzień po dniu) · Zaplanowane (zaległe i najbliższe 30 dni) · Jednorazowe (wpisywanie wykonania przeglądów jednorazowych) · Sprawdź (oś czasu jednego automatu) · Lista przeglądów (co zostało zrobione; w środku przełącznik Harmonogramowe / Jednorazowe).</li>
           <li><b>Serwis →</b> Lista serwisów (naprawy i akcje dodatkowe, każde z indeksem Historyczny albo Statystyczny).</li>
+          <li><b>Infolinia →</b> Tablica (zgłoszenia w trzech kolumnach) · Tabela zgłoszeń (wszystkie zgłoszenia) · Grafik (dyżury infolinii) · Ogłoszenia (dla pracowników infolinii) · Ustawienia (listy do formularza zgłoszenia).</li>
+          <li><b>Ustawienia →</b> Konta (kto może się logować do aplikacji infolinii i na stronę moderatora) · Moje konto.</li>
+          <li><b>Na telefonie</b> układ jest ten sam. Podzakładki mogą ułożyć się w dwóch rzędach, szerokie tabele przewija się palcem w bok, a Tabela VEN (kolejowe i stacjonarne), Projekty i Konta pokazują każdą pozycję jako kartę (nazwa pola po lewej, wartość po prawej, „Edytuj” na dole karty).</li>
           <li>Każda karta poniżej zaczyna się od ścieżki – np. „Dane → Tabela VEN” – która mówi, której zakładki dotyczy. Przycisk „Przejdź →” od razu tam przenosi.</li>
         </ul>
         <p>Wszystko zapisuje się od razu w bazie, nic nie trzeba zapisywać na komputerze. To, co widać w tabelach, jest jedyną obowiązującą wersją danych.</p>
@@ -1800,6 +1807,25 @@ body{background:var(--page)}
 .jpr{font-size:12.5px;font-weight:700;padding:1px 9px;border-radius:999px;background:var(--hl);border:1px solid var(--line2)}
 .jpt tr.jplock td{color:var(--ink)}.jpt td.x{white-space:nowrap}.jpbt{display:inline-flex;gap:4px}
 .jpc.done{background:light-dark(#fbfdfb,#121815)}
+/* ── TELEFON (≤ 760 px) – wspólne dla narzędzia i strony moderatora (22.12.2026) ──
+   pasek podzakładek: gdy nie mieści się w jednym rzędzie, każdy rząd ma pełną wysokość; kalendarz: kafelek łamie się w komórce;
+   okna: wysokość liczona od widocznej części ekranu; tabele-karty (Tabela VEN, Stacjonarne, Projekty, Konta): etykieta pola po lewej, wartość po prawej */
+.stab{min-height:34px}
+.itbl th:not(:has(button)){padding:7px 10px}
+@media(max-width:760px){
+  .stabs{gap:0 2px}
+  .kday .kp{flex-wrap:wrap;justify-content:center;gap:1px 3px;padding:2px 3px;font-size:12px;line-height:1.15;white-space:normal;min-height:22px}
+  .kday .kp .kz{font-size:11.5px;padding:0 3px}
+  .ovl:not(.iovl){padding:12px}
+  .dlg{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px)}
+}
+@media(max-width:600px){
+  .tbl.stack td{padding:3px 0;padding-inline-start:130px;border:0;text-align:start}
+  .tbl.stack td::before{font:400 13px/1.4 Barlow,sans-serif;text-align:start;width:122px;margin-inline-start:-130px}
+  .tbl.stack tbody tr{border-bottom:1px solid var(--line)}
+  .tbl.stack td.empty{padding:24px 0;text-align:center}
+  .tbl.stack td.empty::before{content:none}
+}
 </style>
 <script>
 {
@@ -3239,10 +3265,11 @@ function kClamp() {
     if (box.scrollHeight <= box.clientHeight + 1) continue;
     pills.forEach(p => p.classList.remove('kodd'));
     const more = document.createElement('button'); more.type = 'button'; more.className = 'kmore'; more.dataset.day = cell.dataset.d; box.append(more);
-    let k = pills.length; more.textContent = '+0 więcej – otwórz';
-    while (k > 1 && box.scrollHeight > box.clientHeight + 1) { pills[--k].hidden = true; more.textContent = `+${pills.length - k} więcej – otwórz`; }
+    const waski = box.clientWidth < 90;   /* telefon: w wąskiej komórce sam licznik „+N” (pełny opis w dymku i po otwarciu dnia) */
+    let k = pills.length; more.textContent = waski ? '+0' : '+0 więcej – otwórz';
+    while (k > 1 && box.scrollHeight > box.clientHeight + 1) { pills[--k].hidden = true; more.textContent = waski ? `+${pills.length - k}` : `+${pills.length - k} więcej – otwórz`; }
     const hid = pills.slice(k), vis = pills.slice(0, k), hu = hid.filter(kpUndone);
-    if (hu.length) more.textContent = `⚠ +${hid.length} więcej (${hu.length} do zrobienia) – otwórz`;
+    if (hu.length) more.textContent = waski ? `⚠ +${hid.length}` : `⚠ +${hid.length} więcej (${hu.length} do zrobienia) – otwórz`;
     more.classList.toggle('kml', hid.some(p => p.classList.contains('late')));
     more.classList.toggle('kmd', !hid.some(p => p.classList.contains('late')) && hid.some(p => p.classList.contains('due')));
     more.title = `Schowane przeglądy: ${hid.length}${hu.length ? `, w tym do zrobienia: ${hu.length}` : ''}. Kliknij, żeby zobaczyć wszystkie.`;
