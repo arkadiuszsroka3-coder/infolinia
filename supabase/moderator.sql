@@ -196,6 +196,10 @@ grant select, insert, update on public.dokumenty to authenticated;
 revoke delete, truncate, references, trigger on public.dokumenty from authenticated;
 drop policy if exists dok_czytaj on public.dokumenty;
 create policy dok_czytaj on public.dokumenty for select to authenticated using (public.jest_kier());
+-- pracownik infolinii: tylko podgląd zgłoszeń z poczty (kolekcja zgl_mail) i daty „Start systemu” (ustawienia/start) – zakładka „Zgłoszenia” w aplikacji
+drop policy if exists dok_czytaj_prac on public.dokumenty;
+create policy dok_czytaj_prac on public.dokumenty for select to authenticated
+  using (public.moja_rola() = 'infolinia' and (kolekcja = 'zgl_mail' or (kolekcja = 'ustawienia' and id = 'start')));
 drop policy if exists dok_dodaj on public.dokumenty;
 create policy dok_dodaj on public.dokumenty for insert to authenticated with check (public.jest_kier());
 drop policy if exists dok_zmien on public.dokumenty;

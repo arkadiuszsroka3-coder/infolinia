@@ -6,9 +6,9 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="../ikona-192.png">
 <meta name="apple-mobile-web-app-title" content="Serwis">
-<script src="../supabase.js?v=20261223-1113"></script>
-<script src="../config.js?v=20261223-1113"></script>
-<script src="zewn.js?v=20261223-1113"></script>
+<script src="../supabase.js?v=20261223-1243"></script>
+<script src="../config.js?v=20261223-1243"></script>
+<script src="zewn.js?v=20261223-1243"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>Serwis i Przegląd – moderator</title>
@@ -187,6 +187,7 @@ body:not(.zewn) .tylko-zewn{display:none!important}
       <button class="tab" role="tab" id="tab-przeglad" data-g="przeglad" aria-selected="false">Przegląd</button>
       <button class="tab" role="tab" id="tab-serwis" data-g="serwis" aria-selected="false">Serwis</button>
       <button class="tab" role="tab" id="tab-infolinia" data-g="infolinia" aria-selected="false">Infolinia</button>
+      <button class="tab" role="tab" id="tab-zgloszenia" data-g="zgloszenia" aria-selected="false">Zgłoszenia</button>
       <button class="cdot" type="button" id="cDot" hidden aria-haspopup="dialog" aria-expanded="false"><i></i></button>
       <button class="tab tset" role="tab" id="tab-ustawienia" data-g="ustawienia" aria-selected="false" hidden>Ustawienia</button>
       <button class="tout" type="button" id="tabOut" hidden>Wyloguj</button>
@@ -622,6 +623,28 @@ body:not(.zewn) .tylko-zewn{display:none!important}
     <div class="scroll"><table class="tbl svtbl"><thead><tr><th>Numer</th><th>Data</th><th>Rodzaj</th><th>Indeks</th><th>Automat</th><th>Serwisant</th><th>Lokalizacja</th><th>Opis</th></tr></thead><tbody id="svRows"><tr><td class="empty" colspan="8">Wczytuję…</td></tr></tbody></table></div>
   </div></div>
 </section>
+<section id="zgl-lista" role="tabpanel" aria-labelledby="tab-zgloszenia" hidden>
+  <div class="band"><div class="wrap">
+    <div class="tools">
+      <label class="search"><span class="sr">Szukaj</span><input id="zgq" type="search" placeholder="Szukaj: VEN, temat, skrzynka" autocomplete="off"></label>
+      <div class="chips" id="zgSk" role="group" aria-label="Skrzynka"></div>
+      <div class="chips" id="zgIx" role="group" aria-label="Indeks"></div>
+    </div>
+    <p class="count" id="zgCount"></p>
+    <p class="status" id="zgStatus" aria-live="polite"></p>
+    <div class="scroll"><table class="tbl zgtbl stack"><thead><tr><th>Odebrano</th><th>Skrzynka</th><th>Automat</th><th>Urządzenie</th><th>Temat</th><th>Indeks</th><th class="x"><span class="sr">Edycja</span></th></tr></thead><tbody id="zgRows"><tr><td class="empty" colspan="7">Wczytuję…</td></tr></tbody></table></div>
+  </div></div>
+</section>
+<div class="ovl" id="zgOvl" hidden>
+  <form class="dlg" id="zgForm" role="dialog" aria-modal="true" aria-labelledby="zgT" novalidate>
+    <h2 id="zgT">Zgłoszenie z poczty</h2>
+    <p id="zgTxt" style="margin:0 0 12px"></p>
+    <div class="fg"><label>Automat (VEN albo kod automatu)<input id="zg-ven" list="zgVenL" autocomplete="off" autocapitalize="characters" placeholder="np. 94 albo STS5"><span class="hint" id="zgVenI"></span></label><datalist id="zgVenL"></datalist>
+      <label>Urządzenie<select id="zg-urz"><option value="">do ustalenia</option><option>Kawomat</option><option>Snack</option><option>Kawomat i Snack</option></select></label></div>
+    <p class="err" id="zgErr" role="alert"></p>
+    <div class="dact"><span class="sp"></span><button class="btn" type="button" id="zgCancel">Anuluj</button><button class="btn pri" type="submit" id="zgSave">Zapisz</button></div>
+  </form>
+</div>
 <div class="ovl" id="ssOvl" hidden>
   <form class="dlg" id="ssForm" role="dialog" aria-modal="true" aria-labelledby="ssT" novalidate>
     <h2 id="ssT">Start systemu</h2>
@@ -1034,6 +1057,7 @@ body.locked>*:not(#login):not(script){display:none!important}
       <span class="exg"><b>Przegląd</b><button type="button" data-ex="ex-kal">Kalendarz</button><button type="button" data-ex="ex-zap">Zaplanowane</button><button type="button" data-ex="ex-jplan">Jednorazowe</button><button type="button" data-ex="ex-harm">Lista – harmonogramowe</button><button type="button" data-ex="ex-jedn">Lista – jednorazowe</button><button type="button" data-ex="ex-chk">Sprawdź</button></span>
       <span class="exg"><b>Serwis</b><button type="button" data-ex="ex-serwis">Lista serwisów</button></span>
       <span class="exg"><b>Infolinia</b><button type="button" data-ex="ex-inft">Tablica</button><button type="button" data-ex="ex-infz">Zgłoszenie</button><button type="button" data-ex="ex-infp">Podbij zgłoszenie</button><button type="button" data-ex="ex-inf">Tabela zgłoszeń</button><button type="button" data-ex="ex-grafik">Grafik</button><button type="button" data-ex="ex-ogloszenia">Ogłoszenia</button><button type="button" data-ex="ex-infau">Nasze automaty</button><button type="button" data-ex="ex-infl">Ustawienia</button><button type="button" data-ex="ex-infs" class="tylko-narz">Wymiana z aplikacją</button><button type="button" data-ex="ex-infa">Przenoszenie do AppSheet</button></span>
+      <span class="exg"><b>Zgłoszenia</b><button type="button" data-ex="ex-zgl">Lista zgłoszeń</button></span>
       <span class="exg"><b>Ustawienia</b><button type="button" data-ex="ex-konta">Logowanie i konta</button><button type="button" data-ex="ex-mod" class="tylko-zewn">Strona moderatora</button></span>
       <span class="exg"><b>Pomoc</b><button type="button" data-ex="ex-leg">Legenda</button><button type="button" data-ex="ex-slow">Słowniczek</button></span>
     </div>
@@ -1047,6 +1071,7 @@ body.locked>*:not(#login):not(script){display:none!important}
           <li><b>Przegląd →</b> Kalendarz (miesiąc dzień po dniu) · Zaplanowane (zaległe i najbliższe 30 dni) · Jednorazowe (wpisywanie wykonania przeglądów jednorazowych) · Lista przeglądów (co zostało zrobione; w środku przełącznik Harmonogramowe / Jednorazowe) · Sprawdź (oś czasu jednego automatu; osobno, po prawej stronie paska).</li>
           <li><b>Serwis →</b> Lista serwisów (naprawy i akcje dodatkowe, każde z indeksem Historyczny albo Statystyczny).</li>
           <li><b>Infolinia →</b> Tablica (zgłoszenia w trzech kolumnach) · Tabela zgłoszeń (wszystkie zgłoszenia) · Grafik (dyżury infolinii) · Ogłoszenia (dla pracowników infolinii) · Nasze automaty (lista automatów, które obsługuje infolinia, i osobno nieobsługiwanych) · Ustawienia (listy do formularza zgłoszenia).</li>
+          <li><b>Zgłoszenia →</b> Lista zgłoszeń (maile z usterkami: kiedy przyszły, na którą skrzynkę, którego automatu dotyczą, kawomat czy snack).</li>
           <li><b>Ustawienia →</b> Konta (kto może się logować do aplikacji infolinii i na stronę moderatora) · Moje konto · Objaśnienia (ta strona).</li>
           <li><b>Na telefonie</b> układ jest ten sam. Podzakładki mogą ułożyć się w dwóch rzędach, szerokie tabele przewija się palcem w bok, a Tabela VEN (kolejowe i stacjonarne), Projekty i Konta pokazują każdą pozycję jako kartę (nazwa pola po lewej, wartość po prawej, „Edytuj” na dole karty). Na ekranie dotykowym (telefon, tablet) okna otwierają się bez klawiatury – pojawia się dopiero po dotknięciu pola.</li>
           <li>Każda karta poniżej zaczyna się od ścieżki – np. „Dane → Tabela VEN” – która mówi, której zakładki dotyczy. Przycisk „Przejdź →” od razu tam przenosi.</li>
@@ -1338,6 +1363,18 @@ body.locked>*:not(#login):not(script){display:none!important}
           <li><b>Listy są wspólne z aplikacją infolinii</b> – zmiana zapisana tutaj od razu trafia do aplikacji, a zmiana w aplikacji – tutaj (karta „Wymiana z Supabase” pod listami, szczegóły w objaśnieniu „Wymiana z aplikacją”).</li>
           <li><b>Lista „Przedmiot zgłoszenia” a AppSheet:</b> zmiana tej listy nie zmienia listy w AppSheet. Nowa pozycja, której AppSheet nie ma, wymaga dopisania zamiany – szczegóły w objaśnieniu „Przenoszenie do aplikacji infolinii (AppSheet)”.</li>
           <li class="tylko-narz"><b>„Pobierz plik z danymi” (karta „Dane dla aplikacji infolinii”, pod listami):</b> zapisuje na komputerze plik .json ze wszystkimi zgłoszeniami (także z Kosza), podbiciami, listą VEN, automatami stacjonarnymi i tymi trzema listami. Ten plik wczytuje się w aplikacji infolinii dla pracowników: Ustawienia → „Dane z narzędzia „Serwis i Przegląd”” → „Wybierz plik…” → „Wczytaj do aplikacji”.</li>
+        </ul>
+      </article>
+      <article class="exc" id="ex-zgl"><h2>Zgłoszenia – maile z usterkami</h2>
+        <p class="exw"><span class="path">Zgłoszenia → Lista zgłoszeń (administrator i moderator; pracownik infolinii – tylko podgląd)</span><button type="button" class="exgo" data-go="zgl-lista">Przejdź →</button></p>
+        <ul>
+          <li><b>Co tu jest:</b> lista maili, które przyszły na skrzynki zgłoszeń usterek. Każdy wiersz to jeden mail: kiedy przyszedł, na którą skrzynkę, którego automatu dotyczy i czy chodzi o kawomat, czy o snack. Samej usterki tu nie ma – treść maila i załączniki czyta się w poczcie.</li>
+          <li><b>Kolumny:</b> Odebrano (data i godzina odebrania maila) · Skrzynka (adres, na który przyszedł) · Automat (numer VEN albo kod automatu, pod spodem małym drukiem opis projektu) · Urządzenie (Kawomat, Snack albo Kawomat i Snack) · Temat (temat maila – po nim i po godzinie znajdziesz wiadomość w poczcie) · Indeks.</li>
+          <li><b>Pomarańczowe „do ustalenia”</b> – z maila nie dało się odczytać automatu albo urządzenia. Uzupełnia to administrator albo moderator przyciskiem „Edytuj”. Liczbę takich zgłoszeń widać nad tabelą.</li>
+          <li><b>Przycisk „Edytuj”</b> (administrator i moderator) – okno z dwoma polami: Automat (numer VEN albo kod – musi być w Tabeli VEN; puste pole = do ustalenia) i Urządzenie. Pod polem „Automat” widać, co to za automat. Pracownik infolinii przycisku nie ma.</li>
+          <li><b>Indeks</b> – tak jak w Serwisie: <b>Historyczny</b>, gdy mail przyszedł przed dniem „Start systemu”, <b>Statystyczny</b> – od tego dnia. Datę „Start systemu” ustawia się w Serwis → Lista serwisów (przycisk „Start systemu”); dopóki jej nie ma, wszystkie zgłoszenia są Historyczne.</li>
+          <li><b>Przełączniki nad listą:</b> skrzynka (gdy jest więcej niż jedna) oraz Każdy indeks / Historyczne / Statystyczne; pole „Szukaj” szuka po numerze VEN, temacie, skrzynce i urządzeniu.</li>
+          <li><b>Kolejność:</b> od najnowszego maila.</li>
         </ul>
       </article>
       <article class="exc" id="ex-konta"><h2>Logowanie i konta</h2>
@@ -1851,6 +1888,8 @@ body{background:var(--page)}
 .stab[data-s="sprawdz"]{margin-left:auto}
 /* opis projektu pod nazwą projektu (Tabela VEN, Nasze automaty) i w Projektach; „Nasze automaty” */
 .ckop{font-size:13px;color:var(--muted)}
+.zgtbl td.op{min-width:16em}.zgtbl td.d{white-space:nowrap}
+.zgb{display:inline-block;font-size:12.5px;font-weight:700;padding:1px 8px;border-radius:999px;white-space:nowrap;border:1.5px solid var(--k-due);background:var(--k-due-bg)}
 .ltbl .vc .popis{max-width:14ch;font-size:11.5px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .ic .popis{max-width:none;margin:0 0 3px}
 .popis{display:block;margin-top:2px;max-width:30ch;font-size:12.5px;line-height:1.25;font-weight:400;color:var(--muted);white-space:normal}
@@ -1870,6 +1909,7 @@ body{background:var(--page)}
   .ovl:not(.iovl){padding:12px}
   .dlg{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px)}
 }
+@media(max-width:440px){.topbar .logo{display:none}}   /* telefon: sześć zakładek w jednym rzędzie – znak VEN ustępuje miejsca */
 @media(max-width:400px){.tab{font-size:13.5px}}
 @media(max-width:380px){.tab{padding:8px 4px;font-size:13px}}
 @media(max-width:600px){
@@ -2253,8 +2293,8 @@ function gCell(g, r) {
 }
 
 /* zakładki */
-const INF_VIEWS_ALL = ['inf-tablica', 'inf-tabela'];   /* pracownik infolinii z kontem narzędzia: tylko te podzakładki */
-const views = ['tabela-ven', 'stacjonarne', 'grupy-przegladowe', 'projekty', 'lista-przegladow', 'kalendarz', 'zaplanowane', 'jednorazowe-plan', 'sprawdz', 'serwis-lista', 'inf-tablica', 'inf-tabela', 'inf-grafik', 'inf-ogloszenia', 'ust-konta', 'ust-inf', 'ust-moje', 'jednorazowe-przeglady', 'pracownicy-magazyny', 'objasnienia', 'inf-automaty'];
+const INF_VIEWS_ALL = ['inf-tablica', 'inf-tabela', 'zgl-lista'];   /* pracownik infolinii z kontem narzędzia: tylko te podzakładki */
+const views = ['tabela-ven', 'stacjonarne', 'grupy-przegladowe', 'projekty', 'lista-przegladow', 'kalendarz', 'zaplanowane', 'jednorazowe-plan', 'sprawdz', 'serwis-lista', 'inf-tablica', 'inf-tabela', 'inf-grafik', 'inf-ogloszenia', 'ust-konta', 'ust-inf', 'ust-moje', 'jednorazowe-przeglady', 'pracownicy-magazyny', 'objasnienia', 'inf-automaty', 'zgl-lista'];
 /* nawigacja: zakładka → podzakładki; podzakładka może mieć kilka widoków, między którymi przełącza się przyciskami [data-lsw]
    (Tabela VEN: kolejowe / stacjonarne; Grupy: grupy przeglądowe / projekty; Lista przeglądów: harmonogramowe / jednorazowe) */
 const NAV = {
@@ -2262,10 +2302,11 @@ const NAV = {
   przeglad: [['kalendarz', 'Kalendarz'], ['zaplanowane', 'Zaplanowane'], ['jednorazowe-plan', 'Jednorazowe'], ['lista-przegladow', 'Lista przeglądów', ['lista-przegladow', 'jednorazowe-przeglady']], ['sprawdz', 'Sprawdź']],   /* Sprawdź – ostatnia, po prawej stronie paska (.stab[data-s=sprawdz]) */
   serwis: [['serwis-lista', 'Lista serwisów']],
   infolinia: [['inf-tablica', 'Tablica'], ['inf-tabela', 'Tabela zgłoszeń'], ['inf-grafik', 'Grafik'], ['inf-ogloszenia', 'Ogłoszenia'], ['inf-automaty', 'Nasze automaty'], ['ust-inf', 'Ustawienia']],
+  zgloszenia: [['zgl-lista', 'Lista zgłoszeń']],
   ustawienia: [['ust-konta', 'Konta'], ['ust-moje', 'Moje konto'], ['objasnienia', 'Objaśnienia']]
 };
 const subOf = v => { for (const g in NAV) for (const sb of NAV[g]) if ((sb[2] || [sb[0]]).includes(v)) return [g, sb]; return ['', null]; };
-const vSub = {dane: 'tabela-ven', przeglad: 'kalendarz', serwis: 'serwis-lista', infolinia: 'inf-tablica', ustawienia: 'ust-konta'}, vLeaf = {};
+const vSub = {dane: 'tabela-ven', przeglad: 'kalendarz', serwis: 'serwis-lista', infolinia: 'inf-tablica', zgloszenia: 'zgl-lista', ustawienia: 'ust-konta'}, vLeaf = {};
 /* kafelki: gdy zakres i wymiany nie mieszczą się w kafelku – mniejsze plakietki, potem krótsze napisy, potem jeszcze mniejsze */
 function fitTiles(root) {
   if (!root || !root.getClientRects().length) return;
@@ -2292,7 +2333,7 @@ function navBack() {
 }
 function showView(v) {
   if (!views.includes(v)) v = 'tabela-ven';
-  if (st.konto && st.konto.rola !== 'admin' && !['inf-tablica', 'inf-tabela'].includes(v)) v = 'inf-tablica';
+  if (st.konto && st.konto.rola !== 'admin' && !INF_VIEWS_ALL.includes(v)) v = 'inf-tablica';
   if (navCur && v !== navCur && !navCofam) { navHist.push(navPoz()); if (navHist.length > 30) navHist.shift(); }
   navCur = v; navBtn();
   const [g, sub] = subOf(v); if (g) vSub[g] = v; if (sub && sub[2]) vLeaf[sub[0]] = v;
@@ -2305,7 +2346,7 @@ function showView(v) {
   if (v === 'inf-ogloszenia' && typeof oglWczytaj === 'function' && st.konto) setTimeout(() => oglWczytaj(), 0);
   if (v === 'projekty') setTimeout(() => renderProj(), 0);
   if (v === 'inf-automaty') setTimeout(() => renderAut(), 0);
-  if (v === 'lista-przegladow') fitSoon('lrows'); if (v === 'kalendarz') setTimeout(() => renderKal(), 0); if (v === 'zaplanowane') setTimeout(() => renderZap(), 0); if (v === 'jednorazowe-plan') setTimeout(() => renderJp(), 0); if (v === 'sprawdz') setTimeout(() => renderChk(), 0); if (v === 'serwis-lista') setTimeout(() => renderSv(), 0); if (v.startsWith('inf-') || v === 'stacjonarne') setTimeout(() => renderInf(), 0); if (v.startsWith('ust-')) setTimeout(() => { renderKonta(); renderMoje(); renderUl(); }, 0);
+  if (v === 'lista-przegladow') fitSoon('lrows'); if (v === 'kalendarz') setTimeout(() => renderKal(), 0); if (v === 'zaplanowane') setTimeout(() => renderZap(), 0); if (v === 'zgl-lista') setTimeout(() => renderZg(), 0); if (v === 'jednorazowe-plan') setTimeout(() => renderJp(), 0); if (v === 'sprawdz') setTimeout(() => renderChk(), 0); if (v === 'serwis-lista') setTimeout(() => renderSv(), 0); if (v.startsWith('inf-') || v === 'stacjonarne') setTimeout(() => renderInf(), 0); if (v.startsWith('ust-')) setTimeout(() => { renderKonta(); renderMoje(); renderUl(); }, 0);
 }
 const goView = v => { try { history.replaceState(null, '', '#' + v); } catch (_) {} showView(v); };
 document.querySelector('.tabs').addEventListener('click', e => { const b = e.target.closest('.tab'); if (!b) return; goView(b.dataset.g ? vSub[b.dataset.g] : b.dataset.v); });
@@ -3584,6 +3625,61 @@ const cleanSv = (id, x) => { x = x || {}; const S = v => String(v ?? ''); return
 const svKey = x => { if (x.data) return x.data; const m = /\/(\d\d)\/(\d\d)$/.exec(x.numer); return m ? `20${m[2]}-${m[1]}-00` : ''; };
 const svNo = x => { const m = /^(\d+)\//.exec(x.numer); return m ? Number(m[1]) : 0; };
 const svSort = (a, b) => svKey(b).localeCompare(svKey(a)) || svNo(b) - svNo(a);
+/* ───── Zgłoszenia z poczty (kolekcja zgl_mail) ─────
+   Jeden dokument = jeden mail, który przyszedł na skrzynkę zgłoszeń usterek: odebrano (RRRR-MM-DDTGG:MM:SS, czas polski),
+   skrzynka (adres, na który przyszedł), ven (numer VEN albo kod; puste = do ustalenia), urz (Kawomat | Snack | Kawomat i Snack;
+   puste = do ustalenia), temat (temat maila), mid (identyfikator maila – żeby nie dodać go drugi raz).
+   Treści maila ani załączników tu nie ma – czyta się je w poczcie. Indeks jak w Serwisie: według daty „Start systemu”. */
+const ZG_COL = 'zgl_mail', ZG_URZ = ['Kawomat', 'Snack', 'Kawomat i Snack'];
+st.zg = []; st.zgLoaded = false; st.zgQ = ''; st.zgSk = 'all'; st.zgIx = 'all'; st.zgEdit = '';
+const cleanZg = (id, d) => ({id, odebrano: isoDT(Sx(d.odebrano)) ? Sx(d.odebrano) : '', skrzynka: Sx(d.skrzynka).toLowerCase(), ven: Sx(d.ven).toUpperCase(), urz: ZG_URZ.includes(d.urz) ? d.urz : '', temat: Sx(d.temat), mid: Sx(d.mid)});
+const zgIdx = x => st.svStart && x.odebrano && x.odebrano.slice(0, 10) >= st.svStart ? 'stat' : 'hist';
+const zgBrak = '<span class="zgb">do ustalenia</span>';
+function renderZg() {
+  const body = $('zgRows'); if (!body || $('zgl-lista').hidden) return;
+  if (!st.zgLoaded || !st.loaded) { body.innerHTML = '<tr><td class="empty" colspan="7">Wczytuję…</td></tr>'; return; }
+  const sk = [...new Set(st.zg.map(x => x.skrzynka).filter(Boolean))].sort(), q = norm(st.zgQ), ed = infAdm();
+  if (st.zgSk !== 'all' && !sk.includes(st.zgSk)) st.zgSk = 'all';
+  const base = st.zg.filter(x => (st.zgSk === 'all' || x.skrzynka === st.zgSk) && (!q || norm([venTxt(x.ven), x.temat, x.skrzynka, x.urz, dmyhm(x.odebrano)].join(' ')).includes(q)));
+  $('zgSk').innerHTML = sk.length > 1 ? [['all', 'Wszystkie skrzynki'], ...sk.map(s => [s, s])].map(([k, n]) => `<button class="chip" type="button" data-zs="${esc(k)}" aria-pressed="${st.zgSk === k}">${esc(n)}</button>`).join('') : '';
+  $('zgIx').innerHTML = [['all', 'Każdy indeks'], ['hist', 'Historyczne'], ['stat', 'Statystyczne']].map(([k, n]) => `<button class="chip" type="button" data-zi="${k}" aria-pressed="${st.zgIx === k}">${n}<span class="cn">${k === 'all' ? base.length : base.filter(x => zgIdx(x) === k).length}</span></button>`).join('');
+  const list = base.filter(x => st.zgIx === 'all' || zgIdx(x) === st.zgIx).sort((a, b) => b.odebrano.localeCompare(a.odebrano) || a.id.localeCompare(b.id)), nu = list.filter(x => !x.ven || !x.urz).length;
+  $('zgCount').textContent = st.zg.length ? `${list.length} ${pl(list.length, 'zgłoszenie', 'zgłoszenia', 'zgłoszeń')}${nu ? ` · do ustalenia: ${nu}` : ''}` : '';
+  body.innerHTML = list.length ? list.map(x => { const m = x.ven ? machBy(x.ven) : null, k = zgIdx(x);
+    return `<tr data-zg="${esc(x.id)}"><td class="d">${esc(dmyhm(x.odebrano) || '—')}</td><td>${esc(x.skrzynka || '—')}</td><td class="iv">${x.ven ? esc(venTxt(x.ven)) + (m ? projOpisH(m.projekt) : '<span class="popis">nie ma takiego automatu w Tabeli VEN</span>') : zgBrak}</td><td>${x.urz ? esc(x.urz) : zgBrak}</td><td class="op">${esc(x.temat || '—')}</td><td><span class="ix ${k === 'stat' ? 's' : 'h'}">${SVI[k]}</span></td><td class="x">${ed ? `<button class="eb" type="button" data-zge="${esc(x.id)}">Edytuj</button>` : ''}</td></tr>`; }).join('')
+    : `<tr><td class="empty" colspan="7">${st.zg.length ? 'Brak zgłoszeń dla tego filtra.' : 'Nie ma jeszcze żadnego zgłoszenia z poczty.'}</td></tr>`;
+}
+$('zgq').addEventListener('input', e => { st.zgQ = e.target.value; renderZg(); });
+$('zgSk').addEventListener('click', e => { const b = e.target.closest('[data-zs]'); if (b) { st.zgSk = b.dataset.zs; renderZg(); } });
+$('zgIx').addEventListener('click', e => { const b = e.target.closest('[data-zi]'); if (b) { st.zgIx = b.dataset.zi; renderZg(); } });
+function zgVenInfo() {
+  const v = Sx($('zg-ven').value).toUpperCase(), a = v ? machBy(v) : null, h = $('zgVenI');
+  h.classList.toggle('bad', !!v && !a);
+  h.textContent = !v ? 'Puste pole – automat do ustalenia.' : a ? machOpis(a) : 'Nie ma takiego automatu w Tabeli VEN.';
+}
+function zgOpen(id) {
+  const x = st.zg.find(z => z.id === id); if (!x || !infAdm()) return;
+  st.zgEdit = id;
+  $('zgTxt').textContent = `Odebrano ${dmyhm(x.odebrano) || '—'} · ${x.skrzynka || '—'} · ${x.temat || 'bez tematu'}`;
+  $('zgVenL').innerHTML = mach().map(v => `<option value="${esc(v.ven)}">${esc(machOpis(v))}</option>`).join('');
+  $('zg-ven').value = x.ven; $('zg-urz').value = x.urz; $('zgErr').textContent = ''; zgVenInfo();
+  $('zgOvl').hidden = false; $('zg-ven').focus();
+}
+const zgClose = () => { $('zgOvl').hidden = true; st.zgEdit = ''; };
+$('zgRows').addEventListener('click', e => { const b = e.target.closest('[data-zge]'); if (b) zgOpen(b.dataset.zge); });
+$('zg-ven').addEventListener('input', zgVenInfo);
+$('zgCancel').addEventListener('click', zgClose);
+$('zgOvl').addEventListener('click', e => { if (e.target === $('zgOvl')) zgClose(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('zgOvl').hidden) zgClose(); });
+$('zgForm').addEventListener('submit', async e => {
+  e.preventDefault(); if (!infAdm() || !st.zgEdit) return;
+  const v = Sx($('zg-ven').value).toUpperCase(), a = v ? machBy(v) : null, u = $('zg-urz').value;
+  if (v && !a) { $('zgErr').textContent = 'Nie ma takiego automatu w Tabeli VEN. Popraw numer albo zostaw pole puste.'; $('zg-ven').focus(); return; }
+  $('zgSave').disabled = true;
+  try { await st.db.doc(ZG_COL + '/' + st.zgEdit).update({ven: a ? String(a.ven).toUpperCase() : '', urz: ZG_URZ.includes(u) ? u : '', zmieniono: new Date().toISOString()}); zgClose(); svSay('zgStatus', 'Zapisano zmiany w zgłoszeniu.'); }
+  catch (er) { $('zgErr').textContent = 'Nie udało się zapisać: ' + errText(er); }
+  finally { $('zgSave').disabled = false; }
+});
 /* Start systemu: od tej daty zlecenia mają INDEKS Statystyczny, wcześniejsze – Historyczny (wyliczane tylko z daty, bez wyjątków) */
 st.svStart = ''; st.svStartLoaded = false; st.svIx = 'all';
 const SVI = {hist: 'Historyczny', stat: 'Statystyczny'};
@@ -4310,7 +4406,7 @@ async function infMigr() {
 /* KONTA I LOGOWANIE: Ustawienia → Konta / Moje konto; pracownik infolinii widzi tylko Infolinię */
 const ROLA = {admin: 'Administrator', infolinia: 'Pracownik infolinii'};
 const ROLA_K = {admin: 'Administrator', moderator: 'Moderator', infolinia: 'Pracownik infolinii'};   /* konta aplikacji (Supabase) */
-const INF_VIEWS = ['inf-tablica', 'inf-tabela'];
+const INF_VIEWS = ['inf-tablica', 'inf-tabela', 'zgl-lista'];
 const PBKDF_ITER = 100000;
 Object.assign(st, {konta: [], kontaLoaded: false, konto: null, sesja: null, koEdit: null, lgOwnMode: ''});
 const hexOf = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
@@ -4366,7 +4462,7 @@ function authUi(msg) {
     return;
   }
   const adm = isAdmin();
-  document.querySelectorAll('.tabs .tab').forEach(t => { t.hidden = !adm && t.dataset.g !== 'infolinia'; });
+  document.querySelectorAll('.tabs .tab').forEach(t => { t.hidden = !adm && t.dataset.g !== 'infolinia' && t.dataset.g !== 'zgloszenia'; });
   $('tab-ustawienia').hidden = !adm; $('tabOut').hidden = adm;
   $('navBack').hidden = !adm; if (navKto !== st.konto.id) { navKto = st.konto.id; navHist.length = 0; } navBtn();
   try { renderCDot(); } catch (_) {}
@@ -5061,7 +5157,7 @@ async function sbPrzyjmijZBazy(zs, ps, listy, S, teraz) {
    W bazie każdy dokument ma skrót danych (s), skrót wersji, którą ma narzędzie (n), i skróty jej pól (pn – podstawa scalania).
    s ≠ n – zmiana z bazy czeka na przeniesienie tutaj. Ten sam dokument zmieniony w obu miejscach – scalenie po polach (pierwszego poziomu);
    to samo pole – zostaje późniejsza zmiana. Usunięcie w bazie to znacznik (u): narzędzie usuwa dokument, jeśli nie zmieniło go po ostatniej wymianie. */
-const DOK_KOL = ['automaty', INSP_COL, 'jednorazowe', 'pracownicy', 'lokalizacje', 'serwisy', 'ustawienia', 'stacjonarne', 'grupy'];
+const DOK_KOL = ['automaty', INSP_COL, 'jednorazowe', 'pracownicy', 'lokalizacje', 'serwisy', 'ustawienia', 'stacjonarne', 'grupy', 'zgl_mail'];
 const DOK_POMIN = new Set(['ustawienia/centrala', 'ustawienia/supabase']);
 const DOK_PART = 100000;
 Object.assign(st, {dokL: {}, dokR: null, dokKt: '', dokPas: null, dokLT: new Map(), dokPrev: new Map(), dokHC: new WeakMap(), dokPend: new Map(), dokZle: new Map()});
@@ -5505,7 +5601,8 @@ renderHead(); render();
   db.collection('pracownicy').onSnapshot(snap => { dokSnap('pracownicy', snap); st.prac = snap.docs.map(d => cleanPrac(d.id, d.data())); st.pmLoaded = true; renderPM(); renderJp(); }, err => { $('pmPrac').innerHTML = '<tr><td class="empty" colspan="5">Nie udało się wczytać pracowników. Odśwież stronę.</td></tr>'; });
   db.collection('lokalizacje').onSnapshot(snap => { dokSnap('lokalizacje', snap); st.lok = snap.docs.map(d => cleanLok(d.id, d.data())); renderPM(); }, err => {});
   db.collection('serwisy').onSnapshot(snap => { dokSnap('serwisy', snap); st.sv = snap.docs.map(d => cleanSv(d.id, d.data())); st.svLoaded = true; svSoon(); }, err => { $('svRows').innerHTML = '<tr><td class="empty" colspan="7">Nie udało się wczytać serwisów z bazy. Odśwież stronę.</td></tr>'; });
-  db.collection('ustawienia').onSnapshot(snap => { dokSnap('ustawienia', snap); const d = snap.docs.find(x => x.id === 'start'), v = d ? String((d.data() || {}).data || '') : ''; const sv0 = st.svStart, sl0 = st.svStartLoaded; st.svStart = isoOk(v) ? v : ''; st.svStartLoaded = true; if (!sl0 || sv0 !== st.svStart) svSoon(); st.ustDocs = Object.fromEntries(snap.docs.map(x => [x.id, x.data() || {}])); st.ustLoaded = true; const uk = JSON.stringify(snap.docs.filter(x => x.id !== 'centrala' && x.id !== 'supabase').map(x => [x.id, x.data()])); if (uk !== st.ustKey) { st.ustKey = uk; infSoon(); sbZmiana(); } const pk = JSON.stringify((st.ustDocs.projekty || {}).lista || null); if (pk !== st.projKey) { st.projKey = pk; projZmiana(); } try { cenSygnal(); renderCDot(); renderSb(); renderGrafikT(); } catch (_) {} }, err => { st.svStartLoaded = true; st.ustLoaded = true; });
+  db.collection(ZG_COL).onSnapshot(snap => { dokSnap(ZG_COL, snap); st.zg = snap.docs.map(d => cleanZg(d.id, d.data() || {})); st.zgLoaded = true; renderZg(); }, err => { $('zgRows').innerHTML = '<tr><td class="empty" colspan="7">Nie udało się wczytać zgłoszeń z bazy. Odśwież stronę.</td></tr>'; });
+  db.collection('ustawienia').onSnapshot(snap => { dokSnap('ustawienia', snap); const d = snap.docs.find(x => x.id === 'start'), v = d ? String((d.data() || {}).data || '') : ''; const sv0 = st.svStart, sl0 = st.svStartLoaded; st.svStart = isoOk(v) ? v : ''; st.svStartLoaded = true; if (!sl0 || sv0 !== st.svStart) { svSoon(); renderZg(); } st.ustDocs = Object.fromEntries(snap.docs.map(x => [x.id, x.data() || {}])); st.ustLoaded = true; const uk = JSON.stringify(snap.docs.filter(x => x.id !== 'centrala' && x.id !== 'supabase').map(x => [x.id, x.data()])); if (uk !== st.ustKey) { st.ustKey = uk; infSoon(); sbZmiana(); } const pk = JSON.stringify((st.ustDocs.projekty || {}).lista || null); if (pk !== st.projKey) { st.projKey = pk; projZmiana(); } try { cenSygnal(); renderCDot(); renderSb(); renderGrafikT(); } catch (_) {} }, err => { st.svStartLoaded = true; st.ustLoaded = true; });
   db.collection('konta').onSnapshot(snap => { st.konta = snap.docs.map(d => cleanKonto(d.id, d.data())).filter(k => k.login); st.kontaLoaded = true; authCheck(); renderKonta(); infSoon(); }, err => { st.kontaLoaded = true; authUi('Nie udało się wczytać kont. Odśwież stronę.'); });
   db.collection('infolinia').onSnapshot(snap => { st.infRaw = new Map(snap.docs.map(d => [d.id, d.data() || {}])); st.inf = snap.docs.map(d => cleanInf(d.id, d.data())); st.infLoaded = true; infSoon(); sbZmiana(); }, err => { if (!st.infLoaded) infSay('Nie udało się wczytać zgłoszeń z bazy. Odśwież stronę.'); });
   db.collection('stacjonarne').onSnapshot(snap => { dokSnap('stacjonarne', snap); st.stacRaw = new Map(snap.docs.map(d => [d.id, d.data() || {}])); st.stac = snap.docs.map(d => cleanStac(d.id, d.data())).filter(s => s.kod); st.stacLoaded = true; infSoon(); sbZmiana(); try { renderAut(); } catch (_) {} try { renderGroups(); renderLista(); renderJr(); renderJp(); } catch (_) {} }, err => {});

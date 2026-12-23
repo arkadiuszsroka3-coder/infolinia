@@ -62,6 +62,38 @@ async function loadAll() {
   finally { loadBusy = false; renderAll(); if (loadAgain) { loadAgain = false; loadSoon(); } }
 }
 const loadSoon = (ms = 400) => { clearTimeout(loadT); loadT = setTimeout(loadAll, ms); };
+/* ───── Zgłoszenia z poczty (tylko podgląd): dokumenty kolekcji zgl_mail z narzędzia i data „Start systemu” (ustawienia/start) ───── */
+const ZG_URZ = ['Kawomat', 'Snack', 'Kawomat i Snack'], ZG_IX = {hist: 'Historyczny', stat: 'Statystyczny'};
+st.zg = []; st.zgLoaded = false; st.zgStart = ''; st.zgQ = ''; st.zgIx = 'all'; st.zgErr = '';
+const cleanZg = (id, d) => ({id, odebrano: isoDT(Sx(d.odebrano)) ? Sx(d.odebrano) : '', skrzynka: Sx(d.skrzynka).toLowerCase(), ven: Sx(d.ven).toUpperCase(), urz: ZG_URZ.includes(d.urz) ? d.urz : '', temat: Sx(d.temat)});
+const zgIdx = x => st.zgStart && x.odebrano && x.odebrano.slice(0, 10) >= st.zgStart ? 'stat' : 'hist';
+async function loadZg() {
+  if (!st.rola) return;
+  try {
+    let rows = [], from = 0;
+    for (;;) { const {data, error} = await sb.from('dokumenty').select('id,dane,usuniety').eq('kolekcja', 'zgl_mail').range(from, from + 999); if (error) throw error; rows = rows.concat(data || []); if (!data || data.length < 1000) break; from += 1000; }
+    const s = await sb.from('dokumenty').select('dane,usuniety').eq('kolekcja', 'ustawienia').eq('id', 'start').maybeSingle();
+    if (s.error) throw s.error;
+    const d = s.data && !s.data.usuniety ? Sx((s.data.dane || {}).data) : '';
+    st.zg = rows.filter(x => !x.usuniety).map(x => cleanZg(x.id, x.dane || {})); st.zgStart = /^\d{4}-\d\d-\d\d$/.test(d) ? d : ''; st.zgLoaded = true; st.zgErr = '';
+  } catch (e) { st.zgErr = 'Nie udało się wczytać zgłoszeń z poczty: ' + errText(e); }
+  renderZg();
+}
+let zgT = 0; const zgSoon = (ms = 400) => { clearTimeout(zgT); zgT = setTimeout(loadZg, ms); };
+function renderZg() {
+  const body = $('zgRows'); if (!body) return;
+  $('zgStatus').textContent = st.zgErr;
+  if (!st.zgLoaded) { body.innerHTML = `<tr><td class="empty" colspan="6">${st.zgErr ? 'Brak danych.' : 'Wczytuję…'}</td></tr>`; return; }
+  const q = norm(st.zgQ), base = st.zg.filter(x => !q || norm([venTxt(x.ven), x.temat, x.skrzynka, x.urz, dmyhm(x.odebrano)].join(' ')).includes(q)), brak = '<span class="zgb">do ustalenia</span>';
+  $('zgIx').innerHTML = [['all', 'Każdy indeks'], ['hist', 'Historyczne'], ['stat', 'Statystyczne']].map(([k, n]) => `<button class="chip" type="button" data-zi="${k}" aria-pressed="${st.zgIx === k}">${n}<span class="cn">${k === 'all' ? base.length : base.filter(x => zgIdx(x) === k).length}</span></button>`).join('');
+  const list = base.filter(x => st.zgIx === 'all' || zgIdx(x) === st.zgIx).sort((a, b) => b.odebrano.localeCompare(a.odebrano) || a.id.localeCompare(b.id)), nu = list.filter(x => !x.ven || !x.urz).length;
+  $('zgCount').textContent = st.zg.length ? `${list.length} ${pl(list.length, 'zgłoszenie', 'zgłoszenia', 'zgłoszeń')}${nu ? ` · do ustalenia: ${nu}` : ''}` : '';
+  body.innerHTML = list.length ? list.map(x => { const k = zgIdx(x);
+    return `<tr><td class="d" data-l="Odebrano">${esc(dmyhm(x.odebrano) || '—')}</td><td data-l="Skrzynka">${esc(x.skrzynka || '—')}</td><td class="iv" data-l="Automat">${x.ven ? esc(venTxt(x.ven)) + venOpisH(x.ven) : brak}</td><td data-l="Urządzenie">${x.urz ? esc(x.urz) : brak}</td><td class="op" data-l="Temat">${esc(x.temat || '—')}</td><td data-l="Indeks"><span class="ix ${k === 'stat' ? 's' : 'h'}">${ZG_IX[k]}</span></td></tr>`; }).join('')
+    : `<tr><td class="empty" colspan="6">${st.zg.length ? 'Brak zgłoszeń dla tego filtra.' : 'Nie ma jeszcze żadnego zgłoszenia z poczty.'}</td></tr>`;
+}
+$('zgq').addEventListener('input', e => { st.zgQ = e.target.value; renderZg(); });
+$('zgIx').addEventListener('click', e => { const b = e.target.closest('[data-zi]'); if (b) { st.zgIx = b.dataset.zi; renderZg(); } });
 let chan = null;
 function startLive() {
   if (chan || !sb.channel) return;
@@ -70,10 +102,11 @@ function startLive() {
       .on('postgres_changes', {event: '*', schema: 'public', table: 'grafik_dysp'}, () => gSoon()).on('postgres_changes', {event: '*', schema: 'public', table: 'grafik_zlozone'}, () => gSoon())
       .on('postgres_changes', {event: '*', schema: 'public', table: 'grafik_tydzien'}, () => gSoon())
       .on('postgres_changes', {event: '*', schema: 'public', table: 'grafik_gotowe'}, () => gSoon())
-      .on('postgres_changes', {event: '*', schema: 'public', table: 'ogloszenia'}, () => loadOAlert()).subscribe();
+      .on('postgres_changes', {event: '*', schema: 'public', table: 'ogloszenia'}, () => loadOAlert())
+      .on('postgres_changes', {event: '*', schema: 'public', table: 'dokumenty'}, () => { if (st.view === 'zgl') zgSoon(); }).subscribe();
   } catch (_) {}
 }
-setInterval(() => { if (st.rola && document.visibilityState === 'visible') { loadAll(); loadGAlert(); loadOAlert(); if (st.view === 'grafik') loadGrafik(); } }, 120000);
+setInterval(() => { if (st.rola && document.visibilityState === 'visible') { loadAll(); loadGAlert(); loadOAlert(); if (st.view === 'grafik') loadGrafik(); if (st.view === 'zgl') loadZg(); } }, 120000);
 document.addEventListener('visibilitychange', () => { if (st.rola && document.visibilityState === 'visible') { loadSoon(100); loadOAlert(); } });
 
 /* ── logowanie: e-mail i hasło; dostęp tylko dla e-maili z listy administratora ── */
@@ -133,8 +166,8 @@ sb.auth.onAuthStateChange((ev, s) => {
 });
 
 /* ── widoki ──────────────────────────────────────────────────────────────── */
-const VIEWS = ['inf-tablica', 'inf-tabela', 'grafik', 'ogloszenia', 'automaty', 'pomoc', 'ustawienia'];
-const VTTL = {'inf-tablica': 'Tablica', 'inf-tabela': 'Tabela zgłoszeń', 'grafik': 'Grafik', 'ogloszenia': 'Ogłoszenia', 'automaty': 'Nasze automaty', 'pomoc': 'Objaśnienia', 'ustawienia': 'Ustawienia'};
+const VIEWS = ['inf-tablica', 'inf-tabela', 'grafik', 'ogloszenia', 'automaty', 'zgl', 'pomoc', 'ustawienia'];
+const VTTL = {'inf-tablica': 'Tablica', 'inf-tabela': 'Tabela zgłoszeń', 'grafik': 'Grafik', 'ogloszenia': 'Ogłoszenia', 'automaty': 'Nasze automaty', 'zgl': 'Zgłoszenia', 'pomoc': 'Objaśnienia', 'ustawienia': 'Ustawienia'};
 /* jak: 'push' – nowy krok w historii (kliknięta zakładka), 'replace' – bez nowego kroku, 'none' – historia już ustawiona (przycisk Wróć) */
 function showView(v, jak = 'replace') {
   if (!VIEWS.includes(v) || (v === 'ustawienia' && st.rola !== 'admin')) v = 'inf-tablica';
@@ -144,7 +177,7 @@ function showView(v, jak = 'replace') {
   $('vTtl').textContent = VTTL[v] || '';
   if (jak === 'push' && by !== v) { history.pushState({n: navN() + 1, v, ds: []}, '', '#' + v); window.scrollTo(0, 0); }
   else if (jak === 'replace') history.replaceState({n: navN(), v, ds: []}, '', '#' + v);
-  navUi(); renderAll(); renderOAlert();
+  navUi(); renderAll(); renderOAlert(); if (v === 'zgl') loadZg();
   if (v === 'grafik') loadGrafik();
   if (v === 'ogloszenia') ogl.wczytaj();
 }
@@ -332,7 +365,7 @@ function renderAll() {
   document.querySelectorAll('.iwho').forEach(e => { e.textContent = 'Ty: ' + who; }); $('vWho').textContent = who;
   document.querySelectorAll('.infq').forEach(i => { if (i.value !== st.infQ) i.value = st.infQ; });
   document.querySelectorAll('[data-inew]').forEach(b => { b.hidden = !infCanAdd(); });
-  renderBoard(); renderTabela(); renderAut();
+  renderBoard(); renderTabela(); renderAut(); if (st.view === 'zgl') renderZg();
   if (st.infOpen && !$('idOvl').hidden) infFillD();
   if (st.imVen && !$('imOvl').hidden) imFill();
   if (st.view === 'ustawienia') { renderDostep(); if (!$('ulGrid').contains(document.activeElement)) renderUl(); }
