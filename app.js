@@ -66,7 +66,7 @@ const loadSoon = (ms = 400) => { clearTimeout(loadT); loadT = setTimeout(loadAll
    Indeks: Statystyczny od ZG_STAT_OD, wcześniejsze na zawsze Historyczne (decyzja z 23.12.2026). ───── */
 const ZG_URZ = ['Kawomat', 'Snack', 'Kawomat i Snack'], ZG_IX = {hist: 'Historyczny', stat: 'Statystyczny'}, ZG_STAT_OD = '2026-12-23T20:30:00';
 st.zg = []; st.zgLoaded = false; st.zgQ = ''; st.zgIx = 'all'; st.zgErr = '';
-const cleanZg = (id, d) => ({id, odebrano: isoDT(Sx(d.odebrano)) ? Sx(d.odebrano) : '', ven: Sx(d.ven).toUpperCase(), lok: Sx(d.lok).trim(), urz: ZG_URZ.includes(d.urz) ? d.urz : '', sugestia: String(d.sugestia ?? '').trim(), temat: Sx(d.temat)});
+const cleanZg = (id, d) => ({id, odebrano: isoDT(Sx(d.odebrano)) ? Sx(d.odebrano) : '', ven: Sx(d.ven).toUpperCase(), lok: Sx(d.lok).trim(), urz: ZG_URZ.includes(d.urz) ? d.urz : '', sugestia: String(d.sugestia ?? '').trim(), temat: Sx(d.temat), inf: Sx(d.inf)});
 const zgIdx = x => x.odebrano && x.odebrano >= ZG_STAT_OD ? 'stat' : 'hist';
 async function loadZg() {
   if (!st.rola) return;
@@ -78,19 +78,25 @@ async function loadZg() {
   renderZg();
 }
 let zgT = 0; const zgSoon = (ms = 400) => { clearTimeout(zgT); zgT = setTimeout(loadZg, ms); };
+/* Telefon: czy zgłoszenie jest przypisane do telefonu z Infolinii (pole inf = id zgłoszenia infolinii). Ptaszek otwiera ten telefon. */
+const ZG_SVG = d => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="${d}"/></svg>`;
+const zgTelH = x => x.inf ? `<button class="zgt tak" type="button" data-zgt="${esc(x.inf)}" title="Jest telefon z Infolinii – pokaż go" aria-label="Jest telefon z Infolinii – pokaż go">${ZG_SVG('M5 12.5l4.5 4.5L19 7.5')}</button>`
+  : `<span class="zgt nie" role="img" title="Bez telefonu na Infolinię" aria-label="Bez telefonu na Infolinię">${ZG_SVG('M6 6l12 12M18 6L6 18')}</span>`;
+function zgTel(id) { showView('inf-tabela', 'push'); infOpenD(id, 'tabela'); }
 function renderZg() {
   const body = $('zgRows'); if (!body) return;
   $('zgStatus').textContent = st.zgErr;
-  if (!st.zgLoaded) { body.innerHTML = `<tr><td class="empty" colspan="6">${st.zgErr ? 'Brak danych.' : 'Wczytuję…'}</td></tr>`; return; }
+  if (!st.zgLoaded) { body.innerHTML = `<tr><td class="empty" colspan="7">${st.zgErr ? 'Brak danych.' : 'Wczytuję…'}</td></tr>`; return; }
   const q = norm(st.zgQ), base = st.zg.filter(x => !q || norm([venTxt(x.ven), x.lok, x.urz, x.sugestia, dmyhm(x.odebrano)].join(' ')).includes(q)), brak = '<span class="zgb">do ustalenia</span>';
   $('zgIx').innerHTML = [['all', 'Każdy indeks'], ['hist', 'Historyczne'], ['stat', 'Statystyczne']].map(([k, n]) => `<button class="chip" type="button" data-zi="${k}" aria-pressed="${st.zgIx === k}">${n}<span class="cn">${k === 'all' ? base.length : base.filter(x => zgIdx(x) === k).length}</span></button>`).join('');
   const list = base.filter(x => st.zgIx === 'all' || zgIdx(x) === st.zgIx).sort((a, b) => b.odebrano.localeCompare(a.odebrano) || a.id.localeCompare(b.id)), nu = list.filter(x => !x.ven || !x.lok || !x.urz || !x.sugestia).length;
   $('zgCount').textContent = st.zg.length ? `${list.length} ${pl(list.length, 'zgłoszenie', 'zgłoszenia', 'zgłoszeń')}${nu ? ` · do ustalenia: ${nu}` : ''}` : '';
   body.innerHTML = list.length ? list.map(x => { const k = zgIdx(x);
-    return `<tr><td class="d" data-l="Odebrano">${esc(dmyhm(x.odebrano) || '—')}</td><td class="iv" data-l="Automat">${x.ven ? esc(venTxt(x.ven)) + venOpisH(x.ven) : brak}</td><td data-l="Lokalizacja">${x.lok ? esc(x.lok) : brak}</td><td data-l="Urządzenie">${x.urz ? esc(x.urz) : brak}</td><td class="sg" data-l="Sugestia">${x.sugestia ? esc(x.sugestia) : brak}</td><td data-l="Indeks"><span class="ix ${k === 'stat' ? 's' : 'h'}">${ZG_IX[k]}</span></td></tr>`; }).join('')
-    : `<tr><td class="empty" colspan="6">${st.zg.length ? 'Brak zgłoszeń dla tego filtra.' : 'Nie ma jeszcze żadnego zgłoszenia z poczty.'}</td></tr>`;
+    return `<tr><td class="d" data-l="Odebrano">${esc(dmyhm(x.odebrano) || '—')}</td><td class="iv" data-l="Automat">${x.ven ? esc(venTxt(x.ven)) + venOpisH(x.ven) : brak}</td><td data-l="Lokalizacja">${x.lok ? esc(x.lok) : brak}</td><td data-l="Urządzenie">${x.urz ? esc(x.urz) : brak}</td><td class="zt" data-l="Telefon">${zgTelH(x)}</td><td class="sg" data-l="Sugestia">${x.sugestia ? esc(x.sugestia) : brak}</td><td data-l="Indeks"><span class="ix ${k === 'stat' ? 's' : 'h'}">${ZG_IX[k]}</span></td></tr>`; }).join('')
+    : `<tr><td class="empty" colspan="7">${st.zg.length ? 'Brak zgłoszeń dla tego filtra.' : 'Nie ma jeszcze żadnego zgłoszenia z poczty.'}</td></tr>`;
 }
 $('zgq').addEventListener('input', e => { st.zgQ = e.target.value; renderZg(); });
+$('zgRows').addEventListener('click', e => { const t = e.target.closest('[data-zgt]'); if (t) zgTel(t.dataset.zgt); });
 $('zgIx').addEventListener('click', e => { const b = e.target.closest('[data-zi]'); if (b) { st.zgIx = b.dataset.zi; renderZg(); } });
 let chan = null;
 function startLive() {

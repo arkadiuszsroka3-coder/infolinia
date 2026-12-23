@@ -256,6 +256,7 @@ body{overflow-x:clip;overscroll-behavior-x:none;max-width:100%}
   .topbar{grid-template-rows:54px auto}
 }
 .ic .popis{max-width:none;margin:0 0 3px}
+.zgt{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;padding:0;border:0;border-radius:999px;background:none;vertical-align:middle}.zgt.tak{color:var(--k-ok);cursor:pointer}.zgt.tak:hover,.zgt.tak:focus-visible{background:var(--k-ok-bg)}.zgt.nie{color:var(--k-late)}@media(max-width:760px){.zgt{width:42px;height:42px;margin:-6px 0}}
 .zgb{display:inline-block;font-size:12.5px;font-weight:700;padding:1px 8px;border-radius:999px;white-space:nowrap;border:1.5px solid var(--k-due);background:var(--k-due-bg)}
 .zgtab td.d{white-space:nowrap}.zgtab td.sg{min-width:18em}
 @media(max-width:760px){.zgtab td.sg{min-width:0}}
