@@ -10,10 +10,10 @@
 <link rel="apple-touch-icon" href="ikona-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261223-2112">
-<link rel="stylesheet" href="app.css?v=20261223-2112">
-<link rel="stylesheet" href="grafik_ui.css?v=20261223-2112">
-<link rel="stylesheet" href="ogloszenia_ui.css?v=20261223-2112">
+<link rel="stylesheet" href="style.css?v=20261223-2210">
+<link rel="stylesheet" href="app.css?v=20261223-2210">
+<link rel="stylesheet" href="grafik_ui.css?v=20261223-2210">
+<link rel="stylesheet" href="ogloszenia_ui.css?v=20261223-2210">
 </head>
 <body class="locked">
 <header class="top">
@@ -108,12 +108,12 @@
 <section id="zgl" role="tabpanel" aria-labelledby="tab-zgl" hidden>
   <div class="band"><div class="wrap">
     <div class="ibar">
-      <label class="search"><span class="sr">Szukaj zgłoszenia</span><input id="zgq" type="search" placeholder="Szukaj: VEN, lokalizacja, sugestia, temat" autocomplete="off"></label>
+      <label class="search"><span class="sr">Szukaj zgłoszenia</span><input id="zgq" type="search" placeholder="Szukaj: VEN, lokalizacja, sugestia" autocomplete="off"></label>
       <div class="chips ilseg" id="zgIx" role="group" aria-label="Indeks"></div>
     </div>
     <p class="count" id="zgCount"></p>
     <p class="status" id="zgStatus" aria-live="polite"></p>
-    <div class="scroll"><table class="tbl zgtab stack"><thead><tr><th>Odebrano</th><th>Automat</th><th>Lokalizacja</th><th>Urządzenie</th><th>Sugestia</th><th>Temat</th><th>Indeks</th></tr></thead><tbody id="zgRows"></tbody></table></div>
+    <div class="scroll"><table class="tbl zgtab stack"><thead><tr><th>Odebrano</th><th>Automat</th><th>Lokalizacja</th><th>Urządzenie</th><th>Sugestia</th><th>Indeks</th></tr></thead><tbody id="zgRows"></tbody></table></div>
   </div></div>
 </section>
 <section id="ustawienia" role="tabpanel" aria-labelledby="tab-ustawienia" hidden>
@@ -189,11 +189,11 @@
     <article class="exc"><h2>Zgłoszenia – maile z usterkami</h2>
       <ul>
         <li><b>Co tu jest:</b> lista usterek zgłoszonych mailem na skrzynkę zgłoszeń – tylko do podglądu. Każdy wiersz to jedna usterka: kiedy przyszedł mail, którego automatu dotyczy, z jakiej lokalizacji przyszło zgłoszenie, czy chodzi o kawomat, czy o snack, i Sugestia. Ponowny mail o tej samej usterce nie tworzy nowego wiersza.</li>
-        <li><b>Kolumny:</b> Odebrano (data i godzina pierwszego maila) · Automat (numer VEN albo kod, pod spodem małym drukiem opis projektu) · Lokalizacja (skąd przyszło zgłoszenie) · Urządzenie (Kawomat, Snack albo Kawomat i Snack) · Sugestia · Temat (temat maila) · Indeks.</li>
-        <li><b>Sugestia</b> – krótki opis, o co chodzi w zgłoszeniu i co najpewniej jest nie tak. Powstaje z maila, formularza i zdjęć, z opisu telefonu na Infolinię (gdy przed mailem był telefon w sprawie tego samego automatu) oraz z wcześniejszych podobnych zgłoszeń. Nie opisuje naprawy. To podpowiedź, a nie rozpoznanie.</li>
+        <li><b>Kolumny:</b> Odebrano (data i godzina pierwszego maila) · Automat (numer VEN albo kod, pod spodem małym drukiem opis projektu) · Lokalizacja (skąd przyszło zgłoszenie) · Urządzenie (Kawomat, Snack albo Kawomat i Snack) · Sugestia · Indeks.</li>
+        <li><b>Sugestia</b> – krótki opis, o co chodzi w zgłoszeniu i co najpewniej jest nie tak. Powstaje z tematu i treści maila, formularza i zdjęć, z opisu telefonu na Infolinię (gdy przed mailem był telefon w sprawie tego samego automatu) oraz z wcześniejszych podobnych zgłoszeń. Nie opisuje naprawy. To podpowiedź, a nie rozpoznanie.</li>
         <li><b>Pomarańczowe „do ustalenia”</b> – nie dało się ustalić automatu, lokalizacji albo urządzenia; uzupełnia to administrator albo moderator.</li>
         <li><b>Indeks:</b> Historyczny – zgłoszenia odebrane przed 23.12.2026, godz. 20:30; Statystyczny – odebrane od tej chwili.</li>
-        <li><b>Przełącznik nad listą:</b> Każdy indeks / Historyczne / Statystyczne; pole „Szukaj” szuka po numerze VEN, lokalizacji, urządzeniu, sugestii i temacie. Kolejność: od najnowszego zgłoszenia.</li>
+        <li><b>Przełącznik nad listą:</b> Każdy indeks / Historyczne / Statystyczne; pole „Szukaj” szuka po numerze VEN, lokalizacji, urządzeniu i sugestii. Kolejność: od najnowszego zgłoszenia.</li>
       </ul>
     </article>
     <article class="exc"><h2>Nasze automaty</h2>
@@ -326,10 +326,10 @@
   </form>
 </div>
 
-<script src="supabase.js?v=20261223-2112"></script>
-<script src="config.js?v=20261223-2112"></script>
-<script src="grafik_ui.js?v=20261223-2112"></script>
-<script src="ogloszenia_ui.js?v=20261223-2112"></script>
-<script src="app.js?v=20261223-2112"></script>
+<script src="supabase.js?v=20261223-2210"></script>
+<script src="config.js?v=20261223-2210"></script>
+<script src="grafik_ui.js?v=20261223-2210"></script>
+<script src="ogloszenia_ui.js?v=20261223-2210"></script>
+<script src="app.js?v=20261223-2210"></script>
 </body>
 </html>

@@ -81,14 +81,14 @@ let zgT = 0; const zgSoon = (ms = 400) => { clearTimeout(zgT); zgT = setTimeout(
 function renderZg() {
   const body = $('zgRows'); if (!body) return;
   $('zgStatus').textContent = st.zgErr;
-  if (!st.zgLoaded) { body.innerHTML = `<tr><td class="empty" colspan="7">${st.zgErr ? 'Brak danych.' : 'Wczytuję…'}</td></tr>`; return; }
-  const q = norm(st.zgQ), base = st.zg.filter(x => !q || norm([venTxt(x.ven), x.lok, x.urz, x.sugestia, x.temat, dmyhm(x.odebrano)].join(' ')).includes(q)), brak = '<span class="zgb">do ustalenia</span>';
+  if (!st.zgLoaded) { body.innerHTML = `<tr><td class="empty" colspan="6">${st.zgErr ? 'Brak danych.' : 'Wczytuję…'}</td></tr>`; return; }
+  const q = norm(st.zgQ), base = st.zg.filter(x => !q || norm([venTxt(x.ven), x.lok, x.urz, x.sugestia, dmyhm(x.odebrano)].join(' ')).includes(q)), brak = '<span class="zgb">do ustalenia</span>';
   $('zgIx').innerHTML = [['all', 'Każdy indeks'], ['hist', 'Historyczne'], ['stat', 'Statystyczne']].map(([k, n]) => `<button class="chip" type="button" data-zi="${k}" aria-pressed="${st.zgIx === k}">${n}<span class="cn">${k === 'all' ? base.length : base.filter(x => zgIdx(x) === k).length}</span></button>`).join('');
   const list = base.filter(x => st.zgIx === 'all' || zgIdx(x) === st.zgIx).sort((a, b) => b.odebrano.localeCompare(a.odebrano) || a.id.localeCompare(b.id)), nu = list.filter(x => !x.ven || !x.lok || !x.urz || !x.sugestia).length;
   $('zgCount').textContent = st.zg.length ? `${list.length} ${pl(list.length, 'zgłoszenie', 'zgłoszenia', 'zgłoszeń')}${nu ? ` · do ustalenia: ${nu}` : ''}` : '';
   body.innerHTML = list.length ? list.map(x => { const k = zgIdx(x);
-    return `<tr><td class="d" data-l="Odebrano">${esc(dmyhm(x.odebrano) || '—')}</td><td class="iv" data-l="Automat">${x.ven ? esc(venTxt(x.ven)) + venOpisH(x.ven) : brak}</td><td data-l="Lokalizacja">${x.lok ? esc(x.lok) : brak}</td><td data-l="Urządzenie">${x.urz ? esc(x.urz) : brak}</td><td class="sg" data-l="Sugestia">${x.sugestia ? esc(x.sugestia) : brak}</td><td class="op" data-l="Temat">${esc(x.temat || '—')}</td><td data-l="Indeks"><span class="ix ${k === 'stat' ? 's' : 'h'}">${ZG_IX[k]}</span></td></tr>`; }).join('')
-    : `<tr><td class="empty" colspan="7">${st.zg.length ? 'Brak zgłoszeń dla tego filtra.' : 'Nie ma jeszcze żadnego zgłoszenia z poczty.'}</td></tr>`;
+    return `<tr><td class="d" data-l="Odebrano">${esc(dmyhm(x.odebrano) || '—')}</td><td class="iv" data-l="Automat">${x.ven ? esc(venTxt(x.ven)) + venOpisH(x.ven) : brak}</td><td data-l="Lokalizacja">${x.lok ? esc(x.lok) : brak}</td><td data-l="Urządzenie">${x.urz ? esc(x.urz) : brak}</td><td class="sg" data-l="Sugestia">${x.sugestia ? esc(x.sugestia) : brak}</td><td data-l="Indeks"><span class="ix ${k === 'stat' ? 's' : 'h'}">${ZG_IX[k]}</span></td></tr>`; }).join('')
+    : `<tr><td class="empty" colspan="6">${st.zg.length ? 'Brak zgłoszeń dla tego filtra.' : 'Nie ma jeszcze żadnego zgłoszenia z poczty.'}</td></tr>`;
 }
 $('zgq').addEventListener('input', e => { st.zgQ = e.target.value; renderZg(); });
 $('zgIx').addEventListener('click', e => { const b = e.target.closest('[data-zi]'); if (b) { st.zgIx = b.dataset.zi; renderZg(); } });
