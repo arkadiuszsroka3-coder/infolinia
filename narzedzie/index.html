@@ -6,9 +6,9 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="../ikona-192.png">
 <meta name="apple-mobile-web-app-title" content="Serwis">
-<script src="../supabase.js?v=20261223-0956"></script>
-<script src="../config.js?v=20261223-0956"></script>
-<script src="zewn.js?v=20261223-0956"></script>
+<script src="../supabase.js?v=20261223-1038"></script>
+<script src="../config.js?v=20261223-1038"></script>
+<script src="zewn.js?v=20261223-1038"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>Serwis i Przegląd – moderator</title>
@@ -1264,9 +1264,10 @@ body.locked>*:not(#login):not(script){display:none!important}
         <p class="exw"><span class="path">Infolinia → ostrzeżenie nad Tablicą i Tabelą zgłoszeń (tylko administrator)</span><button type="button" class="exgo" data-go="inf-tablica">Przejdź →</button></p>
         <ul>
           <li><b>Dwa razy na dobę – gotowe przed 5:00 i przed 23:00</b> (start 4:52 i 22:52) do aplikacji infolinii w AppSheet trafiają tylko cztery rzeczy: <b>nowe zgłoszenie</b> (ze wszystkimi polami), zmiana statusu <b>Przyjęte → W realizacji</b> i <b>W realizacji → Zakończone</b> (z datą wykonania serwisu) oraz zmiana pola <b>„Usprawiono maszynę?”</b> w zgłoszeniu ze statusem Przyjęte – w AppSheet zgłoszenie przechodzi wtedy między „Tablicą zgłoszeń” a „Usprawnieniami zdalnymi”, tak jak w narzędziu. Pozostałe poprawki pól, cofnięcia statusu i Kosz zostają tylko w narzędziu; do Archiwum i do Niepotwierdzonych AppSheet przenosi sam.</li>
+          <li><b>Przedmiot zgłoszenia w AppSheet:</b> AppSheet ma własną, krótszą listę, więc przy dodawaniu zgłoszenia „Inne” trafia tam jako „Inna”, a „Terminal - Kawomat” i „Terminal - Snack” jako „Terminal”. W narzędziu zostają dokładne wartości. Zgłoszenie z pozycją, której AppSheet nie ma i dla której nie ma zamiany, nie zostanie tam dodane – widać to w ostrzeżeniu nad Tablicą; zamianę dopisuje się poleceniem w czacie Claude (projekt SERWIS).</li>
           <li><b>Nie są przenoszone</b> funkcje, których AppSheet nie ma: podbicia, lista Kosz, listy z Ustawień.</li>
           <li><b>W AppSheet</b> data zgłoszenia, przyjmujący i godziny zmian statusu to chwila przeniesienia i konto, na którym działa przenoszenie – tych pól nie da się tam wpisać (da się tylko datę wykonania serwisu). Dzięki przenoszeniu przed 23:00 zmiany z danego dnia mają w AppSheet datę tego samego dnia.</li>
-          <li><b>Tylko w jedną stronę:</b> z AppSheet nic nie jest pobierane. Gdy ktoś zmieni coś bezpośrednio w AppSheet, administrator widzi nad Tablicą i Tabelą zgłoszeń ostrzeżenie <b>„Nieproszone zmiany w aplikacji infolinii”</b> (VEN, co zmieniono, kiedy wykryto) i dostaje powiadomienie na telefon. Tam też widać, czego nie udało się przenieść. Gdy nie uda się przenieść statusu albo pola „Usprawiono maszynę?”, przenoszenie próbuje ponownie za każdym razem, aż się zgodzi – wtedy wpis sam znika. Przycisk <b>„Widziałem – ukryj”</b> chowa ostrzeżenie.</li>
+          <li><b>Tylko w jedną stronę:</b> z AppSheet nic nie jest pobierane. Gdy ktoś zmieni coś bezpośrednio w AppSheet, administrator widzi nad Tablicą i Tabelą zgłoszeń ostrzeżenie <b>„Nieproszone zmiany w aplikacji infolinii”</b> (VEN, co zmieniono, kiedy wykryto) i dostaje powiadomienie na telefon. Tam też widać, czego nie udało się przenieść. Gdy nie uda się dodać zgłoszenia, przenieść statusu albo pola „Usprawiono maszynę?”, przenoszenie próbuje ponownie za każdym razem, aż się uda – wtedy wpis sam znika. Przycisk <b>„Widziałem – ukryj”</b> chowa ostrzeżenie; przenoszenie i tak wraca do zgłoszenia, którego nie udało się przenieść, a gdy znów się nie uda, ostrzeżenie pojawia się ponownie.</li>
           <li><b>Automatyczne przeniesienia w AppSheet</b> nie są nieproszonymi zmianami – nie pojawiają się w ostrzeżeniu i przenoszenie ich nie cofa. AppSheet sam przenosi wcześnie rano: <b>Zakończone → Archiwum</b> w 4. dniu po zakończeniu oraz <b>Przyjęte → Niepotwierdzone</b>, gdy „Usprawiono maszynę?” = Nie i nikt nie podjął działania – w 11. dniu od zgłoszenia. Narzędzie przenosi w tych samych terminach; różnica między narzędziem a AppSheet wynosi najwyżej dobę.</li>
           <li><b>Alert na górze każdej zakładki (administrator):</b> pasek <b>„⚠ Przenoszenie do aplikacji infolinii (AppSheet)”</b> pojawia się, gdy ostatnie przenoszenie się nie udało, przerwało się w trakcie, gdy od ponad 20 godzin nie było udanego przenoszenia (np. wyłączony komputer) albo gdy jakieś zmiany nie zostały przeniesione. „Pokaż w Infolinii” – szczegóły nad Tablicą. Pasek znika, gdy kolejne przenoszenie się uda, a lista błędów zostanie ukryta. Przy nieudanym przenoszeniu przychodzi też powiadomienie na telefon.</li>
           <li><b>Zgłoszenia z aplikacji infolinii dla pracowników</b> (nowe i poprawione) najpierw trafiają do narzędzia, a stąd przy najbliższym przenoszeniu do AppSheet.</li>
@@ -1333,6 +1334,7 @@ body.locked>*:not(#login):not(script){display:none!important}
           <li><b>Zmiana listy:</b> popraw wpis w polu, „×” usuwa pozycję, „+ Dodaj” dodaje pustą pozycję na końcu, „Zapisz” zapisuje listę (puste pozycje i powtórki znikają, stacje układają się alfabetycznie), „Cofnij zmiany” – wraca do zapisanej listy.</li>
           <li><b>Stare zgłoszenia</b> zostają bez zmian – usunięcie pozycji z listy nie zmienia zgłoszeń, w których już jest.</li>
           <li><b>Listy są wspólne z aplikacją infolinii</b> – zmiana zapisana tutaj od razu trafia do aplikacji, a zmiana w aplikacji – tutaj (karta „Wymiana z Supabase” pod listami, szczegóły w objaśnieniu „Wymiana z aplikacją”).</li>
+          <li><b>Lista „Przedmiot zgłoszenia” a AppSheet:</b> zmiana tej listy nie zmienia listy w AppSheet. Nowa pozycja, której AppSheet nie ma, wymaga dopisania zamiany – szczegóły w objaśnieniu „Przenoszenie do aplikacji infolinii (AppSheet)”.</li>
           <li class="tylko-narz"><b>„Pobierz plik z danymi” (karta „Dane dla aplikacji infolinii”, pod listami):</b> zapisuje na komputerze plik .json ze wszystkimi zgłoszeniami (także z Kosza), podbiciami, listą VEN, automatami stacjonarnymi i tymi trzema listami. Ten plik wczytuje się w aplikacji infolinii dla pracowników: Ustawienia → „Dane z narzędzia „Serwis i Przegląd”” → „Wybierz plik…” → „Wczytaj do aplikacji”.</li>
         </ul>
       </article>
@@ -3906,9 +3908,13 @@ function renderTabela() {
   sec.querySelector('.count').textContent = st.infLoaded ? (rs.length === n ? `${n} ${pl(n, 'zgłoszenie', 'zgłoszenia', 'zgłoszeń')}.` : `Pokazano ${rs.length} z ${n}.`) : '';
 }
 
+/* błędy przenoszenia do AppSheet: „Widziałem – ukryj” ich nie kasuje (przenoszenie wraca po nich do zgłoszenia) –
+   chowa te, które były na liście w chwili kliknięcia (klucz id|kiedy|opis w polu ukryte); nowy błąd pokazuje się znowu */
+const asKlucz = x => [Sx(x && x.id), Sx(x && x.kiedy), Sx(x && x.opis)].join('|');
+const asBledy = d => { const b = d && Array.isArray(d.bledy) ? d.bledy : [], u = new Set(d && Array.isArray(d.ukryte) ? d.ukryte : []); return u.size ? b.filter(x => !u.has(asKlucz(x))) : b; };
 /* ostrzeżenie dla administratora: nieproszone zmiany w aplikacji infolinii (AppSheet) i błędy nocnego przenoszenia */
 function renderAsw() {
-  const d = st.ustDocs.appsheet || {}, ob = Array.isArray(d.obce) ? d.obce : [], bl = Array.isArray(d.bledy) ? d.bledy : [], sbw = sbUwagiHtml(), on = isKier() && (ob.length || bl.length || sbw);
+  const d = st.ustDocs.appsheet || {}, ob = Array.isArray(d.obce) ? d.obce : [], bl = asBledy(d), sbw = sbUwagiHtml(), on = isKier() && (ob.length || bl.length || sbw);
   const ok = asUdane(d);
   const li = x => `<li>${esc(x.ven ? venTxt(Sx(x.ven)) : x.id ? 'zgłoszenie ' + Sx(x.id) : 'Przenoszenie')} – ${esc(Sx(x.co || x.opis))}${Array.isArray(x.pola) && x.pola.length ? ': ' + esc(x.pola.join(', ')) : ''}${x.kiedy ? ` <span class="exwh">(${esc(dmyhm(Sx(x.kiedy)) || Sx(x.kiedy))})</span>` : ''}${asOgolny(x) && ok > (Date.parse(Sx(x.kiedy)) || 0) ? ` – <b>później przenoszenie się udało (${esc(asCzas(ok))})</b>` : ''}</li>`;
   document.querySelectorAll('.iasw').forEach(b => {
@@ -3926,7 +3932,7 @@ const asOgolny = x => !!x && !x.id && !x.ven;
 const asUdane = d => Math.max(Date.parse(Sx(d.udane)) || 0, /^błąd/i.test(Sx(d.wynik)) ? 0 : (Date.parse(Sx(d.ostatnio)) || 0));
 function asAlertTxt(d) {
   if (!d || !Object.keys(d).length) return '';
-  const now = Date.now(), ok = asUdane(d), w = Array.isArray(d.w_toku) ? d.w_toku : [], bl = Array.isArray(d.bledy) ? d.bledy : [], out = [];
+  const now = Date.now(), ok = asUdane(d), w = Array.isArray(d.w_toku) ? d.w_toku : [], bl = asBledy(d), out = [];
   if (/^błąd/i.test(Sx(d.wynik))) out.push(`Ostatnie przenoszenie nie udało się (${asCzas(d.proba || d.ostatnio) || 'brak daty'}): ${Sx(d.wynik).replace(/^błąd:?\s*/i, '')}.`);
   else if (w.length && Date.parse(Sx(d.w_toku_od)) && now - Date.parse(Sx(d.w_toku_od)) > 3600e3) out.push(`Przenoszenie z ${asCzas(d.w_toku_od)} przerwało się w trakcie – zmiany mogły nie dotrzeć do AppSheet.`);
   if (ok && now - ok > AS_PRZERWA) out.push(`Od ${asCzas(ok)} nie było udanego przenoszenia. Sprawdź, czy komputer z aplikacją Claude jest włączony, a AppSheet zalogowane w przeglądarce wbudowanej.`);
@@ -3945,7 +3951,8 @@ setInterval(() => { try { renderAsAlert(); } catch (_) {} }, 10 * 60 * 1000);
 document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-asgo]')) showView('inf-tablica'); });
 document.addEventListener('click', async e => {
   if (!e.target.closest || !e.target.closest('[data-iasok]') || !infAdm()) return;
-  try { await st.db.doc('ustawienia/appsheet').update({obce: [], bledy: [], przejrzano: new Date().toISOString()}); } catch (er) { infSay('Nie udało się zapisać: ' + errText(er)); }
+  const d = st.ustDocs.appsheet || {};
+  try { await st.db.doc('ustawienia/appsheet').update({obce: [], ukryte: (Array.isArray(d.bledy) ? d.bledy : []).map(asKlucz), przejrzano: new Date().toISOString()}); } catch (er) { infSay('Nie udało się zapisać: ' + errText(er)); }
 });
 function renderInf() {
   const k = st.konto, who = k && typeof ROLA === 'object' ? `${k.login} · ${ZEWN && ZEWN.rola === 'moderator' ? 'Moderator' : ROLA[k.rola]}` : '';   /* na stronie moderatora – prawdziwy poziom zalogowanego */
