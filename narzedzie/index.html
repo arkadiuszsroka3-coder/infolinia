@@ -6,9 +6,9 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="../ikona-192.png">
 <meta name="apple-mobile-web-app-title" content="Serwis">
-<script src="../supabase.js?v=20261223-1755"></script>
-<script src="../config.js?v=20261223-1755"></script>
-<script src="zewn.js?v=20261223-1755"></script>
+<script src="../supabase.js?v=20261223-1830"></script>
+<script src="../config.js?v=20261223-1830"></script>
+<script src="zewn.js?v=20261223-1830"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>Serwis i Przegląd – moderator</title>
@@ -1235,8 +1235,9 @@ body.locked>*:not(#login):not(script){display:none!important}
           <li><b>Co tu jest:</b> tylko serwisy i akcje dodatkowe – dla automatów kolejowych (VEN) i stacjonarnych. <b>Serwis</b> to naprawa usterki, <b>Akcja dodatkowa</b> to np. zmiana asortymentu, kalibracja, zmiana cen. Przeglądów tu nie ma – są w zakładce Przegląd.</li>
           <li><b>Kolumny:</b> numer zlecenia, data (data zakończenia prac), rodzaj, indeks, automat (kolejowy: „VEN” z numerem; stacjonarny: sam kod, np. STS4; pod spodem opis projektu), serwisant (pełne imię i nazwisko; kilka osób z ukośnikiem: „Jan Kowalski / Adam Nowak”), lokalizacja, krótki opis. Najnowsze na górze, najstarsze na dole.</li>
           <li><b>Kolumna „Rodzaj”:</b> zlecenie SRW z typem „Naprawy” to serwis; INST oraz każde z typem „Inne” (SRW albo PG) to akcja dodatkowa.</li>
-          <li><b>Przełączniki nad listą:</b> Wszystkie / Serwisy / Akcje dodatkowe oraz Każdy indeks / Historyczne / Statystyczne, do tego wyszukiwarka (numer, VEN albo kod automatu, nazwisko, miasto, opis, indeks).</li>
-          <li><b>Okno zlecenia</b> (kliknięcie wiersza) – indeks i z czego wynika, rodzaj z przyciskiem „Zmień na: …”, usterki, wykonane czynności, części z magazynu i uwaga serwisanta (gdy ją wpisał).</li>
+          <li><b>Przełączniki nad listą:</b> Wszystkie / Serwisy / Akcje dodatkowe oraz Każdy indeks / Historyczne / Statystyczne, do tego wyszukiwarka (numer, VEN albo kod automatu, nazwisko, miasto, opis, indeks, kod albo nazwa wymienionej części – np. „AK289” pokaże wszystkie wymiany bloku bojlera).</li>
+          <li><b>Okno zlecenia</b> (kliknięcie wiersza) – indeks i z czego wynika, rodzaj z przyciskiem „Zmień na: …”, usterki, wykonane czynności, wymienione części, wpis serwisanta o częściach i jego uwaga (gdy ją wpisał).</li>
+          <li><b>„Wymienione części”</b> (w oknie zlecenia) – co faktycznie wymieniono: kod części, nazwa z katalogu części i liczba sztuk, każda część w osobnym wierszu. <b>„Części – wpis serwisanta”</b> to to samo pole tak, jak wpisał je serwisant w zleceniu. Gdy zlecenie nie ma ustalonej listy części, widać tylko wpis serwisanta.</li>
           <li><b>Przycisk „Start systemu”</b> (malutki, po prawej nad listą) – wpisujesz dzień, od którego zbieramy dane według nowych, poprawnych zasad. Datę można poprawić, dopóki nie nadejdzie; od tego dnia jest stała.</li>
           <li><b>Kolumna „Indeks”:</b> <b>Historyczny</b> – data zlecenia wcześniejsza niż Start systemu; <b>Statystyczny</b> – data taka sama jak Start systemu albo późniejsza. Indeks wynika tylko z daty – nie da się go zmienić w pojedynczym zleceniu. Dopóki Start systemu nie jest wpisany, wszystkie zlecenia są historyczne.</li>
           <li><b>Statystyki</b> (jeszcze ich nie ma) będą liczone albo tylko ze zleceń statystycznych, albo ze wszystkich – zależnie od statystyki.</li>
@@ -3623,7 +3624,9 @@ st.sv = []; st.svLoaded = false; st.svP = 'all'; st.svq = '';
 const svId = n => String(n).replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '');
 /* automat zlecenia: numer VEN (liczba) albo kod automatu stacjonarnego (np. STS4) */
 const svVen = v => { const k = String(v ?? '').trim().toUpperCase().replace(/^VEN\s*/, ''); return /^\d+$/.test(k) ? Number(k) || null : k || null; };
-const cleanSv = (id, x) => { x = x || {}; const S = v => String(v ?? ''); return {id, numer: S(x.numer), data: S(x.data), ven: svVen(x.ven), kto: S(x.kto), gdzie: S(x.gdzie), typ: x.typ === 'serwis' || x.typ === 'akcja' ? x.typ : '', rodzajZl: S(x.rodzajZl), typZl: S(x.typZl), nazwa: S(x.nazwa), usterki: S(x.usterki), czynnosci: S(x.czynnosci), czesci: S(x.czesci), uwaga: S(x.uwaga), watpliwosc: x.watpliwosc === true, grupa: S(x.grupa), grupaTytul: S(x.grupaTytul), propozycja: S(x.propozycja), uzasadnienie: S(x.uzasadnienie)}; };
+const cleanSv = (id, x) => { x = x || {}; const S = v => String(v ?? ''); return {id, numer: S(x.numer), data: S(x.data), ven: svVen(x.ven), kto: S(x.kto), gdzie: S(x.gdzie), typ: x.typ === 'serwis' || x.typ === 'akcja' ? x.typ : '', rodzajZl: S(x.rodzajZl), typZl: S(x.typZl), nazwa: S(x.nazwa), usterki: S(x.usterki), czynnosci: S(x.czynnosci), czesci: S(x.czesci), uwaga: S(x.uwaga), czesciSpis: Array.isArray(x.czesciSpis) ? x.czesciSpis.filter(p => p && (p.kod || p.nazwa)).map(p => ({kod: S(p.kod).trim(), nazwa: S(p.nazwa).trim(), szt: Number(p.szt) > 0 ? Number(p.szt) : 1, grupa: S(p.grupa)})) : [], watpliwosc: x.watpliwosc === true, grupa: S(x.grupa), grupaTytul: S(x.grupaTytul), propozycja: S(x.propozycja), uzasadnienie: S(x.uzasadnienie)}; };
+/* wymienione części zlecenia: „KOD – nazwa × sztuki”, jedna część w wierszu */
+const svCzTxt = x => (x.czesciSpis || []).map(p => `${p.kod ? p.kod + ' – ' : ''}${p.nazwa || ''} × ${p.szt}`.replace(' –  ×', ' ×')).join('\n');
 const svKey = x => { if (x.data) return x.data; const m = /\/(\d\d)\/(\d\d)$/.exec(x.numer); return m ? `20${m[2]}-${m[1]}-00` : ''; };
 const svNo = x => { const m = /^(\d+)\//.exec(x.numer); return m ? Number(m[1]) : 0; };
 const svSort = (a, b) => svKey(b).localeCompare(svKey(a)) || svNo(b) - svNo(a);
@@ -3700,14 +3703,14 @@ function renderSv() {
   const ni = {all: all.length, hist: all.filter(x => svIdx(x) === 'hist').length, stat: all.filter(x => svIdx(x) === 'stat').length};
   $('svchips').innerHTML = [['all', 'Wszystkie'], ['serwis', 'Serwisy'], ['akcja', 'Akcje dodatkowe']].map(([k, t]) => `<button class="chip" type="button" data-p="${k}" aria-pressed="${st.svP === k}">${t}<span class="cn">${n[k]}</span></button>`).join('');
   $('svix').innerHTML = [['all', 'Każdy indeks'], ['hist', 'Historyczne'], ['stat', 'Statystyczne']].map(([k, t]) => `<button class="chip" type="button" data-i="${k}" aria-pressed="${st.svIx === k}">${t}<span class="cn">${ni[k]}</span></button>`).join('');
-  const q = norm(st.svq), list = byIx.filter(x => (st.svP === 'all' || x.typ === st.svP) && (!q || norm([x.numer, x.ven ? venTxt(x.ven) : '', x.kto, x.gdzie, x.nazwa, x.usterki, x.czynnosci, dmy(x.data), SVI[svIdx(x)]].join(' ')).includes(q))).sort(svSort);
+  const q = norm(st.svq), list = byIx.filter(x => (st.svP === 'all' || x.typ === st.svP) && (!q || norm([x.numer, x.ven ? venTxt(x.ven) : '', x.kto, x.gdzie, x.nazwa, x.usterki, x.czynnosci, dmy(x.data), SVI[svIdx(x)], (x.czesciSpis || []).map(p => p.kod + ' ' + p.nazwa).join(' ')].join(' ')).includes(q))).sort(svSort);
   $('svCount').textContent = `Pokazano ${list.length} z ${all.length}.`;
   $('svRows').innerHTML = list.length ? list.map(x => `<tr class="svr" data-sv="${esc(x.id)}" tabindex="0"><td class="nr">${esc(x.numer)}</td><td class="d">${x.data ? dmy(x.data) : '—'}</td><td>${svTag(x.typ)}</td><td>${svIxTag(x)}</td><td class="d">${x.ven ? esc(venTxt(x.ven)) + venOpisH(x.ven) : '—'}</td><td>${esc(x.kto || '—')}</td><td>${esc(x.gdzie || '—')}</td><td class="op">${esc(x.usterki || x.czynnosci || x.nazwa)}</td></tr>`).join('') : `<tr><td class="empty" colspan="8">${all.length ? 'Nic nie pasuje do wyszukiwania.' : 'Lista jest pusta.'}</td></tr>`;
 }
 function svDetHtml(x, short) {
   const row = (k, v) => v ? `<dt>${k}</dt><dd>${esc(v)}</dd>` : '';
   return (short ? '' : row('Data zakończenia', x.data ? dmy(x.data) : 'brak') + row('Automat', x.ven ? venTxt(x.ven) : '') + row('Serwisant', x.kto || '—') + row('Lokalizacja', x.gdzie || '—'))
-    + row('Typ zlecenia', [x.rodzajZl, x.typZl].filter(Boolean).join(' · ')) + row('Nazwa', x.nazwa) + row('Zgłoszone usterki', x.usterki) + row('Wykonane czynności', x.czynnosci) + row('Części z magazynu', x.czesci) + row('Uwaga', x.uwaga);
+    + row('Typ zlecenia', [x.rodzajZl, x.typZl].filter(Boolean).join(' · ')) + row('Nazwa', x.nazwa) + row('Zgłoszone usterki', x.usterki) + row('Wykonane czynności', x.czynnosci) + row('Wymienione części', svCzTxt(x)) + row('Części – wpis serwisanta', x.czesci) + row('Uwaga', x.uwaga);
 }
 function svFill() {
   const x = st.sv.find(y => y.id === st.svOpenId); if (!x) { $('svOvl').hidden = true; return; }
