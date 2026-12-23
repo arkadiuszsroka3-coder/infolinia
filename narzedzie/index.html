@@ -6,9 +6,9 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="../ikona-192.png">
 <meta name="apple-mobile-web-app-title" content="Serwis">
-<script src="../supabase.js?v=20261222-1436"></script>
-<script src="../config.js?v=20261222-1436"></script>
-<script src="zewn.js?v=20261222-1436"></script>
+<script src="../supabase.js?v=20261223-0956"></script>
+<script src="../config.js?v=20261223-0956"></script>
+<script src="zewn.js?v=20261223-0956"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>Serwis i Przegląd – moderator</title>
@@ -1263,10 +1263,10 @@ body.locked>*:not(#login):not(script){display:none!important}
       <article class="exc" id="ex-infa"><h2>Przenoszenie do aplikacji infolinii (AppSheet)</h2>
         <p class="exw"><span class="path">Infolinia → ostrzeżenie nad Tablicą i Tabelą zgłoszeń (tylko administrator)</span><button type="button" class="exgo" data-go="inf-tablica">Przejdź →</button></p>
         <ul>
-          <li><b>Dwa razy na dobę – gotowe przed 5:00 i przed 23:00</b> (start 4:52 i 22:52) do aplikacji infolinii w AppSheet trafiają tylko trzy rzeczy: <b>nowe zgłoszenie</b> (ze wszystkimi polami), zmiana statusu <b>Przyjęte → W realizacji</b> i <b>W realizacji → Zakończone</b> (z datą wykonania serwisu). Poprawki pól, cofnięcia statusu i Kosz zostają tylko w narzędziu; do Archiwum i do Niepotwierdzonych AppSheet przenosi sam.</li>
+          <li><b>Dwa razy na dobę – gotowe przed 5:00 i przed 23:00</b> (start 4:52 i 22:52) do aplikacji infolinii w AppSheet trafiają tylko cztery rzeczy: <b>nowe zgłoszenie</b> (ze wszystkimi polami), zmiana statusu <b>Przyjęte → W realizacji</b> i <b>W realizacji → Zakończone</b> (z datą wykonania serwisu) oraz zmiana pola <b>„Usprawiono maszynę?”</b> w zgłoszeniu ze statusem Przyjęte – w AppSheet zgłoszenie przechodzi wtedy między „Tablicą zgłoszeń” a „Usprawnieniami zdalnymi”, tak jak w narzędziu. Pozostałe poprawki pól, cofnięcia statusu i Kosz zostają tylko w narzędziu; do Archiwum i do Niepotwierdzonych AppSheet przenosi sam.</li>
           <li><b>Nie są przenoszone</b> funkcje, których AppSheet nie ma: podbicia, lista Kosz, listy z Ustawień.</li>
           <li><b>W AppSheet</b> data zgłoszenia, przyjmujący i godziny zmian statusu to chwila przeniesienia i konto, na którym działa przenoszenie – tych pól nie da się tam wpisać (da się tylko datę wykonania serwisu). Dzięki przenoszeniu przed 23:00 zmiany z danego dnia mają w AppSheet datę tego samego dnia.</li>
-          <li><b>Tylko w jedną stronę:</b> z AppSheet nic nie jest pobierane. Gdy ktoś zmieni coś bezpośrednio w AppSheet, administrator widzi nad Tablicą i Tabelą zgłoszeń ostrzeżenie <b>„Nieproszone zmiany w aplikacji infolinii”</b> (VEN, co zmieniono, kiedy wykryto) i dostaje powiadomienie na telefon. Tam też widać, czego nie udało się przenieść. Przycisk <b>„Widziałem – ukryj”</b> chowa ostrzeżenie.</li>
+          <li><b>Tylko w jedną stronę:</b> z AppSheet nic nie jest pobierane. Gdy ktoś zmieni coś bezpośrednio w AppSheet, administrator widzi nad Tablicą i Tabelą zgłoszeń ostrzeżenie <b>„Nieproszone zmiany w aplikacji infolinii”</b> (VEN, co zmieniono, kiedy wykryto) i dostaje powiadomienie na telefon. Tam też widać, czego nie udało się przenieść. Gdy nie uda się przenieść statusu albo pola „Usprawiono maszynę?”, przenoszenie próbuje ponownie za każdym razem, aż się zgodzi – wtedy wpis sam znika. Przycisk <b>„Widziałem – ukryj”</b> chowa ostrzeżenie.</li>
           <li><b>Automatyczne przeniesienia w AppSheet</b> nie są nieproszonymi zmianami – nie pojawiają się w ostrzeżeniu i przenoszenie ich nie cofa. AppSheet sam przenosi wcześnie rano: <b>Zakończone → Archiwum</b> w 4. dniu po zakończeniu oraz <b>Przyjęte → Niepotwierdzone</b>, gdy „Usprawiono maszynę?” = Nie i nikt nie podjął działania – w 11. dniu od zgłoszenia. Narzędzie przenosi w tych samych terminach; różnica między narzędziem a AppSheet wynosi najwyżej dobę.</li>
           <li><b>Alert na górze każdej zakładki (administrator):</b> pasek <b>„⚠ Przenoszenie do aplikacji infolinii (AppSheet)”</b> pojawia się, gdy ostatnie przenoszenie się nie udało, przerwało się w trakcie, gdy od ponad 20 godzin nie było udanego przenoszenia (np. wyłączony komputer) albo gdy jakieś zmiany nie zostały przeniesione. „Pokaż w Infolinii” – szczegóły nad Tablicą. Pasek znika, gdy kolejne przenoszenie się uda, a lista błędów zostanie ukryta. Przy nieudanym przenoszeniu przychodzi też powiadomienie na telefon.</li>
           <li><b>Zgłoszenia z aplikacji infolinii dla pracowników</b> (nowe i poprawione) najpierw trafiają do narzędzia, a stąd przy najbliższym przenoszeniu do AppSheet.</li>
