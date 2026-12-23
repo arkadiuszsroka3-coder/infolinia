@@ -62,20 +62,18 @@ async function loadAll() {
   finally { loadBusy = false; renderAll(); if (loadAgain) { loadAgain = false; loadSoon(); } }
 }
 const loadSoon = (ms = 400) => { clearTimeout(loadT); loadT = setTimeout(loadAll, ms); };
-/* ───── Zgłoszenia z poczty (tylko podgląd): dokumenty kolekcji zgl_mail z narzędzia i data „Start systemu” (ustawienia/start) ───── */
-const ZG_URZ = ['Kawomat', 'Snack', 'Kawomat i Snack'], ZG_IX = {hist: 'Historyczny', stat: 'Statystyczny'};
-st.zg = []; st.zgLoaded = false; st.zgStart = ''; st.zgQ = ''; st.zgIx = 'all'; st.zgErr = '';
-const cleanZg = (id, d) => ({id, odebrano: isoDT(Sx(d.odebrano)) ? Sx(d.odebrano) : '', skrzynka: Sx(d.skrzynka).toLowerCase(), ven: Sx(d.ven).toUpperCase(), urz: ZG_URZ.includes(d.urz) ? d.urz : '', temat: Sx(d.temat)});
-const zgIdx = x => st.zgStart && x.odebrano && x.odebrano.slice(0, 10) >= st.zgStart ? 'stat' : 'hist';
+/* ───── Zgłoszenia z poczty (tylko podgląd): dokumenty kolekcji zgl_mail z narzędzia. Jeden dokument = jedna usterka zgłoszona mailem.
+   Indeks: Statystyczny od ZG_STAT_OD, wcześniejsze na zawsze Historyczne (decyzja z 23.12.2026). ───── */
+const ZG_URZ = ['Kawomat', 'Snack', 'Kawomat i Snack'], ZG_IX = {hist: 'Historyczny', stat: 'Statystyczny'}, ZG_STAT_OD = '2026-12-23T20:30:00';
+st.zg = []; st.zgLoaded = false; st.zgQ = ''; st.zgIx = 'all'; st.zgErr = '';
+const cleanZg = (id, d) => ({id, odebrano: isoDT(Sx(d.odebrano)) ? Sx(d.odebrano) : '', ven: Sx(d.ven).toUpperCase(), lok: Sx(d.lok).trim(), urz: ZG_URZ.includes(d.urz) ? d.urz : '', sugestia: String(d.sugestia ?? '').trim(), temat: Sx(d.temat)});
+const zgIdx = x => x.odebrano && x.odebrano >= ZG_STAT_OD ? 'stat' : 'hist';
 async function loadZg() {
   if (!st.rola) return;
   try {
     let rows = [], from = 0;
     for (;;) { const {data, error} = await sb.from('dokumenty').select('id,dane,usuniety').eq('kolekcja', 'zgl_mail').range(from, from + 999); if (error) throw error; rows = rows.concat(data || []); if (!data || data.length < 1000) break; from += 1000; }
-    const s = await sb.from('dokumenty').select('dane,usuniety').eq('kolekcja', 'ustawienia').eq('id', 'start').maybeSingle();
-    if (s.error) throw s.error;
-    const d = s.data && !s.data.usuniety ? Sx((s.data.dane || {}).data) : '';
-    st.zg = rows.filter(x => !x.usuniety).map(x => cleanZg(x.id, x.dane || {})); st.zgStart = /^\d{4}-\d\d-\d\d$/.test(d) ? d : ''; st.zgLoaded = true; st.zgErr = '';
+    st.zg = rows.filter(x => !x.usuniety).map(x => cleanZg(x.id, x.dane || {})); st.zgLoaded = true; st.zgErr = '';
   } catch (e) { st.zgErr = 'Nie udało się wczytać zgłoszeń z poczty: ' + errText(e); }
   renderZg();
 }
@@ -83,14 +81,14 @@ let zgT = 0; const zgSoon = (ms = 400) => { clearTimeout(zgT); zgT = setTimeout(
 function renderZg() {
   const body = $('zgRows'); if (!body) return;
   $('zgStatus').textContent = st.zgErr;
-  if (!st.zgLoaded) { body.innerHTML = `<tr><td class="empty" colspan="6">${st.zgErr ? 'Brak danych.' : 'Wczytuję…'}</td></tr>`; return; }
-  const q = norm(st.zgQ), base = st.zg.filter(x => !q || norm([venTxt(x.ven), x.temat, x.skrzynka, x.urz, dmyhm(x.odebrano)].join(' ')).includes(q)), brak = '<span class="zgb">do ustalenia</span>';
+  if (!st.zgLoaded) { body.innerHTML = `<tr><td class="empty" colspan="7">${st.zgErr ? 'Brak danych.' : 'Wczytuję…'}</td></tr>`; return; }
+  const q = norm(st.zgQ), base = st.zg.filter(x => !q || norm([venTxt(x.ven), x.lok, x.urz, x.sugestia, x.temat, dmyhm(x.odebrano)].join(' ')).includes(q)), brak = '<span class="zgb">do ustalenia</span>';
   $('zgIx').innerHTML = [['all', 'Każdy indeks'], ['hist', 'Historyczne'], ['stat', 'Statystyczne']].map(([k, n]) => `<button class="chip" type="button" data-zi="${k}" aria-pressed="${st.zgIx === k}">${n}<span class="cn">${k === 'all' ? base.length : base.filter(x => zgIdx(x) === k).length}</span></button>`).join('');
-  const list = base.filter(x => st.zgIx === 'all' || zgIdx(x) === st.zgIx).sort((a, b) => b.odebrano.localeCompare(a.odebrano) || a.id.localeCompare(b.id)), nu = list.filter(x => !x.ven || !x.urz).length;
+  const list = base.filter(x => st.zgIx === 'all' || zgIdx(x) === st.zgIx).sort((a, b) => b.odebrano.localeCompare(a.odebrano) || a.id.localeCompare(b.id)), nu = list.filter(x => !x.ven || !x.lok || !x.urz || !x.sugestia).length;
   $('zgCount').textContent = st.zg.length ? `${list.length} ${pl(list.length, 'zgłoszenie', 'zgłoszenia', 'zgłoszeń')}${nu ? ` · do ustalenia: ${nu}` : ''}` : '';
   body.innerHTML = list.length ? list.map(x => { const k = zgIdx(x);
-    return `<tr><td class="d" data-l="Odebrano">${esc(dmyhm(x.odebrano) || '—')}</td><td data-l="Skrzynka">${esc(x.skrzynka || '—')}</td><td class="iv" data-l="Automat">${x.ven ? esc(venTxt(x.ven)) + venOpisH(x.ven) : brak}</td><td data-l="Urządzenie">${x.urz ? esc(x.urz) : brak}</td><td class="op" data-l="Temat">${esc(x.temat || '—')}</td><td data-l="Indeks"><span class="ix ${k === 'stat' ? 's' : 'h'}">${ZG_IX[k]}</span></td></tr>`; }).join('')
-    : `<tr><td class="empty" colspan="6">${st.zg.length ? 'Brak zgłoszeń dla tego filtra.' : 'Nie ma jeszcze żadnego zgłoszenia z poczty.'}</td></tr>`;
+    return `<tr><td class="d" data-l="Odebrano">${esc(dmyhm(x.odebrano) || '—')}</td><td class="iv" data-l="Automat">${x.ven ? esc(venTxt(x.ven)) + venOpisH(x.ven) : brak}</td><td data-l="Lokalizacja">${x.lok ? esc(x.lok) : brak}</td><td data-l="Urządzenie">${x.urz ? esc(x.urz) : brak}</td><td class="sg" data-l="Sugestia">${x.sugestia ? esc(x.sugestia) : brak}</td><td class="op" data-l="Temat">${esc(x.temat || '—')}</td><td data-l="Indeks"><span class="ix ${k === 'stat' ? 's' : 'h'}">${ZG_IX[k]}</span></td></tr>`; }).join('')
+    : `<tr><td class="empty" colspan="7">${st.zg.length ? 'Brak zgłoszeń dla tego filtra.' : 'Nie ma jeszcze żadnego zgłoszenia z poczty.'}</td></tr>`;
 }
 $('zgq').addEventListener('input', e => { st.zgQ = e.target.value; renderZg(); });
 $('zgIx').addEventListener('click', e => { const b = e.target.closest('[data-zi]'); if (b) { st.zgIx = b.dataset.zi; renderZg(); } });

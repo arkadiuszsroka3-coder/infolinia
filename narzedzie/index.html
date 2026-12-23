@@ -6,9 +6,9 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="../ikona-192.png">
 <meta name="apple-mobile-web-app-title" content="Serwis">
-<script src="../supabase.js?v=20261223-1830"></script>
-<script src="../config.js?v=20261223-1830"></script>
-<script src="zewn.js?v=20261223-1830"></script>
+<script src="../supabase.js?v=20261223-2112"></script>
+<script src="../config.js?v=20261223-2112"></script>
+<script src="zewn.js?v=20261223-2112"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>Serwis i Przegląd – moderator</title>
@@ -626,13 +626,12 @@ body:not(.zewn) .tylko-zewn{display:none!important}
 <section id="zgl-lista" role="tabpanel" aria-labelledby="tab-zgloszenia" hidden>
   <div class="band"><div class="wrap">
     <div class="tools">
-      <label class="search"><span class="sr">Szukaj</span><input id="zgq" type="search" placeholder="Szukaj: VEN, temat, skrzynka" autocomplete="off"></label>
-      <div class="chips" id="zgSk" role="group" aria-label="Skrzynka"></div>
+      <label class="search"><span class="sr">Szukaj</span><input id="zgq" type="search" placeholder="Szukaj: VEN, lokalizacja, sugestia, temat" autocomplete="off"></label>
       <div class="chips" id="zgIx" role="group" aria-label="Indeks"></div>
     </div>
     <p class="count" id="zgCount"></p>
     <p class="status" id="zgStatus" aria-live="polite"></p>
-    <div class="scroll"><table class="tbl zgtbl stack"><thead><tr><th>Odebrano</th><th>Skrzynka</th><th>Automat</th><th>Urządzenie</th><th>Temat</th><th>Indeks</th><th class="x"><span class="sr">Edycja</span></th></tr></thead><tbody id="zgRows"><tr><td class="empty" colspan="7">Wczytuję…</td></tr></tbody></table></div>
+    <div class="scroll"><table class="tbl zgtbl stack"><thead><tr><th>Odebrano</th><th>Automat</th><th>Lokalizacja</th><th>Urządzenie</th><th>Sugestia</th><th>Temat</th><th>Indeks</th><th class="x"><span class="sr">Edycja</span></th></tr></thead><tbody id="zgRows"><tr><td class="empty" colspan="8">Wczytuję…</td></tr></tbody></table></div>
   </div></div>
 </section>
 <div class="ovl" id="zgOvl" hidden>
@@ -640,7 +639,8 @@ body:not(.zewn) .tylko-zewn{display:none!important}
     <h2 id="zgT">Zgłoszenie z poczty</h2>
     <p id="zgTxt" style="margin:0 0 12px"></p>
     <div class="fg"><label>Automat (VEN albo kod automatu)<input id="zg-ven" list="zgVenL" autocomplete="off" autocapitalize="characters" placeholder="np. 94 albo STS5"><span class="hint" id="zgVenI"></span></label><datalist id="zgVenL"></datalist>
-      <label>Urządzenie<select id="zg-urz"><option value="">do ustalenia</option><option>Kawomat</option><option>Snack</option><option>Kawomat i Snack</option></select></label></div>
+      <label>Urządzenie<select id="zg-urz"><option value="">do ustalenia</option><option>Kawomat</option><option>Snack</option><option>Kawomat i Snack</option></select></label>
+      <label>Lokalizacja zgłoszenia<input id="zg-lok" list="zgLokL" autocomplete="off" placeholder="np. Białystok"><span class="hint">Puste pole – lokalizacja do ustalenia.</span></label><datalist id="zgLokL"></datalist></div>
     <p class="err" id="zgErr" role="alert"></p>
     <div class="dact"><span class="sp"></span><button class="btn" type="button" id="zgCancel">Anuluj</button><button class="btn pri" type="submit" id="zgSave">Zapisz</button></div>
   </form>
@@ -1071,7 +1071,7 @@ body.locked>*:not(#login):not(script){display:none!important}
           <li><b>Przegląd →</b> Kalendarz (miesiąc dzień po dniu) · Zaplanowane (zaległe i najbliższe 30 dni) · Jednorazowe (wpisywanie wykonania przeglądów jednorazowych) · Lista przeglądów (co zostało zrobione; w środku przełącznik Harmonogramowe / Jednorazowe) · Sprawdź (oś czasu jednego automatu; osobno, po prawej stronie paska).</li>
           <li><b>Serwis →</b> Lista serwisów (naprawy i akcje dodatkowe, każde z indeksem Historyczny albo Statystyczny).</li>
           <li><b>Infolinia →</b> Tablica (zgłoszenia w trzech kolumnach) · Tabela zgłoszeń (wszystkie zgłoszenia) · Grafik (dyżury infolinii) · Ogłoszenia (dla pracowników infolinii) · Nasze automaty (lista automatów, które obsługuje infolinia, i osobno nieobsługiwanych) · Ustawienia (listy do formularza zgłoszenia).</li>
-          <li><b>Zgłoszenia →</b> Lista zgłoszeń (maile z usterkami: kiedy przyszły, na którą skrzynkę, którego automatu dotyczą, kawomat czy snack).</li>
+          <li><b>Zgłoszenia →</b> Lista zgłoszeń (usterki zgłoszone mailem: kiedy przyszły, którego automatu dotyczą, z jakiej lokalizacji, kawomat czy snack oraz Sugestia – o co chodzi).</li>
           <li><b>Ustawienia →</b> Konta (kto może się logować do aplikacji infolinii i na stronę moderatora) · Moje konto · Objaśnienia (ta strona).</li>
           <li><b>Na telefonie</b> układ jest ten sam. Podzakładki mogą ułożyć się w dwóch rzędach, szerokie tabele przewija się palcem w bok, a Tabela VEN (kolejowe i stacjonarne), Projekty i Konta pokazują każdą pozycję jako kartę (nazwa pola po lewej, wartość po prawej, „Edytuj” na dole karty). Na ekranie dotykowym (telefon, tablet) okna otwierają się bez klawiatury – pojawia się dopiero po dotknięciu pola.</li>
           <li>Każda karta poniżej zaczyna się od ścieżki – np. „Dane → Tabela VEN” – która mówi, której zakładki dotyczy. Przycisk „Przejdź →” od razu tam przenosi.</li>
@@ -1369,13 +1369,14 @@ body.locked>*:not(#login):not(script){display:none!important}
       <article class="exc" id="ex-zgl"><h2>Zgłoszenia – maile z usterkami</h2>
         <p class="exw"><span class="path">Zgłoszenia → Lista zgłoszeń (administrator i moderator; pracownik infolinii – tylko podgląd)</span><button type="button" class="exgo" data-go="zgl-lista">Przejdź →</button></p>
         <ul>
-          <li><b>Co tu jest:</b> lista maili, które przyszły na skrzynki zgłoszeń usterek. Każdy wiersz to jeden mail: kiedy przyszedł, na którą skrzynkę, którego automatu dotyczy i czy chodzi o kawomat, czy o snack. Samej usterki tu nie ma – treść maila i załączniki czyta się w poczcie.</li>
-          <li><b>Kolumny:</b> Odebrano (data i godzina odebrania maila) · Skrzynka (adres, na który przyszedł) · Automat (numer VEN albo kod automatu, pod spodem małym drukiem opis projektu) · Urządzenie (Kawomat, Snack albo Kawomat i Snack) · Temat (temat maila – po nim i po godzinie znajdziesz wiadomość w poczcie) · Indeks.</li>
-          <li><b>Pomarańczowe „do ustalenia”</b> – z maila nie dało się odczytać automatu albo urządzenia. Uzupełnia to administrator albo moderator przyciskiem „Edytuj”. Liczbę takich zgłoszeń widać nad tabelą.</li>
-          <li><b>Przycisk „Edytuj”</b> (administrator i moderator) – okno z dwoma polami: Automat (numer VEN albo kod – musi być w Tabeli VEN; puste pole = do ustalenia) i Urządzenie. Pod polem „Automat” widać, co to za automat. Pracownik infolinii przycisku nie ma.</li>
-          <li><b>Indeks</b> – tak jak w Serwisie: <b>Historyczny</b>, gdy mail przyszedł przed dniem „Start systemu”, <b>Statystyczny</b> – od tego dnia. Datę „Start systemu” ustawia się w Serwis → Lista serwisów (przycisk „Start systemu”); dopóki jej nie ma, wszystkie zgłoszenia są Historyczne.</li>
-          <li><b>Przełączniki nad listą:</b> skrzynka (gdy jest więcej niż jedna) oraz Każdy indeks / Historyczne / Statystyczne; pole „Szukaj” szuka po numerze VEN, temacie, skrzynce i urządzeniu.</li>
-          <li><b>Kolejność:</b> od najnowszego maila.</li>
+          <li><b>Co tu jest:</b> lista usterek zgłoszonych mailem na skrzynkę zgłoszeń. Każdy wiersz to jedna usterka: kiedy przyszedł mail, którego automatu dotyczy, z jakiej lokalizacji przyszło zgłoszenie, czy chodzi o kawomat, czy o snack, i Sugestia. Ponowny mail o tej samej usterce (odpowiedź, przekazanie dalej, poprawiony formularz) nie tworzy nowego wiersza – liczy się pierwszy.</li>
+          <li><b>Kolumny:</b> Odebrano (data i godzina pierwszego maila) · Automat (numer VEN albo kod automatu, pod spodem małym drukiem opis projektu) · Lokalizacja (skąd przyszło zgłoszenie – stacja albo oddział zgłaszającego; rozpoznawana po nadawcy maila i po formularzu) · Urządzenie (Kawomat, Snack albo Kawomat i Snack) · Sugestia · Temat (temat maila – po nim i po godzinie znajdziesz wiadomość w poczcie) · Indeks.</li>
+          <li><b>Sugestia</b> – krótki opis, o co chodzi w zgłoszeniu i co najpewniej jest nie tak. Powstaje z treści maila, formularza i zdjęć, z opisu telefonu na Infolinię (gdy przed mailem był telefon w sprawie tego samego automatu) oraz z wcześniejszych podobnych zgłoszeń i tego, co przy nich naprawiono. Nie opisuje naprawy. To podpowiedź, a nie rozpoznanie – zgłoszenia piszą osoby, które nie są serwisantami.</li>
+          <li><b>Pomarańczowe „do ustalenia”</b> – nie dało się ustalić automatu, lokalizacji albo urządzenia. Uzupełnia to administrator albo moderator przyciskiem „Edytuj”. Liczbę takich zgłoszeń widać nad tabelą.</li>
+          <li><b>Przycisk „Edytuj”</b> (administrator i moderator) – okno z trzema polami: Automat (numer VEN albo kod – musi być w Tabeli VEN; puste pole = do ustalenia), Urządzenie i Lokalizacja zgłoszenia (podpowiadane są stacje z Infolinii; puste pole = do ustalenia). Pod polem „Automat” widać, co to za automat. Sugestii się tu nie zmienia. Pracownik infolinii przycisku nie ma.</li>
+          <li><b>Indeks</b> – <b>Historyczny</b>: zgłoszenia odebrane przed 23.12.2026, godz. 20:30; <b>Statystyczny</b>: odebrane od tej chwili. Ta granica jest stała i nie zależy od daty „Start systemu” z Serwisu.</li>
+          <li><b>Przełączniki nad listą:</b> Każdy indeks / Historyczne / Statystyczne; pole „Szukaj” szuka po numerze VEN, lokalizacji, urządzeniu, sugestii i temacie.</li>
+          <li><b>Kolejność:</b> od najnowszego zgłoszenia.</li>
         </ul>
       </article>
       <article class="exc" id="ex-konta"><h2>Logowanie i konta</h2>
@@ -1889,7 +1890,7 @@ body{background:var(--page)}
 .stab[data-s="sprawdz"]{margin-left:auto}
 /* opis projektu pod nazwą projektu (Tabela VEN, Nasze automaty) i w Projektach; „Nasze automaty” */
 .ckop{font-size:13px;color:var(--muted)}
-.zgtbl td.op{min-width:16em}.zgtbl td.d{white-space:nowrap}
+.zgtbl td.op{min-width:11em}.zgtbl td.sg{min-width:17em}.zgtbl td.d{white-space:nowrap}
 .zgb{display:inline-block;font-size:12.5px;font-weight:700;padding:1px 8px;border-radius:999px;white-space:nowrap;border:1.5px solid var(--k-due);background:var(--k-due-bg)}
 .ltbl .vc .popis{max-width:14ch;font-size:11.5px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .ic .popis{max-width:none;margin:0 0 3px}
@@ -3631,31 +3632,31 @@ const svKey = x => { if (x.data) return x.data; const m = /\/(\d\d)\/(\d\d)$/.ex
 const svNo = x => { const m = /^(\d+)\//.exec(x.numer); return m ? Number(m[1]) : 0; };
 const svSort = (a, b) => svKey(b).localeCompare(svKey(a)) || svNo(b) - svNo(a);
 /* ───── Zgłoszenia z poczty (kolekcja zgl_mail) ─────
-   Jeden dokument = jeden mail, który przyszedł na skrzynkę zgłoszeń usterek: odebrano (RRRR-MM-DDTGG:MM:SS, czas polski),
-   skrzynka (adres, na który przyszedł), ven (numer VEN albo kod; puste = do ustalenia), urz (Kawomat | Snack | Kawomat i Snack;
-   puste = do ustalenia), temat (temat maila), mid (identyfikator maila – żeby nie dodać go drugi raz).
-   Treści maila ani załączników tu nie ma – czyta się je w poczcie. Indeks jak w Serwisie: według daty „Start systemu”. */
-const ZG_COL = 'zgl_mail', ZG_URZ = ['Kawomat', 'Snack', 'Kawomat i Snack'];
-st.zg = []; st.zgLoaded = false; st.zgQ = ''; st.zgSk = 'all'; st.zgIx = 'all'; st.zgEdit = '';
-const cleanZg = (id, d) => ({id, odebrano: isoDT(Sx(d.odebrano)) ? Sx(d.odebrano) : '', skrzynka: Sx(d.skrzynka).toLowerCase(), ven: Sx(d.ven).toUpperCase(), urz: ZG_URZ.includes(d.urz) ? d.urz : '', temat: Sx(d.temat), mid: Sx(d.mid)});
-const zgIdx = x => st.svStart && x.odebrano && x.odebrano.slice(0, 10) >= st.svStart ? 'stat' : 'hist';
+   Jeden dokument = jedna usterka zgłoszona mailem: odebrano (RRRR-MM-DDTGG:MM:SS, czas polski – pierwszy mail), ven (numer VEN albo kod;
+   puste = do ustalenia), lok (lokalizacja, z której przyszło zgłoszenie; puste = do ustalenia), urz (Kawomat | Snack | Kawomat i Snack;
+   puste = do ustalenia), sugestia (o co chodzi w zgłoszeniu – pisze ją Claude z maila, formularza, telefonu na Infolinię i bazy wiedzy),
+   temat (temat pierwszego maila), mid (identyfikator maila – żeby nie dodać go drugi raz). Pola bez kolumny w tabeli: opis (opis usterki
+   z formularza, bez danych zgłaszającego), inf (id powiązanego telefonu z Infolinii), nad (skrót adresu nadawcy – do nauki lokalizacji),
+   ponowne (kolejne maile o tej samej usterce: odebrano, temat, mid).
+   Indeks: Statystyczny od ZG_STAT_OD, wcześniejsze na zawsze Historyczne (decyzja z 23.12.2026; nie zależy od „Start systemu”). */
+const ZG_COL = 'zgl_mail', ZG_URZ = ['Kawomat', 'Snack', 'Kawomat i Snack'], ZG_STAT_OD = '2026-12-23T20:30:00';
+st.zg = []; st.zgLoaded = false; st.zgQ = ''; st.zgIx = 'all'; st.zgEdit = '';
+const cleanZg = (id, d) => ({id, odebrano: isoDT(Sx(d.odebrano)) ? Sx(d.odebrano) : '', ven: Sx(d.ven).toUpperCase(), lok: Sx(d.lok).trim(), urz: ZG_URZ.includes(d.urz) ? d.urz : '', sugestia: String(d.sugestia ?? '').trim(), temat: Sx(d.temat), mid: Sx(d.mid)});
+const zgIdx = x => x.odebrano && x.odebrano >= ZG_STAT_OD ? 'stat' : 'hist';
 const zgBrak = '<span class="zgb">do ustalenia</span>';
 function renderZg() {
   const body = $('zgRows'); if (!body || $('zgl-lista').hidden) return;
-  if (!st.zgLoaded || !st.loaded) { body.innerHTML = '<tr><td class="empty" colspan="7">Wczytuję…</td></tr>'; return; }
-  const sk = [...new Set(st.zg.map(x => x.skrzynka).filter(Boolean))].sort(), q = norm(st.zgQ), ed = infAdm();
-  if (st.zgSk !== 'all' && !sk.includes(st.zgSk)) st.zgSk = 'all';
-  const base = st.zg.filter(x => (st.zgSk === 'all' || x.skrzynka === st.zgSk) && (!q || norm([venTxt(x.ven), x.temat, x.skrzynka, x.urz, dmyhm(x.odebrano)].join(' ')).includes(q)));
-  $('zgSk').innerHTML = sk.length > 1 ? [['all', 'Wszystkie skrzynki'], ...sk.map(s => [s, s])].map(([k, n]) => `<button class="chip" type="button" data-zs="${esc(k)}" aria-pressed="${st.zgSk === k}">${esc(n)}</button>`).join('') : '';
+  if (!st.zgLoaded || !st.loaded) { body.innerHTML = '<tr><td class="empty" colspan="8">Wczytuję…</td></tr>'; return; }
+  const q = norm(st.zgQ), ed = infAdm();
+  const base = st.zg.filter(x => !q || norm([venTxt(x.ven), x.lok, x.urz, x.sugestia, x.temat, dmyhm(x.odebrano)].join(' ')).includes(q));
   $('zgIx').innerHTML = [['all', 'Każdy indeks'], ['hist', 'Historyczne'], ['stat', 'Statystyczne']].map(([k, n]) => `<button class="chip" type="button" data-zi="${k}" aria-pressed="${st.zgIx === k}">${n}<span class="cn">${k === 'all' ? base.length : base.filter(x => zgIdx(x) === k).length}</span></button>`).join('');
-  const list = base.filter(x => st.zgIx === 'all' || zgIdx(x) === st.zgIx).sort((a, b) => b.odebrano.localeCompare(a.odebrano) || a.id.localeCompare(b.id)), nu = list.filter(x => !x.ven || !x.urz).length;
+  const list = base.filter(x => st.zgIx === 'all' || zgIdx(x) === st.zgIx).sort((a, b) => b.odebrano.localeCompare(a.odebrano) || a.id.localeCompare(b.id)), nu = list.filter(x => !x.ven || !x.lok || !x.urz || !x.sugestia).length;
   $('zgCount').textContent = st.zg.length ? `${list.length} ${pl(list.length, 'zgłoszenie', 'zgłoszenia', 'zgłoszeń')}${nu ? ` · do ustalenia: ${nu}` : ''}` : '';
   body.innerHTML = list.length ? list.map(x => { const m = x.ven ? machBy(x.ven) : null, k = zgIdx(x);
-    return `<tr data-zg="${esc(x.id)}"><td class="d">${esc(dmyhm(x.odebrano) || '—')}</td><td>${esc(x.skrzynka || '—')}</td><td class="iv">${x.ven ? esc(venTxt(x.ven)) + (m ? projOpisH(m.projekt) : '<span class="popis">nie ma takiego automatu w Tabeli VEN</span>') : zgBrak}</td><td>${x.urz ? esc(x.urz) : zgBrak}</td><td class="op">${esc(x.temat || '—')}</td><td><span class="ix ${k === 'stat' ? 's' : 'h'}">${SVI[k]}</span></td><td class="x">${ed ? `<button class="eb" type="button" data-zge="${esc(x.id)}">Edytuj</button>` : ''}</td></tr>`; }).join('')
-    : `<tr><td class="empty" colspan="7">${st.zg.length ? 'Brak zgłoszeń dla tego filtra.' : 'Nie ma jeszcze żadnego zgłoszenia z poczty.'}</td></tr>`;
+    return `<tr data-zg="${esc(x.id)}"><td class="d">${esc(dmyhm(x.odebrano) || '—')}</td><td class="iv">${x.ven ? esc(venTxt(x.ven)) + (m ? projOpisH(m.projekt) : '<span class="popis">nie ma takiego automatu w Tabeli VEN</span>') : zgBrak}</td><td>${x.lok ? esc(x.lok) : zgBrak}</td><td>${x.urz ? esc(x.urz) : zgBrak}</td><td class="sg">${x.sugestia ? esc(x.sugestia) : zgBrak}</td><td class="op">${esc(x.temat || '—')}</td><td><span class="ix ${k === 'stat' ? 's' : 'h'}">${SVI[k]}</span></td><td class="x">${ed ? `<button class="eb" type="button" data-zge="${esc(x.id)}">Edytuj</button>` : ''}</td></tr>`; }).join('')
+    : `<tr><td class="empty" colspan="8">${st.zg.length ? 'Brak zgłoszeń dla tego filtra.' : 'Nie ma jeszcze żadnego zgłoszenia z poczty.'}</td></tr>`;
 }
 $('zgq').addEventListener('input', e => { st.zgQ = e.target.value; renderZg(); });
-$('zgSk').addEventListener('click', e => { const b = e.target.closest('[data-zs]'); if (b) { st.zgSk = b.dataset.zs; renderZg(); } });
 $('zgIx').addEventListener('click', e => { const b = e.target.closest('[data-zi]'); if (b) { st.zgIx = b.dataset.zi; renderZg(); } });
 function zgVenInfo() {
   const v = Sx($('zg-ven').value).toUpperCase(), a = v ? machBy(v) : null, h = $('zgVenI');
@@ -3665,9 +3666,10 @@ function zgVenInfo() {
 function zgOpen(id) {
   const x = st.zg.find(z => z.id === id); if (!x || !infAdm()) return;
   st.zgEdit = id;
-  $('zgTxt').textContent = `Odebrano ${dmyhm(x.odebrano) || '—'} · ${x.skrzynka || '—'} · ${x.temat || 'bez tematu'}`;
+  $('zgTxt').textContent = `Odebrano ${dmyhm(x.odebrano) || '—'} · ${x.temat || 'bez tematu'}`;
+  $('zgLokL').innerHTML = [...new Set([...infListy().stacje, ...st.zg.map(z => z.lok).filter(Boolean)])].sort((p, r) => p.localeCompare(r, 'pl')).map(n => `<option value="${esc(n)}"></option>`).join('');
   $('zgVenL').innerHTML = mach().map(v => `<option value="${esc(v.ven)}">${esc(machOpis(v))}</option>`).join('');
-  $('zg-ven').value = x.ven; $('zg-urz').value = x.urz; $('zgErr').textContent = ''; zgVenInfo();
+  $('zg-ven').value = x.ven; $('zg-urz').value = x.urz; $('zg-lok').value = x.lok; $('zgErr').textContent = ''; zgVenInfo();
   $('zgOvl').hidden = false; $('zg-ven').focus();
 }
 const zgClose = () => { $('zgOvl').hidden = true; st.zgEdit = ''; };
@@ -3681,7 +3683,7 @@ $('zgForm').addEventListener('submit', async e => {
   const v = Sx($('zg-ven').value).toUpperCase(), a = v ? machBy(v) : null, u = $('zg-urz').value;
   if (v && !a) { $('zgErr').textContent = 'Nie ma takiego automatu w Tabeli VEN. Popraw numer albo zostaw pole puste.'; $('zg-ven').focus(); return; }
   $('zgSave').disabled = true;
-  try { await st.db.doc(ZG_COL + '/' + st.zgEdit).update({ven: a ? String(a.ven).toUpperCase() : '', urz: ZG_URZ.includes(u) ? u : '', zmieniono: new Date().toISOString()}); zgClose(); svSay('zgStatus', 'Zapisano zmiany w zgłoszeniu.'); }
+  try { await st.db.doc(ZG_COL + '/' + st.zgEdit).update({ven: a ? String(a.ven).toUpperCase() : '', urz: ZG_URZ.includes(u) ? u : '', lok: Sx($('zg-lok').value).trim().replace(/\s+/g, ' ').slice(0, 60), zmieniono: new Date().toISOString()}); zgClose(); svSay('zgStatus', 'Zapisano zmiany w zgłoszeniu.'); }
   catch (er) { $('zgErr').textContent = 'Nie udało się zapisać: ' + errText(er); }
   finally { $('zgSave').disabled = false; }
 });
