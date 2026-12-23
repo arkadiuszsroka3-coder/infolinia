@@ -231,7 +231,9 @@ const infAdm = () => isKier();
 const venRow = v => { const k = String(v || '').toUpperCase(); return k ? st.rows.find(r => r.ven === k) : null; };
 const stacBy = v => st.stac.find(s => s.kod === String(v || '').toUpperCase());
 const isVen = v => { const a = venRow(v); return a ? !a.stac : /^\d+$/.test(v); };   /* automat kolejowy (numer VEN); stacjonarny ma kod, np. STS5 */
-const machOpis = a => [a.projekt, a.typ, a.stac ? a.miejsce : a.wagon && 'wagon ' + a.wagon, a.klient].filter(Boolean).join(' · ');
+const machOpis = a => [a.projekt && a.projekt + (a.opisProj ? ' (' + a.opisProj + ')' : ''), a.typ, a.stac ? a.miejsce : a.wagon && 'wagon ' + a.wagon, a.klient].filter(Boolean).join(' · ');
+/* opis projektu pod numerem automatu na kafelku i w Tabeli zgłoszeń (mały szary napis; pusty, gdy projekt nie ma opisu) */
+const venOpisH = v => { const k = String(v || '').trim().toUpperCase(), a = k ? st.rows.find(x => x.ven === k) : null; return a && a.opisProj ? `<span class="popis">${esc(a.opisProj)}</span>` : ''; };
 const ifVenBlad = (v, a) => a ? `Infolinia nie obsługuje projektu ${a.projekt || '(brak projektu)'} – automatu ${venTxt(a.ven)} nie można wybrać.` : `Nie ma VEN ${v} na liście automatów.`;
 const venTxt = v => isVen(v) ? 'VEN ' + v : v || '—';
 const osoba = (e, imie) => imie || e || '—';
@@ -260,7 +262,7 @@ function infCard(r, s) {
     if (s === 'Zakończone') a.push(IA('prev', r.id, '«', '', 'Cofnij status do „W realizacji”'));
   }
   const n = r.podb.length, pb = n ? `<span class="ipbn" title="Podbite ${n}×, ostatnio ${esc(dmyhm(r.podb[n - 1].kiedy))}">podbite ${n}×</span>` : '';
-  return `<article class="ic" data-inf="${esc(r.id)}" tabindex="0"><div class="ich"><span>${esc(dmyhm(top))}</span><span>${esc(osoba(r.przyjal, r.przyjalImie))}</span></div><div class="icv"><b>${esc(venTxt(r.ven))}</b><span class="ics">${esc(r.stacja)}</span>${pb}</div><div class="icm">${esc(r.przedmiot)}${r.wyl ? ' · maszyna wyłączona' : ''}</div><p class="ico">${esc(r.opis)}</p>${a.length ? `<div class="ica">${a.join('')}</div>` : ''}</article>`;
+  return `<article class="ic" data-inf="${esc(r.id)}" tabindex="0"><div class="ich"><span>${esc(dmyhm(top))}</span><span>${esc(osoba(r.przyjal, r.przyjalImie))}</span></div><div class="icv"><b>${esc(venTxt(r.ven))}</b><span class="ics">${esc(r.stacja)}</span>${pb}</div>${venOpisH(r.ven)}<div class="icm">${esc(r.przedmiot)}${r.wyl ? ' · maszyna wyłączona' : ''}</div><p class="ico">${esc(r.opis)}</p>${a.length ? `<div class="ica">${a.join('')}</div>` : ''}</article>`;
 }
 function renderBoard() {
   const sec = $('inf-tablica');
@@ -289,7 +291,7 @@ const itRows = () => { const [k, d] = st.infSort, f = (IT_COLS.find(c => c[0] ==
   return st.inf.filter(r => (L === 'all' ? r.lista !== 'Kosz' : r.lista === L) && itMatch(r)).sort((a, b) => { const x = f(a), y = f(b); if (x === '' && y !== '') return 1; if (y === '' && x !== '') return -1; return (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), 'pl', {numeric: true})) * d || cmpS(b.data, a.data); }); };
 function itRow(r) {
   const venC = `<button class="lnkb" type="button" data-imv="${esc(r.ven)}" title="Pokaż automat i jego zgłoszenia">${esc(venTxt(r.ven))}</button>`;
-  return `<tr class="ir" data-inf="${esc(r.id)}" tabindex="0"><td class="iv">${venC}</td><td>${esc(r.lista)}</td><td>${istPill(r.status)}</td><td class="d">${esc(dmyhm(r.data))}</td><td>${esc(osoba(r.przyjal, r.przyjalImie))}</td><td class="d">${esc(dmyhm(r.dataReal))}</td><td class="d">${esc(dmy(r.dataSerw))}</td><td class="d">${esc(dmyhm(r.dataZak))}</td><td>${esc(r.zglaszajacy)}</td><td>${esc(r.stacja)}</td><td>${esc(r.przedmiot)}</td><td class="op"><div>${esc(r.opis)}</div></td><td>${esc(r.bladAut)}</td><td>${esc(r.bladTerm)}</td><td>${ynTxt(r.wyl)}</td><td>${ynTxt(r.uspr)}</td></tr>`;
+  return `<tr class="ir" data-inf="${esc(r.id)}" tabindex="0"><td class="iv">${venC}${venOpisH(r.ven)}</td><td>${esc(r.lista)}</td><td>${istPill(r.status)}</td><td class="d">${esc(dmyhm(r.data))}</td><td>${esc(osoba(r.przyjal, r.przyjalImie))}</td><td class="d">${esc(dmyhm(r.dataReal))}</td><td class="d">${esc(dmy(r.dataSerw))}</td><td class="d">${esc(dmyhm(r.dataZak))}</td><td>${esc(r.zglaszajacy)}</td><td>${esc(r.stacja)}</td><td>${esc(r.przedmiot)}</td><td class="op"><div>${esc(r.opis)}</div></td><td>${esc(r.bladAut)}</td><td>${esc(r.bladTerm)}</td><td>${ynTxt(r.wyl)}</td><td>${ynTxt(r.uspr)}</td></tr>`;
 }
 function renderTabela() {
   const sec = $('inf-tabela');

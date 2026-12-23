@@ -256,3 +256,4 @@ body{overflow-x:clip;overscroll-behavior-x:none;max-width:100%}
   .tabs .tab{min-height:38px;font-size:14px}
   .topbar{grid-template-rows:54px auto}
 }
+.ic .popis{max-width:none;margin:0 0 3px}

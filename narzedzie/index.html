@@ -6,9 +6,9 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="../ikona-192.png">
 <meta name="apple-mobile-web-app-title" content="Serwis">
-<script src="../supabase.js?v=20261223-1038"></script>
-<script src="../config.js?v=20261223-1038"></script>
-<script src="zewn.js?v=20261223-1038"></script>
+<script src="../supabase.js?v=20261223-1113"></script>
+<script src="../config.js?v=20261223-1113"></script>
+<script src="zewn.js?v=20261223-1113"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>Serwis i Przegląd – moderator</title>
@@ -1114,6 +1114,7 @@ body.locked>*:not(#login):not(script){display:none!important}
         <ul>
           <li><b>Co tu jest:</b> lista projektów (kontraktów). Każdy automat należy do jednego projektu.</li>
           <li><b>Kolumna „Opis”</b> – opis projektu prostymi słowami (np. czyje to automaty i gdzie są), żeby osoba z zewnątrz wiedziała, o co chodzi. Wpisujesz go w oknie projektu („Edytuj” → pole „Opis”, do 200 znaków). Pokazuje się małym szarym drukiem pod nazwą projektu w Dane → Tabela VEN (kolejowe i stacjonarne), w Infolinia → Nasze automaty i w aplikacji pracowników infolinii.</li>
+          <li><b>Opis przy automacie w innych miejscach</b> – ten sam mały szary napis jest też przy numerze automatu w: Dane → Grupy (pod nazwą projektu), Przegląd → Lista przeglądów (najwyżej trzy linie), Przegląd → Jednorazowe, Przegląd → Sprawdź (obok stanu automatu), Serwis (kolumna „Automat”), Infolinia → Tablica (na kafelku zgłoszenia) i Tabela zgłoszeń (pod numerem VEN). W formularzu zgłoszenia opis stoi w nawiasie po nazwie projektu – w podpowiedzi pod polem „Nr vendingu”. Projekt bez opisu – napisu nie ma.</li>
           <li><b>Kolumna „Rodzaj”</b> – <b>Kolejowe</b>: automaty tego projektu są w Dane → Tabela VEN → Kolejowe. <b>Stacjonarne</b>: są w Dane → Tabela VEN → Stacjonarne.</li>
           <li><b>Kolumna „Typ”</b> – <b>Zestaw</b>: automaty tego projektu nie mają typu. <b>Pojedynczy</b>: projekt ma listę typów (np. Kawa, Snack) i każdy jego automat ma wybrany jeden z nich; typy są wypisane po dwukropku.</li>
           <li><b>Kolumna „Infolinia”</b> – <b>Tak</b>: infolinia obsługuje ten projekt i jego automaty można wybrać przy dodawaniu zgłoszenia (Infolinia → „+ Nowe zgłoszenie”) – w narzędziu, na stronie moderatora i w aplikacji pracowników infolinii. <b>Nie</b>: automatów tego projektu nie da się wybrać w nowym zgłoszeniu; dotychczasowe zgłoszenia zostają w Tabeli zgłoszeń. Zmienia się to w oknie projektu („Edytuj”), polem „Czy infolinia obsługuje ten projekt?”.</li>
@@ -1193,7 +1194,8 @@ body.locked>*:not(#login):not(script){display:none!important}
           <li><b>Przyciski projektów</b> (obok pola) – zawężają listę automatów i strzałki ‹ › do jednego projektu, czyli do automatów jego grup przeglądowych; „Wszystkie” pokazuje wszystkie.</li>
           <li><b>Lista automatów i strzałki ‹ ›</b> (pod spodem) – wybór automatu; strona pamięta ostatnio wybrany.</li>
           <li><b>Wejście z innych miejsc</b> – kliknięcie napisu „VEN …” w Przegląd → Jednorazowe albo numeru VEN w Przegląd → Lista przeglądów otwiera tę oś dla tego automatu.</li>
-          <li><b>Napis obok listy</b> – stan automatu: zielony „W porządku” (z datą następnego przeglądu harmonogramowego i tym, ile do niego zostało, np. „za 6 dni” albo „za 2 mies. 3 dni”), pomarańczowy „Po terminie”, czerwony „Zaległy”, szary „Bez harmonogramu” (automat bez grupy) albo „Wstrzymane”.</li>
+          <li><b>Napis obok listy</b> – stan automatu: zielony „W porządku” (z datą następnego przeglądu harmonogramowego i tym, ile do niego zostało, np. „za 6 dni” albo „za 2 mies. 3 dni”), pomarańczowy „Po terminie”, czerwony „Zaległy”, szary „Bez harmonogramu” (automat bez grupy) albo „Wstrzymane”. Obok – projekt automatu z opisem (gdy projekt ma opis).</li>
+          <li><b>Czarna etykieta nad następnym przeglądem</b> (na osi, po prawej) – ile zostało do następnego przeglądu harmonogramowego: „za 6 dni”, „za 2 mies. 3 dni”, „dziś”; po terminie – „po terminie 3 dni” albo „zaległy 12 dni”. To ten sam czas co w napisie obok listy.</li>
           <li><b>Oś</b> – od odbioru (czarna etykieta) do dziś (pionowa kreska) i następny przegląd.</li>
           <li><b>Kółka na osi</b> – przeglądy: P3 szary, P4 niebieski, P5 fioletowy, pod spodem data. Przerywana obwódka – przegląd jednorazowy albo następny zaplanowany; szare przerywane – termin w czasie wstrzymania.</li>
           <li><b>Małe kropki nad kółkiem</b> – co wymieniono przy tym przeglądzie: filtr, inspekcja gaśnicy, uszczelki, „+” – inny dodatek. Mała legenda tych kropek jest w prawym górnym rogu, nad osią.</li>
@@ -1848,6 +1850,9 @@ body{background:var(--page)}
 .stab{min-height:34px}
 .stab[data-s="sprawdz"]{margin-left:auto}
 /* opis projektu pod nazwą projektu (Tabela VEN, Nasze automaty) i w Projektach; „Nasze automaty” */
+.ckop{font-size:13px;color:var(--muted)}
+.ltbl .vc .popis{max-width:14ch;font-size:11.5px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.ic .popis{max-width:none;margin:0 0 3px}
 .popis{display:block;margin-top:2px;max-width:30ch;font-size:12.5px;line-height:1.25;font-weight:400;color:var(--muted);white-space:normal}
 .prtbl .pop{max-width:46ch;color:var(--muted);font-size:13.5px}
 .autbl{margin-top:8px}.autbl td{vertical-align:top}.autbl .iv{white-space:nowrap}
@@ -2174,6 +2179,7 @@ const projIdx = p => projLista().findIndex(x => x.nazwa === p);
 const projInf = n => { const p = projLista().find(x => x.nazwa === n); return !!(p && p.infolinia); };   /* czy automaty tego projektu można wybrać w nowym zgłoszeniu na infolinii */
 const projOpis = n => { const p = projLista().find(x => x.nazwa === n); return p ? p.opis : ''; };   /* opis projektu (Dane → Grupy → Projekty) */
 const projOpisH = n => { const o = projOpis(n); return o ? `<span class="popis">${esc(o)}</span>` : ''; };   /* mały szary napis pod nazwą projektu w tabelach automatów */
+const venOpisH = v => { const r = machBy(v); return r ? projOpisH(r.projekt) : ''; };   /* to samo pod numerem automatu w listach, w których nie ma kolumny Projekt */
 const projTypy = n => { const p = projLista().find(x => x.nazwa === n); return p && p.uklad === 'pojedynczy' ? p.typy : null; };   /* lista typów projektu „Pojedynczy”; null – projekt „Zestaw” (automat bez typu) */
 const typOpts = (ts, cur) => '<option value="">— wybierz typ —</option>' + [...new Set([...(ts || []), ...(cur ? [cur] : [])])].map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('');
 const pcol = p => { const i = projIdx(p); return i < 0 ? 'var(--muted)' : `var(--pk${i % 7})`; };
@@ -2563,7 +2569,7 @@ function renderGroups() {
   $('gList').innerHTML = ps.map(p => {
     const n = mach().filter(r => r.projekt === p).length, gs = st.groups.filter(g => g.projekt === p).sort((a, b) => (b.aktywna - a.aktywna) || a.nazwa.localeCompare(b.nazwa, 'pl'));
     const act = gs.filter(g => g.aktywna).length;
-    return `<div class="proj"><h2><span class="tag ${pcls(p)}">${esc(p)}</span> <small>${n} automatów · ${act ? `${act} ${act === 1 ? 'aktywna grupa' : act < 5 ? 'aktywne grupy' : 'aktywnych grup'}` : 'brak aktywnej grupy'}</small></h2>`
+    return `<div class="proj"><h2><span class="tag ${pcls(p)}">${esc(p)}</span> <small>${n} automatów · ${act ? `${act} ${act === 1 ? 'aktywna grupa' : act < 5 ? 'aktywne grupy' : 'aktywnych grup'}` : 'brak aktywnej grupy'}</small></h2>${projOpisH(p)}`
       + (gs.length ? gs.map(g => {
         const c = cycle(g);
         const zs = ZK.filter(k => g.zakresy[k].wl).map(k => `<span><span class="z z-${k}">${k}</span> co ${esc(isInt(g.zakresy[k].co) ? mies(g.zakresy[k].co) : '?')}</span>`).join('');
@@ -2734,7 +2740,7 @@ function renderLista() {
       return `<td><button class="pc${e.hold ? ' hold' : f.length ? ' flag' : isMan(e) ? ' man' : ''}" type="button" data-v="${esc(r.ven)}" data-i="${i}" aria-label="${esc(mLbl(r.ven))}, przegląd ${i + 1}: ${esc(dmy(e.data))}">${(gl => `<span class="gr"${gl ? ' title="Grupa przeglądowa"' : ''}>${esc(gl)}</span>`)(isMan(e) ? grName(e.grupa) : grpLbl(r, e.data))}<span class="dt">${esc(dmy(e.data))}</span><span class="zr">${zBadge(e.zakres)}${chips(effW(e, r))}${dodChips(e.dodatki)}</span>${stLine([e.hold && ['jl ed', 'wstrzymany'], f.length && ['fl', 'do sprawdzenia'], e.start && ['jl ed', isMan(e) ? 'ręcznie · nowy cykl' : 'początek cyklu'], Object.keys(e.oryg).length && ['jl ed', 'zmieniony ręcznie']])}</button></td>`;
     }).join('');
     const rest = maxN - sq.length;
-    return `<tr><td class="vc"><span class="vn">${ckLnk(r.ven, r.ven)}<span class="vp ${pcls(r.projekt)}">${esc(r.projekt)}</span></span>${r.odbior ? `<span class="vd" title="Data odbioru">${esc(dmy(r.odbior))}</span>` : '<span class="vd none">brak odbioru</span>'}</td>${cells}${sq.length ? (rest ? `<td colspan="${rest}"></td>` : '') : `<td class="lnone" colspan="${maxN}">brak wykonanych przeglądów</td>`}</tr>`;
+    return `<tr><td class="vc"><span class="vn">${ckLnk(r.ven, r.ven)}<span class="vp ${pcls(r.projekt)}">${esc(r.projekt)}</span></span>${projOpisH(r.projekt)}${r.odbior ? `<span class="vd" title="Data odbioru">${esc(dmy(r.odbior))}</span>` : '<span class="vd none">brak odbioru</span>'}</td>${cells}${sq.length ? (rest ? `<td colspan="${rest}"></td>` : '') : `<td class="lnone" colspan="${maxN}">brak wykonanych przeglądów</td>`}</tr>`;
   }).join('') : `<tr><td class="lnone">Brak automatów dla tego filtra.</td></tr>`;
   $('lcount').textContent = `${rows.length} ${pl(rows.length, 'automat', 'automaty', 'automatów')} · ${withI} z przeglądami · przeglądy zwykłe: ${total}${jt ? ` · jednorazowe: ${jt}` : ''}.`;
   fitSoon('lrows'); kSoon();
@@ -2803,7 +2809,7 @@ function renderJr() {
   $('jList').innerHTML = list.length ? `<div class="scroll"><table class="tbl jtbl"><thead><tr><th>Data</th><th>Nazwa</th><th>Automaty</th><th>Projekt</th>${ed ? '<th class="x"><span class="sr">Edycja</span></th>' : ''}</tr></thead><tbody>${list.map(x => {
     const ds = x.automaty.map(a => a.data).filter(isoOk).sort(), vs = x.automaty.map(a => a.ven), ps = x.projekt ? [x.projekt] : [...new Set(vs.map(v => proj.get(v)).filter(Boolean))];
     const dr = (ds.length ? (ds[0] === ds.at(-1) ? dmy(ds[0]) : `${dmy(ds[0])} – ${dmy(ds.at(-1))}`) : 'zaplanowany') + (ds.length && ds.length < vs.length ? ` (zrobione ${ds.length} z ${vs.length})` : '');
-    return `<tr${ed ? ` class="jrow" data-jid="${esc(x.id)}"` : ''}><td class="d">${esc(dr)}</td><td class="jn">${esc(x.nazwa)}</td><td class="d">${esc(mLst(vs))}${vs.length > 1 ? ` <small>(${vs.length})</small>` : ''}</td><td>${ps.map(p => `<span class="tag ${pcls(p)}">${esc(p)}</span>`).join(' ')}</td>${ed ? `<td class="x"><button class="eb" type="button" data-jid="${esc(x.id)}">Edytuj</button></td>` : ''}</tr>`;
+    return `<tr${ed ? ` class="jrow" data-jid="${esc(x.id)}"` : ''}><td class="d">${esc(dr)}</td><td class="jn">${esc(x.nazwa)}</td><td class="d">${esc(mLst(vs))}${vs.length > 1 ? ` <small>(${vs.length})</small>` : ''}</td><td>${ps.map(p => `<span class="tag ${pcls(p)}">${esc(p)}</span>`).join(' ')}${ps.length === 1 ? projOpisH(ps[0]) : ''}</td>${ed ? `<td class="x"><button class="eb" type="button" data-jid="${esc(x.id)}">Edytuj</button></td>` : ''}</tr>`;
   }).join('')}</tbody></table></div>` : `<p class="noG">Nie ma jeszcze ${st.jrTab === 'seryjny' ? 'seryjnych' : 'pojedynczych'} przeglądów jednorazowych.</p>`;
 }
 $('jList').addEventListener('click', e => { const b = e.target.closest('[data-jid]'); if (b) { const x = st.jr.find(y => y.id === b.dataset.jid); if (x) openJ(x); } });
@@ -3398,7 +3404,7 @@ function renderJp() {
     const rows = fold ? '' : x.automaty.map(a => {
       const key = `${x.id}|${a.ven}`, dr = st.jpDraft.get(key), cur = jpIds(a.kto), v = dr || {data: a.data, w1: cur.ids[0] || (cur.raw ? 'raw:' + cur.raw : ''), w2: cur.ids[1] || '', gdzie: a.gdzie, uwaga: a.uwaga};
       const done = isoOk(a.data), r = wag.get(a.ven) || {}, edit = ed && (!done || st.jpEdit.has(key) || !!dr), kt = String(a.kto || '').split(/\s*\/\s*/);
-      return `<tr data-jp="${esc(key)}" class="${dr ? 'jpd' : ''}${done && !edit ? ' jplock' : ''}"><td class="n">${wag.has(a.ven) ? ckLnk(a.ven, mLbl(a.ven)) : esc(mLbl(a.ven))}</td><td class="d">${esc((r.stac ? r.miejsce : r.wagon) || '—')}</td><td><span class="jst ${done ? 'ok' : 'todo'}">${done ? 'zrobiony' : 'do zrobienia'}</span></td>`
+      return `<tr data-jp="${esc(key)}" class="${dr ? 'jpd' : ''}${done && !edit ? ' jplock' : ''}"><td class="n">${wag.has(a.ven) ? ckLnk(a.ven, mLbl(a.ven)) : esc(mLbl(a.ven))}${projOpisH(r.projekt)}</td><td class="d">${esc((r.stac ? r.miejsce : r.wagon) || '—')}</td><td><span class="jst ${done ? 'ok' : 'todo'}">${done ? 'zrobiony' : 'do zrobienia'}</span></td>`
         + (edit ? `<td><input type="date" data-f="data" max="${todayISO}" value="${esc(v.data)}" aria-label="Data wykonania ${esc(mLbl(a.ven))}"></td><td><select data-f="w1" aria-label="Wykonawca ${esc(mLbl(a.ven))}">${jpOpts(v.w1, cur.raw)}</select></td><td><select data-f="w2" aria-label="Drugi wykonawca ${esc(mLbl(a.ven))}">${jpOpts(v.w2, '')}</select></td><td><input data-f="gdzie" list="jpGdzieL" value="${esc(v.gdzie)}" aria-label="Gdzie ${esc(mLbl(a.ven))}"></td><td><input data-f="uwaga" value="${esc(v.uwaga)}" aria-label="Uwagi ${esc(mLbl(a.ven))}"></td><td class="x"><span class="jpbt"><button class="btn pri" type="button" data-jps="${esc(key)}">Zapisz</button>${done ? `<button class="btn" type="button" data-jpc="${esc(key)}">Anuluj</button>` : ''}</span></td>`
           : `<td class="d">${esc(done ? dmy(a.data) : '—')}</td><td>${esc(kt[0] || '—')}</td><td>${esc(kt.slice(1).join(' / ') || '—')}</td><td>${esc(a.gdzie || '—')}</td><td>${esc(a.uwaga || '')}</td><td class="x">${ed ? `<button class="eb" type="button" data-jpr="${esc(key)}">Edytuj</button>` : ''}</td>`) + '</tr>';
     }).join('');
@@ -3598,7 +3604,7 @@ function renderSv() {
   $('svix').innerHTML = [['all', 'Każdy indeks'], ['hist', 'Historyczne'], ['stat', 'Statystyczne']].map(([k, t]) => `<button class="chip" type="button" data-i="${k}" aria-pressed="${st.svIx === k}">${t}<span class="cn">${ni[k]}</span></button>`).join('');
   const q = norm(st.svq), list = byIx.filter(x => (st.svP === 'all' || x.typ === st.svP) && (!q || norm([x.numer, 'ven ' + x.ven, x.kto, x.gdzie, x.nazwa, x.usterki, x.czynnosci, dmy(x.data), SVI[svIdx(x)]].join(' ')).includes(q))).sort(svSort);
   $('svCount').textContent = `Pokazano ${list.length} z ${all.length}.`;
-  $('svRows').innerHTML = list.length ? list.map(x => `<tr class="svr" data-sv="${esc(x.id)}" tabindex="0"><td class="nr">${esc(x.numer)}</td><td class="d">${x.data ? dmy(x.data) : '—'}</td><td>${svTag(x.typ)}</td><td>${svIxTag(x)}</td><td class="d">${x.ven ? 'VEN ' + esc(x.ven) : '—'}</td><td>${esc(x.kto || '—')}</td><td>${esc(x.gdzie || '—')}</td><td class="op">${esc(x.usterki || x.czynnosci || x.nazwa)}</td></tr>`).join('') : `<tr><td class="empty" colspan="8">${all.length ? 'Nic nie pasuje do wyszukiwania.' : 'Lista jest pusta.'}</td></tr>`;
+  $('svRows').innerHTML = list.length ? list.map(x => `<tr class="svr" data-sv="${esc(x.id)}" tabindex="0"><td class="nr">${esc(x.numer)}</td><td class="d">${x.data ? dmy(x.data) : '—'}</td><td>${svTag(x.typ)}</td><td>${svIxTag(x)}</td><td class="d">${x.ven ? 'VEN ' + esc(x.ven) + venOpisH(x.ven) : '—'}</td><td>${esc(x.kto || '—')}</td><td>${esc(x.gdzie || '—')}</td><td class="op">${esc(x.usterki || x.czynnosci || x.nazwa)}</td></tr>`).join('') : `<tr><td class="empty" colspan="8">${all.length ? 'Nic nie pasuje do wyszukiwania.' : 'Lista jest pusta.'}</td></tr>`;
 }
 function svDetHtml(x, short) {
   const row = (k, v) => v ? `<dt>${k}</dt><dd>${esc(v)}</dd>` : '';
@@ -3714,6 +3720,8 @@ function ckSvg(r, M, W) {
   }
   if (nx) {
     const px = X(nx.d), z = ckZ(nx.z) || 'T', late = nx.first && (nx.s === 'due' || nx.s === 'late');
+    if (!r.wstrzymany) { const dl = dDiff(nx.d, todayISO), zt = !late ? ckZa(nx.d) : dl ? `${nx.s === 'late' ? 'zaległy' : 'po terminie'} ${dl} ${pl(dl, 'dzień', 'dni', 'dni')}` : 'dziś', hw = Math.round(zt.length * 3.4) + 11, cx = Math.max(6 + hw, Math.min(W - 6 - hw, px));
+      out.push(`<line x1="${px}" x2="${px}" y1="41" y2="${Y - 40}" class="fl"/><rect x="${cx - hw}" y="22" width="${hw * 2}" height="19" rx="9.5" class="flp"/><text x="${cx}" y="35.5" text-anchor="middle" class="flt" data-ckza>${esc(zt)}</text>`); }
     out.push(icons(px, nx.w, []), `<g data-ck="n" data-d="${nx.d}" tabindex="0" role="button" aria-label="Następny ${esc(nx.z)} ${dmy(nx.d)}"><circle cx="${px}" cy="${Y}" r="16" class="mk nx2 ${late ? (nx.s === 'late' ? 'nxL' : 'nxD') : 's' + z}"/><text x="${px}" y="${Y + 4.5}" text-anchor="middle" class="mt2 x${z}">${esc(nx.z)}</text><title>${esc(`Następny: ${nx.z} · ${dmy(nx.d)}${late ? '' : ' · ' + ckZa(nx.d)}`)}</title></g><text x="${px}" y="${Y + 34 + row(px) * 14}" text-anchor="middle" class="dt mu">${dmy2(nx.d)}</text>`);
   }
   return `<svg class="ck" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Oś czasu ${mLbl(r.ven)}">${out.join('')}</svg>`;
@@ -3731,7 +3739,7 @@ function renderChk() {
   if (sig !== st.ckSig) { st.ckSig = sig; const ps = [...new Set(rows.map(x => x.projekt || 'bez projektu'))]; $('ckVen').innerHTML = ps.map(p => `<optgroup label="${esc(p)}">${rows.filter(x => (x.projekt || 'bez projektu') === p).map(x => `<option value="${esc(x.ven)}">${esc(mLbl(x.ven))}</option>`).join('')}</optgroup>`).join(''); }
   $('ckVen').value = String(r.ven);
   const M = chkModel(r), V = ckVerdict(r, M);
-  $('ckInfo').innerHTML = `<span class="ckpill ${V.c}">${esc(V.t)}</span>`;
+  $('ckInfo').innerHTML = `<span class="ckpill ${V.c}">${esc(V.t)}</span>${r.projekt && projOpis(r.projekt) ? `<span class="ckop"><span class="tag ${pcls(r.projekt)}">${esc(r.projekt)}</span> ${esc(projOpis(r.projekt))}</span>` : ''}`;
   const W = Math.max(760, Math.floor((box.clientWidth || 1200) - 2));
   box.innerHTML = `<div class="ckwrap">${ckSvg(r, M, W)}</div>`;
 }
@@ -3872,7 +3880,7 @@ function infCard(r, s) {
     if (s === 'Zakończone') a.push(IA('prev', r.id, '«', '', 'Cofnij status do „W realizacji”'));
   }
   const n = r.podb.length, pb = n ? `<span class="ipbn" title="Podbite ${n}×, ostatnio ${esc(dmyhm(r.podb[n - 1].kiedy))}">podbite ${n}×</span>` : '';
-  return `<article class="ic" data-inf="${esc(r.id)}" tabindex="0"><div class="ich"><span>${esc(dmyhm(top))}</span><span>${esc(osoba(r.przyjal, r.przyjalOs))}</span></div><div class="icv"><b>${esc(venTxt(r.ven))}</b><span class="ics">${esc(r.stacja)}</span>${pb}</div><div class="icm">${esc(r.przedmiot)}${r.wyl ? ' · maszyna wyłączona' : ''}</div><p class="ico">${esc(r.opis)}</p>${a.length ? `<div class="ica">${a.join('')}</div>` : ''}</article>`;
+  return `<article class="ic" data-inf="${esc(r.id)}" tabindex="0"><div class="ich"><span>${esc(dmyhm(top))}</span><span>${esc(osoba(r.przyjal, r.przyjalOs))}</span></div><div class="icv"><b>${esc(venTxt(r.ven))}</b><span class="ics">${esc(r.stacja)}</span>${pb}</div>${venOpisH(r.ven)}<div class="icm">${esc(r.przedmiot)}${r.wyl ? ' · maszyna wyłączona' : ''}</div><p class="ico">${esc(r.opis)}</p>${a.length ? `<div class="ica">${a.join('')}</div>` : ''}</article>`;
 }
 function renderBoard() {
   const sec = $('inf-tablica'); if (!sec) return;
@@ -3895,7 +3903,7 @@ const itRows = () => { const [k, d] = st.infSort, f = (IT_COLS.find(c => c[0] ==
   return st.inf.filter(r => (L === 'all' ? r.lista !== 'Kosz' : r.lista === L) && itMatch(r)).sort((a, b) => { const x = f(a), y = f(b); if (x === '' && y !== '') return 1; if (y === '' && x !== '') return -1; return (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), 'pl', {numeric: true})) * d || cmpS(b.data, a.data); }); };
 function itRow(r) {
   const venC = `<button class="lnkb" type="button" data-imv="${esc(r.ven)}" title="Pokaż automat i jego zgłoszenia">${esc(venTxt(r.ven))}</button>`;
-  return `<tr class="ir" data-inf="${esc(r.id)}" tabindex="0"><td class="iv">${venC}</td><td>${esc(r.lista)}</td><td>${istPill(r.status)}</td><td class="d">${esc(dmyhm(r.data))}</td><td>${esc(osoba(r.przyjal, r.przyjalOs))}</td><td class="d">${esc(dmyhm(r.dataReal))}</td><td class="d">${esc(dmy(r.dataSerw))}</td><td class="d">${esc(dmyhm(r.dataZak))}</td><td>${esc(r.zglaszajacy)}</td><td>${esc(r.stacja)}</td><td>${esc(r.przedmiot)}</td><td class="op"><div>${esc(r.opis)}</div></td><td>${esc(r.bladAut)}</td><td>${esc(r.bladTerm)}</td><td>${ynTxt(r.wyl)}</td><td>${ynTxt(r.uspr)}</td></tr>`;
+  return `<tr class="ir" data-inf="${esc(r.id)}" tabindex="0"><td class="iv">${venC}${venOpisH(r.ven)}</td><td>${esc(r.lista)}</td><td>${istPill(r.status)}</td><td class="d">${esc(dmyhm(r.data))}</td><td>${esc(osoba(r.przyjal, r.przyjalOs))}</td><td class="d">${esc(dmyhm(r.dataReal))}</td><td class="d">${esc(dmy(r.dataSerw))}</td><td class="d">${esc(dmyhm(r.dataZak))}</td><td>${esc(r.zglaszajacy)}</td><td>${esc(r.stacja)}</td><td>${esc(r.przedmiot)}</td><td class="op"><div>${esc(r.opis)}</div></td><td>${esc(r.bladAut)}</td><td>${esc(r.bladTerm)}</td><td>${ynTxt(r.wyl)}</td><td>${ynTxt(r.uspr)}</td></tr>`;
 }
 function renderTabela() {
   const sec = $('inf-tabela'); if (!sec) return;
@@ -4095,7 +4103,7 @@ const ifVenVal = () => $('if-ven').value.trim().toUpperCase().replace(/^VEN\s*/,
 /* automat do zgłoszenia: kolejowy (numer VEN) albo stacjonarny (kod); nowe zgłoszenie tylko dla automatu z projektu obsługiwanego przez infolinię */
 const machBy = v => { const k = String(v || '').trim().toUpperCase(); return k ? mach().find(r => String(r.ven).toUpperCase() === k) || null : null; };
 const infMach = () => mach().filter(r => projInf(r.projekt)).sort((a, b) => cmpV(a.ven, b.ven));
-const machOpis = a => [a.projekt, a.typ, a.stac ? a.miejsce : a.wagon && 'wagon ' + a.wagon, a.klient].filter(Boolean).join(' · ');
+const machOpis = a => [a.projekt && a.projekt + (projOpis(a.projekt) ? ' (' + projOpis(a.projekt) + ')' : ''), a.typ, a.stac ? a.miejsce : a.wagon && 'wagon ' + a.wagon, a.klient].filter(Boolean).join(' · ');
 const ifVenBlad = (v, a) => a ? `Infolinia nie obsługuje projektu ${a.projekt || '(brak projektu)'} – automatu ${mLbl(a.ven)} nie można wybrać (Dane → Grupy → Projekty).` : `Nie ma VEN ${v} na liście automatów (Dane → Tabela VEN).`;
 function ifVenInfo() {
   const v = ifVenVal(), r = st.infEdit && st.infEdit !== 'new' ? st.inf.find(x => x.id === st.infEdit) : null, a = machBy(v), ok = !!a && projInf(a.projekt), h = $('ifVenI');
