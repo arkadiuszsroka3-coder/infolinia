@@ -6,9 +6,9 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="../ikona-192.png">
 <meta name="apple-mobile-web-app-title" content="Serwis">
-<script src="../supabase.js?v=20261224-0855"></script>
-<script src="../config.js?v=20261224-0855"></script>
-<script src="zewn.js?v=20261224-0855"></script>
+<script src="../supabase.js?v=20261224-1331"></script>
+<script src="../config.js?v=20261224-1331"></script>
+<script src="zewn.js?v=20261224-1331"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>Serwis i Przegląd – moderator</title>
@@ -199,6 +199,7 @@ body:not(.zewn) .tylko-zewn{display:none!important}
 <div class="asalert" id="asAlert" role="alert" hidden></div>
 <div class="asalert" id="sbAlert" role="alert" hidden></div>
 <div class="asalert" id="pcAlert" role="alert" hidden></div>
+<div class="asalert" id="plAlert" role="alert" hidden></div>
 <div class="cpop" id="cPop" role="dialog" aria-label="Centrala (Surface Go)" hidden></div>
 
 <style>
@@ -619,6 +620,7 @@ body:not(.zewn) .tylko-zewn{display:none!important}
       <div class="chips" id="svix" role="group" aria-label="Indeks"></div>
     </div>
     <p class="count" id="svCount"></p>
+    <p class="zgp"><span id="plStan"></span> <button class="ssb" type="button" id="plBtn" hidden>Aktualizuj</button></p>
     <p class="status" id="svStatus" aria-live="polite"></p>
     <div class="scroll"><table class="tbl svtbl"><thead><tr><th>Numer</th><th>Data</th><th>Rodzaj</th><th>Indeks</th><th>Status</th><th>Automat</th><th>Serwisant</th><th>Lokalizacja</th><th>Opis</th></tr></thead><tbody id="svRows"><tr><td class="empty" colspan="9">Wczytuję…</td></tr></tbody></table></div>
   </div></div>
@@ -1234,6 +1236,7 @@ body.locked>*:not(#login):not(script){display:none!important}
         <ul>
           <li><b>Co tu jest:</b> tylko serwisy i akcje dodatkowe – dla automatów kolejowych (VEN) i stacjonarnych. <b>Serwis</b> to naprawa usterki, <b>Akcja dodatkowa</b> to np. zmiana asortymentu, kalibracja, zmiana cen. Przeglądów tu nie ma – są w zakładce Przegląd.</li>
           <li><b>Kolumny:</b> numer zlecenia, data (data zakończenia prac), rodzaj, indeks, status, automat (kolejowy: „VEN” z numerem; stacjonarny: sam kod, np. STS4; pod spodem opis projektu), serwisant (pełne imię i nazwisko; kilka osób z ukośnikiem: „Jan Kowalski / Adam Nowak”), lokalizacja, krótki opis. Najnowsze na górze, najstarsze na dole.</li>
+          <li><b>„Aktualizuj” i wiersz nad tabelą:</b> zlecenia z Serwis Planera pobiera centrala (Surface Go) – sama co godzinę. Narzędzie Serwis Planer tylko czyta – niczego w nim nie zmienia, nie dodaje i nie usuwa. Wiersz mówi, kiedy Planer był ostatnio sprawdzony i ile zleceń doszło albo się zmieniło. Przycisk „Aktualizuj” prosi o sprawdzenie od razu: działa z każdego urządzenia (także ze strony moderatora), a samo sprawdzenie i tak robi centrala – trwa to zwykle kilka minut i w tym czasie wiersz pokazuje „Sprawdzanie Serwis Planera trwa…”. Gdy przycisk jest szary i wiersz mówi, że pobieranie nie jest włączone, zadanie na centrali nie zostało jeszcze ustawione. Gdy sprawdzenie się nie uda (np. Planer wylogowany, centrala wyłączona), wiersz robi się czerwony, a u góry każdej zakładki pojawia się pasek „⚠ Serwis Planer” – „Pokaż” prowadzi tutaj.</li>
           <li><b>Kolumna „Status”:</b> status zlecenia z Serwis Planera – numer od 1 do 5 i jego nazwa (np. „5 Zakończone - rozliczone”). Na liście są zlecenia w każdym statusie, także jeszcze niewykonane – wtedy nie mają daty ani serwisanta. Pomarańczowe „do ustalenia” znaczy, że statusu jeszcze nie odczytano z Planera. Status widać też w oknie zlecenia, a wyszukiwarka znajduje go po słowie „status” i numerze, np. „status 4”.</li>
           <li><b>Kolumna „Rodzaj”:</b> zlecenie SRW z typem „Naprawy” to serwis; INST oraz każde z typem „Inne” (SRW albo PG) to akcja dodatkowa.</li>
           <li><b>Przełączniki nad listą:</b> Wszystkie / Serwisy / Akcje dodatkowe oraz Każdy indeks / Historyczne / Statystyczne, do tego wyszukiwarka (numer, VEN albo kod automatu, nazwisko, miasto, opis, indeks, status, kod albo nazwa wymienionej części – np. „AK289” pokaże wszystkie wymiany bloku bojlera).</li>
@@ -1909,7 +1912,7 @@ body{background:var(--page)}
 .stab[data-s="sprawdz"]{margin-left:auto}
 /* opis projektu pod nazwą projektu (Tabela VEN, Nasze automaty) i w Projektach; „Nasze automaty” */
 .ckop{font-size:13px;color:var(--muted)}
-.zgtbl td.sg{min-width:20em}.zgp{margin:2px 0 0;font-size:13px;color:var(--muted);min-height:1.5em}.zgp .bad{color:var(--warn);font-weight:600}.nph{margin:18px 0 6px;font-size:15px}.nptbl td{vertical-align:top}.nptbl td.npq{min-width:17em}.nptbl td.npa{white-space:nowrap}.nptbl .popis{display:block}.npi{font:inherit;padding:4px 8px;border:1px solid var(--line2);border-radius:6px;background:var(--bg);color:var(--ink);width:11em;margin:0 6px}.nptbl .eb{margin-left:8px}@media(max-width:600px){.nptbl td.npa{white-space:normal}.npi{width:100%;margin:6px 0}}.zgtbl td.d{white-space:nowrap}
+.zgtbl td.sg{min-width:20em}.zgp{margin:2px 0 0;font-size:13px;color:var(--muted);min-height:1.5em}.zgp .bad{color:var(--warn);font-weight:600}@media(max-width:700px){#plBtn{display:block;margin:8px 0 0;font-size:13px;padding:8px 18px;min-height:44px}}.nph{margin:18px 0 6px;font-size:15px}.nptbl td{vertical-align:top}.nptbl td.npq{min-width:17em}.nptbl td.npa{white-space:nowrap}.nptbl .popis{display:block}.npi{font:inherit;padding:4px 8px;border:1px solid var(--line2);border-radius:6px;background:var(--bg);color:var(--ink);width:11em;margin:0 6px}.nptbl .eb{margin-left:8px}@media(max-width:600px){.nptbl td.npa{white-space:normal}.npi{width:100%;margin:6px 0}}.zgtbl td.d{white-space:nowrap}
 .zgt{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;padding:0;border:0;border-radius:999px;background:none;vertical-align:middle}.zgt.tak{color:var(--k-ok);cursor:pointer}.zgt.tak:hover,.zgt.tak:focus-visible{background:var(--k-ok-bg)}.zgt.nie{color:var(--k-late)}@media(max-width:700px){.zgt{width:42px;height:42px;margin:-6px 0}}
 .zgb{display:inline-block;font-size:12.5px;font-weight:700;padding:1px 8px;border-radius:999px;white-space:nowrap;border:1.5px solid var(--k-due);background:var(--k-due-bg)}
 .ltbl .vc .popis{max-width:14ch;font-size:11.5px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
@@ -3754,6 +3757,7 @@ function renderSv() {
   const q = norm(st.svq), list = byIx.filter(x => (st.svP === 'all' || x.typ === st.svP) && (!q || norm([x.numer, x.ven ? venTxt(x.ven) : '', x.kto, x.gdzie, x.nazwa, x.usterki, x.czynnosci, dmy(x.data), SVI[svIdx(x)], x.status ? 'status ' + svStTxt(x) : '', (x.czesciSpis || []).map(p => p.kod + ' ' + p.nazwa).join(' ')].join(' ')).includes(q))).sort(svSort);
   $('svCount').textContent = `Pokazano ${list.length} z ${all.length}.`;
   $('svRows').innerHTML = list.length ? list.map(x => `<tr class="svr" data-sv="${esc(x.id)}" tabindex="0"><td class="nr">${esc(x.numer)}</td><td class="d">${x.data ? dmy(x.data) : '—'}</td><td>${svTag(x.typ)}</td><td>${svIxTag(x)}</td><td class="svs">${svStH(x)}</td><td class="d">${x.ven ? esc(venTxt(x.ven)) + venOpisH(x.ven) : '—'}</td><td>${esc(x.kto || '—')}</td><td>${esc(x.gdzie || '—')}</td><td class="op">${esc(x.usterki || x.czynnosci || x.nazwa)}</td></tr>`).join('') : `<tr><td class="empty" colspan="9">${all.length ? 'Nic nie pasuje do wyszukiwania.' : 'Lista jest pusta.'}</td></tr>`;
+  try { renderPl(); } catch (_) {}
 }
 function svDetHtml(x, short) {
   const row = (k, v) => v ? `<dt>${k}</dt><dd>${esc(v)}</dd>` : '';
@@ -4497,6 +4501,8 @@ function authUi(msg) {
   $('tab-ustawienia').hidden = !adm; $('tabOut').hidden = adm;
   $('navBack').hidden = !adm; if (navKto !== st.konto.id) { navKto = st.konto.id; navHist.length = 0; } navBtn();
   try { renderCDot(); } catch (_) {}
+  try { renderPc(); } catch (_) {}
+  try { renderPl(); } catch (_) {}
   $('tabOut').textContent = `Wyloguj (${st.konto.login})`;
   const cur = views.find(x => !$(x).hidden);
   showView(adm ? (cur || location.hash.slice(1) || 'tabela-ven') : (INF_VIEWS.includes(cur) ? cur : INF_VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'inf-tablica'));
@@ -6025,6 +6031,69 @@ if ($('zgPocztaBtn')) $('zgPocztaBtn').addEventListener('click', () => pcObieg(t
 function pcPetla() { setTimeout(async () => { try { if (Date.now() - st.pc.t >= PC_CO - 5e3) await pcObieg(false); } catch (_) {} pcPetla(); }, 30e3); }
 if (!ZEWN) pcPetla();
 /* KONIEC: NIEPEWNOŚCI I POCZTA ZGŁOSZEŃ */
+/* ───── SERWIS PLANER: przycisk „Aktualizuj” i stan pobierania (dokument ustawienia/planer) ─────
+   Zlecenia z Serwis Planera pobiera zadanie zaplanowane na centrali (Surface Go) – samo co godzinę i na prośbę.
+   Strona: pokazuje stan; „Aktualizuj” zapisuje prośbę (pole prosba) – z każdego urządzenia, także ze strony moderatora;
+   narzędzie otwarte na centrali widzi prośbę i uruchamia zadanie (łącznik Claude Code Remote).
+   ustawienia/planer: zadanie (id zadania), wlaczone, co_godzine; prosba, prosba_kto; uruchomiono, uruchom_blad;
+   zapisuje zadanie: proba (początek), ostatnio (koniec), udane (ostatni koniec bez błędu), wynik („ok” | „błąd: …”), nowe, zmienione. */
+const PL_SRV = 'Claude Code Remote', PL_PRZERWA = 3 * 3600e3, PL_TRWA = 20 * 60e3;
+const plDok = () => (st.ustDocs || {}).planer || {};
+const plT = v => Date.parse(Sx(v)) || 0;
+const plGotowe = d => !!(Sx(d.zadanie) && d.wlaczone === true);
+/* sprawdzanie trwa: zadanie zapisało początek próby i jeszcze nie zapisało końca, albo jest świeża prośba, której jeszcze nie podjęło (najwyżej 20 minut) */
+function plTrwa(d) {
+  const proba = plT(d.proba), ost = plT(d.ostatnio), prosba = plT(d.prosba), now = Date.now();
+  if (proba && proba > ost && now - proba < PL_TRWA) return true;
+  return !!(prosba && prosba > Math.max(proba, ost) && now - prosba < PL_TRWA && !(Sx(d.uruchom_blad) && plT(d.uruchomiono) >= prosba));
+}
+function plStanTxt() {
+  const d = plDok();
+  if (!plGotowe(d)) return {ok: true, txt: 'Pobieranie z Serwis Planera nie jest jeszcze włączone.'};
+  const proba = plT(d.proba), ost = plT(d.ostatnio), prosba = plT(d.prosba), udane = plT(d.udane), kiedy = ost ? dmyhm(pcLocal(d.ostatnio)) : '';
+  if (plTrwa(d)) return {ok: true, trwa: true, txt: 'Sprawdzanie Serwis Planera trwa…'};
+  if (prosba && prosba > Math.max(proba, ost)) return {ok: false, txt: Sx(d.uruchom_blad) && plT(d.uruchomiono) >= prosba
+    ? `Centrala (Surface Go) nie mogła uruchomić sprawdzania Serwis Planera (${dmyhm(pcLocal(d.uruchomiono))}): ${Sx(d.uruchom_blad).replace(/\.$/, '')}.`
+    : `Prośba o sprawdzenie Serwis Planera z ${dmyhm(pcLocal(d.prosba))} nie została wykonana. Sprawdź, czy narzędzie jest otwarte na centrali (Surface Go).`};
+  if (proba && proba > ost) return {ok: false, txt: `Sprawdzanie Serwis Planera zaczęte ${dmyhm(pcLocal(d.proba))} nie skończyło się. Sprawdź centralę (Surface Go).`};
+  if (!ost) return {ok: true, txt: 'Serwis Planer nie był jeszcze sprawdzany.'};
+  const w = Sx(d.wynik);
+  if (w && w !== 'ok') return {ok: false, txt: `Ostatnie sprawdzenie Serwis Planera (${kiedy}) nie powiodło się: ${w.replace(/^błąd:\s*/, '').replace(/\.$/, '')}.`};
+  if (d.co_godzine === true && Date.now() - (udane || ost) > PL_PRZERWA) return {ok: false, txt: `Serwis Planer nie był sprawdzany od ${dmyhm(pcLocal(d.udane || d.ostatnio))}. Sprawdź, czy centrala (Surface Go) jest włączona i zalogowana do Planera.`};
+  const n = Number(d.nowe) || 0, z = Number(d.zmienione) || 0;
+  return {ok: true, txt: `Serwis Planer sprawdzony ${kiedy} – ${n || z ? [n ? `nowe: ${n}` : '', z ? `zmienione: ${z}` : ''].filter(Boolean).join(', ') : 'bez zmian'}.`};
+}
+function renderPl() {
+  const d = plDok(), s = plStanTxt(), adm = isKier() && st.ustLoaded;
+  const al = $('plAlert');
+  if (al) { const on = adm && !s.ok; al.hidden = !on; al.innerHTML = on ? `<b>⚠ Serwis Planer:</b> ${esc(s.txt)} <button class="lnkb" type="button" data-pcgo="serwis-lista">Pokaż</button>` : ''; }
+  const p = $('plStan'); if (p) { p.textContent = adm ? (st.plMsg || s.txt) : ''; p.classList.toggle('bad', !st.plMsg && !s.ok); }
+  const b = $('plBtn'); if (b) { b.hidden = !adm; b.disabled = !plGotowe(d) || !!s.trwa || !!st.plBusy; }
+}
+/* „Aktualizuj”: zapisuje prośbę; samo sprawdzenie uruchamia centrala */
+async function plPopros() {
+  const d = plDok();
+  if (!isKier() || !plGotowe(d) || plTrwa(d) || st.plBusy) return;
+  st.plBusy = true; st.plMsg = ''; renderPl();
+  try { await st.db.doc('ustawienia/planer').update({prosba: new Date().toISOString(), prosba_kto: npKto()}); }
+  catch (er) { st.plMsg = 'Nie udało się zapisać prośby: ' + errText(er); }
+  st.plBusy = false; renderPl();
+}
+/* tylko narzędzie na centrali: uruchamia zadanie, gdy jest nowa prośba (każdą prośbę najwyżej raz) */
+async function plUruchom() {
+  if (ZEWN || st.plFire || !st.ustLoaded || !sbProwadzi()) return;
+  const d = plDok(), prosba = plT(d.prosba);
+  if (!plGotowe(d) || !prosba || prosba <= plT(d.uruchomiono) || prosba <= Math.max(plT(d.proba), plT(d.ostatnio)) || Date.now() - prosba > PL_TRWA) return;
+  st.plFire = true;
+  let blad = '';
+  try { if (!st.mcp) throw new Error('brak łącznika'); await st.mcp.callTool(PL_SRV, 'fire_trigger', {trigger_id: Sx(d.zadanie)}, {cache: false}); }
+  catch (er) { blad = er && er.code === 'not_granted' ? 'narzędzie na centrali nie ma zgody na łącznik Claude Code Remote' : (er && (er.message || er.code)) || 'błąd łącznika'; }
+  try { await st.db.doc('ustawienia/planer').update({uruchomiono: new Date().toISOString(), uruchom_blad: String(blad).slice(0, 200)}); } catch (_) {}
+  st.plFire = false;
+}
+if ($('plBtn')) $('plBtn').addEventListener('click', plPopros);
+setInterval(() => { try { renderPl(); plUruchom(); } catch (_) {} }, 30e3);
+/* KONIEC: SERWIS PLANER */
 
 /* nowy dzień przy otwartej stronie: przelicz „dziś” i odśwież widoki */
 function dayTick() {
@@ -6075,7 +6144,7 @@ renderHead(); render();
   db.collection('serwisy').onSnapshot(snap => { dokSnap('serwisy', snap); st.sv = snap.docs.map(d => cleanSv(d.id, d.data())); st.svLoaded = true; svSoon(); svStMigr(); }, err => { $('svRows').innerHTML = '<tr><td class="empty" colspan="9">Nie udało się wczytać serwisów z bazy. Odśwież stronę.</td></tr>'; });
   db.collection(ZG_COL).onSnapshot(snap => { dokSnap(ZG_COL, snap); st.zgRaw = new Map(snap.docs.map(d => [d.id, d.data() || {}])); st.zg = snap.docs.map(d => cleanZg(d.id, d.data() || {})); st.zgLoaded = true; renderZg(); }, err => { $('zgRows').innerHTML = '<tr><td class="empty" colspan="8">Nie udało się wczytać zgłoszeń z bazy. Odśwież stronę.</td></tr>'; });
   db.collection(NP_KOL).onSnapshot(snap => { dokSnap(NP_KOL, snap); st.np = snap.docs.map(d => cleanNp(d.id, d.data() || {})); st.npLoaded = true; try { renderNp(); renderPc(); } catch (_) {} }, err => { st.npLoaded = true; });
-  db.collection('ustawienia').onSnapshot(snap => { dokSnap('ustawienia', snap); st.ustDocs = Object.fromEntries(snap.docs.map(x => [x.id, x.data() || {}])); st.ustLoaded = true; const uk = JSON.stringify(snap.docs.filter(x => x.id !== 'centrala' && x.id !== 'supabase').map(x => [x.id, x.data()])); if (uk !== st.ustKey) { st.ustKey = uk; infSoon(); sbZmiana(); svSoon(); } svStMigr(); const pk = JSON.stringify((st.ustDocs.projekty || {}).lista || null); if (pk !== st.projKey) { st.projKey = pk; projZmiana(); } try { cenSygnal(); renderCDot(); renderSb(); renderGrafikT(); renderPc(); } catch (_) {} }, err => { st.svStartLoaded = true; st.ustLoaded = true; });
+  db.collection('ustawienia').onSnapshot(snap => { dokSnap('ustawienia', snap); st.ustDocs = Object.fromEntries(snap.docs.map(x => [x.id, x.data() || {}])); st.ustLoaded = true; const uk = JSON.stringify(snap.docs.filter(x => x.id !== 'centrala' && x.id !== 'supabase').map(x => [x.id, x.data()])); if (uk !== st.ustKey) { st.ustKey = uk; infSoon(); sbZmiana(); svSoon(); } svStMigr(); renderPl(); plUruchom(); const pk = JSON.stringify((st.ustDocs.projekty || {}).lista || null); if (pk !== st.projKey) { st.projKey = pk; projZmiana(); } try { cenSygnal(); renderCDot(); renderSb(); renderGrafikT(); renderPc(); } catch (_) {} }, err => { st.svStartLoaded = true; st.ustLoaded = true; });
   db.collection('konta').onSnapshot(snap => { st.konta = snap.docs.map(d => cleanKonto(d.id, d.data())).filter(k => k.login); st.kontaLoaded = true; authCheck(); renderKonta(); infSoon(); }, err => { st.kontaLoaded = true; authUi('Nie udało się wczytać kont. Odśwież stronę.'); });
   db.collection('infolinia').onSnapshot(snap => { st.infRaw = new Map(snap.docs.map(d => [d.id, d.data() || {}])); st.inf = snap.docs.map(d => cleanInf(d.id, d.data())); st.infLoaded = true; infSoon(); sbZmiana(); }, err => { if (!st.infLoaded) infSay('Nie udało się wczytać zgłoszeń z bazy. Odśwież stronę.'); });
   db.collection('stacjonarne').onSnapshot(snap => { dokSnap('stacjonarne', snap); st.stacRaw = new Map(snap.docs.map(d => [d.id, d.data() || {}])); st.stac = snap.docs.map(d => cleanStac(d.id, d.data())).filter(s => s.kod); st.stacLoaded = true; infSoon(); sbZmiana(); try { renderAut(); } catch (_) {} try { renderGroups(); renderLista(); renderJr(); renderJp(); } catch (_) {} }, err => {});
