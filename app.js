@@ -419,21 +419,21 @@ function infFillD() {
   if (!r) { $('idT').textContent = 'Szczegóły'; $('idDet').innerHTML = '<dt>Zgłoszenie</dt><dd>Tego zgłoszenia już nie ma.</dd>'; $('idPodb').innerHTML = ''; $('idPodbF').hidden = true; $('idAct').innerHTML = close; return; }
   const s = stacBy(r.ven), a = venRow(r.ven), pn = osoba(r.przyjal, r.przyjalImie), mach = a ? [a.projekt, a.stac ? a.miejsce : a.wagon && 'wagon ' + a.wagon].filter(Boolean).join(' · ') : s ? [s.miejsce, s.klient].filter(Boolean).join(' · ') : '';
   const V = {lista: esc(r.lista), data: esc(dmyhm(r.data)), przyjal: esc(pn !== r.przyjal && r.przyjal ? `${pn} (${r.przyjal})` : pn === '—' ? '' : pn), status: istPill(r.status), dataReal: esc(dmyhm(r.dataReal)), dataSerw: esc(dmy(r.dataSerw)), dataZak: esc(dmyhm(r.dataZak)),
-    ven: r.ven ? `<button class="lnkb" type="button" data-imv="${esc(r.ven)}" title="Pokaż automat i jego zgłoszenia">${esc(venTxt(r.ven))}</button>` + (mach ? ` <span class="exwh">${esc(mach)}</span>` : '') : '',
+    ven: r.ven ? (st.infZZgl ? esc(venTxt(r.ven)) : `<button class="lnkb" type="button" data-imv="${esc(r.ven)}" title="Pokaż automat i jego zgłoszenia">${esc(venTxt(r.ven))}</button>`) + (mach ? ` <span class="exwh">${esc(mach)}</span>` : '') : '',
     zglaszajacy: esc(r.zglaszajacy), stacja: esc(r.stacja), przedmiot: esc(r.przedmiot), opis: esc(r.opis), bladAut: esc(r.bladAut), bladTerm: esc(r.bladTerm), wyl: ynTxt(r.wyl), uspr: ynTxt(r.uspr)};
   $('idT').textContent = `Szczegóły · ${r.ven ? venTxt(r.ven) : 'zgłoszenie'}`;
   $('idDet').innerHTML = D_ORD.map(f => V[f] === '' ? `<dt class="pusty">${esc(D_LBL[f])}</dt><dd class="pusty"><span class="exwh">—</span></dd>` : `<dt>${esc(D_LBL[f])}</dt><dd>${V[f]}</dd>`).join('') + (r.kosz ? `<dt>W koszu</dt><dd>od ${esc(dmyhm(r.kosz.kiedy) || r.kosz.kiedy)} · ${esc(r.kosz.kto)}</dd>` : '');
   const n = r.podb.length;
   $('idPodb').innerHTML = `<h3>Podbicia <span class="cnt">${n}</span></h3>` + (n ? `<ol class="ipbl">${r.podb.slice().reverse().map(p => `<li><div class="ipbh"><span class="d">${esc(dmyhm(p.kiedy))}</span><b>${esc(osoba(p.kto, p.ktoImie))}</b></div><p>${esc(p.tekst)}</p></li>`).join('')}</ol>` : '<p class="inone">Brak podbić.</p>');
   $('idPodbF').hidden = !(st.infPodbOn && infCanPodb(r, st.infCtx)); $('idOvl').classList.toggle('podb', !$('idPodbF').hidden);
-  /* okno otwarte ptaszkiem w Zgłoszeniach: obok „Zamknij” jest „Otwórz Infolinię” */
-  $('idAct').innerHTML = (st.infPodbOn ? [] : infActs(r)).map(([x, l, c]) => `<button class="btn${c ? ' ' + c : ''}" type="button" data-idx="${x}">${esc(l)}</button>`).join('') + (st.infZZgl ? close.replace('<button class="btn" type="button" data-idx="close"', '<button class="btn" type="button" data-idx="goinf" id="idGoInf">Otwórz Infolinię</button><button class="btn" type="button" data-idx="close"') : close);
+  /* okno otwarte ptaszkiem w Zgłoszeniach to sam podgląd: bez przycisków zmiany i bez linku automatu; obok „Zamknij” jest „Otwórz Infolinię” */
+  $('idAct').innerHTML = (st.infPodbOn || st.infZZgl ? [] : infActs(r)).map(([x, l, c]) => `<button class="btn${c ? ' ' + c : ''}" type="button" data-idx="${x}">${esc(l)}</button>`).join('') + (st.infZZgl ? close.replace('<button class="btn" type="button" data-idx="close"', '<button class="btn" type="button" data-idx="goinf" id="idGoInf">Otwórz Infolinię</button><button class="btn" type="button" data-idx="close"') : close);
 }
 $('idAct').addEventListener('click', e => {
   const b = e.target.closest('[data-idx]'); if (!b) return; const x = b.dataset.idx, r = st.inf.find(i => i.id === st.infOpen);
   if (x === 'close') { infCloseD(); return; }
   if (x === 'goinf') { zgDoInf(); return; }
-  if (!r) return;
+  if (!r || st.infZZgl) return;   /* w podglądzie ze Zgłoszeń nic się nie zmienia */
   if (x === 'edit') { infForm(r); return; }
   if (x === 'podb') { st.infPodbOn = true; $('ipbErr').textContent = ''; $('idStatus').textContent = ''; infFillD(); $('idOvl').querySelector('.dlg').scrollTop = 0; if (!naTel()) $('ipb-t').focus({preventScroll: true}); return; }
   infDo(r.id, x);
