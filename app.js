@@ -82,7 +82,12 @@ let zgT = 0; const zgSoon = (ms = 400) => { clearTimeout(zgT); zgT = setTimeout(
 const ZG_SVG = d => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="${d}"/></svg>`;
 const zgTelH = x => x.inf ? `<button class="zgt tak" type="button" data-zgt="${esc(x.inf)}" title="Jest telefon z Infolinii – pokaż go" aria-label="Jest telefon z Infolinii – pokaż go">${ZG_SVG('M5 12.5l4.5 4.5L19 7.5')}</button>`
   : `<span class="zgt nie" role="img" title="Bez telefonu na Infolinię" aria-label="Bez telefonu na Infolinię">${ZG_SVG('M6 6l12 12M18 6L6 18')}</span>`;
-function zgTel(id) { showView('inf-tabela', 'push'); infOpenD(id, 'tabela'); }
+function zgTel(id) { infOpenD(id, 'tabela', true); }   /* okno telefonu nad listą zgłoszeń – zostajemy w Zgłoszeniach */
+/* „Otwórz Infolinię”: zamknij okno (krok wstecz w historii), przejdź do Tabeli zgłoszeń i otwórz ten sam telefon tam */
+function zgDoInf() {
+  const id = st.infOpen, dalej = () => { showView('inf-tabela', 'push'); infOpenD(id, 'tabela'); };
+  if (navDs()[navDs().length - 1] === 'id') { window.addEventListener('popstate', dalej, {once: true}); dlgClose('id'); } else { dlgClose('id'); dalej(); }
+}
 function renderZg() {
   const body = $('zgRows'); if (!body) return;
   $('zgStatus').textContent = st.zgErr;
@@ -215,7 +220,7 @@ function dlgOpen(d) {
 }
 function dlgHide(d) {
   const o = $(DLG[d]); if (o.hidden) return; o.hidden = true;
-  if (d === 'id') { const id = st.infOpen; st.infOpen = ''; st.infPodbOn = false; const el = document.querySelector(`[data-inf="${CSS.escape(id)}"]:not(.imr)`); if (el && el.offsetParent) el.focus({preventScroll: true}); }
+  if (d === 'id') { const id = st.infOpen, zz = st.infZZgl; st.infOpen = ''; st.infZZgl = false; st.infPodbOn = false; const el = document.querySelector(zz ? `[data-zgt="${CSS.escape(id)}"]` : `[data-inf="${CSS.escape(id)}"]:not(.imr)`); if (el && el.offsetParent) el.focus({preventScroll: true}); }
   else if (d === 'if') st.infEdit = null;
   else if (d === 'im') st.imVen = '';
   blokuj();
@@ -392,7 +397,7 @@ document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === 
 /* ── SZCZEGÓŁY ───────────────────────────────────────────────────────────── */
 const D_ORD = ['lista', 'data', 'przyjal', 'status', 'dataReal', 'dataSerw', 'dataZak', 'ven', 'zglaszajacy', 'stacja', 'przedmiot', 'opis', 'bladAut', 'bladTerm', 'wyl', 'uspr'];
 const D_LBL = {lista: 'Lista', data: 'Data zgłoszenia', przyjal: 'Przyjmujący', status: 'Status', dataReal: 'Data podjęcia działania', dataSerw: 'Data wykonania serwisu', dataZak: 'Data zakończenia działania', ven: 'Nr vendingu', zglaszajacy: 'Kto zgłasza?', stacja: 'Stacja', przedmiot: 'Przedmiot zgłoszenia', opis: 'Opis zgłoszenia', bladAut: 'Jaki błąd automatu?', bladTerm: 'Jaki błąd terminala?', wyl: 'Wyłączono maszynę?', uspr: 'Usprawiono maszynę?'};
-function infOpenD(id, ctx) { st.infOpen = id; st.infCtx = ctx || ''; st.infPodbOn = false; $('ipb-t').value = ''; $('ipbErr').textContent = ''; $('idStatus').textContent = ''; infFillD(); $('idOvl').hidden = false; dlgOpen('id'); $('idOvl').querySelector('.dlg').scrollTop = 0; const c = $('idClose'); if (c) c.focus({preventScroll: true}); }
+function infOpenD(id, ctx, zZgl) { st.infOpen = id; st.infCtx = ctx || ''; st.infZZgl = !!zZgl; st.infPodbOn = false; $('ipb-t').value = ''; $('ipbErr').textContent = ''; $('idStatus').textContent = ''; infFillD(); $('idOvl').hidden = false; dlgOpen('id'); $('idOvl').querySelector('.dlg').scrollTop = 0; const c = $('idClose'); if (c) c.focus({preventScroll: true}); }
 function infCloseD() { dlgClose('id'); }
 function infActs(r) {
   const a = [];
@@ -421,11 +426,13 @@ function infFillD() {
   const n = r.podb.length;
   $('idPodb').innerHTML = `<h3>Podbicia <span class="cnt">${n}</span></h3>` + (n ? `<ol class="ipbl">${r.podb.slice().reverse().map(p => `<li><div class="ipbh"><span class="d">${esc(dmyhm(p.kiedy))}</span><b>${esc(osoba(p.kto, p.ktoImie))}</b></div><p>${esc(p.tekst)}</p></li>`).join('')}</ol>` : '<p class="inone">Brak podbić.</p>');
   $('idPodbF').hidden = !(st.infPodbOn && infCanPodb(r, st.infCtx)); $('idOvl').classList.toggle('podb', !$('idPodbF').hidden);
-  $('idAct').innerHTML = (st.infPodbOn ? [] : infActs(r)).map(([x, l, c]) => `<button class="btn${c ? ' ' + c : ''}" type="button" data-idx="${x}">${esc(l)}</button>`).join('') + close;
+  /* okno otwarte ptaszkiem w Zgłoszeniach: obok „Zamknij” jest „Otwórz Infolinię” */
+  $('idAct').innerHTML = (st.infPodbOn ? [] : infActs(r)).map(([x, l, c]) => `<button class="btn${c ? ' ' + c : ''}" type="button" data-idx="${x}">${esc(l)}</button>`).join('') + (st.infZZgl ? close.replace('<button class="btn" type="button" data-idx="close"', '<button class="btn" type="button" data-idx="goinf" id="idGoInf">Otwórz Infolinię</button><button class="btn" type="button" data-idx="close"') : close);
 }
 $('idAct').addEventListener('click', e => {
   const b = e.target.closest('[data-idx]'); if (!b) return; const x = b.dataset.idx, r = st.inf.find(i => i.id === st.infOpen);
   if (x === 'close') { infCloseD(); return; }
+  if (x === 'goinf') { zgDoInf(); return; }
   if (!r) return;
   if (x === 'edit') { infForm(r); return; }
   if (x === 'podb') { st.infPodbOn = true; $('ipbErr').textContent = ''; $('idStatus').textContent = ''; infFillD(); $('idOvl').querySelector('.dlg').scrollTop = 0; if (!naTel()) $('ipb-t').focus({preventScroll: true}); return; }
