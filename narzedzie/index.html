@@ -6,9 +6,9 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="../ikona-192.png">
 <meta name="apple-mobile-web-app-title" content="Serwis">
-<script src="../supabase.js?v=20261226-2322"></script>
-<script src="../config.js?v=20261226-2322"></script>
-<script src="zewn.js?v=20261226-2322"></script>
+<script src="../supabase.js?v=20261227-0012"></script>
+<script src="../config.js?v=20261227-0012"></script>
+<script src="zewn.js?v=20261227-0012"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>Serwis i Przegląd – moderator</title>
@@ -629,9 +629,10 @@ body:not(.zewn) .tylko-zewn{display:none!important}
   <div class="band"><div class="wrap">
     <div class="tools"><button class="btn pri" type="button" id="ptAdd" hidden>Dodaj zlecenie</button><button class="btn" type="button" id="ptDel" hidden>Usuń dane testowe</button></div>
     <p class="zgp" id="ptOkres"></p>
+    <div class="tools" id="ptTelBox" hidden><label>Automat <input id="ptTelVen" list="ptTelL" autocomplete="off" autocapitalize="characters" placeholder="VEN albo kod" size="10"></label><datalist id="ptTelL"></datalist><label>Urządzenie <select id="ptTelUrz"><option>Kawomat</option><option>Snack</option></select></label><button class="btn" type="button" id="ptTelBtn">Wyślij losowy telefon</button></div>
     <p class="count" id="ptCount"></p>
     <p class="status" id="ptStatus" aria-live="polite"></p>
-    <div class="scroll"><table class="tbl pttbl"><thead><tr><th>Numer</th><th>Nazwa</th><th>Status</th><th>Egzemplarz</th><th>Zlecenie</th><th>Serwisant</th><th>Zakończenie prac</th><th>Na Liście serwisów</th></tr></thead><tbody id="ptRows"><tr><td class="empty" colspan="8">Wczytuję…</td></tr></tbody></table></div>
+    <div class="scroll"><table class="tbl pttbl"><thead><tr><th>Numer</th><th>Nazwa</th><th>Status</th><th>Egzemplarz</th><th>Zlecenie</th><th>Serwisant</th><th>Zakończenie prac</th><th>Na Liście serwisów</th><th><span class="sr">Edycja</span></th></tr></thead><tbody id="ptRows"><tr><td class="empty" colspan="9">Wczytuję…</td></tr></tbody></table></div>
   </div></div>
 </section>
 <section id="zgl-lista" role="tabpanel" aria-labelledby="tab-zgloszenia" hidden>
@@ -1296,7 +1297,8 @@ body.locked>*:not(#login):not(script){display:none!important}
         <ul>
           <li><b>Co to jest:</b> próbna kopia Serwis Planera do testów, z tymi samymi rubrykami. Z prawdziwym Serwis Planerem nie ma żadnego połączenia. Zakładkę widzi administrator i moderator.</li>
           <li><b>Wiersz „Okres testów” (nad tabelą):</b> od kiedy do kiedy trwają testy. Po ich zamknięciu znikają wszystkie zgłoszenia, telefony i serwisy testowe, a zakładki i funkcje zostają. W okresie testów poczta zgłoszeń nie jest wczytywana (Zgłoszenia → wiersz „Poczta wstrzymana…”); maile z tego czasu wczytają się po zakończeniu testów.</li>
-          <li><b>„Dodaj zlecenie”:</b> otwiera formularz zlecenia. Numer nadaje się sam i zaczyna się od litery „T” (np. T1/SRW/12/26), żeby nie pomylić go z prawdziwym. Kliknięcie wiersza w tabeli otwiera to samo okno do poprawienia – tak uzupełnia się protokół serwisanta i zmienia status (1–5).</li>
+          <li><b>„Wyślij losowy telefon” (z polami „Automat” i „Urządzenie”):</b> dodaje próbny telefon na infolinię dla wybranego automatu – z losowym opisem usterki kawomatu albo snacka. Pojawia się w Infolinia → Tablica w kolumnie „Przyjęte” ze znaczkiem „TEST” i zachowuje się jak zwykłe zgłoszenie (statusy, podbicia, edycja). Widzi go tylko administrator i moderator: pracownicy infolinii go nie widzą i nie trafia on do aplikacji AppSheet. Znika razem z danymi testowymi.</li>
+          <li><b>„Dodaj zlecenie”:</b> otwiera formularz zlecenia. Numer nadaje się sam i zaczyna się od litery „T” (np. T1/SRW/12/26), żeby nie pomylić go z prawdziwym. Przycisk „Edytuj” w wierszu (albo kliknięcie wiersza) otwiera to samo okno do poprawienia – tak zmienia się zlecenie, uzupełnia protokół serwisanta i ustawia status (1–5). Zlecenie testowe zmienia się tylko tutaj; pozycja na Liście serwisów zmieni się sama przy najbliższym „Aktualizuj”.</li>
           <li><b>Jak zlecenie trafia na Listę serwisów:</b> tak samo jak z prawdziwego Planera – po „Aktualizuj” w Serwis → Lista serwisów albo samo co godzinę. Pobiera je centrala (Surface Go). Wiersz „Zleceń testowych…” mówi, jak: gdy na centrali jest zadanie, czyta ono stronę Planera testowego przez przeglądarkę – dokładnie tak, jak będzie czytać Serwis Planer; bez zadania pobiera samo narzędzie. Wiersz nad tabelą Listy serwisów mówi wtedy o Planerze testowym.</li>
           <li><b>Znaczek „TEST” (Serwis → Lista serwisów, kolumna „Numer”):</b> pozycja pochodzi z Planera testowego. Jej numer zaczyna się od litery „T”.</li>
           <li><b>Co nie trafia na Listę serwisów:</b> zlecenie z rubryką „Zlecenie naprawy / przeglądu / inne” ustawioną na „Przeglądu” – przeglądów Lista serwisów nie zawiera. Zlecenie z numerem PG bez „Przeglądu” daje pytanie w Ustawienia → Niepewności i czeka na odpowiedź.</li>
@@ -4054,7 +4056,7 @@ async function infAutoArch() {
   if (st.infArchBusy || !st.infLoaded || !infCanAdd()) return;
   const done = st.infArchIds || (st.infArchIds = new Set()), rs = st.inf.filter(r => zakStare(r) && !done.has(r.id)); if (!rs.length) return;
   st.infArchBusy = true;
-  try { const now = new Date().toISOString(); for (const r of rs) { done.add(r.id); const na = AUTO_NA[r.status]; await st.db.doc('infolinia/' + r.id).update({status: na, lista: na, zmieniono: now}); } }
+  try { const now = new Date().toISOString(); for (const r of rs) { done.add(r.id); const na = AUTO_NA[r.status]; await infDoc(r.id).update({status: na, lista: na, zmieniono: now}); } }
   catch (_) {} finally { st.infArchBusy = false; }
 }
 setInterval(() => { try { infAutoArch(); } catch (_) {} }, 10 * 60 * 1000);
@@ -4069,7 +4071,7 @@ function infCard(r, s) {
     if (s === 'Zakończone') a.push(IA('prev', r.id, '«', '', 'Cofnij status do „W realizacji”'));
   }
   const n = r.podb.length, pb = n ? `<span class="ipbn" title="Podbite ${n}×, ostatnio ${esc(dmyhm(r.podb[n - 1].kiedy))}">podbite ${n}×</span>` : '';
-  return `<article class="ic" data-inf="${esc(r.id)}" tabindex="0"><div class="ich"><span>${esc(dmyhm(top))}</span><span>${esc(osoba(r.przyjal, r.przyjalOs))}</span></div><div class="icv"><b>${esc(venTxt(r.ven))}</b><span class="ics">${esc(r.stacja)}</span>${pb}</div>${venOpisH(r.ven)}<div class="icm">${esc(r.przedmiot)}${r.wyl ? ' · maszyna wyłączona' : ''}</div><p class="ico">${esc(r.opis)}</p>${a.length ? `<div class="ica">${a.join('')}</div>` : ''}</article>`;
+  return `<article class="ic" data-inf="${esc(r.id)}" tabindex="0"><div class="ich"><span>${esc(dmyhm(top))}</span><span>${esc(osoba(r.przyjal, r.przyjalOs))}</span></div><div class="icv"><b>${esc(venTxt(r.ven))}</b>${r.test ? '<span class="svtest">TEST</span>' : ''}<span class="ics">${esc(r.stacja)}</span>${pb}</div>${venOpisH(r.ven)}<div class="icm">${esc(r.przedmiot)}${r.wyl ? ' · maszyna wyłączona' : ''}</div><p class="ico">${esc(r.opis)}</p>${a.length ? `<div class="ica">${a.join('')}</div>` : ''}</article>`;
 }
 function renderBoard() {
   const sec = $('inf-tablica'); if (!sec) return;
@@ -4092,7 +4094,7 @@ const itRows = () => { const [k, d] = st.infSort, f = (IT_COLS.find(c => c[0] ==
   return st.inf.filter(r => (L === 'all' ? r.lista !== 'Kosz' : r.lista === L) && itMatch(r)).sort((a, b) => { const x = f(a), y = f(b); if (x === '' && y !== '') return 1; if (y === '' && x !== '') return -1; return (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), 'pl', {numeric: true})) * d || cmpS(b.data, a.data); }); };
 function itRow(r) {
   const venC = `<button class="lnkb" type="button" data-imv="${esc(r.ven)}" title="Pokaż automat i jego zgłoszenia">${esc(venTxt(r.ven))}</button>`;
-  return `<tr class="ir" data-inf="${esc(r.id)}" tabindex="0"><td class="iv">${venC}${venOpisH(r.ven)}</td><td>${esc(r.lista)}</td><td>${istPill(r.status)}</td><td class="d">${esc(dmyhm(r.data))}</td><td>${esc(osoba(r.przyjal, r.przyjalOs))}</td><td class="d">${esc(dmyhm(r.dataReal))}</td><td class="d">${esc(dmy(r.dataSerw))}</td><td class="d">${esc(dmyhm(r.dataZak))}</td><td>${esc(r.zglaszajacy)}</td><td>${esc(r.stacja)}</td><td>${esc(r.przedmiot)}</td><td class="op"><div>${esc(r.opis)}</div></td><td>${esc(r.bladAut)}</td><td>${esc(r.bladTerm)}</td><td>${ynTxt(r.wyl)}</td><td>${ynTxt(r.uspr)}</td></tr>`;
+  return `<tr class="ir" data-inf="${esc(r.id)}" tabindex="0"><td class="iv">${venC}${r.test ? '<span class="svtest">TEST</span>' : ''}${venOpisH(r.ven)}</td><td>${esc(r.lista)}</td><td>${istPill(r.status)}</td><td class="d">${esc(dmyhm(r.data))}</td><td>${esc(osoba(r.przyjal, r.przyjalOs))}</td><td class="d">${esc(dmyhm(r.dataReal))}</td><td class="d">${esc(dmy(r.dataSerw))}</td><td class="d">${esc(dmyhm(r.dataZak))}</td><td>${esc(r.zglaszajacy)}</td><td>${esc(r.stacja)}</td><td>${esc(r.przedmiot)}</td><td class="op"><div>${esc(r.opis)}</div></td><td>${esc(r.bladAut)}</td><td>${esc(r.bladTerm)}</td><td>${ynTxt(r.wyl)}</td><td>${ynTxt(r.uspr)}</td></tr>`;
 }
 function renderTabela() {
   const sec = $('inf-tabela'); if (!sec) return;
@@ -4200,7 +4202,7 @@ function infFillD() {
   const r = st.inf.find(x => x.id === st.infOpen), close = '<span class="sp"></span><button class="btn" type="button" data-idx="close" id="idClose">Zamknij</button>';
   if (!r) { $('idT').textContent = 'Szczegóły'; $('idDet').innerHTML = '<dt>Zgłoszenie</dt><dd>Tego zgłoszenia już nie ma.</dd>'; $('idPodb').innerHTML = ''; $('idPodbF').hidden = true; $('idAct').innerHTML = close; return; }
   const s = stacBy(r.ven), a = venRow(r.ven), pn = osoba(r.przyjal, r.przyjalOs), mach = a ? [a.projekt, a.wagon && 'wagon ' + a.wagon].filter(Boolean).join(' · ') : s ? [s.projekt, s.typ, s.miejsce, s.klient].filter(Boolean).join(' · ') : '';
-  const V = {lista: esc(r.lista), data: esc(dmyhm(r.data)), przyjal: esc(pn && pn !== r.przyjal && r.przyjal ? `${pn} (${r.przyjal})` : pn === '—' ? '' : pn), status: istPill(r.status), dataReal: esc(dmyhm(r.dataReal)), dataSerw: esc(dmy(r.dataSerw)), dataZak: esc(dmyhm(r.dataZak)),
+  const V = {lista: esc(r.lista) + (r.test ? ' <span class="svtest">TEST</span>' : ''), data: esc(dmyhm(r.data)), przyjal: esc(pn && pn !== r.przyjal && r.przyjal ? `${pn} (${r.przyjal})` : pn === '—' ? '' : pn), status: istPill(r.status), dataReal: esc(dmyhm(r.dataReal)), dataSerw: esc(dmy(r.dataSerw)), dataZak: esc(dmyhm(r.dataZak)),
     ven: r.ven ? (st.infZZgl ? esc(venTxt(r.ven)) : `<button class="lnkb" type="button" data-imv="${esc(r.ven)}" title="Pokaż automat i jego zgłoszenia">${esc(venTxt(r.ven))}</button>`) + (mach ? ` <span class="exwh">${esc(mach)}</span>` : '') : '',
     zglaszajacy: esc(r.zglaszajacy), stacja: esc(r.stacja), przedmiot: esc(r.przedmiot), opis: esc(r.opis), bladAut: esc(r.bladAut), bladTerm: esc(r.bladTerm), wyl: ynTxt(r.wyl), uspr: ynTxt(r.uspr)};
   $('idT').textContent = `Szczegóły · ${r.ven ? venTxt(r.ven) : 'zgłoszenie'}`;
@@ -4226,10 +4228,10 @@ $('ipbNo').addEventListener('click', () => { st.infPodbOn = false; $('ipb-t').va
 $('idPodbF').addEventListener('submit', async e => {
   e.preventDefault(); const r = st.inf.find(x => x.id === st.infOpen); if (!r || !infCanPodb(r, st.infCtx)) return;
   const t = $('ipb-t').value.trim(); if (!t) { $('ipbErr').textContent = 'Wpisz, co przekazał dzwoniący.'; $('ipb-t').focus(); return; }
-  const raw = st.infRaw.get(r.id) || {}, old = Array.isArray(raw.podbicia) ? raw.podbicia : [], me = infMe();
+  const raw = (r.test ? ptTelRaw(r.id) : st.infRaw.get(r.id)) || {}, old = Array.isArray(raw.podbicia) ? raw.podbicia : [], me = infMe();
   const p = {kiedy: nowDT(), tekst: t, kto: me, os: (st.konto && st.konto.prac) || osobaId(me)};
   $('ipbOk').disabled = true;
-  try { await st.db.doc('infolinia/' + r.id).update({podbicia: [...old, p]}); $('ipb-t').value = ''; $('ipbErr').textContent = ''; st.infPodbOn = false; infFillD(); $('idStatus').textContent = `Zapisano podbicie: ${dmyhm(p.kiedy)}.`; }
+  try { await infDoc(r.id).update({podbicia: [...old, p]}); $('ipb-t').value = ''; $('ipbErr').textContent = ''; st.infPodbOn = false; infFillD(); $('idStatus').textContent = `Zapisano podbicie: ${dmyhm(p.kiedy)}.`; }
   catch (er) { $('ipbErr').textContent = 'Nie udało się zapisać: ' + errText(er); }
   finally { $('ipbOk').disabled = false; }
 });
@@ -4256,7 +4258,7 @@ async function infDo(id, act) {
     ch = p === 'Przyjęte' ? {status: p, dataReal: ''} : {status: p, dataSerw: '', dataZak: ''}; msg = `${vt}: cofnięto do „${p}”.`;
   } else return;
   ch.lista = listaOf({...r, ...ch});
-  try { await st.db.doc('infolinia/' + id).update({...ch, zmieniono: new Date().toISOString()}); infSay(msg); if (st.infOpen === id) $('idStatus').textContent = msg; }
+  try { await infDoc(id).update({...ch, zmieniono: new Date().toISOString()}); infSay(msg); if (st.infOpen === id) $('idStatus').textContent = msg; }
   catch (er) { infSay('Nie udało się zapisać: ' + errText(er)); if (st.infOpen === id) $('idStatus').textContent = 'Nie udało się zapisać: ' + errText(er); }
 }
 
@@ -4264,11 +4266,11 @@ async function infDo(id, act) {
    w układzie bazy aplikacji (GitHub + Supabase); wczytuje się go tam w Ustawieniach */
 function infEksport() {
   const imie = (e, id) => { const o = osoba(e, id); return o === '—' || o === e ? '' : o; };
-  const zgloszenia = st.inf.map(r => ({id: r.id, data: r.data || null, przyjal: r.przyjal, przyjal_imie: imie(r.przyjal, r.przyjalOs), status: r.status,
+  const zgloszenia = st.inf.filter(r => !r.test).map(r => ({id: r.id, data: r.data || null, przyjal: r.przyjal, przyjal_imie: imie(r.przyjal, r.przyjalOs), status: r.status,
     data_real: r.dataReal || null, data_zak: r.dataZak || null, data_serw: r.dataSerw || null, ven: r.ven, stacja: r.stacja, przedmiot: r.przedmiot,
     opis: r.opis, blad_aut: r.bladAut, blad_term: r.bladTerm, zglaszajacy: r.zglaszajacy, wyl: r.wyl, uspr: r.uspr, obserwacja: false,
     kosz_kiedy: r.kosz ? r.kosz.kiedy : null, kosz_kto: r.kosz ? r.kosz.kto : null}));
-  const podbicia = st.inf.flatMap(r => r.podb.map(p => ({zgl_id: r.id, kiedy: p.kiedy, tekst: p.tekst, kto: p.kto || 'nieznany', kto_imie: imie(p.kto, p.os)})));
+  const podbicia = st.inf.filter(r => !r.test).flatMap(r => r.podb.map(p => ({zgl_id: r.id, kiedy: p.kiedy, tekst: p.tekst, kto: p.kto || 'nieznany', kto_imie: imie(p.kto, p.os)})));
   const L = infListy();
   return {wersja: 2, utworzono: new Date().toISOString(), zgloszenia, podbicia,
     ven_lista: st.rows.map(v => ({ven: String(v.ven), projekt: Sx(v.projekt), wagon: Sx(v.wagon), klient: Sx(v.klient), miejsce: Sx(v.miejsce), odbior: isoOk(v.odbior) ? v.odbior : null})),
@@ -4337,10 +4339,10 @@ $('ifForm').addEventListener('submit', async e => {
   $('ifSave').disabled = true;
   let job;
   try {
-    if (r) job = st.db.doc('infolinia/' + r.id).update({...data, lista: listaOf({...r, ...data})});
+    if (r) job = infDoc(r.id).update({...data, lista: listaOf({...r, ...data})});
     else {
       const id = 'n' + Array.from(crypto.getRandomValues(new Uint8Array(4)), b => b.toString(16).padStart(2, '0')).join('');
-      job = st.db.doc('infolinia/' + id).set({data: nowDT(), przyjal: me, przyjalOs: (st.konto && st.konto.prac) || osobaId(me), status: 'Przyjęte', dataReal: '', dataZak: '', dataSerw: '', ...data, lista: listaOf({status: 'Przyjęte', uspr: data.uspr}), podbicia: [], dodal: st.konto ? st.konto.id : '', utworzono: now});
+      job = infDoc(id).set({data: nowDT(), przyjal: me, przyjalOs: (st.konto && st.konto.prac) || osobaId(me), status: 'Przyjęte', dataReal: '', dataZak: '', dataSerw: '', ...data, lista: listaOf({status: 'Przyjęte', uspr: data.uspr}), podbicia: [], dodal: st.konto ? st.konto.id : '', utworzono: now});
     }
   } catch (er) { $('ifSave').disabled = false; return err('Nie udało się zapisać: ' + errText(er)); }
   /* okno zamyka się po zapisie; gdy serwer długo potwierdza (wolny internet), nie czekamy dłużej niż 1,5 s –
@@ -5142,6 +5144,7 @@ async function sbListyDoNarz(l, teraz) {
 function sbDoWyslania(wszystkie) {
   const lista = [], now = Date.now();
   for (const r of st.inf) {
+    if (r.test) continue;                                    /* telefon testowy nie idzie do bazy wymiany */
     const k = 'infolinia/' + r.id;
     if (!wszystkie && !st.mojeZm.has(k)) continue;
     const raw = st.infRaw.get(r.id) || {};
@@ -5919,7 +5922,7 @@ function pcTelefony(ven, tLocal) {
   if (!ven) return [];
   const t = Date.parse(tLocal + 'Z'), zajete = new Set([...st.zgRaw.values()].map(d => Sx(d.inf)).filter(Boolean)), o = [];
   for (const r of st.inf || []) {
-    if (r.kosz || String(r.ven).toUpperCase() !== String(ven).toUpperCase() || !r.data || zajete.has(r.id)) continue;
+    if (r.test || r.kosz || String(r.ven).toUpperCase() !== String(ven).toUpperCase() || !r.data || zajete.has(r.id)) continue;   /* prawdziwy mail nie wiąże się z telefonem testowym */
     const g = (t - Date.parse(r.data + 'Z')) / 36e5;
     if (g >= -PC_PO_H && g <= PC_OKNO_D * 24) o.push({g, r});
   }
@@ -6280,12 +6283,14 @@ function renderPt() {
   const ok = ptOkres(), d0 = ptDok() || {};
   $('ptOkres').textContent = !ok ? '' : ok.trwa ? `Okres testów: od ${dmyhm(pcLocal(d0.start))} do ${dmyhm(pcLocal(d0.koniec))}. Po zamknięciu testów znikną wszystkie zgłoszenia, telefony i serwisy testowe. Zakładki i funkcje zostaną. Poczta zgłoszeń jest do tego czasu wstrzymana.`
     : Date.now() >= ok.b ? `Okres testów minął ${dmyhm(pcLocal(d0.koniec))}. Dane testowe czekają na usunięcie; poczta zgłoszeń jest znów wczytywana.` : `Okres testów zacznie się ${dmyhm(pcLocal(d0.start))}.`;
-  $('ptAdd').hidden = !ed; $('ptDel').hidden = !ed;
-  $('ptRows').innerHTML = zl.length ? zl.map(c => { const n = ptStatusN(c); return `<tr class="svr" data-pt="${Number(c.id)}" tabindex="0"><td class="nr">${esc(c.commissionNumber)}</td><td>${esc(c.name || '—')}</td><td class="svs">${n ? `<span class="svst"><b>${n}</b>${svStNazwa(n) ? ' ' + esc(svStNazwa(n)) : ''}</span>` : '—'}</td><td class="d">${esc(ptEgz(c) || '—')}</td><td>${esc(ptAtrW(c, 'Zlecenie naprawy / przeglądu / inne') || '—')}</td><td>${esc(ptAtrW(c, 'Imię i nazwisko Serwisanta') || '—')}</td><td class="d">${esc(dmyhm(ptAtrW(c, 'Data i godzina zakończenia prac na wagonie').replace(' ', 'T')) || '—')}</td><td>${esc(ptStan(c))}</td></tr>`; }).join('') : '<tr><td class="empty" colspan="8">Nie ma jeszcze zleceń testowych.</td></tr>';
+  $('ptAdd').hidden = !ed; $('ptDel').hidden = !ed; $('ptTelBox').hidden = !ed;
+  if (ed && !$('ptTelL').children.length) $('ptTelL').innerHTML = mach().map(r => `<option value="${esc(String(r.ven))}"></option>`).join('');
+  $('ptRows').innerHTML = zl.length ? zl.map(c => { const n = ptStatusN(c); return `<tr class="svr" data-pt="${Number(c.id)}" tabindex="0"><td class="nr">${esc(c.commissionNumber)}</td><td>${esc(c.name || '—')}</td><td class="svs">${n ? `<span class="svst"><b>${n}</b>${svStNazwa(n) ? ' ' + esc(svStNazwa(n)) : ''}</span>` : '—'}</td><td class="d">${esc(ptEgz(c) || '—')}</td><td>${esc(ptAtrW(c, 'Zlecenie naprawy / przeglądu / inne') || '—')}</td><td>${esc(ptAtrW(c, 'Imię i nazwisko Serwisanta') || '—')}</td><td class="d">${esc(dmyhm(ptAtrW(c, 'Data i godzina zakończenia prac na wagonie').replace(' ', 'T')) || '—')}</td><td>${esc(ptStan(c))}</td><td>${ed ? '<button class="eb" type="button">Edytuj</button>' : ''}</td></tr>`; }).join('') : '<tr><td class="empty" colspan="9">Nie ma jeszcze zleceń testowych.</td></tr>';
 }
 /* zmiana ustawień: zakładka pojawia się i znika razem z dokumentem ustawienia/planer_test */
 function ptZmiana() {
   const on = ptOn();
+  ptInfScal(); if (st.infLoaded) infSoon();
   if (st.ptWas !== on) { st.ptWas = on; if (!on && navCur === 'serwis-ptest') { ptClose(); ptDelClose(); goView('serwis-lista'); } else if (on && st.ptChce && navCur === 'serwis-lista') goView('serwis-ptest'); else if (navCur && subOf(navCur)[0] === 'serwis') showView(navCur); }
   st.ptChce = false;
   renderPt();
@@ -6328,7 +6333,7 @@ async function ptZapisz(e) {
 /* „Usuń dane testowe”: wszystko z polem test: true i dokument Planera testowego – zakładka znika */
 function ptDelOpen() {
   if (!infAdm() || !ptOn()) return;
-  $('ptDelTxt').textContent = `Zostanie usunięte: zlecenia w Planerze testowym – ${ptZlecenia().length}, pozycje testowe na Liście serwisów – ${st.sv.filter(x => x.test).length}, pytania testowe w Niepewnościach – ${st.np.filter(x => x.test).length}. Zakładka „Planer testowy” zniknie. Tego nie da się cofnąć.`;
+  $('ptDelTxt').textContent = `Zostanie usunięte: zlecenia w Planerze testowym – ${ptZlecenia().length}, pozycje testowe na Liście serwisów – ${st.sv.filter(x => x.test).length}, pytania testowe w Niepewnościach – ${st.np.filter(x => x.test).length}, telefony testowe w Infolinii – ${ptTelefony().length}. Zakładka „Planer testowy” zniknie. Tego nie da się cofnąć.`;
   $('ptDelErr').textContent = ''; $('ptDelOvl').hidden = false; $('ptDelNo').focus();
 }
 function ptDelClose() { if ($('ptDelOvl')) $('ptDelOvl').hidden = true; }
@@ -6396,6 +6401,37 @@ async function plWej() {
     return f0.apply(this, arguments);
   };
 })();
+/* ───── telefon testowy ─────
+   Telefon testowy wygląda w Infolinii jak zwykłe zgłoszenie (Tablica, Tabela zgłoszeń, Szczegóły, statusy, podbicia), ale nie jest dokumentem
+   kolekcji infolinia: jest polem tel<n> dokumentu ustawienia/planer_test (id „TEST-<n>”). Dlatego nie widzą go pracownicy w aplikacji,
+   nie idzie do bazy wymiany jako zgłoszenie ani do AppSheet, a znika razem z danymi testowymi. Zapisy do zgłoszenia idą przez infDoc. */
+function ptTelRaw(id) { const d = ptOn() ? ptDok() : null, x = d && d['tel' + String(id).slice(5)]; return x && typeof x === 'object' ? x : null; }
+function ptTelefony() { const d = ptOn() ? ptDok() : null; if (!d) return []; return Object.keys(d).filter(k => /^tel\d+$/.test(k) && d[k] && typeof d[k] === 'object').map(k => { const r = cleanInf('TEST-' + k.slice(3), d[k]); r.test = true; return r; }); }
+function ptInfScal() { st.inf = (st.infBaza || []).concat(ptTelefony()); }
+function ptTelDoc(id) {
+  const pole = 'tel' + id.slice(5), brak = () => Object.assign(new Error('not-found'), {code: 'not_found'});
+  return {id, update: async ch => { const c = ptTelRaw(id); if (!c) throw brak(); await st.db.doc(PT_DOC).update({[pole]: {...c, ...ch}}); },
+    set: async d => { if (!ptOn()) throw brak(); await st.db.doc(PT_DOC).update({[pole]: {...d, test: true}}); },
+    delete: async () => { if (ptOn()) await st.db.doc(PT_DOC).update({[pole]: null}); }};
+}
+function infDoc(id) { return /^TEST-\d+$/.test(String(id)) ? ptTelDoc(String(id)) : st.db.doc('infolinia/' + id); }
+const PT_TEL = {Kawomat: ['Kawomat nie wydaje kawy, na ekranie błąd wody.', 'Kawomat przyjmuje płatność, ale nie nalewa napoju.', 'Kawomat nie grzeje wody – napoje są zimne.', 'Kawomat nalewa pół kubka i się zatrzymuje.', 'Z kawomatu cieknie woda na podłogę.', 'Kawomat nie wydaje kubków.', 'Ekran kawomatu jest czarny, automat nie reaguje.', 'Kawomat wydaje samą wodę, bez kawy.'],
+  Snack: ['Snack nie wydaje produktu – spirala się kręci, towar zostaje.', 'Terminal w snacku nie przyjmuje karty.', 'Snack pobrał płatność i nie wydał towaru.', 'Produkt zablokował się w szufladzie snacka.', 'Snack nie chłodzi – napoje są ciepłe.', 'Ekran snacka jest czarny, automat nie reaguje.', 'Klapa wydawania w snacku nie otwiera się.', 'Snack nie przyjmuje żadnej płatności.']};
+const ptLos = a => a[Math.floor(Math.random() * a.length)];
+async function ptTelLosowy() {
+  if (!infAdm() || !ptOn() || st.ptTelBusy) return;
+  const wpis = Sx($('ptTelVen').value).toUpperCase().replace(/^VEN\s*/, ''), a = wpis ? machBy(wpis) : null, urz = $('ptTelUrz').value === 'Snack' ? 'Snack' : 'Kawomat';
+  if (!a) { svSay('ptStatus', wpis ? 'Nie ma takiego automatu w Tabeli VEN.' : 'Wybierz automat (VEN albo kod).'); return; }
+  const L = infListy(), klucz = urz === 'Snack' ? /snac?k/i : /kaw/i, prz = L.przedmioty.find(x => norm(x) === norm(urz)) || L.przedmioty.find(x => klucz.test(x) && !/terminal/i.test(x)) || L.przedmioty.find(x => klucz.test(x)) || L.przedmioty[0] || urz;
+  const now = new Date().toISOString(), me = infMe(), n = 1 + Math.max(0, ...ptTelefony().map(r => Number(r.id.slice(5)) || 0)), ven = String(a.ven).toUpperCase();
+  const d = {data: nowDT(), przyjal: me, przyjalOs: (st.konto && st.konto.prac) || osobaId(me), status: 'Przyjęte', dataReal: '', dataZak: '', dataSerw: '', ven, stacja: ptLos(L.stacje.length ? L.stacje : ['Warszawa']), zglaszajacy: ptLos(L.zglaszajacy.length ? L.zglaszajacy : ['Obsługa']), przedmiot: prz,
+    opis: ptLos(PT_TEL[urz]), bladAut: '', bladTerm: '', wyl: false, uspr: false, zmieniono: now, lista: 'Tablica zgłoszeń', podbicia: [], utworzono: now, test: true};
+  st.ptTelBusy = true; $('ptTelBtn').disabled = true;
+  try { await ptTelDoc('TEST-' + n).set(d); svSay('ptStatus', `Dodano telefon testowy: ${venTxt(a.ven)}, ${prz} – jest w Infolinia → Tablica (Przyjęte).`); }
+  catch (er) { svSay('ptStatus', 'Nie udało się dodać telefonu testowego: ' + errText(er)); }
+  st.ptTelBusy = false; $('ptTelBtn').disabled = false;
+}
+if ($('ptTelBtn')) $('ptTelBtn').addEventListener('click', ptTelLosowy);
 /* KONIEC: PLANER TESTOWY */
 
 /* nowy dzień przy otwartej stronie: przelicz „dziś” i odśwież widoki */
@@ -6449,7 +6485,7 @@ renderHead(); render();
   db.collection(NP_KOL).onSnapshot(snap => { dokSnap(NP_KOL, snap); st.np = snap.docs.map(d => cleanNp(d.id, d.data() || {})); st.npLoaded = true; try { renderNp(); renderPc(); } catch (_) {} try { renderPt(); } catch (_) {} }, err => { st.npLoaded = true; });
   db.collection('ustawienia').onSnapshot(snap => { dokSnap('ustawienia', snap); st.ustDocs = Object.fromEntries(snap.docs.map(x => [x.id, x.data() || {}])); st.ustLoaded = true; const uk = JSON.stringify(snap.docs.filter(x => x.id !== 'centrala' && x.id !== 'supabase').map(x => [x.id, x.data()])); if (uk !== st.ustKey) { st.ustKey = uk; infSoon(); sbZmiana(); svSoon(); } svStMigr(); renderPl(); plUruchom(); plWej(); ptZmiana(); const pk = JSON.stringify((st.ustDocs.projekty || {}).lista || null); if (pk !== st.projKey) { st.projKey = pk; projZmiana(); } try { cenSygnal(); renderCDot(); renderSb(); renderGrafikT(); renderPc(); } catch (_) {} }, err => { st.svStartLoaded = true; st.ustLoaded = true; });
   db.collection('konta').onSnapshot(snap => { st.konta = snap.docs.map(d => cleanKonto(d.id, d.data())).filter(k => k.login); st.kontaLoaded = true; authCheck(); renderKonta(); infSoon(); }, err => { st.kontaLoaded = true; authUi('Nie udało się wczytać kont. Odśwież stronę.'); });
-  db.collection('infolinia').onSnapshot(snap => { st.infRaw = new Map(snap.docs.map(d => [d.id, d.data() || {}])); st.inf = snap.docs.map(d => cleanInf(d.id, d.data())); st.infLoaded = true; infSoon(); sbZmiana(); }, err => { if (!st.infLoaded) infSay('Nie udało się wczytać zgłoszeń z bazy. Odśwież stronę.'); });
+  db.collection('infolinia').onSnapshot(snap => { st.infRaw = new Map(snap.docs.map(d => [d.id, d.data() || {}])); st.infBaza = snap.docs.map(d => cleanInf(d.id, d.data())); ptInfScal(); st.infLoaded = true; infSoon(); sbZmiana(); }, err => { if (!st.infLoaded) infSay('Nie udało się wczytać zgłoszeń z bazy. Odśwież stronę.'); });
   db.collection('stacjonarne').onSnapshot(snap => { dokSnap('stacjonarne', snap); st.stacRaw = new Map(snap.docs.map(d => [d.id, d.data() || {}])); st.stac = snap.docs.map(d => cleanStac(d.id, d.data())).filter(s => s.kod); st.stacLoaded = true; infSoon(); sbZmiana(); try { renderAut(); } catch (_) {} try { renderGroups(); renderLista(); renderJr(); renderJp(); } catch (_) {} }, err => {});
   db.collection('grupy').onSnapshot(snap => {
     dokSnap('grupy', snap);
