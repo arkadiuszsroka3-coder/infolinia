@@ -6,9 +6,9 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="../ikona-192.png">
 <meta name="apple-mobile-web-app-title" content="Serwis">
-<script src="../supabase.js?v=20261224-1331"></script>
-<script src="../config.js?v=20261224-1331"></script>
-<script src="zewn.js?v=20261224-1331"></script>
+<script src="../supabase.js?v=20261226-2236"></script>
+<script src="../config.js?v=20261226-2236"></script>
+<script src="zewn.js?v=20261226-2236"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>Serwis i Przegląd – moderator</title>
@@ -625,6 +625,15 @@ body:not(.zewn) .tylko-zewn{display:none!important}
     <div class="scroll"><table class="tbl svtbl"><thead><tr><th>Numer</th><th>Data</th><th>Rodzaj</th><th>Indeks</th><th>Status</th><th>Automat</th><th>Serwisant</th><th>Lokalizacja</th><th>Opis</th></tr></thead><tbody id="svRows"><tr><td class="empty" colspan="9">Wczytuję…</td></tr></tbody></table></div>
   </div></div>
 </section>
+<section id="serwis-ptest" role="tabpanel" aria-labelledby="tab-serwis" hidden>
+  <div class="band"><div class="wrap">
+    <div class="tools"><button class="btn pri" type="button" id="ptAdd" hidden>Dodaj zlecenie</button><button class="btn" type="button" id="ptDel" hidden>Usuń dane testowe</button></div>
+    <p class="zgp" id="ptOkres"></p>
+    <p class="count" id="ptCount"></p>
+    <p class="status" id="ptStatus" aria-live="polite"></p>
+    <div class="scroll"><table class="tbl pttbl"><thead><tr><th>Numer</th><th>Nazwa</th><th>Status</th><th>Egzemplarz</th><th>Zlecenie</th><th>Serwisant</th><th>Zakończenie prac</th><th>Na Liście serwisów</th></tr></thead><tbody id="ptRows"><tr><td class="empty" colspan="8">Wczytuję…</td></tr></tbody></table></div>
+  </div></div>
+</section>
 <section id="zgl-lista" role="tabpanel" aria-labelledby="tab-zgloszenia" hidden>
   <div class="band"><div class="wrap">
     <div class="tools">
@@ -654,6 +663,42 @@ body:not(.zewn) .tylko-zewn{display:none!important}
     <dl class="det" id="svDet"></dl>
     <p class="status" id="svDStatus" aria-live="polite"></p>
     <div class="dact"><span class="sp"></span><button class="btn" type="button" id="svClose">Zamknij</button></div>
+  </div>
+</div>
+<div class="ovl" id="ptOvl" hidden>
+  <form class="dlg wide" id="ptForm" role="dialog" aria-modal="true" aria-labelledby="ptT" novalidate>
+    <h2 id="ptT">Zlecenie testowe</h2>
+    <div class="fg"><label>Numer<input id="pt-numer" readonly tabindex="-1"></label>
+      <label>Rodzaj numeru<select id="pt-rodzaj"><option>SRW</option><option>PG</option><option>INST</option></select></label>
+      <label>Nazwa<input id="pt-nazwa" autocomplete="off"></label>
+      <label>Status<select id="pt-status"></select></label>
+      <label>Produkty<input id="pt-prod" autocomplete="off"></label>
+      <label>Egzemplarz (serwisowany produkt)<input id="pt-egz" list="ptEgzL" autocomplete="off" autocapitalize="characters" placeholder="np. 39 albo STS4"></label><datalist id="ptEgzL"></datalist>
+      <label>Typ zlecenia<select id="pt-a0"><option value="">—</option><option>Normalne</option><option>Priorytetowe</option></select></label>
+      <label>Zlecenie naprawy / przeglądu / inne<select id="pt-a1"><option value="">—</option><option>Naprawy</option><option>Przeglądu</option><option>Inne</option></select></label>
+      <label>Data i godzina przyjęcia zgłoszenia<input id="pt-a2" type="datetime-local"></label>
+      <label>Adres wykonywania serwisu<input id="pt-a3" autocomplete="off"></label>
+      <label class="ptw">Zgłaszane usterki<textarea id="pt-a4" rows="3"></textarea></label>
+      <label>Imię i nazwisko Serwisanta<input id="pt-a5" autocomplete="off"></label>
+      <label>Data i godzina rozpoczęcia prac na wagonie<input id="pt-a6" type="datetime-local"></label>
+      <label>Data i godzina zakończenia prac na wagonie<input id="pt-a7" type="datetime-local"></label>
+      <label class="ptw">Wykonane czynności<textarea id="pt-a8" rows="3"></textarea></label>
+      <label>Kod/Nazwa części pobranej z magazynu<input id="pt-a9" autocomplete="off"></label>
+      <label>Zużyte części<input id="pt-a10" autocomplete="off"></label>
+      <label>Poświęcony czas dodatkowy (w minutach)<input id="pt-a11" type="number" min="0" step="1" inputmode="numeric"></label>
+      <label class="ptw">Informacje dodatkowe<textarea id="pt-a12" rows="3"></textarea></label>
+      <label>Do wystawienia faktura<input id="pt-a13" autocomplete="off"></label>
+      <label>ROZ/DRUK<input id="pt-a14" autocomplete="off"></label></div>
+    <p class="err" id="ptErr" role="alert"></p>
+    <div class="dact"><span class="sp"></span><button class="btn" type="button" id="ptCancel">Anuluj</button><button class="btn pri" type="submit" id="ptSave">Zapisz</button></div>
+  </form>
+</div>
+<div class="ovl" id="ptDelOvl" hidden>
+  <div class="dlg" role="alertdialog" aria-modal="true" aria-labelledby="ptDelT">
+    <h2 id="ptDelT">Usunąć dane testowe?</h2>
+    <p id="ptDelTxt" style="margin:0 0 12px"></p>
+    <p class="err" id="ptDelErr" role="alert"></p>
+    <div class="dact"><span class="sp"></span><button class="btn" type="button" id="ptDelNo">Anuluj</button><button class="btn pri" type="button" id="ptDelYes">Usuń</button></div>
   </div>
 </div>
 <div class="ovl" id="kdOvl" hidden>
@@ -1244,6 +1289,20 @@ body.locked>*:not(#login):not(script){display:none!important}
           <li><b>„Wymienione części”</b> (w oknie zlecenia) – co faktycznie wymieniono: kod części, nazwa z katalogu części i liczba sztuk, każda część w osobnym wierszu. <b>„Części – wpis serwisanta”</b> to to samo pole tak, jak wpisał je serwisant w zleceniu. Gdy zlecenie nie ma ustalonej listy części, widać tylko wpis serwisanta.</li>
           <li><b>Kolumna „Indeks”:</b> <b>Historyczny</b> – data zlecenia przed 01.01.2027; <b>Statystyczny</b> – data 01.01.2027 albo późniejsza. System startuje 01.01.2027 o 00:01 – ta granica jest stała. Indeks wynika tylko z daty – nie da się go zmienić w pojedynczym zleceniu.</li>
           <li><b>Statystyki</b> (jeszcze ich nie ma) będą liczone albo tylko ze zleceń statystycznych, albo ze wszystkich – zależnie od statystyki.</li>
+        </ul>
+      </article>
+      <article class="exc" id="ex-ptest" hidden><h2>Planer testowy</h2>
+        <p class="exw"><span class="path">Serwis → Planer testowy</span><button type="button" class="exgo" data-go="serwis-ptest">Przejdź →</button></p>
+        <ul>
+          <li><b>Co to jest:</b> próbna kopia Serwis Planera do testów, z tymi samymi rubrykami. Z prawdziwym Serwis Planerem nie ma żadnego połączenia. Zakładkę widzi administrator i moderator.</li>
+          <li><b>Wiersz „Okres testów” (nad tabelą):</b> od kiedy do kiedy trwają testy. Po ich zamknięciu znikają wszystkie zgłoszenia, telefony i serwisy testowe, a zakładki i funkcje zostają. W okresie testów poczta zgłoszeń nie jest wczytywana (Zgłoszenia → wiersz „Poczta wstrzymana…”); maile z tego czasu wczytają się po zakończeniu testów.</li>
+          <li><b>„Dodaj zlecenie”:</b> otwiera formularz zlecenia. Numer nadaje się sam i zaczyna się od litery „T” (np. T1/SRW/12/26), żeby nie pomylić go z prawdziwym. Kliknięcie wiersza w tabeli otwiera to samo okno do poprawienia – tak uzupełnia się protokół serwisanta i zmienia status (1–5).</li>
+          <li><b>Jak zlecenie trafia na Listę serwisów:</b> tak samo jak z prawdziwego Planera – po „Aktualizuj” w Serwis → Lista serwisów albo samo co godzinę. Pobiera je centrala (Surface Go). Wiersz nad tabelą Listy serwisów mówi wtedy o Planerze testowym.</li>
+          <li><b>Znaczek „TEST” (Serwis → Lista serwisów, kolumna „Numer”):</b> pozycja pochodzi z Planera testowego. Jej numer zaczyna się od litery „T”.</li>
+          <li><b>Co nie trafia na Listę serwisów:</b> zlecenie z rubryką „Zlecenie naprawy / przeglądu / inne” ustawioną na „Przeglądu” – przeglądów Lista serwisów nie zawiera. Zlecenie z numerem PG bez „Przeglądu” daje pytanie w Ustawienia → Niepewności i czeka na odpowiedź.</li>
+          <li><b>Kolumna „Na Liście serwisów”:</b> „tak” – na Liście serwisów jest to samo, co tutaj; „po „Aktualizuj”” – zlecenie albo jego zmiana czeka na najbliższe pobranie; „nie – przegląd”; „pytanie w Niepewnościach”.</li>
+          <li><b>Sprawdź – oś czasu automatu:</b> pozycji testowych tam nie ma.</li>
+          <li><b>„Usuń dane testowe”:</b> usuwa wszystkie zlecenia testowe, ich pozycje z Listy serwisów i pytania z Niepewności. Zakładka „Planer testowy” wtedy znika. Tego nie da się cofnąć.</li>
         </ul>
       </article>
       <article class="exc" id="ex-inft"><h2>Tablica</h2>
@@ -1873,7 +1932,7 @@ body{background:var(--page)}
 .jpt tr.jpd td{background:light-dark(#e8f0fe,#18243a)}
 .jst{display:inline-block;font-size:12.5px;font-weight:700;padding:1px 8px;border-radius:999px;white-space:nowrap}.jst.ok{background:var(--k-ok-bg);border:1.5px solid var(--k-ok)}.jst.todo{background:light-dark(#edf0f5,#1d2129);border:1.5px dashed light-dark(#8e97a6,#6d7686)}
 .svtbl{min-width:100%}.svtbl td{vertical-align:middle}.svtbl .nr{white-space:nowrap;font-weight:600;font-variant-numeric:tabular-nums}.svtbl .op{max-width:34ch;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted);font-size:13.5px}
-.svtbl .svs{font-size:13.5px}.svst b{font-weight:650;font-variant-numeric:tabular-nums}
+.svtbl .svs{font-size:13.5px}.svtest{display:inline-block;margin-left:6px;padding:0 6px;border:1px solid var(--line2);border-radius:999px;font-size:10.5px;font-weight:600;letter-spacing:.05em;color:var(--muted);vertical-align:middle}.fg .ptw{grid-column:1/-1}#pt-numer{color:var(--muted)}.pttbl td{vertical-align:middle}.pttbl .nr{white-space:nowrap;font-weight:600;font-variant-numeric:tabular-nums}.pttbl .svs{font-size:13.5px}.pttbl .svr{cursor:pointer}.pttbl .svr:hover td,.pttbl .svr:focus td{background:var(--hl)}.pttbl .svr:focus{outline:none}.svst b{font-weight:650;font-variant-numeric:tabular-nums}
 .svtbl .svr{cursor:pointer}.svtbl .svr:hover td,.svtbl .svr:focus td{background:var(--hl)}.svtbl .svr:focus{outline:none}
 .svt{display:inline-block;font-size:12.5px;font-weight:700;padding:1px 8px;border-radius:999px;white-space:nowrap;border:1.5px solid var(--ink)}.svt.s{background:var(--ink);color:var(--bg)}.svt.a{background:var(--bg);color:var(--ink)}.svt.q{border-style:dashed;color:var(--muted);border-color:var(--line2)}
 .lnk{border:0;background:none;padding:0;font:inherit;font-weight:700;color:var(--ink);text-decoration:underline;cursor:pointer}
@@ -2319,13 +2378,13 @@ function gCell(g, r) {
 
 /* zakładki */
 const INF_VIEWS_ALL = ['inf-tablica', 'inf-tabela', 'zgl-lista'];   /* pracownik infolinii z kontem narzędzia: tylko te podzakładki */
-const views = ['tabela-ven', 'stacjonarne', 'grupy-przegladowe', 'projekty', 'lista-przegladow', 'kalendarz', 'zaplanowane', 'jednorazowe-plan', 'sprawdz', 'serwis-lista', 'inf-tablica', 'inf-tabela', 'inf-grafik', 'inf-ogloszenia', 'ust-konta', 'ust-inf', 'ust-moje', 'jednorazowe-przeglady', 'pracownicy-magazyny', 'objasnienia', 'inf-automaty', 'zgl-lista', 'ust-niepewnosci'];
+const views = ['tabela-ven', 'stacjonarne', 'grupy-przegladowe', 'projekty', 'lista-przegladow', 'kalendarz', 'zaplanowane', 'jednorazowe-plan', 'sprawdz', 'serwis-lista', 'inf-tablica', 'inf-tabela', 'inf-grafik', 'inf-ogloszenia', 'ust-konta', 'ust-inf', 'ust-moje', 'jednorazowe-przeglady', 'pracownicy-magazyny', 'objasnienia', 'inf-automaty', 'zgl-lista', 'ust-niepewnosci', 'serwis-ptest'];
 /* nawigacja: zakładka → podzakładki; podzakładka może mieć kilka widoków, między którymi przełącza się przyciskami [data-lsw]
    (Tabela VEN: kolejowe / stacjonarne; Grupy: grupy przeglądowe / projekty; Lista przeglądów: harmonogramowe / jednorazowe) */
 const NAV = {
   dane: [['tabela-ven', 'Tabela VEN', ['tabela-ven', 'stacjonarne']], ['pracownicy-magazyny', 'Lokalizacje'], ['grupy-przegladowe', 'Grupy', ['grupy-przegladowe', 'projekty']]],
   przeglad: [['kalendarz', 'Kalendarz'], ['zaplanowane', 'Zaplanowane'], ['jednorazowe-plan', 'Jednorazowe'], ['lista-przegladow', 'Lista przeglądów', ['lista-przegladow', 'jednorazowe-przeglady']], ['sprawdz', 'Sprawdź']],   /* Sprawdź – ostatnia, po prawej stronie paska (.stab[data-s=sprawdz]) */
-  serwis: [['serwis-lista', 'Lista serwisów']],
+  serwis: [['serwis-lista', 'Lista serwisów'], ['serwis-ptest', 'Planer testowy']],   /* Planer testowy – tylko gdy włączony (ptOn) */
   infolinia: [['inf-tablica', 'Tablica'], ['inf-tabela', 'Tabela zgłoszeń'], ['inf-grafik', 'Grafik'], ['inf-ogloszenia', 'Ogłoszenia'], ['inf-automaty', 'Nasze automaty'], ['ust-inf', 'Ustawienia']],
   zgloszenia: [['zgl-lista', 'Lista zgłoszeń']],
   ustawienia: [['ust-konta', 'Konta'], ['ust-moje', 'Moje konto'], ['ust-niepewnosci', 'Niepewności'], ['objasnienia', 'Objaśnienia']]
@@ -2359,19 +2418,20 @@ function navBack() {
 function showView(v) {
   if (!views.includes(v)) v = 'tabela-ven';
   if (st.konto && st.konto.rola !== 'admin' && !INF_VIEWS_ALL.includes(v)) v = 'inf-tablica';
+  if (v === 'serwis-ptest' && !ptOn()) { if (!st.ustLoaded) st.ptChce = true; v = 'serwis-lista'; }   /* ustawienia jeszcze niewczytane: po wczytaniu wróci do Planera testowego (ptZmiana) */
   if (navCur && v !== navCur && !navCofam) { navHist.push(navPoz()); if (navHist.length > 30) navHist.shift(); }
   navCur = v; navBtn();
   const [g, sub] = subOf(v); if (g) vSub[g] = v; if (sub && sub[2]) vLeaf[sub[0]] = v;
   for (const x of views) $(x).hidden = x !== v;
   document.querySelectorAll('.tabs .tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.g ? t.dataset.g === g : t.dataset.v === v)));
-  $('stabs').hidden = !g; $('stabs').innerHTML = g ? NAV[g].filter(sb => !(st.konto && st.konto.rola !== 'admin' && !INF_VIEWS_ALL.includes(sb[0]))).map(sb => `<button class="stab" type="button" role="tab" data-s="${sb[0]}" aria-selected="${sb === sub}">${esc(subLabel(sb))}</button>`).join('') : '';
+  $('stabs').hidden = !g; $('stabs').innerHTML = g ? NAV[g].filter(sb => !(st.konto && st.konto.rola !== 'admin' && !INF_VIEWS_ALL.includes(sb[0]))).filter(sb => sb[0] !== 'serwis-ptest' || ptOn()).map(sb => `<button class="stab" type="button" role="tab" data-s="${sb[0]}" aria-selected="${sb === sub}">${esc(subLabel(sb))}</button>`).join('') : '';
   document.querySelectorAll('[data-lsw]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lsw === v)));
   if (v === 'ust-konta' && typeof kontaWczytaj === 'function' && st.konto) setTimeout(() => kontaWczytaj(), 0);
   if (v === 'inf-grafik' && typeof grWczytaj === 'function' && st.konto) setTimeout(() => grWczytaj(), 0);
   if (v === 'inf-ogloszenia' && typeof oglWczytaj === 'function' && st.konto) setTimeout(() => oglWczytaj(), 0);
   if (v === 'projekty') setTimeout(() => renderProj(), 0);
   if (v === 'inf-automaty') setTimeout(() => renderAut(), 0);
-  if (v === 'lista-przegladow') fitSoon('lrows'); if (v === 'kalendarz') setTimeout(() => renderKal(), 0); if (v === 'zaplanowane') setTimeout(() => renderZap(), 0); if (v === 'zgl-lista') setTimeout(() => renderZg(), 0); if (v === 'jednorazowe-plan') setTimeout(() => renderJp(), 0); if (v === 'sprawdz') setTimeout(() => renderChk(), 0); if (v === 'serwis-lista') setTimeout(() => renderSv(), 0); if (v.startsWith('inf-') || v === 'stacjonarne') setTimeout(() => renderInf(), 0); if (v.startsWith('ust-')) setTimeout(() => { renderKonta(); renderMoje(); renderUl(); renderNp(); }, 0);
+  if (v === 'lista-przegladow') fitSoon('lrows'); if (v === 'kalendarz') setTimeout(() => renderKal(), 0); if (v === 'zaplanowane') setTimeout(() => renderZap(), 0); if (v === 'zgl-lista') setTimeout(() => renderZg(), 0); if (v === 'jednorazowe-plan') setTimeout(() => renderJp(), 0); if (v === 'sprawdz') setTimeout(() => renderChk(), 0); if (v === 'serwis-lista') setTimeout(() => renderSv(), 0); if (v === 'serwis-ptest') setTimeout(() => renderPt(), 0); if (v.startsWith('inf-') || v === 'stacjonarne') setTimeout(() => renderInf(), 0); if (v.startsWith('ust-')) setTimeout(() => { renderKonta(); renderMoje(); renderUl(); renderNp(); }, 0);
 }
 const goView = v => { try { history.replaceState(null, '', '#' + v); } catch (_) {} showView(v); };
 document.querySelector('.tabs').addEventListener('click', e => { const b = e.target.closest('.tab'); if (!b) return; goView(b.dataset.g ? vSub[b.dataset.g] : b.dataset.v); });
@@ -3648,7 +3708,7 @@ st.sv = []; st.svLoaded = false; st.svP = 'all'; st.svq = '';
 const svId = n => String(n).replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '');
 /* automat zlecenia: numer VEN (liczba) albo kod automatu stacjonarnego (np. STS4) */
 const svVen = v => { const k = String(v ?? '').trim().toUpperCase().replace(/^VEN\s*/, ''); return /^\d+$/.test(k) ? Number(k) || null : k || null; };
-const cleanSv = (id, x) => { x = x || {}; const S = v => String(v ?? ''); return {id, numer: S(x.numer), data: S(x.data), ven: svVen(x.ven), kto: S(x.kto), gdzie: S(x.gdzie), typ: x.typ === 'serwis' || x.typ === 'akcja' ? x.typ : '', rodzajZl: S(x.rodzajZl), typZl: S(x.typZl), nazwa: S(x.nazwa), usterki: S(x.usterki), czynnosci: S(x.czynnosci), czesci: S(x.czesci), uwaga: S(x.uwaga), status: [1, 2, 3, 4, 5].includes(Number(x.status)) ? Number(x.status) : 0, czesciSpis: Array.isArray(x.czesciSpis) ? x.czesciSpis.filter(p => p && (p.kod || p.nazwa)).map(p => ({kod: S(p.kod).trim(), nazwa: S(p.nazwa).trim(), szt: Number(p.szt) > 0 ? Number(p.szt) : 1, grupa: S(p.grupa)})) : [], watpliwosc: x.watpliwosc === true, grupa: S(x.grupa), grupaTytul: S(x.grupaTytul), propozycja: S(x.propozycja), uzasadnienie: S(x.uzasadnienie)}; };
+const cleanSv = (id, x) => { x = x || {}; const S = v => String(v ?? ''); return {id, numer: S(x.numer), data: S(x.data), ven: svVen(x.ven), kto: S(x.kto), gdzie: S(x.gdzie), typ: x.typ === 'serwis' || x.typ === 'akcja' ? x.typ : '', rodzajZl: S(x.rodzajZl), typZl: S(x.typZl), nazwa: S(x.nazwa), usterki: S(x.usterki), czynnosci: S(x.czynnosci), czesci: S(x.czesci), uwaga: S(x.uwaga), status: [1, 2, 3, 4, 5].includes(Number(x.status)) ? Number(x.status) : 0, czesciSpis: Array.isArray(x.czesciSpis) ? x.czesciSpis.filter(p => p && (p.kod || p.nazwa)).map(p => ({kod: S(p.kod).trim(), nazwa: S(p.nazwa).trim(), szt: Number(p.szt) > 0 ? Number(p.szt) : 1, grupa: S(p.grupa)})) : [], watpliwosc: x.watpliwosc === true, grupa: S(x.grupa), grupaTytul: S(x.grupaTytul), propozycja: S(x.propozycja), uzasadnienie: S(x.uzasadnienie), test: x.test === true, pid: Number(x.pid) || 0, ph: S(x.ph)}; };
 /* wymienione części zlecenia: „KOD – nazwa × sztuki”, jedna część w wierszu */
 const svCzTxt = x => (x.czesciSpis || []).map(p => `${p.kod ? p.kod + ' – ' : ''}${p.nazwa || ''} × ${p.szt}`.replace(' –  ×', ' ×')).join('\n');
 const svKey = x => { if (x.data) return x.data; const m = /\/(\d\d)\/(\d\d)$/.exec(x.numer); return m ? `20${m[2]}-${m[1]}-00` : ''; };
@@ -3727,7 +3787,7 @@ const svIxTag = x => { const k = svIdx(x); return `<span class="ix ${k === 'stat
 function subLabel(sb) { return sb[1]; }
 let svT1; function svSay(id, t) { const el = $(id); if (!el) return; el.textContent = t; clearTimeout(svT1); if (t) svT1 = setTimeout(() => { el.textContent = ''; }, 7000); }
 const svTag = t => t ? `<span class="svt ${t === 'serwis' ? 's' : 'a'}">${SVT[t]}</span>` : '—';
-let svRT; function svSoon() { clearTimeout(svRT); svRT = setTimeout(() => { renderSv(); renderChk(); if (!$('svOvl').hidden && st.svOpenId) svFill(); }, 120); }
+let svRT; function svSoon() { clearTimeout(svRT); svRT = setTimeout(() => { renderSv(); renderChk(); try { renderPt(); } catch (_) {} if (!$('svOvl').hidden && st.svOpenId) svFill(); }, 120); }
 /* Status zlecenia: 1–5 jak w Serwis Planerze. Nazwy statusów są w danych (ustawienia/serwis_statusy, pole nazwy), nie w kodzie. */
 const svStNazwa = n => Sx((((st.ustDocs || {}).serwis_statusy || {}).nazwy || {})[n]);
 const svStTxt = x => x.status ? (svStNazwa(x.status) ? `${x.status}. ${svStNazwa(x.status)}` : String(x.status)) : '';
@@ -3756,7 +3816,7 @@ function renderSv() {
   $('svix').innerHTML = [['all', 'Każdy indeks'], ['hist', 'Historyczne'], ['stat', 'Statystyczne']].map(([k, t]) => `<button class="chip" type="button" data-i="${k}" aria-pressed="${st.svIx === k}">${t}<span class="cn">${ni[k]}</span></button>`).join('');
   const q = norm(st.svq), list = byIx.filter(x => (st.svP === 'all' || x.typ === st.svP) && (!q || norm([x.numer, x.ven ? venTxt(x.ven) : '', x.kto, x.gdzie, x.nazwa, x.usterki, x.czynnosci, dmy(x.data), SVI[svIdx(x)], x.status ? 'status ' + svStTxt(x) : '', (x.czesciSpis || []).map(p => p.kod + ' ' + p.nazwa).join(' ')].join(' ')).includes(q))).sort(svSort);
   $('svCount').textContent = `Pokazano ${list.length} z ${all.length}.`;
-  $('svRows').innerHTML = list.length ? list.map(x => `<tr class="svr" data-sv="${esc(x.id)}" tabindex="0"><td class="nr">${esc(x.numer)}</td><td class="d">${x.data ? dmy(x.data) : '—'}</td><td>${svTag(x.typ)}</td><td>${svIxTag(x)}</td><td class="svs">${svStH(x)}</td><td class="d">${x.ven ? esc(venTxt(x.ven)) + venOpisH(x.ven) : '—'}</td><td>${esc(x.kto || '—')}</td><td>${esc(x.gdzie || '—')}</td><td class="op">${esc(x.usterki || x.czynnosci || x.nazwa)}</td></tr>`).join('') : `<tr><td class="empty" colspan="9">${all.length ? 'Nic nie pasuje do wyszukiwania.' : 'Lista jest pusta.'}</td></tr>`;
+  $('svRows').innerHTML = list.length ? list.map(x => `<tr class="svr" data-sv="${esc(x.id)}" tabindex="0"><td class="nr">${esc(x.numer)}${x.test ? '<span class="svtest">TEST</span>' : ''}</td><td class="d">${x.data ? dmy(x.data) : '—'}</td><td>${svTag(x.typ)}</td><td>${svIxTag(x)}</td><td class="svs">${svStH(x)}</td><td class="d">${x.ven ? esc(venTxt(x.ven)) + venOpisH(x.ven) : '—'}</td><td>${esc(x.kto || '—')}</td><td>${esc(x.gdzie || '—')}</td><td class="op">${esc(x.usterki || x.czynnosci || x.nazwa)}</td></tr>`).join('') : `<tr><td class="empty" colspan="9">${all.length ? 'Nic nie pasuje do wyszukiwania.' : 'Lista jest pusta.'}</td></tr>`;
   try { renderPl(); } catch (_) {}
 }
 function svDetHtml(x, short) {
@@ -3767,7 +3827,7 @@ function svDetHtml(x, short) {
 function svFill() {
   const x = st.sv.find(y => y.id === st.svOpenId); if (!x) { $('svOvl').hidden = true; return; }
   const ed = !!(st.canWrite && st.db);
-  $('svT').textContent = `${x.numer}${x.ven ? ' · ' + venTxt(x.ven) : ''}`;
+  $('svT').textContent = `${x.numer}${x.test ? ' · TEST' : ''}${x.ven ? ' · ' + venTxt(x.ven) : ''}`;
   const ix = svIdx(x), ixW = !st.svStart ? 'system jeszcze nie wystartował' : ix === 'stat' ? `data od startu systemu (${dmy(st.svStart)})` : `data przed startem systemu (${dmy(st.svStart)})`;
   $('svDet').innerHTML = `<dt>Indeks</dt><dd>${svIxTag(x)} <span class="hint">${esc(ixW)}</span></dd><dt>Rodzaj</dt><dd class="svrd">${svTag(x.typ)}${ed ? ` <span class="svch">${['serwis', 'akcja'].filter(t => t !== x.typ).map(t => `<button class="eb" type="button" data-svset="${t}">Zmień na: ${SVT[t]}</button>`).join(' ')}</span>` : ''}</dd>` + svDetHtml(x);
 }
@@ -3830,7 +3890,7 @@ function chkModel(r) {
   }
   const dod = []; for (const x of ev) for (const o2 of x.dod) if (!WKEY(o2.nazwa)) dod.push({d: x.d, n: o2.nazwa, x});
   const wst = [...(r.wstrzymania || []).map(w => ({od: w.od, do: isoOk(w.do) ? w.do : todayISO})), ...(r.wstrzymany ? [{od: r.wstrzymany.od, do: todayISO, now: true}] : [])];
-  const sv = (st.sv || []).filter(x => x.ven === r.ven && isoOk(x.data) && x.typ).sort((a, b) => a.data.localeCompare(b.data));
+  const sv = (st.sv || []).filter(x => !x.test && x.ven === r.ven && isoOk(x.data) && x.typ).sort((a, b) => a.data.localeCompare(b.data));
   return {g, o: ok, base, red, ev, plan, ex, dod, wst, sv};
 }
 function ckVerdict(r, M) {
@@ -5605,7 +5665,7 @@ const NP_KOL = 'niepewnosci', PC_KOL = 'zgl_poczta', NAD_KOL = 'zgl_nadawcy', PC
 const PC_CO = 180e3, PC_MAX = 3, PC_OKNO_H = 72, PC_PO_H = 1, PC_PROBY = 4, PC_OKNO_D = 14, PC_TEL_MAX = 6;   /* PC_OKNO_D: z ilu dni przed mailem bierzemy telefony do wyboru po treści; PC_OKNO_H: gdy zgłoszenie nie ma opisu – tylko najbliższy z tylu godzin */
 Object.assign(st, {np: [], npLoaded: false, npF: 'otwarte', npDraft: {}, zgRaw: new Map(), pc: {busy: false, sample: undefined, led: null, nad: null, W: null, idx: null, stop: 0, msg: '', t: 0, sluch: false}});
 const cleanNp = (id, d) => ({id, grupa: Sx(d.grupa) || 'Pytania', typ: Sx(d.typ) || 'pytanie', ref: Sx(d.ref), pytanie: Sx(d.pytanie), propozycja: Sx(d.propozycja), szczegoly: Sx(d.szczegoly), stan: d.stan === 'zamkniete' ? 'zamkniete' : 'otwarte',
-  odpowiedz: Sx(d.odpowiedz), odp_kto: Sx(d.odp_kto), odp_kiedy: Sx(d.odp_kiedy), zastosowano: d.zastosowano === true, kol: Number(d.kol) || 0});
+  odpowiedz: Sx(d.odpowiedz), odp_kto: Sx(d.odp_kto), odp_kiedy: Sx(d.odp_kiedy), zastosowano: d.zastosowano === true, kol: Number(d.kol) || 0, test: d.test === true});
 const npKto = () => (ZEWN && (ZEWN.imie || ZEWN.email)) || (st.konto && st.konto.login) || '';
 const npOdp = x => x.odpowiedz === 'tak' ? x.propozycja : x.odpowiedz;
 const pcLocal = iso => { const t = Date.parse(iso); return Number.isFinite(t) ? new Date(t).toLocaleString('sv-SE', {timeZone: 'Europe/Warsaw'}).replace(' ', 'T') : ''; };
@@ -5646,6 +5706,7 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
 const pcDok = () => st.ustDocs.poczta || {};
 function pcStanTxt() {
   const d = pcDok(), spr = Date.parse(Sx(d.sprawdzono)) || 0;
+  if (ptWstrzymana()) return {ok: true, txt: `Poczta wstrzymana na czas testów – do ${dmyhm(pcLocal(ptDok().koniec))}. Maile z tego czasu zostaną wczytane po zakończeniu testów.`};
   if (!spr && !d.stan) return {ok: true, txt: ''};
   const kiedy = dmyhm(pcLocal(d.sprawdzono));
   if (d.stan === 'brak_zgody') return {ok: false, txt: 'Narzędzie na centrali (Surface Go) nie ma zgody na czytanie poczty. Otwórz na niej Zgłoszenia i kliknij „Sprawdź pocztę teraz”.'};
@@ -5878,7 +5939,7 @@ function pcPoprzednie(ven, tLocal) {
   const t = Date.parse(tLocal + 'Z'); let best = null;
   for (const [id, d] of st.zgRaw) { if (Sx(d.ven).toUpperCase() !== String(ven).toUpperCase() || !isoDT(Sx(d.odebrano))) continue; const g = (t - Date.parse(d.odebrano + 'Z')) / 864e5; if (g >= 0 && g <= 7 && (!best || d.odebrano > best.d.odebrano)) best = {id, d}; }
   if (!best) return null;
-  const po = (st.sv || []).some(x => String(x.ven).toUpperCase() === String(ven).toUpperCase() && x.typ === 'serwis' && isoOk(x.data) && x.data >= best.d.odebrano.slice(0, 10));
+  const po = (st.sv || []).some(x => !x.test && String(x.ven).toUpperCase() === String(ven).toUpperCase() && x.typ === 'serwis' && isoOk(x.data) && x.data >= best.d.odebrano.slice(0, 10));
   return {...best, otwarte: !po};
 }
 function pcLok(nad, f, tel, ven) {
@@ -5995,6 +6056,7 @@ function pcSluchaj() {
   return Promise.all([[PC_KOL, 'led'], [NAD_KOL, 'nad']].map(([k, p]) => new Promise(ok => { let pierwszy = true; st.db.collection(k).onSnapshot(s => { st.pc[p] = new Map(s.docs.map(d => [d.id, d.data() || {}])); if (pierwszy) { pierwszy = false; ok(); } }, () => { if (pierwszy) { pierwszy = false; ok(); } }); })));
 }
 async function pcObieg(reczny) {
+  if (ptWstrzymana()) { renderPc(); return; }   /* okres testów: nie czytamy poczty */
   if (ZEWN || st.pc.busy || !sbProwadzi() || !st.zgLoaded || !st.npLoaded || (!reczny && Date.now() < st.pc.stop)) return;
   st.pc.busy = true; st.pc.msg = reczny ? 'Sprawdzam pocztę…' : ''; renderPc();
   let wpisano = 0;
@@ -6038,16 +6100,17 @@ if (!ZEWN) pcPetla();
    ustawienia/planer: zadanie (id zadania), wlaczone, co_godzine; prosba, prosba_kto; uruchomiono, uruchom_blad;
    zapisuje zadanie: proba (początek), ostatnio (koniec), udane (ostatni koniec bez błędu), wynik („ok” | „błąd: …”), nowe, zmienione. */
 const PL_SRV = 'Claude Code Remote', PL_PRZERWA = 3 * 3600e3, PL_TRWA = 20 * 60e3;
-const plDok = () => (st.ustDocs || {}).planer || {};
+const plDok = () => ptOn() ? ptDok() : ((st.ustDocs || {}).planer || {});
 const plT = v => Date.parse(Sx(v)) || 0;
-const plGotowe = d => !!(Sx(d.zadanie) && d.wlaczone === true);
+const plGotowe = d => ptOn() || !!(Sx(d.zadanie) && d.wlaczone === true);
 /* sprawdzanie trwa: zadanie zapisało początek próby i jeszcze nie zapisało końca, albo jest świeża prośba, której jeszcze nie podjęło (najwyżej 20 minut) */
 function plTrwa(d) {
   const proba = plT(d.proba), ost = plT(d.ostatnio), prosba = plT(d.prosba), now = Date.now();
   if (proba && proba > ost && now - proba < PL_TRWA) return true;
   return !!(prosba && prosba > Math.max(proba, ost) && now - prosba < PL_TRWA && !(Sx(d.uruchom_blad) && plT(d.uruchomiono) >= prosba));
 }
-function plStanTxt() {
+function plStanTxt() { const s = plStanTxt0(); if (ptOn()) s.txt = s.txt.replace(' i zalogowana do Planera', '').replace(/Serwis Planera/g, 'Planera testowego').replace(/Serwis Planer/g, 'Planer testowy'); return s; }
+function plStanTxt0() {
   const d = plDok();
   if (!plGotowe(d)) return {ok: true, txt: 'Pobieranie z Serwis Planera nie jest jeszcze włączone.'};
   const proba = plT(d.proba), ost = plT(d.ostatnio), prosba = plT(d.prosba), udane = plT(d.udane), kiedy = ost ? dmyhm(pcLocal(d.ostatnio)) : '';
@@ -6060,13 +6123,13 @@ function plStanTxt() {
   const w = Sx(d.wynik);
   if (w && w !== 'ok') return {ok: false, txt: `Ostatnie sprawdzenie Serwis Planera (${kiedy}) nie powiodło się: ${w.replace(/^błąd:\s*/, '').replace(/\.$/, '')}.`};
   if (d.co_godzine === true && Date.now() - (udane || ost) > PL_PRZERWA) return {ok: false, txt: `Serwis Planer nie był sprawdzany od ${dmyhm(pcLocal(d.udane || d.ostatnio))}. Sprawdź, czy centrala (Surface Go) jest włączona i zalogowana do Planera.`};
-  const n = Number(d.nowe) || 0, z = Number(d.zmienione) || 0;
-  return {ok: true, txt: `Serwis Planer sprawdzony ${kiedy} – ${n || z ? [n ? `nowe: ${n}` : '', z ? `zmienione: ${z}` : ''].filter(Boolean).join(', ') : 'bez zmian'}.`};
+  const n = Number(d.nowe) || 0, z = Number(d.zmienione) || 0, cz = Number(d.czeka) || 0;
+  return {ok: true, txt: `Serwis Planer sprawdzony ${kiedy} – ${n || z || cz ? [n ? `nowe: ${n}` : '', z ? `zmienione: ${z}` : '', cz ? `czeka na decyzję w Niepewnościach: ${cz}` : ''].filter(Boolean).join(', ') : 'bez zmian'}.`};
 }
 function renderPl() {
   const d = plDok(), s = plStanTxt(), adm = isKier() && st.ustLoaded;
   const al = $('plAlert');
-  if (al) { const on = adm && !s.ok; al.hidden = !on; al.innerHTML = on ? `<b>⚠ Serwis Planer:</b> ${esc(s.txt)} <button class="lnkb" type="button" data-pcgo="serwis-lista">Pokaż</button>` : ''; }
+  if (al) { const on = adm && !s.ok; al.hidden = !on; al.innerHTML = on ? `<b>⚠ ${ptOn() ? 'Planer testowy' : 'Serwis Planer'}:</b> ${esc(s.txt)} <button class="lnkb" type="button" data-pcgo="serwis-lista">Pokaż</button>` : ''; }
   const p = $('plStan'); if (p) { p.textContent = adm ? (st.plMsg || s.txt) : ''; p.classList.toggle('bad', !st.plMsg && !s.ok); }
   const b = $('plBtn'); if (b) { b.hidden = !adm; b.disabled = !plGotowe(d) || !!s.trwa || !!st.plBusy; }
 }
@@ -6075,7 +6138,7 @@ async function plPopros() {
   const d = plDok();
   if (!isKier() || !plGotowe(d) || plTrwa(d) || st.plBusy) return;
   st.plBusy = true; st.plMsg = ''; renderPl();
-  try { await st.db.doc('ustawienia/planer').update({prosba: new Date().toISOString(), prosba_kto: npKto()}); }
+  try { await st.db.doc(ptOn() ? PT_DOC : 'ustawienia/planer').update({prosba: new Date().toISOString(), prosba_kto: npKto()}); }
   catch (er) { st.plMsg = 'Nie udało się zapisać prośby: ' + errText(er); }
   st.plBusy = false; renderPl();
 }
@@ -6084,6 +6147,12 @@ async function plUruchom() {
   if (ZEWN || st.plFire || !st.ustLoaded || !sbProwadzi()) return;
   const d = plDok(), prosba = plT(d.prosba);
   if (!plGotowe(d) || !prosba || prosba <= plT(d.uruchomiono) || prosba <= Math.max(plT(d.proba), plT(d.ostatnio)) || Date.now() - prosba > PL_TRWA) return;
+  if (ptOn()) {                                                  /* Planer testowy: bez zadania – pobiera samo narzędzie na centrali */
+    if (st.ptBusy || !st.svLoaded || !st.npLoaded) return;
+    st.plFire = true;
+    try { await st.db.doc(PT_DOC).update({uruchomiono: new Date().toISOString(), uruchom_blad: ''}); await ptPobierz(); } catch (_) {}
+    st.plFire = false; return;
+  }
   st.plFire = true;
   let blad = '';
   try { if (!st.mcp) throw new Error('brak łącznika'); await st.mcp.callTool(PL_SRV, 'fire_trigger', {trigger_id: Sx(d.zadanie)}, {cache: false}); }
@@ -6092,8 +6161,199 @@ async function plUruchom() {
   st.plFire = false;
 }
 if ($('plBtn')) $('plBtn').addEventListener('click', plPopros);
-setInterval(() => { try { renderPl(); plUruchom(); } catch (_) {} }, 30e3);
+setInterval(() => { try { renderPl(); plUruchom(); ptCoGodzine(); renderPt(); } catch (_) {} }, 30e3);
 /* KONIEC: SERWIS PLANER */
+/* ───── PLANER TESTOWY (tymczasowy) i pobieranie zleceń na Listę serwisów ─────
+   Planer testowy to próbna kopia Serwis Planera do testów. Istnieje tylko, gdy jest dokument ustawienia/planer_test z wlaczony: true
+   (zakłada go i usuwa się go poza stroną albo przyciskiem „Usuń dane testowe”). Zlecenia są w polach z<id> tego dokumentu,
+   w tym samym kształcie, w jakim podaje je Planer: commissionNumber, name, commissionPhase.phaseName, relations, attributes.
+   W tym trybie „Aktualizuj” i sprawdzanie co godzinę wykonuje samo narzędzie na centrali (bez zadania, bez Planera):
+   plPobierz czyta zlecenia, plMapuj zamienia je na pozycje Listy serwisów (to samo odwzorowanie, co dla prawdziwego Planera).
+   Dane testowe mają pole test: true (serwisy, niepewnosci); pobieranie testowe nigdy nie zmienia dokumentu bez tego pola.
+   Stan pobierania testowego (prosba, proba, ostatnio, wynik…) jest w ustawienia/planer_test – ustawienia/planer zostaje nietknięte. */
+function ptDok() { return (st.ustDocs || {}).planer_test || null; }
+function ptOn() { const d = ptDok(); return !!(d && d.wlaczony === true); }
+/* okres testów: pola start i koniec dokumentu; w jego trakcie poczta zgłoszeń nie jest wczytywana */
+function ptOkres() { if (!ptOn()) return null; const d = ptDok(), a = Date.parse(String(d.start || '')), b = Date.parse(String(d.koniec || '')); return a && b ? {a, b, trwa: Date.now() >= a && Date.now() < b} : null; }
+function ptWstrzymana() { const o = ptOkres(); return !!(o && o.trwa); }
+const PT_DOC = 'ustawienia/planer_test', PT_CO = 3600e3, PL_GRANICA = 1920;
+const PT_ATR = [['Typ zlecenia', 'sel', ['Normalne', 'Priorytetowe']], ['Zlecenie naprawy / przeglądu / inne', 'sel', ['Naprawy', 'Przeglądu', 'Inne']], ['Data i godzina przyjęcia zgłoszenia', 'dt'], ['Adres wykonywania serwisu', 'txt'], ['Zgłaszane usterki', 'area'], ['Imię i nazwisko Serwisanta', 'txt'], ['Data i godzina rozpoczęcia prac na wagonie', 'dt'], ['Data i godzina zakończenia prac na wagonie', 'dt'], ['Wykonane czynności ', 'area'], ['Kod/Nazwa części pobranej z magazynu ', 'txt'], ['Zużyte części', 'txt'], ['Poświęcony czas dodatkowy (w minutach)', 'num'], ['Informacje dodatkowe', 'area'], ['Do wystawienia faktura', 'txt'], ['ROZ/DRUK', 'txt']];
+const PL_POLA = ['status', 'data', 'ven', 'kto', 'gdzie', 'rodzajZl', 'typZl', 'nazwa', 'usterki', 'czynnosci', 'czesci', 'uwaga', 'pid', 'ph'];
+const plN = t => String(t ?? '').replace(/\s+/g, ' ').trim();
+const plWart = v => { if (v == null) return ''; if (Array.isArray(v)) return v.filter(o => o && (o.selected === true || o.selected === 1 || o.selected === '1')).map(o => typeof o === 'object' ? plN(o.name ?? o.label ?? o.value ?? o.title ?? '') : plN(o)).filter(Boolean).join(', '); if (typeof v === 'object') return plN(v.name ?? v.label ?? v.value ?? ''); return String(v).replace(/\r\n?/g, '\n').trim(); };
+const plData = v => { const s = plN(v); let m = /(\d{4})-(\d{2})-(\d{2})/.exec(s); if (m) return `${m[1]}-${m[2]}-${m[3]}`; m = /(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{4})/.exec(s); return m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : ''; };
+const plVenZ = c => { const r = (c && c.relations) || {}, src = [...(r.servicedProducts || []).map(x => plN(x.fullName ?? x.name)), ...(r.products || []).map(x => plN(x.name ?? x.fullName))].filter(Boolean); for (const s of src) { let m = /\bVEN[\s_-]*0*(\d{1,3})\b/i.exec(s); if (m) return Number(m[1]); m = /\b((?:STS|STK|S|K)\d{1,3})\b/i.exec(s); if (m) return m[1].toUpperCase(); } return ''; };
+const plSkrot = t => { let x = 0x811c9dc5; for (let i = 0; i < t.length; i++) { x ^= t.charCodeAt(i); x = Math.imul(x, 0x01000193); } return (x >>> 0).toString(16).padStart(8, '0'); };
+/* jedno zlecenie w kształcie Planera → {pid, numer, typ: serwis | akcja | pomin (przegląd) | pytanie, powod, dok (pola pozycji Listy serwisów)} */
+function plMapuj(c) {
+  c = c || {};
+  const pid = Number(c.id) || 0, numer = plN(c.commissionNumber), A = {};
+  for (const a of c.attributes || []) if (a) A[plN(a.name).toLowerCase()] = plWart(a.value);
+  const faza = plN(c.commissionPhase && c.commissionPhase.phaseName), status = Number((/^(\d)/.exec(faza) || [])[1]) || 0;
+  const rodzaj = (numer.split('/')[1] || '').toUpperCase(), typZl = plN(A['zlecenie naprawy / przeglądu / inne']);
+  const dok = {id: numer.replace(/\//g, '-'), numer, pid, status: status >= 1 && status <= 5 ? status : 0, data: plData(A['data i godzina zakończenia prac na wagonie']), ven: plVenZ(c),
+    kto: (A['imię i nazwisko serwisanta'] || '').split(/\s*[\/;,]\s*/).map(plN).filter(Boolean).join(' / '), gdzie: plN(A['adres wykonywania serwisu']), rodzajZl: rodzaj, typZl, nazwa: plN(c.name),
+    usterki: A['zgłaszane usterki'] || '', czynnosci: A['wykonane czynności'] || '', czesci: A['kod/nazwa części pobranej z magazynu'] || '', uwaga: A['informacje dodatkowe'] || ''};
+  const tz = typZl.toLowerCase(), opis = (dok.nazwa + ' ' + dok.usterki + ' ' + dok.czynnosci).toLowerCase();
+  let typ, powod = '';
+  if (/przegl/.test(tz)) typ = 'pomin';
+  else if (rodzaj === 'INST') typ = 'akcja';
+  else if (rodzaj === 'SRW') typ = /inne/.test(tz) ? 'akcja' : 'serwis';
+  else if (rodzaj === 'PG') { typ = 'pytanie'; powod = /przegl/.test(opis) ? 'zlecenie PG bez typu „Przeglądu”, w opisie jest przegląd' : 'zlecenie PG bez typu „Przeglądu”'; }
+  else { typ = 'pytanie'; powod = 'nieznany rodzaj zlecenia w numerze'; }
+  dok.ph = plSkrot(JSON.stringify(dok));
+  return {pid, numer, typ, powod, dok};
+}
+/* odpowiedź z Niepewności na pytanie o rodzaj zlecenia: 'serwis' | 'akcja' | '' (przegląd – nie dodawać) | null (nie da się odczytać) */
+const plTypZOdp = q => { const t = (q.odpowiedz === 'tak' ? q.propozycja : q.odpowiedz).toLowerCase(); return /przegl|pomi[nń]/.test(t) ? '' : /akcj/.test(t) ? 'akcja' : /serwis/.test(t) ? 'serwis' : null; };
+async function plPytanie(id, numer, pytanie, propozycja, szczegoly, o) {
+  if (st.np.some(x => x.id === id)) return;
+  const now = new Date().toISOString();
+  await st.db.doc(NP_KOL + '/' + id).set({grupa: (o.test ? 'Planer testowy' : 'Serwis Planer') + ' – zlecenia do decyzji', typ: 'planer', ref: numer, pytanie, propozycja, szczegoly, stan: 'otwarte', odpowiedz: '', zastosowano: false, kol: 500, utworzono: now, zmieniono: now, ...(o.test ? {test: true} : {})});
+}
+/* zapis jednego zlecenia na Listę serwisów → 'nowe' | 'zmienione' | ''. Zlecenie sprzed granicy (wczytane wcześniej): zmienia się tylko status. */
+async function plZapisz(m, typ, o) {
+  const D = st.sv.find(x => x.id === m.dok.id), now = new Date().toISOString(), stare = !o.test && m.pid <= PL_GRANICA, pola = Object.assign({}, m.dok); delete pola.id;
+  if (!D) { if (stare) return ''; await st.db.doc('serwisy/' + m.dok.id).set({...pola, typ, zmieniono: now, ...(o.test ? {test: true} : {})}); return 'nowe'; }
+  if (D.test !== !!o.test) { const e = new Error('numer'); e.plTxt = o.test ? 'ten numer ma już prawdziwe zlecenie – zlecenie testowe pominięte' : 'ten numer ma zlecenie testowe – zlecenie pominięte'; throw e; }
+  const zm = (stare ? ['status', 'pid', 'ph'] : PL_POLA).filter(f => String(D[f] ?? '') !== String(m.dok[f] ?? ''));
+  if (!zm.length) return '';
+  await st.db.doc('serwisy/' + m.dok.id).update({...Object.fromEntries(zm.map(f => [f, m.dok[f]])), zmieniono: now});
+  return zm.some(f => f !== 'pid' && f !== 'ph') ? 'zmienione' : '';
+}
+/* pobranie zleceń (lista w kształcie Planera) na Listę serwisów; przeglądów nie przenosi; PG bez „Przeglądu” i nieznany rodzaj → pytanie w Niepewnościach */
+async function plPobierz(zlecenia, o) {
+  const w = {nowe: 0, zmienione: 0, czeka: 0, bledy: []};
+  for (const c of zlecenia) {
+    if (o.test && !ptOn()) break;
+    let m; try { m = plMapuj(c); } catch (_) { continue; }
+    if (!m.pid || !m.numer || m.typ === 'pomin') continue;
+    try {
+      let typ = m.typ;
+      if (typ === 'pytanie') {
+        const qid = 'pl-' + m.dok.id, q = st.np.find(x => x.id === qid);
+        if (!q) { await plPytanie(qid, m.numer, `Zlecenie ${m.numer} (${m.powod}): serwis, akcja dodatkowa czy przegląd?`, /w opisie jest przegląd/.test(m.powod) ? 'przegląd – nie dodawać' : 'akcja dodatkowa', [m.dok.nazwa, m.dok.status ? 'status ' + m.dok.status : '', m.dok.usterki.slice(0, 200)].filter(Boolean).join(' · '), o); w.czeka++; continue; }
+        typ = q.stan === 'zamkniete' ? plTypZOdp(q) : null;
+        if (typ === null) { w.czeka++; continue; }
+        if (!q.zastosowano) await st.db.doc(NP_KOL + '/' + qid).update({zastosowano: true, zmieniono: new Date().toISOString()});
+        if (!typ) continue;
+      }
+      const r = await plZapisz(m, typ, o); if (r) w[r]++;
+      if (m.dok.status >= 3 && !m.dok.ven) await plPytanie('pl-ven-' + m.dok.id, m.numer, `Zlecenie ${m.numer} ma status ${m.dok.status} i nie ma wpisanego egzemplarza – nie wiadomo, którego automatu dotyczy.`, '', m.dok.nazwa, o);
+    } catch (er) { w.bledy.push(m.numer + ': ' + ((er && er.plTxt) || errText(er))); }
+  }
+  return w;
+}
+function ptZlecenia() { const d = ptDok() || {}; return Object.keys(d).filter(k => /^z\d+$/.test(k) && d[k] && typeof d[k] === 'object' && Number(d[k].id)).map(k => d[k]).sort((a, b) => b.id - a.id); }
+/* tylko narzędzie na centrali: pobranie z Planera testowego (na prośbę z „Aktualizuj” i samo co godzinę) */
+async function ptPobierz() {
+  if (ZEWN || st.ptBusy || !ptOn() || !sbProwadzi() || !st.svLoaded || !st.npLoaded || !canW()) return;
+  st.ptBusy = true;
+  let w = {nowe: 0, zmienione: 0, czeka: 0, bledy: []}, blad = '';
+  try { await st.db.doc(PT_DOC).update({proba: new Date().toISOString()}); w = await plPobierz(ptZlecenia().reverse(), {test: true}); if (w.bledy.length) blad = w.bledy[0] + (w.bledy.length > 1 ? ` (i ${w.bledy.length - 1} więcej)` : ''); }
+  catch (er) { blad = errText(er); }
+  const kon = new Date().toISOString();
+  try { if (ptOn()) await st.db.doc(PT_DOC).update({ostatnio: kon, wynik: blad ? 'błąd: ' + blad : 'ok', nowe: w.nowe, zmienione: w.zmienione, czeka: w.czeka, ...(blad ? {} : {udane: kon})}); } catch (_) {}
+  st.ptBusy = false;
+}
+function ptCoGodzine() { if (ZEWN || !ptOn() || st.ptBusy || st.plFire) return; const d = ptDok(); if (Date.now() - Math.max(plT(d.ostatnio), plT(d.proba)) >= PT_CO) ptPobierz(); }
+/* widok „Planer testowy” */
+const ptAtrW = (c, nazwa) => { const a = ((c && c.attributes) || []).find(x => x && plN(x.name) === plN(nazwa)); return a ? plWart(a.value) : ''; };
+const ptEgz = c => plN(((((c || {}).relations || {}).servicedProducts || [])[0] || {}).fullName);
+const ptStatusN = c => Number((/^(\d)/.exec(plN(c && c.commissionPhase && c.commissionPhase.phaseName)) || [])[1]) || 0;
+const ptFaza = n => svStNazwa(n) ? `${n}. ${svStNazwa(n)}` : `${n}.`;
+function ptStan(c) {
+  const m = plMapuj(c);
+  if (m.typ === 'pomin') return 'nie – przegląd';
+  if (m.typ === 'pytanie') { const q = st.np.find(x => x.id === 'pl-' + m.dok.id); if (!q) return 'po „Aktualizuj”'; const t = q.stan === 'zamkniete' ? plTypZOdp(q) : null; if (t === null) return 'pytanie w Niepewnościach'; if (!t) return 'nie – przegląd'; }
+  const D = st.sv.find(x => x.id === m.dok.id);
+  if (!D) return 'po „Aktualizuj”';
+  return PL_POLA.some(f => f !== 'ph' && String(D[f] ?? '') !== String(m.dok[f] ?? '')) ? 'zmiana – po „Aktualizuj”' : 'tak';
+}
+function renderPt() {
+  const on = ptOn(), ex = $('ex-ptest'); if (ex) ex.hidden = !on;
+  const sec = $('serwis-ptest'); if (!sec || sec.hidden) return;
+  const zl = ptZlecenia(), ed = infAdm();
+  $('ptCount').textContent = `Zleceń testowych: ${zl.length}.`;
+  const ok = ptOkres(), d0 = ptDok() || {};
+  $('ptOkres').textContent = !ok ? '' : ok.trwa ? `Okres testów: od ${dmyhm(pcLocal(d0.start))} do ${dmyhm(pcLocal(d0.koniec))}. Po zamknięciu testów znikną wszystkie zgłoszenia, telefony i serwisy testowe. Zakładki i funkcje zostaną. Poczta zgłoszeń jest do tego czasu wstrzymana.`
+    : Date.now() >= ok.b ? `Okres testów minął ${dmyhm(pcLocal(d0.koniec))}. Dane testowe czekają na usunięcie; poczta zgłoszeń jest znów wczytywana.` : `Okres testów zacznie się ${dmyhm(pcLocal(d0.start))}.`;
+  $('ptAdd').hidden = !ed; $('ptDel').hidden = !ed;
+  $('ptRows').innerHTML = zl.length ? zl.map(c => { const n = ptStatusN(c); return `<tr class="svr" data-pt="${Number(c.id)}" tabindex="0"><td class="nr">${esc(c.commissionNumber)}</td><td>${esc(c.name || '—')}</td><td class="svs">${n ? `<span class="svst"><b>${n}</b>${svStNazwa(n) ? ' ' + esc(svStNazwa(n)) : ''}</span>` : '—'}</td><td class="d">${esc(ptEgz(c) || '—')}</td><td>${esc(ptAtrW(c, 'Zlecenie naprawy / przeglądu / inne') || '—')}</td><td>${esc(ptAtrW(c, 'Imię i nazwisko Serwisanta') || '—')}</td><td class="d">${esc(dmyhm(ptAtrW(c, 'Data i godzina zakończenia prac na wagonie').replace(' ', 'T')) || '—')}</td><td>${esc(ptStan(c))}</td></tr>`; }).join('') : '<tr><td class="empty" colspan="8">Nie ma jeszcze zleceń testowych.</td></tr>';
+}
+/* zmiana ustawień: zakładka pojawia się i znika razem z dokumentem ustawienia/planer_test */
+function ptZmiana() {
+  const on = ptOn();
+  if (st.ptWas !== on) { st.ptWas = on; if (!on && navCur === 'serwis-ptest') { ptClose(); ptDelClose(); goView('serwis-lista'); } else if (on && st.ptChce && navCur === 'serwis-lista') goView('serwis-ptest'); else if (navCur && subOf(navCur)[0] === 'serwis') showView(navCur); }
+  st.ptChce = false;
+  renderPt();
+}
+const ptTeraz = () => pcLocal(new Date().toISOString());
+function ptNumer(rodzaj) { const t = ptTeraz(), mm = t.slice(5, 7), yy = t.slice(2, 4), re = new RegExp('^T(\\d+)/' + rodzaj + '/' + mm + '/' + yy + '$'); return `T${1 + Math.max(0, ...ptZlecenia().map(c => Number((re.exec(plN(c.commissionNumber)) || [])[1]) || 0))}/${rodzaj}/${mm}/${yy}`; }
+const ptNowyId = () => Math.max(9000000 + Math.floor((Date.now() - Date.UTC(2026, 11, 26)) / 1000), 1 + Math.max(0, ...ptZlecenia().map(c => Number(c.id) || 0)));
+function ptOpen(pid) {
+  if (!infAdm() || !ptOn()) return;
+  const c = pid ? ptZlecenia().find(x => Number(x.id) === pid) : null; if (pid && !c) return;
+  st.ptEdit = c ? Number(c.id) : 0;
+  $('ptT').textContent = c ? `Zlecenie testowe ${c.commissionNumber}` : 'Nowe zlecenie testowe';
+  const rodzaj = c ? (plN(c.commissionNumber).split('/')[1] || 'SRW').toUpperCase() : 'SRW';
+  $('pt-rodzaj').value = rodzaj; $('pt-rodzaj').disabled = !!c;
+  $('pt-numer').value = c ? c.commissionNumber : ptNumer(rodzaj);
+  $('pt-nazwa').value = c ? c.name || '' : '';
+  $('pt-status').innerHTML = [1, 2, 3, 4, 5].map(n => `<option value="${n}">${esc(ptFaza(n).replace(/\.$/, ''))}</option>`).join(''); $('pt-status').value = String((c && ptStatusN(c)) || 1);
+  $('pt-prod').value = c ? plN(((((c.relations || {}).products) || [])[0] || {}).name) : '';
+  $('pt-egz').value = c ? ptEgz(c).replace(/^VEN\s*/i, '') : '';
+  $('ptEgzL').innerHTML = mach().map(r => `<option value="${esc(String(r.ven))}"></option>`).join('');
+  PT_ATR.forEach(([nazwa, rodz], i) => { const v = c ? ptAtrW(c, nazwa) : ''; $('pt-a' + i).value = rodz === 'dt' ? v.replace(' ', 'T').slice(0, 16) : v; });
+  $('ptErr').textContent = ''; $('ptOvl').hidden = false; $('ptCancel').focus();
+}
+function ptClose() { if ($('ptOvl')) $('ptOvl').hidden = true; st.ptEdit = 0; }
+async function ptZapisz(e) {
+  e.preventDefault(); if (!infAdm() || !ptOn()) return;
+  const stary = st.ptEdit ? ptZlecenia().find(x => Number(x.id) === st.ptEdit) : null; if (st.ptEdit && !stary) { ptClose(); return; }
+  const wpis = Sx($('pt-egz').value).toUpperCase().replace(/^VEN\s*/, ''), a = wpis ? machBy(wpis) : null;
+  if (wpis && !a) { $('ptErr').textContent = 'Nie ma takiego automatu w Tabeli VEN. Popraw egzemplarz albo zostaw pole puste.'; return; }
+  const egz = a ? (/^\d+$/.test(String(a.ven)) ? 'VEN ' + a.ven : String(a.ven).toUpperCase()) : '', prod = Sx($('pt-prod').value) || egz;
+  const now = new Date().toISOString(), pid = stary ? Number(stary.id) : ptNowyId(), numer = stary ? stary.commissionNumber : ptNumer($('pt-rodzaj').value), n = Number($('pt-status').value) || 1;
+  const attributes = PT_ATR.map(([nazwa, rodz, opcje], i) => { const v = $('pt-a' + i).value; return {name: nazwa, value: rodz === 'sel' ? opcje.map(x => ({name: x, selected: x === v})) : rodz === 'dt' ? (v ? v.replace('T', ' ').slice(0, 16) + ':00' : '') : rodz === 'num' ? (v === '' ? '' : String(Math.max(0, Math.round(Number(v) || 0)))) : v.trim()}; });
+  const z = {id: pid, commissionNumber: numer, name: Sx($('pt-nazwa').value), commissionPhase: {phaseName: ptFaza(n)}, relations: {products: prod ? [{name: prod}] : [], servicedProducts: egz ? [{fullName: egz}] : []}, attributes,
+    utworzono: stary ? Sx(stary.utworzono) : now, utworzyl: stary ? Sx(stary.utworzyl) : npKto(), zmieniono: now, zmienil: npKto()};
+  $('ptSave').disabled = true;
+  try { await st.db.doc(PT_DOC).update({['z' + pid]: z}); ptClose(); svSay('ptStatus', stary ? 'Zapisano zmiany w zleceniu testowym.' : `Dodano zlecenie testowe ${numer}.`); }
+  catch (er) { $('ptErr').textContent = 'Nie udało się zapisać: ' + errText(er); }
+  finally { $('ptSave').disabled = false; }
+}
+/* „Usuń dane testowe”: wszystko z polem test: true i dokument Planera testowego – zakładka znika */
+function ptDelOpen() {
+  if (!infAdm() || !ptOn()) return;
+  $('ptDelTxt').textContent = `Zostanie usunięte: zlecenia w Planerze testowym – ${ptZlecenia().length}, pozycje testowe na Liście serwisów – ${st.sv.filter(x => x.test).length}, pytania testowe w Niepewnościach – ${st.np.filter(x => x.test).length}. Zakładka „Planer testowy” zniknie. Tego nie da się cofnąć.`;
+  $('ptDelErr').textContent = ''; $('ptDelOvl').hidden = false; $('ptDelNo').focus();
+}
+function ptDelClose() { if ($('ptDelOvl')) $('ptDelOvl').hidden = true; }
+async function ptUsun() {
+  if (!infAdm() || !ptOn() || st.ptDelBusy) return;
+  st.ptDelBusy = true; $('ptDelYes').disabled = true;
+  try {
+    const sc = [...st.sv.filter(x => x.test).map(x => 'serwisy/' + x.id), ...st.np.filter(x => x.test).map(x => NP_KOL + '/' + x.id)];
+    for (let i = 0; i < sc.length; i += 40) await Promise.all(sc.slice(i, i + 40).map(s => st.db.doc(s).delete()));
+    await st.db.doc(PT_DOC).delete();
+    ptDelClose(); svSay('svStatus', 'Usunięto dane testowe.');
+  } catch (er) { $('ptDelErr').textContent = 'Nie udało się usunąć wszystkiego: ' + errText(er) + ' Spróbuj jeszcze raz.'; }
+  st.ptDelBusy = false; $('ptDelYes').disabled = false;
+}
+if ($('ptRows')) {
+  $('ptRows').addEventListener('click', e => { const r = e.target.closest('[data-pt]'); if (r) ptOpen(Number(r.dataset.pt)); });
+  $('ptRows').addEventListener('keydown', e => { const r = e.key === 'Enter' && e.target.closest('[data-pt]'); if (r) ptOpen(Number(r.dataset.pt)); });
+  $('ptAdd').addEventListener('click', () => ptOpen(0));
+  $('pt-rodzaj').addEventListener('change', () => { if (!st.ptEdit) $('pt-numer').value = ptNumer($('pt-rodzaj').value); });
+  $('ptCancel').addEventListener('click', ptClose);
+  $('ptOvl').addEventListener('click', e => { if (e.target === $('ptOvl')) ptClose(); });
+  $('ptForm').addEventListener('submit', ptZapisz);
+  $('ptDel').addEventListener('click', ptDelOpen); $('ptDelNo').addEventListener('click', ptDelClose); $('ptDelYes').addEventListener('click', ptUsun);
+  $('ptDelOvl').addEventListener('click', e => { if (e.target === $('ptDelOvl')) ptDelClose(); });
+  document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!$('ptDelOvl').hidden) ptDelClose(); else if (!$('ptOvl').hidden) ptClose(); });
+}
+/* KONIEC: PLANER TESTOWY */
 
 /* nowy dzień przy otwartej stronie: przelicz „dziś” i odśwież widoki */
 function dayTick() {
@@ -6143,8 +6403,8 @@ renderHead(); render();
   db.collection('lokalizacje').onSnapshot(snap => { dokSnap('lokalizacje', snap); st.lok = snap.docs.map(d => cleanLok(d.id, d.data())); renderPM(); }, err => {});
   db.collection('serwisy').onSnapshot(snap => { dokSnap('serwisy', snap); st.sv = snap.docs.map(d => cleanSv(d.id, d.data())); st.svLoaded = true; svSoon(); svStMigr(); }, err => { $('svRows').innerHTML = '<tr><td class="empty" colspan="9">Nie udało się wczytać serwisów z bazy. Odśwież stronę.</td></tr>'; });
   db.collection(ZG_COL).onSnapshot(snap => { dokSnap(ZG_COL, snap); st.zgRaw = new Map(snap.docs.map(d => [d.id, d.data() || {}])); st.zg = snap.docs.map(d => cleanZg(d.id, d.data() || {})); st.zgLoaded = true; renderZg(); }, err => { $('zgRows').innerHTML = '<tr><td class="empty" colspan="8">Nie udało się wczytać zgłoszeń z bazy. Odśwież stronę.</td></tr>'; });
-  db.collection(NP_KOL).onSnapshot(snap => { dokSnap(NP_KOL, snap); st.np = snap.docs.map(d => cleanNp(d.id, d.data() || {})); st.npLoaded = true; try { renderNp(); renderPc(); } catch (_) {} }, err => { st.npLoaded = true; });
-  db.collection('ustawienia').onSnapshot(snap => { dokSnap('ustawienia', snap); st.ustDocs = Object.fromEntries(snap.docs.map(x => [x.id, x.data() || {}])); st.ustLoaded = true; const uk = JSON.stringify(snap.docs.filter(x => x.id !== 'centrala' && x.id !== 'supabase').map(x => [x.id, x.data()])); if (uk !== st.ustKey) { st.ustKey = uk; infSoon(); sbZmiana(); svSoon(); } svStMigr(); renderPl(); plUruchom(); const pk = JSON.stringify((st.ustDocs.projekty || {}).lista || null); if (pk !== st.projKey) { st.projKey = pk; projZmiana(); } try { cenSygnal(); renderCDot(); renderSb(); renderGrafikT(); renderPc(); } catch (_) {} }, err => { st.svStartLoaded = true; st.ustLoaded = true; });
+  db.collection(NP_KOL).onSnapshot(snap => { dokSnap(NP_KOL, snap); st.np = snap.docs.map(d => cleanNp(d.id, d.data() || {})); st.npLoaded = true; try { renderNp(); renderPc(); } catch (_) {} try { renderPt(); } catch (_) {} }, err => { st.npLoaded = true; });
+  db.collection('ustawienia').onSnapshot(snap => { dokSnap('ustawienia', snap); st.ustDocs = Object.fromEntries(snap.docs.map(x => [x.id, x.data() || {}])); st.ustLoaded = true; const uk = JSON.stringify(snap.docs.filter(x => x.id !== 'centrala' && x.id !== 'supabase').map(x => [x.id, x.data()])); if (uk !== st.ustKey) { st.ustKey = uk; infSoon(); sbZmiana(); svSoon(); } svStMigr(); renderPl(); plUruchom(); ptZmiana(); const pk = JSON.stringify((st.ustDocs.projekty || {}).lista || null); if (pk !== st.projKey) { st.projKey = pk; projZmiana(); } try { cenSygnal(); renderCDot(); renderSb(); renderGrafikT(); renderPc(); } catch (_) {} }, err => { st.svStartLoaded = true; st.ustLoaded = true; });
   db.collection('konta').onSnapshot(snap => { st.konta = snap.docs.map(d => cleanKonto(d.id, d.data())).filter(k => k.login); st.kontaLoaded = true; authCheck(); renderKonta(); infSoon(); }, err => { st.kontaLoaded = true; authUi('Nie udało się wczytać kont. Odśwież stronę.'); });
   db.collection('infolinia').onSnapshot(snap => { st.infRaw = new Map(snap.docs.map(d => [d.id, d.data() || {}])); st.inf = snap.docs.map(d => cleanInf(d.id, d.data())); st.infLoaded = true; infSoon(); sbZmiana(); }, err => { if (!st.infLoaded) infSay('Nie udało się wczytać zgłoszeń z bazy. Odśwież stronę.'); });
   db.collection('stacjonarne').onSnapshot(snap => { dokSnap('stacjonarne', snap); st.stacRaw = new Map(snap.docs.map(d => [d.id, d.data() || {}])); st.stac = snap.docs.map(d => cleanStac(d.id, d.data())).filter(s => s.kod); st.stacLoaded = true; infSoon(); sbZmiana(); try { renderAut(); } catch (_) {} try { renderGroups(); renderLista(); renderJr(); renderJp(); } catch (_) {} }, err => {});
