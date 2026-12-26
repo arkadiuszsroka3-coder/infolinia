@@ -6,9 +6,9 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="../ikona-192.png">
 <meta name="apple-mobile-web-app-title" content="Serwis">
-<script src="../supabase.js?v=20261226-2236"></script>
-<script src="../config.js?v=20261226-2236"></script>
-<script src="zewn.js?v=20261226-2236"></script>
+<script src="../supabase.js?v=20261226-2322"></script>
+<script src="../config.js?v=20261226-2322"></script>
+<script src="zewn.js?v=20261226-2322"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>Serwis i Przegląd – moderator</title>
@@ -1297,7 +1297,7 @@ body.locked>*:not(#login):not(script){display:none!important}
           <li><b>Co to jest:</b> próbna kopia Serwis Planera do testów, z tymi samymi rubrykami. Z prawdziwym Serwis Planerem nie ma żadnego połączenia. Zakładkę widzi administrator i moderator.</li>
           <li><b>Wiersz „Okres testów” (nad tabelą):</b> od kiedy do kiedy trwają testy. Po ich zamknięciu znikają wszystkie zgłoszenia, telefony i serwisy testowe, a zakładki i funkcje zostają. W okresie testów poczta zgłoszeń nie jest wczytywana (Zgłoszenia → wiersz „Poczta wstrzymana…”); maile z tego czasu wczytają się po zakończeniu testów.</li>
           <li><b>„Dodaj zlecenie”:</b> otwiera formularz zlecenia. Numer nadaje się sam i zaczyna się od litery „T” (np. T1/SRW/12/26), żeby nie pomylić go z prawdziwym. Kliknięcie wiersza w tabeli otwiera to samo okno do poprawienia – tak uzupełnia się protokół serwisanta i zmienia status (1–5).</li>
-          <li><b>Jak zlecenie trafia na Listę serwisów:</b> tak samo jak z prawdziwego Planera – po „Aktualizuj” w Serwis → Lista serwisów albo samo co godzinę. Pobiera je centrala (Surface Go). Wiersz nad tabelą Listy serwisów mówi wtedy o Planerze testowym.</li>
+          <li><b>Jak zlecenie trafia na Listę serwisów:</b> tak samo jak z prawdziwego Planera – po „Aktualizuj” w Serwis → Lista serwisów albo samo co godzinę. Pobiera je centrala (Surface Go). Wiersz „Zleceń testowych…” mówi, jak: gdy na centrali jest zadanie, czyta ono stronę Planera testowego przez przeglądarkę – dokładnie tak, jak będzie czytać Serwis Planer; bez zadania pobiera samo narzędzie. Wiersz nad tabelą Listy serwisów mówi wtedy o Planerze testowym.</li>
           <li><b>Znaczek „TEST” (Serwis → Lista serwisów, kolumna „Numer”):</b> pozycja pochodzi z Planera testowego. Jej numer zaczyna się od litery „T”.</li>
           <li><b>Co nie trafia na Listę serwisów:</b> zlecenie z rubryką „Zlecenie naprawy / przeglądu / inne” ustawioną na „Przeglądu” – przeglądów Lista serwisów nie zawiera. Zlecenie z numerem PG bez „Przeglądu” daje pytanie w Ustawienia → Niepewności i czeka na odpowiedź.</li>
           <li><b>Kolumna „Na Liście serwisów”:</b> „tak” – na Liście serwisów jest to samo, co tutaj; „po „Aktualizuj”” – zlecenie albo jego zmiana czeka na najbliższe pobranie; „nie – przegląd”; „pytanie w Niepewnościach”.</li>
@@ -6147,7 +6147,7 @@ async function plUruchom() {
   if (ZEWN || st.plFire || !st.ustLoaded || !sbProwadzi()) return;
   const d = plDok(), prosba = plT(d.prosba);
   if (!plGotowe(d) || !prosba || prosba <= plT(d.uruchomiono) || prosba <= Math.max(plT(d.proba), plT(d.ostatnio)) || Date.now() - prosba > PL_TRWA) return;
-  if (ptOn()) {                                                  /* Planer testowy: bez zadania – pobiera samo narzędzie na centrali */
+  if (ptOn() && !plZadanie(d)) {                                 /* Planer testowy bez zadania: pobiera samo narzędzie na centrali */
     if (st.ptBusy || !st.svLoaded || !st.npLoaded) return;
     st.plFire = true;
     try { await st.db.doc(PT_DOC).update({uruchomiono: new Date().toISOString(), uruchom_blad: ''}); await ptPobierz(); } catch (_) {}
@@ -6157,11 +6157,11 @@ async function plUruchom() {
   let blad = '';
   try { if (!st.mcp) throw new Error('brak łącznika'); await st.mcp.callTool(PL_SRV, 'fire_trigger', {trigger_id: Sx(d.zadanie)}, {cache: false}); }
   catch (er) { blad = er && er.code === 'not_granted' ? 'narzędzie na centrali nie ma zgody na łącznik Claude Code Remote' : (er && (er.message || er.code)) || 'błąd łącznika'; }
-  try { await st.db.doc('ustawienia/planer').update({uruchomiono: new Date().toISOString(), uruchom_blad: String(blad).slice(0, 200)}); } catch (_) {}
+  try { await st.db.doc(ptOn() ? PT_DOC : 'ustawienia/planer').update({uruchomiono: new Date().toISOString(), uruchom_blad: String(blad).slice(0, 200)}); } catch (_) {}
   st.plFire = false;
 }
 if ($('plBtn')) $('plBtn').addEventListener('click', plPopros);
-setInterval(() => { try { renderPl(); plUruchom(); ptCoGodzine(); renderPt(); } catch (_) {} }, 30e3);
+setInterval(() => { try { renderPl(); plUruchom(); plWej(); ptCoGodzine(); renderPt(); } catch (_) {} }, 30e3);
 /* KONIEC: SERWIS PLANER */
 /* ───── PLANER TESTOWY (tymczasowy) i pobieranie zleceń na Listę serwisów ─────
    Planer testowy to próbna kopia Serwis Planera do testów. Istnieje tylko, gdy jest dokument ustawienia/planer_test z wlaczony: true
@@ -6223,23 +6223,25 @@ async function plZapisz(m, typ, o) {
 }
 /* pobranie zleceń (lista w kształcie Planera) na Listę serwisów; przeglądów nie przenosi; PG bez „Przeglądu” i nieznany rodzaj → pytanie w Niepewnościach */
 async function plPobierz(zlecenia, o) {
-  const w = {nowe: 0, zmienione: 0, czeka: 0, bledy: []};
+  const w = {nowe: 0, zmienione: 0, czeka: 0, bledy: [], ok: []};
   for (const c of zlecenia) {
     if (o.test && !ptOn()) break;
     let m; try { m = plMapuj(c); } catch (_) { continue; }
-    if (!m.pid || !m.numer || m.typ === 'pomin') continue;
+    if (!m.pid || !m.numer) continue;
+    if (m.typ === 'pomin') { w.ok.push(m.pid); continue; }
     try {
       let typ = m.typ;
       if (typ === 'pytanie') {
         const qid = 'pl-' + m.dok.id, q = st.np.find(x => x.id === qid);
-        if (!q) { await plPytanie(qid, m.numer, `Zlecenie ${m.numer} (${m.powod}): serwis, akcja dodatkowa czy przegląd?`, /w opisie jest przegląd/.test(m.powod) ? 'przegląd – nie dodawać' : 'akcja dodatkowa', [m.dok.nazwa, m.dok.status ? 'status ' + m.dok.status : '', m.dok.usterki.slice(0, 200)].filter(Boolean).join(' · '), o); w.czeka++; continue; }
+        if (!q) { await plPytanie(qid, m.numer, `Zlecenie ${m.numer} (${m.powod}): serwis, akcja dodatkowa czy przegląd?`, /w opisie jest przegląd/.test(m.powod) ? 'przegląd – nie dodawać' : 'akcja dodatkowa', [m.dok.nazwa, m.dok.status ? 'status ' + m.dok.status : '', m.dok.usterki.slice(0, 200)].filter(Boolean).join(' · '), o); w.czeka++; w.ok.push(m.pid); continue; }
         typ = q.stan === 'zamkniete' ? plTypZOdp(q) : null;
-        if (typ === null) { w.czeka++; continue; }
+        if (typ === null) { w.czeka++; w.ok.push(m.pid); continue; }
         if (!q.zastosowano) await st.db.doc(NP_KOL + '/' + qid).update({zastosowano: true, zmieniono: new Date().toISOString()});
-        if (!typ) continue;
+        if (!typ) { w.ok.push(m.pid); continue; }
       }
       const r = await plZapisz(m, typ, o); if (r) w[r]++;
       if (m.dok.status >= 3 && !m.dok.ven) await plPytanie('pl-ven-' + m.dok.id, m.numer, `Zlecenie ${m.numer} ma status ${m.dok.status} i nie ma wpisanego egzemplarza – nie wiadomo, którego automatu dotyczy.`, '', m.dok.nazwa, o);
+      w.ok.push(m.pid);
     } catch (er) { w.bledy.push(m.numer + ': ' + ((er && er.plTxt) || errText(er))); }
   }
   return w;
@@ -6256,7 +6258,7 @@ async function ptPobierz() {
   try { if (ptOn()) await st.db.doc(PT_DOC).update({ostatnio: kon, wynik: blad ? 'błąd: ' + blad : 'ok', nowe: w.nowe, zmienione: w.zmienione, czeka: w.czeka, ...(blad ? {} : {udane: kon})}); } catch (_) {}
   st.ptBusy = false;
 }
-function ptCoGodzine() { if (ZEWN || !ptOn() || st.ptBusy || st.plFire) return; const d = ptDok(); if (Date.now() - Math.max(plT(d.ostatnio), plT(d.proba)) >= PT_CO) ptPobierz(); }
+function ptCoGodzine() { if (ZEWN || !ptOn() || st.ptBusy || st.plFire || plZadanie(ptDok())) return; const d = ptDok(); if (Date.now() - Math.max(plT(d.ostatnio), plT(d.proba)) >= PT_CO) ptPobierz(); }
 /* widok „Planer testowy” */
 const ptAtrW = (c, nazwa) => { const a = ((c && c.attributes) || []).find(x => x && plN(x.name) === plN(nazwa)); return a ? plWart(a.value) : ''; };
 const ptEgz = c => plN(((((c || {}).relations || {}).servicedProducts || [])[0] || {}).fullName);
@@ -6274,7 +6276,7 @@ function renderPt() {
   const on = ptOn(), ex = $('ex-ptest'); if (ex) ex.hidden = !on;
   const sec = $('serwis-ptest'); if (!sec || sec.hidden) return;
   const zl = ptZlecenia(), ed = infAdm();
-  $('ptCount').textContent = `Zleceń testowych: ${zl.length}.`;
+  $('ptCount').textContent = `Zleceń testowych: ${zl.length}. Pobieranie na Listę serwisów: ${plZadanie(ptDok() || {}) ? 'zadanie na centrali czyta tę stronę przez przeglądarkę – tak samo jak Serwis Planer' : 'samo narzędzie na centrali, bez przeglądarki'}.`;
   const ok = ptOkres(), d0 = ptDok() || {};
   $('ptOkres').textContent = !ok ? '' : ok.trwa ? `Okres testów: od ${dmyhm(pcLocal(d0.start))} do ${dmyhm(pcLocal(d0.koniec))}. Po zamknięciu testów znikną wszystkie zgłoszenia, telefony i serwisy testowe. Zakładki i funkcje zostaną. Poczta zgłoszeń jest do tego czasu wstrzymana.`
     : Date.now() >= ok.b ? `Okres testów minął ${dmyhm(pcLocal(d0.koniec))}. Dane testowe czekają na usunięcie; poczta zgłoszeń jest znów wczytywana.` : `Okres testów zacznie się ${dmyhm(pcLocal(d0.start))}.`;
@@ -6353,6 +6355,47 @@ if ($('ptRows')) {
   $('ptDelOvl').addEventListener('click', e => { if (e.target === $('ptDelOvl')) ptDelClose(); });
   document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!$('ptDelOvl').hidden) ptDelClose(); else if (!$('ptOvl').hidden) ptClose(); });
 }
+/* ───── zlecenia dostarczone przez zadanie (czytanie Planera przez przeglądarkę) ─────
+   Zadanie na centrali otwiera stronę Planera, uruchamia skrypt (same zapytania GET) i odkłada zmienione zlecenia – surowe, w kształcie Planera,
+   każde z sumą kontrolną _s – w polu wej dokumentu stanu: {kiedy, lista, razem, max_id}. Narzędzie na centrali sprawdza sumy,
+   pobiera zlecenia na Listę serwisów (plPobierz) i zapisuje raport: wej_przyjete (= wej.kiedy), wej_dobre (id zleceń przyjętych), ostatnio, wynik, nowe…
+   Zadanie zapamiętuje w przeglądarce tylko zlecenia z wej_dobre. Na razie działa tylko dla Planera testowego (prawdziwy – po sprawdzeniu 28.12). */
+const plZadanie = d => !!(d && Sx(d.zadanie) && d.wlaczone === true);
+const plKan = o => Array.isArray(o) ? o.map(plKan) : o && typeof o === 'object' ? Object.fromEntries(Object.keys(o).sort().map(k => [k, plKan(o[k])])) : o;
+async function plSuma(z) { const x = Object.assign({}, z); delete x._s; const b = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(plKan(x))))); return [...b].slice(0, 4).map(v => v.toString(16).padStart(2, '0')).join(''); }
+async function plWej() {
+  if (ZEWN || st.plWejBusy || !st.ustLoaded || !ptOn() || !sbProwadzi() || !st.svLoaded || !st.npLoaded || !canW()) return;
+  const d = ptDok(), w = d.wej;
+  if (!w || typeof w !== 'object' || !Sx(w.kiedy) || Sx(w.kiedy) === Sx(d.wej_przyjete)) return;
+  st.plWejBusy = true;
+  let r = {nowe: 0, zmienione: 0, czeka: 0, bledy: [], ok: []}; const zle = [];
+  try {
+    const dobre = [];
+    for (const z of Array.isArray(w.lista) ? w.lista : []) { let ok = false; try { ok = !!(z && Sx(z._s) && Sx(z._s) === await plSuma(z)); } catch (_) {} if (ok) dobre.push(z); else zle.push(plN(z && z.commissionNumber) || '?'); }
+    r = await plPobierz(dobre, {test: true});
+  } catch (er) { r.bledy.push(errText(er)); }
+  const bl = [...zle.map(n => `zlecenie ${n} dotarło uszkodzone`), ...r.bledy], kon = new Date().toISOString();
+  try { if (ptOn()) await st.db.doc(PT_DOC).update({wej_przyjete: Sx(w.kiedy), wej_dobre: r.ok, ostatnio: kon, wynik: bl.length ? 'błąd: ' + bl[0] + (bl.length > 1 ? ` (i ${bl.length - 1} więcej)` : '') : 'ok', nowe: r.nowe, zmienione: r.zmienione, czeka: r.czeka, ...(bl.length ? {} : {udane: kon})}); } catch (_) {}
+  st.plWejBusy = false;
+}
+/* Planer testowy odpowiada na to samo zapytanie co Serwis Planer: GET /api/commissions?…&page[number]=N&page[limit]=L → {data, meta.page.total_count},
+   zlecenia od najnowszego. Tylko odczyt: inne metody dostają odmowę. Działa tam, gdzie strona jest otwarta pod zwykłym adresem (strona moderatora). */
+(() => {
+  const f0 = window.fetch; if (!f0 || window.__ptFetch) return; window.__ptFetch = true;
+  window.fetch = function (u, o) {
+    try {
+      const url = new URL(typeof u === 'string' ? u : (u && u.url) || '', location.href);
+      if (url.origin === location.origin && url.pathname === '/api/commissions') {
+        const J = (b, s) => Promise.resolve(new Response(JSON.stringify(b), {status: s, headers: {'Content-Type': 'application/json'}}));
+        if (!ptOn()) return J({error: 'Planer testowy nie jest dostępny – zaloguj się na tej stronie'}, 401);
+        if (String((o && o.method) || (u && u.method) || 'GET').toUpperCase() !== 'GET') return J({error: 'tylko odczyt'}, 405);
+        const n = Math.max(1, Number(url.searchParams.get('page[number]')) || 1), l = Math.min(100, Math.max(1, Number(url.searchParams.get('page[limit]')) || 100)), all = ptZlecenia();
+        return J({data: all.slice((n - 1) * l, n * l), meta: {page: {total_count: all.length}}}, 200);
+      }
+    } catch (_) {}
+    return f0.apply(this, arguments);
+  };
+})();
 /* KONIEC: PLANER TESTOWY */
 
 /* nowy dzień przy otwartej stronie: przelicz „dziś” i odśwież widoki */
@@ -6404,7 +6447,7 @@ renderHead(); render();
   db.collection('serwisy').onSnapshot(snap => { dokSnap('serwisy', snap); st.sv = snap.docs.map(d => cleanSv(d.id, d.data())); st.svLoaded = true; svSoon(); svStMigr(); }, err => { $('svRows').innerHTML = '<tr><td class="empty" colspan="9">Nie udało się wczytać serwisów z bazy. Odśwież stronę.</td></tr>'; });
   db.collection(ZG_COL).onSnapshot(snap => { dokSnap(ZG_COL, snap); st.zgRaw = new Map(snap.docs.map(d => [d.id, d.data() || {}])); st.zg = snap.docs.map(d => cleanZg(d.id, d.data() || {})); st.zgLoaded = true; renderZg(); }, err => { $('zgRows').innerHTML = '<tr><td class="empty" colspan="8">Nie udało się wczytać zgłoszeń z bazy. Odśwież stronę.</td></tr>'; });
   db.collection(NP_KOL).onSnapshot(snap => { dokSnap(NP_KOL, snap); st.np = snap.docs.map(d => cleanNp(d.id, d.data() || {})); st.npLoaded = true; try { renderNp(); renderPc(); } catch (_) {} try { renderPt(); } catch (_) {} }, err => { st.npLoaded = true; });
-  db.collection('ustawienia').onSnapshot(snap => { dokSnap('ustawienia', snap); st.ustDocs = Object.fromEntries(snap.docs.map(x => [x.id, x.data() || {}])); st.ustLoaded = true; const uk = JSON.stringify(snap.docs.filter(x => x.id !== 'centrala' && x.id !== 'supabase').map(x => [x.id, x.data()])); if (uk !== st.ustKey) { st.ustKey = uk; infSoon(); sbZmiana(); svSoon(); } svStMigr(); renderPl(); plUruchom(); ptZmiana(); const pk = JSON.stringify((st.ustDocs.projekty || {}).lista || null); if (pk !== st.projKey) { st.projKey = pk; projZmiana(); } try { cenSygnal(); renderCDot(); renderSb(); renderGrafikT(); renderPc(); } catch (_) {} }, err => { st.svStartLoaded = true; st.ustLoaded = true; });
+  db.collection('ustawienia').onSnapshot(snap => { dokSnap('ustawienia', snap); st.ustDocs = Object.fromEntries(snap.docs.map(x => [x.id, x.data() || {}])); st.ustLoaded = true; const uk = JSON.stringify(snap.docs.filter(x => x.id !== 'centrala' && x.id !== 'supabase').map(x => [x.id, x.data()])); if (uk !== st.ustKey) { st.ustKey = uk; infSoon(); sbZmiana(); svSoon(); } svStMigr(); renderPl(); plUruchom(); plWej(); ptZmiana(); const pk = JSON.stringify((st.ustDocs.projekty || {}).lista || null); if (pk !== st.projKey) { st.projKey = pk; projZmiana(); } try { cenSygnal(); renderCDot(); renderSb(); renderGrafikT(); renderPc(); } catch (_) {} }, err => { st.svStartLoaded = true; st.ustLoaded = true; });
   db.collection('konta').onSnapshot(snap => { st.konta = snap.docs.map(d => cleanKonto(d.id, d.data())).filter(k => k.login); st.kontaLoaded = true; authCheck(); renderKonta(); infSoon(); }, err => { st.kontaLoaded = true; authUi('Nie udało się wczytać kont. Odśwież stronę.'); });
   db.collection('infolinia').onSnapshot(snap => { st.infRaw = new Map(snap.docs.map(d => [d.id, d.data() || {}])); st.inf = snap.docs.map(d => cleanInf(d.id, d.data())); st.infLoaded = true; infSoon(); sbZmiana(); }, err => { if (!st.infLoaded) infSay('Nie udało się wczytać zgłoszeń z bazy. Odśwież stronę.'); });
   db.collection('stacjonarne').onSnapshot(snap => { dokSnap('stacjonarne', snap); st.stacRaw = new Map(snap.docs.map(d => [d.id, d.data() || {}])); st.stac = snap.docs.map(d => cleanStac(d.id, d.data())).filter(s => s.kod); st.stacLoaded = true; infSoon(); sbZmiana(); try { renderAut(); } catch (_) {} try { renderGroups(); renderLista(); renderJr(); renderJp(); } catch (_) {} }, err => {});
