@@ -6,9 +6,9 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="../ikona-192.png">
 <meta name="apple-mobile-web-app-title" content="Serwis">
-<script src="../supabase.js?v=20261227-1401"></script>
-<script src="../config.js?v=20261227-1401"></script>
-<script src="zewn.js?v=20261227-1401"></script>
+<script src="../supabase.js?v=20261227-1438"></script>
+<script src="../config.js?v=20261227-1438"></script>
+<script src="zewn.js?v=20261227-1438"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>Serwis i Przegląd – moderator</title>
@@ -5337,7 +5337,7 @@ async function sbPrzyjmijZBazy(zs, ps, listy, S, teraz) {
 const DOK_KOL = ['automaty', INSP_COL, 'jednorazowe', 'pracownicy', 'lokalizacje', 'serwisy', 'ustawienia', 'stacjonarne', 'grupy', 'zgl_mail', 'niepewnosci'];
 const DOK_POMIN = new Set(['ustawienia/centrala', 'ustawienia/supabase']);
 const DOK_PART = 100000;
-Object.assign(st, {dokL: {}, dokR: null, dokKt: '', dokPas: null, dokLT: new Map(), dokPrev: new Map(), dokHC: new WeakMap(), dokPend: new Map(), dokZle: new Map()});
+Object.assign(st, {dokL: {}, dokObraz: {}, dokSw: new Map(), dokCzeka: new Map(), dokSwBladT: 0, dokR: null, dokKt: '', dokPas: null, dokLT: new Map(), dokPrev: new Map(), dokHC: new WeakMap(), dokPend: new Map(), dokZle: new Map()});
 const dokKan = v => v === null || typeof v !== 'object' ? JSON.stringify(v ?? null) : Array.isArray(v) ? '[' + v.map(dokKan).join(',') + ']'
   : '{' + Object.keys(v).filter(k => v[k] !== undefined).sort().map(k => JSON.stringify(k) + ':' + dokKan(v[k])).join(',') + '}';
 const dokH = d => { let h = st.dokHC.get(d); if (h === undefined) { h = h53(dokKan(d)); st.dokHC.set(d, h); } return h; };
@@ -5345,6 +5345,14 @@ const DOK_HNULL = h53('null');
 const dokPn = d => { const o = {}; for (const k of Object.keys(d || {}).sort()) if (d[k] !== undefined) o[k] = h53(dokKan(d[k])); return o; };
 function dokSnap(col, snap) {
   const m = new Map(); for (const d of snap.docs) if (!DOK_POMIN.has(col + '/' + d.id)) m.set(d.id, d.data() || {});
+  st.dokObraz[col] = new Map(m);
+  /* świeży odczyt (dokSwiezo) wygrywa z obrazem kolekcji, dopóki obraz pokazuje tę samą starą wersję dokumentu */
+  for (const [k, e] of st.dokSw) {
+    if (dokKol(k) !== col) continue;
+    const id = dokId(k), l = m.get(id);
+    if ((l === undefined ? null : dokH(l)) !== e.stara) { st.dokSw.delete(k); continue; }
+    if (e.d === null) m.delete(id); else m.set(id, e.d);
+  }
   st.dokL[col] = m; sbZmiana();
 }
 const dokGotowe = () => DOK_KOL.every(c => st.dokL[c]);
@@ -5358,6 +5366,73 @@ function dokLokalne() {
   for (const k of st.dokPrev.keys()) if (!m.has(k)) st.dokLT.set(k, now);
   st.dokPrev = new Map([...m].map(([k, x]) => [k, x.h]));
   return m;
+}
+/* ŚWIEŻY ODCZYT PRZED ZMIANĄ (27.12.2026). Strona centrali działająca w tle dostaje zmiany z innych urządzeń z opóźnieniem (bywało kilkanaście minut),
+   a jej stara wersja dokumentu nie może nadpisać nowszej – ani w Supabase, ani w narzędziu. Dlatego urządzenie prowadzące, zanim wyśle dokument,
+   usunie go w bazie albo przeniesie zmianę z bazy do narzędzia, czyta ten dokument wprost z bazy narzędzia (pojedynczo; przy wielu dokumentach
+   jednej kolekcji – całą kolekcję naraz, a gdy to się nie uda, pierwsze DOK_SW_POJ pojedynczo, reszta w następnym kroku).
+   Różnica od razu trafia do st.dokL; st.dokSw pamięta ją (klucz → {stara: skrót wersji z obrazu kolekcji, d: dane z bazy albo null = dokumentu nie ma}),
+   żeby kolejny stary obraz jej nie cofnął – wpis znika, gdy obraz pokaże inną wersję niż ta stara. Dopóki wpis jest, dokument jest co jakiś czas
+   czytany ponownie (po 30 s, 1, 2, 4 i dalej co 5 minut – dokSwPonow), więc pomyłka odczytu nie zostaje na stałe.
+   Wyjątek: dokument zapisany na tym urządzeniu przed chwilą (do DOK_SW_SWOJ) – jego zapis mógł jeszcze nie dojść do bazy, więc przy różnicy czeka do następnego obiegu.
+   Wynik: {zm – ile dokumentów miało na stronie inną wersję niż w bazie narzędzia, ok – klucze, których wersję potwierdzono, blad – błąd odczytu albo null}.
+   Sam odczyt nie może zatrzymać wymiany: gdy się nie uda albo jest niepotwierdzony, dokument czeka najwyżej DOK_SW_DLUGO, potem idzie jak dawniej
+   (bez potwierdzenia); błąd odczytu trafia do dziennika wymiany (obraz_blad, najwyżej raz na minutę). */
+const DOK_SW_POJ = 40, DOK_SW_SWOJ = 8e3, DOK_SW_DLUGO = 45e3;
+async function dokSwiezo(keys) {
+  const db = sbDb(), wg = new Map(), ok = new Set(), inne = [];
+  for (const k of new Set(keys)) { const c = dokKol(k); if (!DOK_KOL.includes(c) || DOK_POMIN.has(k) || !st.dokL[c]) continue; if (!wg.has(c)) wg.set(c, []); wg.get(c).push(dokId(k)); }
+  const wez = (c, id, d) => {
+    const k = c + '/' + id, m = st.dokL[c], l = m.get(id), o = (st.dokObraz[c] || m).get(id), hd = d === null ? null : dokH(d), ho = o === undefined ? null : dokH(o);
+    /* własny zapis sprzed chwili mógł jeszcze nie dojść do bazy: przy różnicy dokument czeka do następnego obiegu (ani potwierdzony, ani zmieniony) */
+    if ((l === undefined ? null : dokH(l)) !== hd) { const e = st.mojeZm.get(k), pn = st.dokPend.get(k), now = Date.now(); if ((e && now - e.t < DOK_SW_SWOJ) || (pn && now - pn.t < DOK_SW_SWOJ)) return; }
+    ok.add(k);
+    const p0 = st.dokSw.get(k);
+    if (hd === ho) st.dokSw.delete(k); else st.dokSw.set(k, {stara: ho, d, t: Date.now(), n: p0 && p0.stara === ho ? p0.n + 1 : 0});
+    if ((l === undefined ? null : dokH(l)) === hd) return;
+    if (d === null) m.delete(id); else m.set(id, d);
+    inne.push(k);
+  };
+  let blad = null;
+  const poj = async (c, ids) => {
+    for (let i = 0; i < ids.length; i += 20) {
+      const cz = ids.slice(i, i + 20), rs = await Promise.all(cz.map(id => db.doc(c + '/' + id).get().catch(er => { blad = er; return null; })));
+      rs.forEach((r, j) => { if (r && !(r.metadata && r.metadata.fromCache)) wez(c, cz[j], r.exists ? r.data() || {} : null); });
+    }
+  };
+  for (const [c, ids] of wg) {
+    try {
+      if (ids.length > DOK_SW_POJ) {
+        const s = await db.collection(c).get();
+        if (s && Array.isArray(s.docs) && !(s.metadata && s.metadata.fromCache)) {
+          const n = new Map(s.docs.map(d => [d.id, d.data() || {}]));
+          for (const id of new Set([...n.keys(), ...st.dokL[c].keys()])) if (!DOK_POMIN.has(c + '/' + id)) wez(c, id, n.has(id) ? n.get(id) : null);
+          continue;
+        }
+        await poj(c, ids.slice(0, DOK_SW_POJ));
+      } else await poj(c, ids);
+    } catch (er) { blad = er; }
+  }
+  if (blad && Date.now() - st.dokSwBladT > 60e3) { st.dokSwBladT = Date.now(); dzZapisz('obraz_blad', {opis: String((blad && (blad.code || blad.message)) || blad).slice(0, 160)}); }
+  if (inne.length) dzZapisz('obraz', {ile: inne.length, dok: inne.slice(0, 10)});
+  return {zm: inne.length, ok, blad};
+}
+/* ponowny odczyt dokumentów z zapamiętaną różnicą – w rosnących odstępach (30 s, 1, 2, 4, potem co 5 minut) */
+async function dokSwPonow() {
+  const now = Date.now(), k = [...st.dokSw].filter(([, e]) => now - e.t >= Math.min(300e3, 30e3 * 2 ** e.n)).map(([x]) => x);
+  if (k.length) await dokSwiezo(k);
+}
+/* lista do wysłania po świeżym odczycie (urządzenie prowadzące): zostają tylko dokumenty, których wersję w narzędziu właśnie potwierdzono */
+async function dokDoWyslaniaSw() {
+  const l0 = dokDoWyslania(true); if (!l0.length) return l0;
+  const w = await dokSwiezo(l0.map(x => x.k + '/' + x.id)), now = Date.now();
+  /* dokument, którego wersji nie da się potwierdzić dłużej niż DOK_SW_DLUGO, idzie jak dawniej – wymiana nie może stanąć przez sam odczyt */
+  const mozna = x => { const k = x.k + '/' + x.id; return w.ok.has(k) || now - (st.sbOd.get(k) || now) > DOK_SW_DLUGO; };
+  if (!w.zm) return l0.filter(mozna);
+  const l = dokDoWyslania(true), L = dokLokalne();
+  /* po świeżym odczycie dokument może czekać na zmianę z bazy, a nie na wysłanie – przeniesie ją dokUzgodnij */
+  for (const k of w.ok) { const R = st.dokR && st.dokR.get(k); if (!R) continue; const e = L.get(k), d = dokDecyzja(k, e ? e.h : null, R); if ((d === 'usun_tu' || ((d === 'pobierz' || d === 'scal') && R.d)) && !st.dokCzeka.has(k)) st.dokCzeka.set(k, now); }
+  return l.filter(mozna);
 }
 const dokPendOk = (k, h) => { const p = st.dokPend.get(k); if (!p) return true; if (p.h === h || Date.now() - p.t > 60e3) { st.dokPend.delete(k); return true; } return false; };
 /* co zrobić z dokumentem (h – skrót w narzędziu albo null, R – wpis w bazie):
@@ -5385,15 +5460,24 @@ function dokScal(pn, l, x, lPozniej) {
   }
   return {d: out, konf};
 }
-/* przeniesienie zmian z bazy do narzędzia; potwierdzenie (n = s w bazie) idzie z następnym obiegiem */
+/* przeniesienie zmian z bazy do narzędzia; potwierdzenie (n = s w bazie) idzie z następnym obiegiem.
+   Zanim narzędzie dostanie wersję z bazy (pobierz, scal, usun_tu), dokument jest czytany wprost z bazy narzędzia (dokSwiezo). Dokument, którego wersji
+   nie udało się potwierdzić, czeka w st.dokCzeka (klucz → od kiedy) do następnego obiegu – najwyżej DOK_SW_DLUGO, potem zmiana jest przenoszona jak dawniej. */
 async function dokUzgodnij(keys) {
-  const L = dokLokalne(), ops = [], uw = [], teraz = new Date().toISOString();
-  for (const k of new Set(keys)) {
-    if (!DOK_KOL.includes(dokKol(k)) || DOK_POMIN.has(k)) continue;
-    const R = st.dokR.get(k); if (!R) continue;
+  let L = dokLokalne(); const ops = [], uw = [], teraz = new Date().toISOString();
+  const lista = [...new Set(keys)].filter(k => DOK_KOL.includes(dokKol(k)) && !DOK_POMIN.has(k) && st.dokR.get(k));
+  const zmienia = d => d === 'usun_tu' || d === 'pobierz' || d === 'scal';
+  const doSpr = lista.filter(k => { const l = L.get(k); return zmienia(dokDecyzja(k, l ? l.h : null, st.dokR.get(k))); });
+  let okS = new Set();
+  if (doSpr.length) { const w = await dokSwiezo(doSpr); okS = w.ok; if (w.zm) L = dokLokalne(); }
+  const now = Date.now();
+  for (const k of lista) {
+    const R = st.dokR.get(k);
     const l = L.get(k), h = l ? l.h : null;
-    if (!dokPendOk(k, h)) continue;
+    if (!dokPendOk(k, h)) { if (!st.dokCzeka.has(k)) st.dokCzeka.set(k, now); continue; }
     const dec = dokDecyzja(k, h, R);
+    if (zmienia(dec) && !okS.has(k) && now - (st.dokCzeka.get(k) || now) <= DOK_SW_DLUGO) { if (!st.dokCzeka.has(k)) st.dokCzeka.set(k, now); continue; }
+    st.dokCzeka.delete(k);
     if (dec === 'zgodne') {
       if (!R.u && R.n !== R.s) { st.potwQ.push({k: dokKol(k), id: dokId(k), s: R.s, ...(R.d ? {pn: dokPn(R.d)} : {})}); R.n = R.s; if (R.d) R.pn = dokPn(R.d); }
       delete R.d;
@@ -5477,7 +5561,10 @@ async function dokPoZapisie(wyn, part, teraz, lider) {
 /* JEDEN OBIEG urządzenia prowadzącego: wysłanie zmian i pobranie zmian z bazy w jednym wywołaniu (dalsze porcje – kolejne wywołania) */
 async function sbObieg() {
   const S = sbStan(), teraz = new Date().toISOString(), start = !!S.start;
-  const zg = start ? sbDoWyslania(true) : [], {d0, hv, hs} = start ? sbStale(S) : {d0: {}}, dok = start ? dokDoWyslania(true) : [];
+  /* zmiany z bazy odłożone w poprzednim obiegu (wersji w narzędziu nie udało się potwierdzić) – od nich zaczyna; potem lista do wysłania po świeżym odczycie */
+  if (start && st.dokSw.size) await dokSwPonow();
+  if (start && st.dokR && st.dokCzeka.size) await dokUzgodnij([...st.dokCzeka.keys()]);
+  const zg = start ? sbDoWyslania(true) : [], {d0, hv, hs} = start ? sbStale(S) : {d0: {}}, dok = start ? await dokDoWyslaniaSw() : [];
   const zgPart = zg.slice(0, SB_PART), dokPart = dokPorcja(dok), potw = st.potwQ.splice(0, 500);
   const pas = st.dokPas || (st.dokPas = {pelne: !st.dokR, od: !st.dokR || !st.dokKt ? null : new Date(Date.parse(st.dokKt) - SB_OKNO).toISOString(), odk: '', odi: '', R: st.dokR ? null : new Map(), nowe: [], kt: ''});
   let od = Date.parse(Sx(S.kt)) ? new Date(Date.parse(S.kt) - SB_OKNO).toISOString() : null, odId = '', kp = Number(S.kp) || 0, zKon = false, dKon = false, kt = '', listy = null;
@@ -5511,7 +5598,7 @@ async function sbObieg() {
   if (kt) patch.kt = kt;
   /* reszta zmian do wysłania (np. pierwsze przeniesienie całej kopii danych) – kolejne porcje w tym samym obiegu */
   for (let i = 0; i < 40 && start; i++) {
-    const zg2 = sbDoWyslania(true).slice(0, SB_PART), dok2 = dokPorcja(dokDoWyslania(true));
+    const zg2 = sbDoWyslania(true).slice(0, SB_PART), dok2 = dokPorcja(await dokDoWyslaniaSw());
     if (!zg2.length && !dok2.length) break;
     const r = await sbSql('wymiana64', {ja: sbJa(), pobierz: false, zgloszenia: zg2.map(sbDoBazy), dok: dok2});
     if (r.zapis) Object.assign(patch, await sbPoZapisie(r.zapis, zg2, S, teraz, true));
@@ -5544,6 +5631,8 @@ function sbJestCoWyslac(lider) {
    blad – błąd wywołania (kolejne takie same liczą się razem); wznowiono – koniec błędów (ile trwały, ile prób); wolno – wywołanie dłuższe niż 8 s;
    alarm / alarm_koniec – czerwony pasek wymiany (od–do, powód); lider – to urządzenie zaczęło albo przestało prowadzić wymianę;
    ekran – ekran urządzenia prowadzącego zgasł / zablokował się albo wrócił; konflikt – to samo zmieniono w narzędziu i w Supabase;
+   obraz – strona centrali miała starą wersję dokumentu (świeży odczyt z bazy narzędzia pokazał inną: ile, dok – pierwsze 10 kluczy);
+   obraz_blad – świeży odczyt z bazy narzędzia się nie udał (opis; najwyżej raz na minutę);
    godzina – podsumowanie godziny (wywołania, średni i najdłuższy czas, najdłuższy odstęp między pytaniami, błędy, minuty z ukrytym ekranem).
    W każdym wpisie: kiedy, typ, urz (urządzenie), nazwa (Surface Go / inne urządzenie), widoczny (czy ekran był włączony).
    Wpisy starsze niż 60 dni usuwa raz na dobę urządzenie prowadzące. */
@@ -5661,7 +5750,7 @@ async function sbCykl(reczne, zmiana) {
 }
 function sbZajety() { return !!st.sbBusy; }
 function sbDbg() { return {msg: st.sbMsg, busy: st.sbBusy, stopDo: st.sbStopDo - Date.now(), pauza: st.sbPauza - Date.now(), lider: sbProwadzi(), moje: [...st.mojeZm.keys()], potw: st.potwQ.length, od: st.sbOd.size, T: st.sbT}; }
-function dokStan() { return {gotowe: dokGotowe(), kol: Object.keys(st.dokL), R: st.dokR ? st.dokR.size : null, zle: [...st.dokZle], msg: st.sbMsg, moje: st.mojeZm.size, potw: st.potwQ.length, lider: sbProwadzi()}; }
+function dokStan() { return {gotowe: dokGotowe(), kol: Object.keys(st.dokL), R: st.dokR ? st.dokR.size : null, sw: st.dokSw.size, czeka: st.dokCzeka.size, zle: [...st.dokZle], msg: st.sbMsg, moje: st.mojeZm.size, potw: st.potwQ.length, lider: sbProwadzi()}; }
 let sbZT = 0; function sbZmiana() { clearTimeout(sbZT); sbZT = setTimeout(() => { try { sbCykl(false, true); } catch (_) {} }, 300); }
 /* pytanie o zmiany co ok. 3 s (centrala); inne urządzenie co 5 s wysyła swoje zmiany i sprawdza stan wymiany */
 function sbPetla() {
