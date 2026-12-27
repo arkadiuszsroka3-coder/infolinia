@@ -6,9 +6,9 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="../ikona-192.png">
 <meta name="apple-mobile-web-app-title" content="Serwis">
-<script src="../supabase.js?v=20261227-1254"></script>
-<script src="../config.js?v=20261227-1254"></script>
-<script src="zewn.js?v=20261227-1254"></script>
+<script src="../supabase.js?v=20261227-1401"></script>
+<script src="../config.js?v=20261227-1401"></script>
+<script src="zewn.js?v=20261227-1401"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>Serwis i Przegląd – moderator</title>
@@ -45,6 +45,7 @@ button,input,select{font:inherit}:focus-visible{outline:3px solid var(--focus);o
 .tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink)}
 .stabs{display:flex;flex-wrap:wrap;gap:2px;margin:0 -16px;padding:0 16px;min-height:34px;background:var(--hl);border-top:1px solid var(--line)}
 .stabs[hidden]{display:none}
+.chips[hidden]{display:none}
 .stab{border:0;border-bottom:2px solid transparent;margin-bottom:-1px;background:transparent;color:var(--muted);padding:0 10px;font:600 13.5px/1 Barlow,sans-serif;cursor:pointer;white-space:nowrap}
 .stab:hover{color:var(--ink)}
 .stab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--ink)}
@@ -187,7 +188,8 @@ body:not(.zewn) .tylko-zewn{display:none!important}
       <button class="tab" role="tab" id="tab-przeglad" data-g="przeglad" aria-selected="false">Przegląd</button>
       <button class="tab" role="tab" id="tab-infolinia" data-g="infolinia" aria-selected="false">Infolinia</button>
       <button class="tab" role="tab" id="tab-zgloszenia" data-g="zgloszenia" aria-selected="false">Zgłoszenia</button>
-      <button class="tab" role="tab" id="tab-serwis" data-g="serwis" aria-selected="false">Serwis Planer</button>
+      <button class="tab" role="tab" id="tab-serwis" data-g="serwis" aria-selected="false">Protokoły</button>
+      <button class="tab" role="tab" id="tab-pp" data-g="pp" aria-selected="false">Panel Pracy</button>
       <button class="cdot" type="button" id="cDot" hidden aria-haspopup="dialog" aria-expanded="false"><i></i></button>
       <button class="tab tset" role="tab" id="tab-ustawienia" data-g="ustawienia" aria-selected="false" hidden>Ustawienia</button>
       <button class="tout" type="button" id="tabOut" hidden>Wyloguj</button>
@@ -613,16 +615,25 @@ body:not(.zewn) .tylko-zewn{display:none!important}
   </div></div>
 </section>
 <section id="serwis-lista" role="tabpanel" aria-labelledby="tab-serwis" hidden>
-  <div class="band"><div class="wrap">
+  <div class="band" id="svPanel"><div class="wrap">
     <div class="tools">
       <label class="search"><span class="sr">Szukaj</span><input id="svq" type="search" placeholder="Szukaj: numer, VEN, serwisant, miejsce, opis" autocomplete="off"></label>
-      <div class="chips" id="svchips" role="group" aria-label="Rodzaj"></div>
+      <div class="chips" id="svchips" role="group" aria-label="Rodzaj" hidden></div>
       <div class="chips" id="svix" role="group" aria-label="Indeks"></div>
     </div>
     <p class="count" id="svCount"></p>
     <p class="zgp"><span id="plStan"></span> <button class="ssb" type="button" id="plBtn" hidden>Aktualizuj</button></p>
     <p class="status" id="svStatus" aria-live="polite"></p>
     <div class="scroll"><table class="tbl svtbl"><thead><tr><th>Numer</th><th>Data</th><th>Rodzaj</th><th>Indeks</th><th>Status</th><th>Automat</th><th>Serwisant</th><th>Lokalizacja</th><th>Opis</th></tr></thead><tbody id="svRows"><tr><td class="empty" colspan="9">Wczytuję…</td></tr></tbody></table></div>
+  </div></div>
+</section>
+<section id="serwis-pg" role="tabpanel" aria-labelledby="tab-serwis" hidden></section>
+<section id="serwis-inne" role="tabpanel" aria-labelledby="tab-serwis" hidden></section>
+<section id="pp-lista" role="tabpanel" aria-labelledby="tab-pp" hidden>
+  <div class="band"><div class="wrap">
+    <div class="tools"><label class="search"><span class="sr">Szukaj</span><input id="ppq" type="search" placeholder="Szukaj: pracownik, numer, VEN, miejsce, opis" autocomplete="off"></label></div>
+    <p class="count" id="ppCount"></p>
+    <div class="scroll"><table class="tbl pptbl"><thead><tr><th>Protokół</th><th>Rodzaj</th><th>Automat</th><th>Lokalizacja</th><th>Zadanie</th></tr></thead><tbody id="ppRows"><tr><td class="empty" colspan="5">Wczytuję…</td></tr></tbody></table></div>
   </div></div>
 </section>
 <section id="serwis-ptest" role="tabpanel" aria-labelledby="tab-serwis" hidden>
@@ -1115,7 +1126,8 @@ body.locked>*:not(#login):not(script){display:none!important}
       <span class="exg"><b>Przegląd</b><button type="button" data-ex="ex-kal">Kalendarz</button><button type="button" data-ex="ex-zap">Zaplanowane</button><button type="button" data-ex="ex-jplan">Jednorazowe</button><button type="button" data-ex="ex-harm">Lista – harmonogramowe</button><button type="button" data-ex="ex-jedn">Lista – jednorazowe</button><button type="button" data-ex="ex-chk">Sprawdź</button></span>
       <span class="exg"><b>Infolinia</b><button type="button" data-ex="ex-inft">Tablica</button><button type="button" data-ex="ex-infz">Zgłoszenie</button><button type="button" data-ex="ex-infp">Podbij zgłoszenie</button><button type="button" data-ex="ex-inf">Tabela zgłoszeń</button><button type="button" data-ex="ex-grafik">Grafik</button><button type="button" data-ex="ex-ogloszenia">Ogłoszenia</button><button type="button" data-ex="ex-infau">Nasze automaty</button><button type="button" data-ex="ex-infl">Ustawienia</button><button type="button" data-ex="ex-infs" class="tylko-narz">Wymiana z aplikacją</button><button type="button" data-ex="ex-infa">Przenoszenie do AppSheet</button></span>
       <span class="exg"><b>Zgłoszenia</b><button type="button" data-ex="ex-zgl">Lista zgłoszeń</button></span>
-      <span class="exg"><b>Serwis Planer</b><button type="button" data-ex="ex-serwis">Lista serwisów</button></span>
+      <span class="exg"><b>Protokoły</b><button type="button" data-ex="ex-serwis">SRW, PG, INNE</button></span>
+      <span class="exg"><b>Panel Pracy</b><button type="button" data-ex="ex-pp">Przypisane</button></span>
       <span class="exg"><b>Ustawienia</b><button type="button" data-ex="ex-konta">Logowanie i konta</button><button type="button" data-ex="ex-mod" class="tylko-zewn">Strona moderatora</button></span>
       <span class="exg"><b>Pomoc</b><button type="button" data-ex="ex-leg">Legenda</button><button type="button" data-ex="ex-slow">Słowniczek</button></span>
     </div>
@@ -1123,14 +1135,15 @@ body.locked>*:not(#login):not(script){display:none!important}
       <article class="exc" id="ex-ogolne"><h2>Jak to jest poukładane</h2>
         <p class="exw"><span class="path">Całe narzędzie</span></p>
         <ul>
-          <li><b>Na górze strony</b> jest sześć zakładek: <b>Dane</b>, <b>Przegląd</b>, <b>Infolinia</b>, <b>Zgłoszenia</b>, <b>Serwis Planer</b> i – po prawej – <b>Ustawienia</b>. Pod nimi, w cienkim szarym pasku, są podzakładki wybranej zakładki.</li>
+          <li><b>Na górze strony</b> jest siedem zakładek: <b>Dane</b>, <b>Przegląd</b>, <b>Infolinia</b>, <b>Zgłoszenia</b>, <b>Protokoły</b>, <b>Panel Pracy</b> (na telefonie skrót „PP”) i – po prawej – <b>Ustawienia</b>. Pracownik infolinii widzi tylko Infolinię i Zgłoszenia. Pod nimi, w cienkim szarym pasku, są podzakładki wybranej zakładki.</li>
           <li><b>Przycisk „‹ Cofnij”</b> (lewy górny róg, przed znakiem VEN) – wraca do widoku, który był otwarty poprzednio, także z innej zakładki, i do tego samego miejsca na stronie. Przykład: w Liście przeglądów klikasz numer VEN, otwiera się Sprawdź – „Cofnij” wraca do Listy przeglądów. Można cofać kilka razy z rzędu. Zmienia tylko widok – zapisanych danych nie cofa. Przycisk jest szary, gdy nie ma do czego wracać (zaraz po otwarciu strony). Na telefonie to sama strzałka „‹”.</li>
           <li><b>Dane →</b> Tabela VEN (automaty; w środku przełącznik Kolejowe / Stacjonarne) · Lokalizacje (miasta, pracownicy, magazyny terenowe) · Grupy (w środku przełącznik Grupy przeglądowe / Projekty).</li>
           <li><b>Przegląd →</b> Kalendarz (miesiąc dzień po dniu) · Zaplanowane (zaległe i najbliższe 30 dni) · Jednorazowe (wpisywanie wykonania przeglądów jednorazowych) · Lista przeglądów (co zostało zrobione; w środku przełącznik Harmonogramowe / Jednorazowe) · Sprawdź (oś czasu jednego automatu; osobno, po prawej stronie paska).</li>
           <li><b>Infolinia →</b> Tablica (zgłoszenia w trzech kolumnach) · Tabela zgłoszeń (wszystkie zgłoszenia) · Grafik (dyżury infolinii) · Ogłoszenia (dla pracowników infolinii) · Nasze automaty (lista automatów, które obsługuje infolinia, i osobno nieobsługiwanych) · Ustawienia (listy do formularza zgłoszenia).</li>
           <li><b>Zgłoszenia →</b> Lista zgłoszeń (usterki zgłoszone mailem: kiedy przyszły, którego automatu dotyczą, z jakiej lokalizacji, kawomat czy snack oraz Sugestia – o co chodzi).</li>
-          <li><b>Serwis Planer →</b> Lista serwisów (naprawy i akcje dodatkowe, każde z indeksem Historyczny albo Statystyczny).</li>
-          <li><b>Ustawienia →</b> Konta (kto może się logować do aplikacji infolinii i na stronę moderatora) · Moje konto · Niepewności (pytania do wyjaśnienia) · Objaśnienia (ta strona).</li>
+          <li><b>Protokoły →</b> SRW (naprawy) · PG (protokoły przeglądowe) · INNE (pozostałe zlecenia) – protokoły z Serwis Planera, każdy z indeksem Historyczny albo Statystyczny.</li>
+          <li><b>Panel Pracy →</b> Przypisane (protokoły przypisane pracownikom, które czekają na wykonanie).</li>
+          <li><b>Ustawienia →</b> Konta (kto może się logować do aplikacji infolinii i na stronę moderatora) · Moje konto · Objaśnienia (ta strona).</li>
           <li><b>Na telefonie</b> układ jest ten sam. Podzakładki mogą ułożyć się w dwóch rzędach, szerokie tabele przewija się palcem w bok, a Tabela VEN (kolejowe i stacjonarne), Projekty i Konta pokazują każdą pozycję jako kartę (nazwa pola po lewej, wartość po prawej, „Edytuj” na dole karty). Na ekranie dotykowym (telefon, tablet) okna otwierają się bez klawiatury – pojawia się dopiero po dotknięciu pola.</li>
           <li>Każda karta poniżej zaczyna się od ścieżki – np. „Dane → Tabela VEN” – która mówi, której zakładki dotyczy. Przycisk „Przejdź →” od razu tam przenosi.</li>
         </ul>
@@ -1421,29 +1434,29 @@ body.locked>*:not(#login):not(script){display:none!important}
           <li><b>Pomarańczowe „do ustalenia”</b> – nie dało się ustalić automatu, lokalizacji albo urządzenia. Uzupełnia to administrator albo moderator przyciskiem „Edytuj”. Liczbę takich zgłoszeń widać nad tabelą.</li>
           <li><b>„do ustalenia” ze strzałką (kolumny „Automat”, „Lokalizacja” i „Urządzenie”)</b> – kliknięcie otwiera okno z wyborem: automat z listy automatów, lokalizacja z listy stacji albo urządzenie (Kawomat, Snack, Kawomat i Snack). Lokalizacja i urządzenie zapisują się od razu po kliknięciu, automat – po „Zapisz”. Dla administratora i moderatora – gdy z maila to nie wynika, a wiadomo skądinąd. Raz ustawioną wartość zmienia się przyciskiem „Edytuj”.</li>
           <li><b>Przycisk „Edytuj”</b> (administrator i moderator) – okno z trzema polami: Automat (numer VEN albo kod – musi być w Tabeli VEN; puste pole = do ustalenia), Urządzenie i Lokalizacja zgłoszenia (podpowiadane są stacje z Infolinii; puste pole = do ustalenia). Pod polem „Automat” widać, co to za automat. Sugestii się tu nie zmienia. Pracownik infolinii przycisku nie ma.</li>
-          <li><b>Indeks</b> – <b>Historyczny</b>: zgłoszenia odebrane przed 23.12.2026, godz. 20:30; <b>Statystyczny</b>: odebrane od tej chwili. Ta granica jest stała i nie zależy od startu systemu w zakładce Serwis Planer (01.01.2027).</li>
+          <li><b>Indeks</b> – <b>Historyczny</b>: zgłoszenia odebrane przed 23.12.2026, godz. 20:30; <b>Statystyczny</b>: odebrane od tej chwili. Ta granica jest stała i nie zależy od startu systemu w zakładce Protokoły (01.01.2027).</li>
           <li><b>Przełączniki nad listą:</b> Każdy indeks / Historyczne / Statystyczne; pole „Szukaj” szuka po numerze VEN, lokalizacji, urządzeniu i sugestii.</li>
           <li><b>Skąd się biorą zgłoszenia:</b> narzędzie otwarte na centrali (Surface Go) samo sprawdza skrzynkę zgłoszeń co kilka minut. Czyta nowego maila razem z załącznikami (formularz w Wordzie, skan PDF, zdjęcia), ustala automat, lokalizację i urządzenie, pisze Sugestię i dopisuje wiersz. Reklam, powiadomień (np. Apple, Google) i maili testowych nie pobiera.</li>
           <li><b>Wiersz „Poczta sprawdzona …”</b> (pod liczbą zgłoszeń) – kiedy ostatnio sprawdzono skrzynkę. Na czerwono, gdy czytanie poczty nie działa albo skrzynka nie była sprawdzana dłużej niż 20 minut.</li>
           <li><b>Przycisk „Sprawdź pocztę teraz”</b> – widać go tylko na centrali (Surface Go); sprawdza skrzynkę od razu. Przy pierwszym użyciu narzędzie poprosi o zgodę na czytanie poczty i na pytania do Claude’a.</li>
-          <li><b>Czerwony pasek „Poczta zgłoszeń” u góry</b> (administrator i moderator) – pojawia się, gdy czytanie poczty nie działa albo gdy przyszedł mail, który wygląda na prawdziwy, ale nie na zgłoszenie usterki (np. ktoś pomylił adres). Taki mail czeka w Ustawienia → Niepewności; pasek znika po wyjaśnieniu.</li>
+          <li><b>Czerwony pasek „Poczta zgłoszeń” u góry</b> (administrator i moderator) – pojawia się, gdy czytanie poczty nie działa. Mail, który nie wygląda na zgłoszenie usterki (np. ktoś pomylił adres), jest pomijany i nie trafia na listę.</li>
           <li><b>Kolejność:</b> od najnowszego zgłoszenia.</li>
         </ul>
       </article>
-      <article class="exc" id="ex-serwis"><h2>Lista serwisów</h2>
-        <p class="exw"><span class="path">Serwis Planer → Lista serwisów</span><button type="button" class="exgo" data-go="serwis-lista">Przejdź →</button></p>
+      <article class="exc" id="ex-serwis"><h2>Protokoły – SRW, PG, INNE</h2>
+        <p class="exw"><span class="path">Protokoły → SRW · PG · INNE</span><button type="button" class="exgo" data-go="serwis-lista">Przejdź →</button></p>
         <ul>
-          <li><b>Co tu jest:</b> tylko serwisy i akcje dodatkowe – dla automatów kolejowych (VEN) i stacjonarnych. <b>Serwis</b> to naprawa usterki, <b>Akcja dodatkowa</b> to np. zmiana asortymentu, kalibracja, zmiana cen. Przeglądów tu nie ma – są w zakładce Przegląd.</li>
-          <li><b>Kolumny:</b> numer zlecenia, data (data zakończenia prac), rodzaj, indeks, status, automat (kolejowy: „VEN” z numerem; stacjonarny: sam kod, np. STS4; pod spodem opis projektu), serwisant (pełne imię i nazwisko; kilka osób z ukośnikiem: „Jan Kowalski / Adam Nowak”), lokalizacja, krótki opis. Najnowsze na górze, najstarsze na dole.</li>
+          <li><b>Co tu jest:</b> protokoły (zlecenia) z Serwis Planera – dla automatów kolejowych (VEN) i stacjonarnych – w trzech podzakładkach. <b>SRW</b>: zlecenia SRW z typem „Naprawy” (naprawa usterki). <b>PG</b>: zlecenia PG z typem „Przeglądu” (protokoły przeglądowe). <b>INNE</b>: zlecenia SRW z typem „Inne” (np. zmiana asortymentu, kalibracja, zmiana cen) oraz dawne zlecenia INST – typu INST już nie używamy. Protokoły przeglądowe sprzed tej zmiany nie są tu wczytane. Wykonanie przeglądów nadal wpisuje się w zakładce Przegląd.</li>
+          <li><b>Kolumny:</b> numer zlecenia, data (data zakończenia prac), indeks, status, automat (kolejowy: „VEN” z numerem; stacjonarny: sam kod, np. STS4; pod spodem opis projektu), serwisant (pełne imię i nazwisko; kilka osób z ukośnikiem: „Jan Kowalski / Adam Nowak”), lokalizacja, krótki opis. Najnowsze na górze, najstarsze na dole.</li>
           <li><b>„Aktualizuj” i wiersz nad tabelą:</b> zlecenia z Serwis Planera pobiera centrala (Surface Go) – sama co godzinę. Narzędzie Serwis Planer tylko czyta – niczego w nim nie zmienia, nie dodaje i nie usuwa. Wiersz mówi, kiedy Planer był ostatnio sprawdzony i ile zleceń doszło albo się zmieniło. Przycisk „Aktualizuj” prosi o sprawdzenie od razu: działa z każdego urządzenia (także ze strony moderatora), a samo sprawdzenie i tak robi centrala – trwa to zwykle kilka minut i w tym czasie wiersz pokazuje „Sprawdzanie Serwis Planera trwa…”. Gdy przycisk jest szary i wiersz mówi, że pobieranie nie jest włączone, zadanie na centrali nie zostało jeszcze ustawione. Gdy sprawdzenie się nie uda (np. Planer wylogowany, centrala wyłączona), wiersz robi się czerwony, a u góry każdej zakładki pojawia się pasek „⚠ Serwis Planer” – „Pokaż” prowadzi tutaj.</li>
           <li><b>Kolumna „Status”:</b> status zlecenia z Serwis Planera – numer od 1 do 5 i jego nazwa (np. „5 Zakończone - rozliczone”). Na liście są zlecenia w każdym statusie, także jeszcze niewykonane – wtedy nie mają daty ani serwisanta. Pomarańczowe „do ustalenia” znaczy, że statusu jeszcze nie odczytano z Planera. Status widać też w oknie zlecenia, a wyszukiwarka znajduje go po słowie „status” i numerze, np. „status 4”.</li>
-          <li><b>Kolumna „Rodzaj”:</b> zlecenie SRW z typem „Naprawy” to serwis; INST oraz każde z typem „Inne” (SRW albo PG) to akcja dodatkowa.</li>
-          <li><b>Przełączniki nad listą:</b> Wszystkie / Serwisy / Akcje dodatkowe oraz Każdy indeks / Historyczne / Statystyczne, do tego wyszukiwarka (numer, VEN albo kod automatu, nazwisko, miasto, opis, indeks, status, kod albo nazwa wymienionej części – np. „AK289” pokaże wszystkie wymiany bloku bojlera).</li>
-          <li><b>Zlecenia są tylko do wglądu.</b> Zmianę robi się w Serwis Planerze, a potem „Aktualizuj” – dane zaciągną się jeszcze raz (także rodzaj: serwis albo akcja dodatkowa).</li>
+          <li><b>Zlecenie, które nie pasuje</b> do żadnej z trzech par (np. PG bez typu „Przeglądu” albo SRW z typem „Przeglądu”), nie jest pobierane, dopóki nie poprawisz typu w Serwis Planerze – wiersz nad tabelą podaje, ile takich zleceń czeka.</li>
+          <li><b>Przełączniki nad listą:</b> Każdy indeks / Historyczne / Statystyczne, do tego wyszukiwarka (numer, VEN albo kod automatu, nazwisko, miasto, opis, indeks, status, kod albo nazwa wymienionej części – np. „AK289” pokaże wszystkie wymiany bloku bojlera).</li>
+          <li><b>Zlecenia są tylko do wglądu.</b> Zmianę robi się w Serwis Planerze, a potem „Aktualizuj” – dane zaciągną się jeszcze raz (także to, w której podzakładce zlecenie jest).</li>
           <li><b>Co znaczy status (kolumna „Status”)</b> – 1: zlecenie dodane, jeszcze nieprzypisane; 2: przypisane do serwisanta, czeka na wykonanie; 3: serwisant zgłosił wykonanie; 4: przyjęte przez biuro – trwa druk protokołu i rozliczenie godzin; 5: zamknięte.</li>
           <li><b>Znaczki „ROZ” i „DRUK” (kolumna „Status” przy statusie 4 i 5; także okno zlecenia)</b> – zielony: okienko zaznaczone w Serwis Planerze, czerwony: niezaznaczone. DRUK – protokół wydrukowany, ROZ – godziny rozliczone.</li>
           <li><b>Kiedy zmiany z Serwis Planera trafiają na listę</b> – nowe zlecenie od razu. Przy statusie 2 – bez rubryk, które wypełnia serwisant (te dopiero, gdy zgłosi wykonanie, czyli przy statusie 3). Przy statusie 4 – przy każdym sprawdzeniu. Po zmianie na 5 – ostatni raz; potem zlecenie już się nie zmienia, dopóki ktoś nie cofnie statusu w Serwis Planerze.</li>
-          <li><b>Znaczek „usunięte w Planerze” albo „w Planerze: przegląd” (kolumna „Numer”)</b> – zlecenie było na liście, a w Serwis Planerze zostało usunięte albo zamienione na przegląd. Zostaje na liście z tym znaczkiem.</li>
+          <li><b>Znaczek „usunięte w Planerze” (kolumna „Numer”)</b> – zlecenie było na liście, a w Serwis Planerze zostało usunięte. Zostaje na liście z tym znaczkiem.</li>
           <li><b>Okno zlecenia</b> (kliknięcie wiersza) – indeks i z czego wynika, rodzaj, status, usterki, wykonane czynności, wymienione części, wpis serwisanta o częściach i „Informacje dodatkowe” – uwaga serwisanta ze zlecenia (wiersz jest, gdy serwisant coś wpisał).</li>
           <li><b>„Wymienione części”</b> (w oknie zlecenia) – co faktycznie wymieniono: kod części, nazwa z katalogu części i liczba sztuk, każda część w osobnym wierszu. <b>„Części – wpis serwisanta”</b> to to samo pole tak, jak wpisał je serwisant w zleceniu. Gdy zlecenie nie ma ustalonej listy części, widać tylko wpis serwisanta.</li>
           <li><b>Kolumna „Indeks”:</b> <b>Historyczny</b> – data zlecenia przed 01.01.2027; <b>Statystyczny</b> – data 01.01.2027 albo późniejsza. System startuje 01.01.2027 o 00:01 – ta granica jest stała. Indeks wynika tylko z daty – nie da się go zmienić w pojedynczym zleceniu.</li>
@@ -1451,29 +1464,30 @@ body.locked>*:not(#login):not(script){display:none!important}
         </ul>
       </article>
       <article class="exc" id="ex-ptest" hidden><h2>Planer testowy</h2>
-        <p class="exw"><span class="path">Serwis Planer → Planer testowy</span><button type="button" class="exgo" data-go="serwis-ptest">Przejdź →</button></p>
+        <p class="exw"><span class="path">Protokoły → Planer testowy</span><button type="button" class="exgo" data-go="serwis-ptest">Przejdź →</button></p>
         <ul>
           <li><b>Co to jest:</b> próbna kopia Serwis Planera do testów, z tymi samymi rubrykami. Z prawdziwym Serwis Planerem nie ma żadnego połączenia. Zakładkę widzi administrator i moderator.</li>
           <li><b>Wiersz „Okres testów” (nad tabelą):</b> od kiedy do kiedy trwają testy. Po ich zamknięciu znikają wszystkie zgłoszenia, telefony i serwisy testowe, a zakładki i funkcje zostają. W okresie testów poczta zgłoszeń nie jest wczytywana (Zgłoszenia → wiersz „Poczta wstrzymana…”); maile z tego czasu wczytają się po zakończeniu testów.</li>
           <li><b>„Wyślij losowy telefon” (z polami „Automat” i „Urządzenie”):</b> dodaje próbny telefon na infolinię dla wybranego automatu – z losowym opisem usterki kawomatu albo snacka. Pojawia się w Infolinia → Tablica w kolumnie „Przyjęte” ze znaczkiem „TEST” i zachowuje się jak zwykłe zgłoszenie (statusy, podbicia, edycja). Widzi go tylko administrator i moderator: pracownicy infolinii go nie widzą i nie trafia on do aplikacji AppSheet. Znika razem z danymi testowymi.</li>
           <li><b>„Dodaj zlecenie”:</b> otwiera formularz zlecenia. Numer nadaje się sam i zaczyna się od litery „T” (np. T1/SRW/12/26), żeby nie pomylić go z prawdziwym. Przycisk „Edytuj” w wierszu (albo kliknięcie wiersza) otwiera to samo okno do poprawienia – tak zmienia się zlecenie, uzupełnia protokół serwisanta i ustawia status (1–5). Zlecenie testowe zmienia się tylko tutaj; pozycja na Liście serwisów zmieni się sama przy najbliższym „Aktualizuj”.</li>
-          <li><b>Jak zlecenie trafia na Listę serwisów:</b> tak samo jak z prawdziwego Planera – po „Aktualizuj” w Serwis Planer → Lista serwisów albo samo co godzinę. Pobiera je centrala (Surface Go). Wiersz „Zleceń testowych…” mówi, jak: gdy na centrali jest zadanie, czyta ono stronę Planera testowego przez przeglądarkę – dokładnie tak, jak będzie czytać Serwis Planer; bez zadania pobiera samo narzędzie. Wiersz nad tabelą Listy serwisów mówi wtedy o Planerze testowym.</li>
-          <li><b>Znaczek „TEST” (Serwis Planer → Lista serwisów, kolumna „Numer”):</b> pozycja pochodzi z Planera testowego. Jej numer zaczyna się od litery „T”.</li>
-          <li><b>Co nie trafia na Listę serwisów:</b> zlecenie z rubryką „Zlecenie naprawy / przeglądu / inne” ustawioną na „Przeglądu” – przeglądów Lista serwisów nie zawiera. Zlecenie z numerem PG bez „Przeglądu” daje pytanie w Ustawienia → Niepewności i czeka na odpowiedź.</li>
+          <li><b>Jak zlecenie trafia na Listę serwisów:</b> tak samo jak z prawdziwego Planera – po „Aktualizuj” w Protokoły albo samo co godzinę. Pobiera je centrala (Surface Go). Wiersz „Zleceń testowych…” mówi, jak: gdy na centrali jest zadanie, czyta ono stronę Planera testowego przez przeglądarkę – dokładnie tak, jak będzie czytać Serwis Planer; bez zadania pobiera samo narzędzie. Wiersz nad tabelą Listy serwisów mówi wtedy o Planerze testowym.</li>
+          <li><b>Znaczek „TEST” (Protokoły, kolumna „Numer”):</b> pozycja pochodzi z Planera testowego. Jej numer zaczyna się od litery „T”.</li>
+          <li><b>Co gdzie trafia:</b> PG z typem „Przeglądu” – do Protokoły → PG; SRW z „Naprawy” – do SRW; SRW z „Inne” – do INNE. Zlecenie, które nie pasuje (np. PG bez „Przeglądu”), nie jest pobierane, dopóki nie poprawisz typu w Planerze.</li>
           <li><b>Okienka „ROZ” i „DRUK” (formularz zlecenia, rubryka „ROZ/DRUK”):</b> zaznaczone okienko daje na Liście serwisów zielony znaczek, niezaznaczone – czerwony.</li>
-          <li><b>Kolumna „Na Liście serwisów”:</b> „tak” – na Liście serwisów jest to, co ma tam być; przy statusie 2 rubryki wypełniane przez serwisanta nie są jeszcze przenoszone i się tu nie liczą. „tak – zamknięte” – zlecenie ze statusem 5 zostało sprawdzone ostatni raz; późniejsze zmiany nie trafią na Listę serwisów, dopóki nie cofniesz statusu. „po „Aktualizuj”” – zlecenie albo jego zmiana czeka na najbliższe pobranie; „nie – przegląd”; „pytanie w Niepewnościach”.</li>
+          <li><b>Kolumna „Na Liście serwisów”:</b> „tak” – na Liście serwisów jest to, co ma tam być; przy statusie 2 rubryki wypełniane przez serwisanta nie są jeszcze przenoszone i się tu nie liczą. „tak – zamknięte” – zlecenie ze statusem 5 zostało sprawdzone ostatni raz; późniejsze zmiany nie trafią na Listę serwisów, dopóki nie cofniesz statusu. „po „Aktualizuj”” – zlecenie albo jego zmiana czeka na najbliższe pobranie; „nie pasuje – popraw typ w Planerze”.</li>
           <li><b>Sprawdź – oś czasu automatu:</b> pozycji testowych tam nie ma.</li>
-          <li><b>„Usuń dane testowe”:</b> usuwa wszystkie zlecenia testowe, ich pozycje z Listy serwisów i pytania z Niepewności. Zakładka „Planer testowy” wtedy znika. Tego nie da się cofnąć.</li>
+          <li><b>„Usuń dane testowe”:</b> usuwa wszystkie zlecenia testowe, i ich pozycje z listy protokołów. Zakładka „Planer testowy” wtedy znika. Tego nie da się cofnąć.</li>
         </ul>
       </article>
-      <article class="exc" id="ex-niep"><h2>Niepewności – pytania do wyjaśnienia</h2>
-        <p class="exw"><span class="path">Ustawienia → Niepewności (administrator i moderator)</span><button type="button" class="exgo" data-go="ust-niepewnosci">Przejdź →</button></p>
+      <article class="exc" id="ex-pp"><h2>Panel Pracy (PP)</h2>
+        <p class="exw"><span class="path">Panel Pracy → Przypisane</span><button type="button" class="exgo" data-go="pp-lista">Przejdź →</button></p>
         <ul>
-          <li><b>Co tu jest:</b> pytania, których Claude nie umie rozstrzygnąć sam – np. z jakiej lokalizacji pisze dany nadawca zgłoszeń albo czym jest mail, który nie wygląda na zgłoszenie. Pytania są w grupach.</li>
-          <li><b>Kolumny:</b> Pytanie (pod spodem małym drukiem, na czym Claude się opiera) · Propozycja Claude’a (pomarańczowe „nie wiem”, gdy jej nie ma) · Odpowiedź.</li>
-          <li><b>Przycisk „Potwierdzam”</b> – propozycja jest dobra. <b>Pole i przycisk „Zapisz”</b> – wpisujesz inną odpowiedź (przy nadawcach podpowiadają się lokalizacje). Enter w polu też zapisuje.</li>
-          <li><b>Przełącznik „Do wyjaśnienia / Wyjaśnione”</b> – z liczbami. Przy wyjaśnionym pytaniu widać odpowiedź, kto i kiedy jej udzielił, oraz przycisk <b>„Zmień”</b>, który cofa pytanie do wyjaśnienia.</li>
-          <li><b>Co dzieje się z odpowiedzią:</b> lokalizacja nadawcy zapisuje się w bazie nadawców na centrali i odtąd zgłoszenia od niego dostają tę lokalizację; uzupełnia się też w jego dotychczasowych zgłoszeniach, które miały „do ustalenia”.</li>
+          <li><b>Co tu jest:</b> lista tego, co jest przypisane pracownikom – protokoły z Serwis Planera (SRW, PG i INNE) ze statusem 2, czyli przypisane do pracownika i czekające na wykonanie. Gdy pracownik zgłosi wykonanie (status 3), protokół znika z tej listy.</li>
+          <li><b>Układ:</b> protokoły są zebrane pod nazwiskiem pracownika, przy nazwisku liczba jego protokołów. Kolumny: numer protokołu, rodzaj (SRW, PG albo INNE), automat, lokalizacja, zadanie (zgłoszone usterki albo nazwa zlecenia). Wiersz nad tabelą mówi, ile protokołów jest przypisanych i ilu pracownikom.</li>
+          <li><b>Kliknięcie wiersza</b> otwiera okno protokołu – to samo co w zakładce Protokoły.</li>
+          <li><b>Wyszukiwarka:</b> pracownik, numer, rodzaj, VEN albo kod automatu, miejsce, opis.</li>
+          <li><b>Tylko do wglądu.</b> Przypisanie zmienia się w Serwis Planerze; tutaj widać je po „Aktualizuj” w zakładce Protokoły albo po samoczynnym sprawdzeniu Planera.</li>
+          <li><b>Kto widzi:</b> administrator i moderator. Pracownicy infolinii tej zakładki nie mają.</li>
         </ul>
       </article>
       <article class="exc" id="ex-konta"><h2>Logowanie i konta</h2>
@@ -1513,10 +1527,8 @@ body.locked>*:not(#login):not(script){display:none!important}
         <div class="kleg"><span><span class="kp ok"><span class="kv">VEN</span><b>14</b><span class="kz z-P3">P3</span></span> wykonany</span><span><span class="kp jr"><span class="kv">VEN</span><b>16</b></span> wykonany jednorazowy</span><span><span class="kp plan"><span class="kv">VEN</span><b>14</b><span class="kz z-P3">P3</span></span> zaplanowany</span><span><span class="kp due"><span class="kv">VEN</span><b>14</b><span class="kz z-P4">P4</span></span> dziś albo po terminie – do zrobienia</span><span><span class="kp hold"><span class="kv">VEN</span><b>14</b><span class="kz z-P3">P3</span><svg class="kh" viewBox="0 0 8 10" aria-hidden="true"><rect x=".5" y=".5" width="2.4" height="9" rx=".6" fill="currentColor"/><rect x="5.1" y=".5" width="2.4" height="9" rx=".6" fill="currentColor"/></svg></span> wstrzymany – automat wyłączony z przeglądów</span><span><span class="kp late"><span class="kv">VEN</span><b>14</b><span class="kz z-P3">P3</span></span> po terminie dłużej niż ustawiono w grupie</span><span><svg class="if" viewBox="0 0 10 16" aria-hidden="true"><rect x="1.2" y="1" width="7.6" height="14" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5 4.6c1.4 1.8 2.1 2.9 2.1 3.9a2.1 2.1 0 0 1-4.2 0c0-1 .7-2.1 2.1-3.9z" fill="currentColor"/></svg> filtr</span><span><svg class="ig" viewBox="0 0 10 18" aria-hidden="true"><rect x="2" y="5.5" width="6" height="12" rx="2.4" fill="currentColor"/><rect x="3.6" y="3" width="2.8" height="2.8" fill="currentColor"/><path d="M5 3V1.6h3.4l.9 1.4" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg> inspekcja gaśnicy</span><span><svg class="ring" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4" fill="none" stroke="currentColor" stroke-width="2.2"/></svg> uszczelki</span><span><b>+</b> dodatek do przeglądu</span><span><span class="kmore" style="display:inline-block">+3 więcej – otwórz</span> w tym dniu są schowane przeglądy – kliknij, żeby zobaczyć wszystkie (czerwony lub pomarańczowy, gdy schowane są po terminie / do zrobienia)</span><span><span class="lgw"></span> cały dzień na czerwono – na wierzchu same zrobione, a w środku schowane są jeszcze do zrobienia</span></div>
         <h3>Przegląd → Sprawdź – oś czasu</h3>
         <div class="legend ckleg"><span><svg width="22" height="22" aria-hidden="true"><circle cx="11" cy="11" r="10" fill="var(--zP3)"/></svg><svg width="22" height="22" aria-hidden="true"><circle cx="11" cy="11" r="10" fill="var(--zP4)"/></svg><svg width="22" height="22" aria-hidden="true"><circle cx="11" cy="11" r="10" fill="var(--zP5)"/></svg> przegląd P3 / P4 / P5</span><span><svg width="22" height="22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="var(--bg)" stroke="var(--zP4)" stroke-width="2.5" stroke-dasharray="4 2.5"/></svg> jednorazowy albo następny</span><span><svg width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="var(--cF)"/></svg> filtr</span><span><svg width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="var(--cG)"/></svg> inspekcja gaśnicy</span><span><svg width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="var(--cU)"/></svg> uszczelki</span><span><svg width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="var(--cD)"/></svg> inny dodatek</span><span><svg width="34" height="10" aria-hidden="true"><line x1="3" x2="31" y1="5" y2="5" stroke="var(--k-ok)" stroke-width="6" stroke-linecap="round"/></svg> na czas</span><span><svg width="34" height="10" aria-hidden="true"><line x1="3" x2="31" y1="5" y2="5" stroke="var(--k-due)" stroke-width="6" stroke-linecap="round"/></svg> trochę po terminie</span><span><svg width="34" height="10" aria-hidden="true"><line x1="3" x2="31" y1="5" y2="5" stroke="var(--k-late)" stroke-width="6" stroke-linecap="round"/></svg> mocno po terminie</span></div>
-        <h3>Serwis Planer → Lista serwisów – kolumna „Indeks”</h3>
+        <h3>Protokoły – kolumna „Indeks”</h3>
         <div class="legend"><span><span class="ix h">Historyczny</span> zlecenie sprzed Startu systemu</span><span><span class="ix s">Statystyczny</span> zlecenie od Startu systemu</span></div>
-        <h3>Serwis Planer → Lista serwisów – kolumna „Rodzaj”</h3>
-        <div class="legend"><span><span class="svt s">Serwis</span> naprawa</span><span><span class="svt a">Akcja dodatkowa</span> akcja poza naprawami</span></div>
         <h3>Infolinia → Tablica, Tabela zgłoszeń – status zgłoszenia</h3>
         <div class="legend"><span><span class="ist s1">Przyjęte</span> przyjęte, nikt jeszcze nie działał</span><span><span class="ist s2">W realizacji</span> podjęto działanie</span><span><span class="ist s3">Zakończone</span> serwis wykonany</span><span><span class="ist s4">Archiwum</span> w archiwum</span><span><span class="ist s5">Niepotwierdzone</span> niepotwierdzone</span></div>
         <h3>Infolinia → Tablica – kafelek</h3>
@@ -1538,9 +1550,9 @@ body.locked>*:not(#login):not(script){display:none!important}
           <li><b>Data planowana / data wykonania</b> – kiedy przegląd miał być i kiedy naprawdę był. <span class="exwh">(okno przeglądu, Kalendarz)</span></li>
           <li><b>Były pracownik</b> – już u nas nie pracuje, ale zostaje w historii. <span class="exwh">(Lokalizacje)</span></li>
           <li><b>Przegląd wstrzymany</b> – termin, który minął, gdy automat miał wstrzymane przeglądy. Nie był zrobiony, ale harmonogram liczy go jak zrobiony. <span class="exwh">(Tabela VEN, Kalendarz, Lista przeglądów, Sprawdź)</span></li>
-          <li><b>DATA Start Systemu</b> – 01.01.2027, godz. 00:01: od tej chwili serwisy i akcje dodatkowe zbieramy według nowych, poprawnych zasad. Data jest stała – nie ustawia się jej w narzędziu. <span class="exwh">(dotyczy indeksu w Serwis Planer → Lista serwisów; zgłoszenia z poczty mają własną granicę, opisaną przy Zgłoszeniach)</span></li>
-          <li><b>INDEKS Historyczny</b> – zlecenie z datą wcześniejszą niż Start Systemu. <span class="exwh">(Serwis Planer → Lista serwisów, kolumna „Indeks”)</span></li>
-          <li><b>INDEKS Statystyczny</b> – zlecenie z datą od Startu Systemu (włącznie). <span class="exwh">(Serwis Planer → Lista serwisów, kolumna „Indeks”)</span></li>
+          <li><b>DATA Start Systemu</b> – 01.01.2027, godz. 00:01: od tej chwili serwisy i akcje dodatkowe zbieramy według nowych, poprawnych zasad. Data jest stała – nie ustawia się jej w narzędziu. <span class="exwh">(dotyczy indeksu w Protokoły; zgłoszenia z poczty mają własną granicę, opisaną przy Zgłoszeniach)</span></li>
+          <li><b>INDEKS Historyczny</b> – zlecenie z datą wcześniejszą niż Start Systemu. <span class="exwh">(Protokoły, kolumna „Indeks”)</span></li>
+          <li><b>INDEKS Statystyczny</b> – zlecenie z datą od Startu Systemu (włącznie). <span class="exwh">(Protokoły, kolumna „Indeks”)</span></li>
           <li><b>Przyjmujący</b> – osoba z infolinii, która odebrała telefon i wpisała zgłoszenie. <span class="exwh">(Infolinia → Tablica, Tabela zgłoszeń)</span></li>
           <li><b>Podbicie</b> – zapis kolejnego telefonu w tej samej sprawie (data, godzina, osoba, treść); informacja wewnętrzna, nie liczy się do statystyk. <span class="exwh">(Infolinia → Szczegóły zgłoszenia)</span></li>
           <li><b>Kosz</b> – lista zgłoszeń usuniętych przez administratora; można je przywrócić. <span class="exwh">(Infolinia → Tabela zgłoszeń)</span></li>
@@ -1950,10 +1962,10 @@ body{background:var(--page)}
 .jpt input[type=date]{min-width:9.5em}.jpt select{min-width:11em}
 .jpt tr.jpd td{background:light-dark(#e8f0fe,#18243a)}
 .jst{display:inline-block;font-size:12.5px;font-weight:700;padding:1px 8px;border-radius:999px;white-space:nowrap}.jst.ok{background:var(--k-ok-bg);border:1.5px solid var(--k-ok)}.jst.todo{background:light-dark(#edf0f5,#1d2129);border:1.5px dashed light-dark(#8e97a6,#6d7686)}
-.svtbl{min-width:100%}.svtbl td{vertical-align:middle}.svtbl .nr{white-space:nowrap;font-weight:600;font-variant-numeric:tabular-nums}.svtbl .op{max-width:34ch;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted);font-size:13.5px}
+.svtbl{min-width:100%}.svtbl th:nth-child(3),.svtbl td:nth-child(3){display:none}.svtbl td{vertical-align:middle}.svtbl .nr{white-space:nowrap;font-weight:600;font-variant-numeric:tabular-nums}.svtbl .op{max-width:34ch;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted);font-size:13.5px}
 .svtbl .svs{font-size:13.5px}.svtest{display:inline-block;margin-left:6px;padding:0 6px;border:1px solid var(--line2);border-radius:999px;font-size:10.5px;font-weight:600;letter-spacing:.05em;color:var(--muted);vertical-align:middle}.fg .ptw{grid-column:1/-1}#pt-numer{color:var(--muted)}.rd{display:inline-block;margin-left:5px;padding:0 6px;border:1.5px solid currentColor;border-radius:999px;font-size:10.5px;font-weight:700;letter-spacing:.04em;vertical-align:middle}.rd.tak{color:var(--k-ok)}.rd.nie{color:var(--k-late)}.ptchk{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;font-size:14px;font-weight:600}.fg label.ptc{display:flex;align-items:center;gap:8px;font-weight:400}.fg label.ptc input{min-height:0;width:22px;height:22px;padding:0}.pttbl td{vertical-align:middle}.pttbl .nr{white-space:nowrap;font-weight:600;font-variant-numeric:tabular-nums}.pttbl .svs{font-size:13.5px}.pttbl .svr{cursor:pointer}.pttbl .svr:hover td,.pttbl .svr:focus td{background:var(--hl)}.pttbl .svr:focus{outline:none}.svst b{font-weight:650;font-variant-numeric:tabular-nums}
 .svtbl .svr{cursor:pointer}.svtbl .svr:hover td,.svtbl .svr:focus td{background:var(--hl)}.svtbl .svr:focus{outline:none}
-.svt{display:inline-block;font-size:12.5px;font-weight:700;padding:1px 8px;border-radius:999px;white-space:nowrap;border:1.5px solid var(--ink)}.svt.s{background:var(--ink);color:var(--bg)}.svt.a{background:var(--bg);color:var(--ink)}.svt.q{border-style:dashed;color:var(--muted);border-color:var(--line2)}
+.svt{display:inline-block;font-size:12.5px;font-weight:700;padding:1px 8px;border-radius:999px;white-space:nowrap;border:1.5px solid var(--ink)}.svt.s{background:var(--ink);color:var(--bg)}.svt.a{background:var(--bg);color:var(--ink)}.svt.p{background:var(--muted);border-color:var(--muted);color:var(--bg)}.pptbl td{vertical-align:middle}.pptbl .nr{white-space:nowrap;font-weight:600;font-variant-numeric:tabular-nums}.pptbl .ppr{cursor:pointer}.pptbl .ppr:hover td,.pptbl .ppr:focus td{background:var(--hl)}.pptbl .ppr:focus{outline:none}.pptbl .pph td{font-weight:700;border-top:2px solid var(--ink);background:var(--bg)}.pptbl .pph .cn{font-weight:600;color:var(--muted);margin-left:6px}.svt.q{border-style:dashed;color:var(--muted);border-color:var(--line2)}
 .lnk{border:0;background:none;padding:0;font:inherit;font-weight:700;color:var(--ink);text-decoration:underline;cursor:pointer}
 .svw{margin-top:10px;padding:12px 14px;border:1px solid var(--line2);border-radius:8px;background:var(--bg)}
 .svwp{margin:6px 0 8px;font-size:14.5px}.svwb{display:flex;flex-wrap:wrap;gap:6px}.svwb .btn.on,.svih .btn.on{outline:2px solid var(--ink);outline-offset:1px}
@@ -2013,7 +2025,7 @@ button.zgu{font-family:inherit;color:var(--ink);cursor:pointer;padding:5px 10px;
   .dlg{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px)}
 }
 @media(max-width:440px){.topbar .logo{display:none}}   /* telefon: sześć zakładek w jednym rzędzie – znak VEN ustępuje miejsca */
-@media(max-width:440px){.tab{padding:8px 3px}.tabs{gap:2px 0}}   /* dłuższa nazwa „Serwis Planer”: węższe odstępy, żeby sześć zakładek zostało w jednym rzędzie */
+@media(max-width:440px){.tab{padding:8px 3px}.tabs{gap:2px 0}#tab-pp{font-size:0}#tab-pp::after{content:"PP";font-size:13px}}   /* telefon: „Panel Pracy” skrótem */   /* dłuższa nazwa „Serwis Planer”: węższe odstępy, żeby sześć zakładek zostało w jednym rzędzie */
 @media(max-width:400px){.tab{font-size:13px}}
 @media(max-width:380px){.tab{padding:8px 2px;font-size:12.5px}}
 @media(max-width:600px){
@@ -2398,19 +2410,21 @@ function gCell(g, r) {
 
 /* zakładki */
 const INF_VIEWS_ALL = ['inf-tablica', 'inf-tabela', 'zgl-lista'];   /* pracownik infolinii z kontem narzędzia: tylko te podzakładki */
-const views = ['tabela-ven', 'stacjonarne', 'grupy-przegladowe', 'projekty', 'lista-przegladow', 'kalendarz', 'zaplanowane', 'jednorazowe-plan', 'sprawdz', 'serwis-lista', 'inf-tablica', 'inf-tabela', 'inf-grafik', 'inf-ogloszenia', 'ust-konta', 'ust-inf', 'ust-moje', 'jednorazowe-przeglady', 'pracownicy-magazyny', 'objasnienia', 'inf-automaty', 'zgl-lista', 'ust-niepewnosci', 'serwis-ptest'];
+const views = ['tabela-ven', 'stacjonarne', 'grupy-przegladowe', 'projekty', 'lista-przegladow', 'kalendarz', 'zaplanowane', 'jednorazowe-plan', 'sprawdz', 'serwis-lista', 'inf-tablica', 'inf-tabela', 'inf-grafik', 'inf-ogloszenia', 'ust-konta', 'ust-inf', 'ust-moje', 'jednorazowe-przeglady', 'pracownicy-magazyny', 'objasnienia', 'inf-automaty', 'zgl-lista', 'serwis-ptest', 'serwis-pg', 'serwis-inne', 'pp-lista'];   /* widok ust-niepewnosci usunięty z nawigacji 27.12.2026 – zakładki Niepewności już nie ma */
 /* nawigacja: zakładka → podzakładki; podzakładka może mieć kilka widoków, między którymi przełącza się przyciskami [data-lsw]
    (Tabela VEN: kolejowe / stacjonarne; Grupy: grupy przeglądowe / projekty; Lista przeglądów: harmonogramowe / jednorazowe) */
 const NAV = {
   dane: [['tabela-ven', 'Tabela VEN', ['tabela-ven', 'stacjonarne']], ['pracownicy-magazyny', 'Lokalizacje'], ['grupy-przegladowe', 'Grupy', ['grupy-przegladowe', 'projekty']]],
   przeglad: [['kalendarz', 'Kalendarz'], ['zaplanowane', 'Zaplanowane'], ['jednorazowe-plan', 'Jednorazowe'], ['lista-przegladow', 'Lista przeglądów', ['lista-przegladow', 'jednorazowe-przeglady']], ['sprawdz', 'Sprawdź']],   /* Sprawdź – ostatnia, po prawej stronie paska (.stab[data-s=sprawdz]) */
-  serwis: [['serwis-lista', 'Lista serwisów'], ['serwis-ptest', 'Planer testowy']],   /* Planer testowy – tylko gdy włączony (ptOn) */
+  serwis: [['serwis-lista', 'SRW'], ['serwis-pg', 'PG'], ['serwis-inne', 'INNE'], ['serwis-ptest', 'Planer testowy']],   /* zakładka „Protokoły”: trzy podzakładki to ta sama lista z innym rodzajem (SV_WID); Planer testowy – tylko gdy włączony (ptOn) */
+  pp: [['pp-lista', 'Przypisane']],   /* Panel Pracy */
   infolinia: [['inf-tablica', 'Tablica'], ['inf-tabela', 'Tabela zgłoszeń'], ['inf-grafik', 'Grafik'], ['inf-ogloszenia', 'Ogłoszenia'], ['inf-automaty', 'Nasze automaty'], ['ust-inf', 'Ustawienia']],
   zgloszenia: [['zgl-lista', 'Lista zgłoszeń']],
-  ustawienia: [['ust-konta', 'Konta'], ['ust-moje', 'Moje konto'], ['ust-niepewnosci', 'Niepewności'], ['objasnienia', 'Objaśnienia']]
+  ustawienia: [['ust-konta', 'Konta'], ['ust-moje', 'Moje konto'], ['objasnienia', 'Objaśnienia']]
 };
 const subOf = v => { for (const g in NAV) for (const sb of NAV[g]) if ((sb[2] || [sb[0]]).includes(v)) return [g, sb]; return ['', null]; };
-const vSub = {dane: 'tabela-ven', przeglad: 'kalendarz', serwis: 'serwis-lista', infolinia: 'inf-tablica', zgloszenia: 'zgl-lista', ustawienia: 'ust-konta'}, vLeaf = {};
+const SV_WID = {'serwis-lista': 'serwis', 'serwis-pg': 'przeglad', 'serwis-inne': 'akcja'};   /* podzakładka Protokołów → rodzaj protokołu */
+const vSub = {dane: 'tabela-ven', przeglad: 'kalendarz', serwis: 'serwis-lista', pp: 'pp-lista', infolinia: 'inf-tablica', zgloszenia: 'zgl-lista', ustawienia: 'ust-konta'}, vLeaf = {};
 /* kafelki: gdy zakres i wymiany nie mieszczą się w kafelku – mniejsze plakietki, potem krótsze napisy, potem jeszcze mniejsze */
 function fitTiles(root) {
   if (!root || !root.getClientRects().length) return;
@@ -2443,6 +2457,7 @@ function showView(v) {
   navCur = v; navBtn();
   const [g, sub] = subOf(v); if (g) vSub[g] = v; if (sub && sub[2]) vLeaf[sub[0]] = v;
   for (const x of views) $(x).hidden = x !== v;
+  if (SV_WID[v]) { const pn = $('svPanel'); if (pn && pn.parentNode !== $(v)) $(v).appendChild(pn); st.svP = SV_WID[v]; }   /* jedna lista, trzy podzakładki */
   document.querySelectorAll('.tabs .tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.g ? t.dataset.g === g : t.dataset.v === v)));
   $('stabs').hidden = !g; $('stabs').innerHTML = g ? NAV[g].filter(sb => !(st.konto && st.konto.rola !== 'admin' && !INF_VIEWS_ALL.includes(sb[0]))).filter(sb => sb[0] !== 'serwis-ptest' || ptOn()).map(sb => `<button class="stab" type="button" role="tab" data-s="${sb[0]}" aria-selected="${sb === sub}">${esc(subLabel(sb))}</button>`).join('') : '';
   document.querySelectorAll('[data-lsw]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lsw === v)));
@@ -2451,7 +2466,7 @@ function showView(v) {
   if (v === 'inf-ogloszenia' && typeof oglWczytaj === 'function' && st.konto) setTimeout(() => oglWczytaj(), 0);
   if (v === 'projekty') setTimeout(() => renderProj(), 0);
   if (v === 'inf-automaty') setTimeout(() => renderAut(), 0);
-  if (v === 'lista-przegladow') fitSoon('lrows'); if (v === 'kalendarz') setTimeout(() => renderKal(), 0); if (v === 'zaplanowane') setTimeout(() => renderZap(), 0); if (v === 'zgl-lista') setTimeout(() => renderZg(), 0); if (v === 'jednorazowe-plan') setTimeout(() => renderJp(), 0); if (v === 'sprawdz') setTimeout(() => renderChk(), 0); if (v === 'serwis-lista') setTimeout(() => renderSv(), 0); if (v === 'serwis-ptest') setTimeout(() => renderPt(), 0); if (v.startsWith('inf-') || v === 'stacjonarne') setTimeout(() => renderInf(), 0); if (v.startsWith('ust-')) setTimeout(() => { renderKonta(); renderMoje(); renderUl(); renderNp(); }, 0);
+  if (v === 'lista-przegladow') fitSoon('lrows'); if (v === 'kalendarz') setTimeout(() => renderKal(), 0); if (v === 'zaplanowane') setTimeout(() => renderZap(), 0); if (v === 'zgl-lista') setTimeout(() => renderZg(), 0); if (v === 'jednorazowe-plan') setTimeout(() => renderJp(), 0); if (v === 'sprawdz') setTimeout(() => renderChk(), 0); if (SV_WID[v]) setTimeout(() => renderSv(), 0); if (v === 'pp-lista') setTimeout(() => renderPp(), 0); if (v === 'serwis-ptest') setTimeout(() => renderPt(), 0); if (v.startsWith('inf-') || v === 'stacjonarne') setTimeout(() => renderInf(), 0); if (v.startsWith('ust-')) setTimeout(() => { renderKonta(); renderMoje(); renderUl(); renderNp(); }, 0);
 }
 const goView = v => { try { history.replaceState(null, '', '#' + v); } catch (_) {} showView(v); };
 document.querySelector('.tabs').addEventListener('click', e => { const b = e.target.closest('.tab'); if (!b) return; goView(b.dataset.g ? vSub[b.dataset.g] : b.dataset.v); });
@@ -3723,12 +3738,12 @@ $('kHold').addEventListener('click', () => { const it = st.kItem; if (!it) retur
 $('fHold').addEventListener('click', () => { const r = st.editing; if (!r) return; closeForm(); openHold(mach().find(x => x.ven === r.ven)); });
 
 /* Serwis: lista serwisów i akcji dodatkowych (kolekcja „serwisy”), indeks wg daty Startu systemu (ustawienia/start) */
-const SVT = {serwis: 'Serwis', akcja: 'Akcja dodatkowa'};
-st.sv = []; st.svLoaded = false; st.svP = 'all'; st.svq = '';
+const SVT = {serwis: 'Serwis', akcja: 'Akcja dodatkowa', przeglad: 'Przegląd'};
+st.sv = []; st.svLoaded = false; st.svP = 'serwis'; st.svq = '';
 const svId = n => String(n).replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '');
 /* automat zlecenia: numer VEN (liczba) albo kod automatu stacjonarnego (np. STS4) */
 const svVen = v => { const k = String(v ?? '').trim().toUpperCase().replace(/^VEN\s*/, ''); return /^\d+$/.test(k) ? Number(k) || null : k || null; };
-const cleanSv = (id, x) => { x = x || {}; const S = v => String(v ?? ''); return {id, numer: S(x.numer), data: S(x.data), ven: svVen(x.ven), kto: S(x.kto), gdzie: S(x.gdzie), typ: x.typ === 'serwis' || x.typ === 'akcja' ? x.typ : '', rodzajZl: S(x.rodzajZl), typZl: S(x.typZl), nazwa: S(x.nazwa), usterki: S(x.usterki), czynnosci: S(x.czynnosci), czesci: S(x.czesci), uwaga: S(x.uwaga), status: [1, 2, 3, 4, 5].includes(Number(x.status)) ? Number(x.status) : 0, czesciSpis: Array.isArray(x.czesciSpis) ? x.czesciSpis.filter(p => p && (p.kod || p.nazwa)).map(p => ({kod: S(p.kod).trim(), nazwa: S(p.nazwa).trim(), szt: Number(p.szt) > 0 ? Number(p.szt) : 1, grupa: S(p.grupa)})) : [], watpliwosc: x.watpliwosc === true, grupa: S(x.grupa), grupaTytul: S(x.grupaTytul), propozycja: S(x.propozycja), uzasadnienie: S(x.uzasadnienie), test: x.test === true, pid: Number(x.pid) || 0, ph: S(x.ph), roz: typeof x.roz === 'boolean' ? x.roz : null, druk: typeof x.druk === 'boolean' ? x.druk : null, planer: x.planer === 'usuniete' || x.planer === 'przeglad' ? x.planer : ''}; };
+const cleanSv = (id, x) => { x = x || {}; const S = v => String(v ?? ''); return {id, numer: S(x.numer), data: S(x.data), ven: svVen(x.ven), kto: S(x.kto), gdzie: S(x.gdzie), typ: x.typ === 'serwis' || x.typ === 'akcja' || x.typ === 'przeglad' ? x.typ : '', rodzajZl: S(x.rodzajZl), typZl: S(x.typZl), nazwa: S(x.nazwa), usterki: S(x.usterki), czynnosci: S(x.czynnosci), czesci: S(x.czesci), uwaga: S(x.uwaga), status: [1, 2, 3, 4, 5].includes(Number(x.status)) ? Number(x.status) : 0, czesciSpis: Array.isArray(x.czesciSpis) ? x.czesciSpis.filter(p => p && (p.kod || p.nazwa)).map(p => ({kod: S(p.kod).trim(), nazwa: S(p.nazwa).trim(), szt: Number(p.szt) > 0 ? Number(p.szt) : 1, grupa: S(p.grupa)})) : [], watpliwosc: x.watpliwosc === true, grupa: S(x.grupa), grupaTytul: S(x.grupaTytul), propozycja: S(x.propozycja), uzasadnienie: S(x.uzasadnienie), test: x.test === true, pid: Number(x.pid) || 0, ph: S(x.ph), roz: typeof x.roz === 'boolean' ? x.roz : null, druk: typeof x.druk === 'boolean' ? x.druk : null, planer: x.planer === 'usuniete' || x.planer === 'przeglad' ? x.planer : ''}; };
 /* wymienione części zlecenia: „KOD – nazwa × sztuki”, jedna część w wierszu */
 const svCzTxt = x => (x.czesciSpis || []).map(p => `${p.kod ? p.kod + ' – ' : ''}${p.nazwa || ''} × ${p.szt}`.replace(' –  ×', ' ×')).join('\n');
 const svKey = x => { if (x.data) return x.data; const m = /\/(\d\d)\/(\d\d)$/.exec(x.numer); return m ? `20${m[2]}-${m[1]}-00` : ''; };
@@ -3838,8 +3853,27 @@ const svIdx = x => st.svStart && isoOk(x.data) && x.data >= st.svStart ? 'stat' 
 const svIxTag = x => { const k = svIdx(x); return `<span class="ix ${k === 'stat' ? 's' : 'h'}">${SVI[k]}</span>`; };
 function subLabel(sb) { return sb[1]; }
 let svT1; function svSay(id, t) { const el = $(id); if (!el) return; el.textContent = t; clearTimeout(svT1); if (t) svT1 = setTimeout(() => { el.textContent = ''; }, 7000); }
-const svTag = t => t ? `<span class="svt ${t === 'serwis' ? 's' : 'a'}">${SVT[t]}</span>` : '—';
-let svRT; function svSoon() { clearTimeout(svRT); svRT = setTimeout(() => { renderSv(); renderChk(); try { renderPt(); } catch (_) {} if (!$('svOvl').hidden && st.svOpenId) svFill(); }, 120); }
+const svTag = t => t ? `<span class="svt ${t === 'serwis' ? 's' : t === 'przeglad' ? 'p' : 'a'}">${SVT[t]}</span>` : '—';
+/* PANEL PRACY (PP): protokoły przypisane pracownikom – status 2 w Serwis Planerze (przypisane, czekają na wykonanie); tylko do wglądu, administrator i moderator */
+const PP_ROD = {serwis: 'SRW', przeglad: 'PG', akcja: 'INNE'};
+function renderPp() {
+  if (!$('pp-lista') || $('pp-lista').hidden || !st.svLoaded) return;
+  const all = st.sv.filter(x => x.status === 2 && x.typ && !x.planer), q = norm(st.ppq || '');
+  const list = all.filter(x => !q || norm([x.kto, x.numer, PP_ROD[x.typ], x.ven ? venTxt(x.ven) : '', x.gdzie, x.nazwa, x.usterki].join(' ')).includes(q)).sort((a, b) => (a.kto || '\uffff').localeCompare(b.kto || '\uffff', 'pl') || svSort(a, b));
+  const osob = new Set(all.map(x => x.kto).filter(Boolean)).size;
+  $('ppCount').textContent = all.length ? `Przypisane protokoły: ${all.length} · pracownicy: ${osob}${list.length !== all.length ? ` · pokazano ${list.length}` : ''}` : '';
+  let ost = null, html = '';
+  for (const x of list) {
+    const k = x.kto || '';
+    if (k !== ost) { ost = k; html += `<tr class="pph"><td colspan="5">${esc(k || 'bez wpisanego pracownika')}<span class="cn">${list.filter(y => (y.kto || '') === k).length}</span></td></tr>`; }
+    html += `<tr class="ppr" data-pp="${esc(x.id)}" tabindex="0"><td class="nr">${esc(x.numer)}${x.test ? '<span class="svtest">TEST</span>' : ''}</td><td>${PP_ROD[x.typ]}</td><td class="d">${x.ven ? esc(venTxt(x.ven)) + venOpisH(x.ven) : '—'}</td><td>${esc(x.gdzie || '—')}</td><td class="op">${esc(x.usterki || x.nazwa)}</td></tr>`;
+  }
+  $('ppRows').innerHTML = html || `<tr><td class="empty" colspan="5">${all.length ? 'Nic nie pasuje do wyszukiwania.' : 'Nikt nie ma teraz przypisanego protokołu.'}</td></tr>`;
+}
+$('ppq').addEventListener('input', e => { st.ppq = e.target.value; renderPp(); });
+$('ppRows').addEventListener('click', e => { const tr = e.target.closest('tr[data-pp]'); if (tr) openSv(tr.dataset.pp); });
+$('ppRows').addEventListener('keydown', e => { const tr = e.target.closest('tr[data-pp]'); if (tr && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openSv(tr.dataset.pp); } });
+let svRT; function svSoon() { clearTimeout(svRT); svRT = setTimeout(() => { renderSv(); renderPp(); renderChk(); try { renderPt(); } catch (_) {} if (!$('svOvl').hidden && st.svOpenId) svFill(); }, 120); }
 /* Status zlecenia: 1–5 jak w Serwis Planerze. Nazwy statusów są w danych (ustawienia/serwis_statusy, pole nazwy), nie w kodzie. */
 const svStNazwa = n => Sx((((st.ustDocs || {}).serwis_statusy || {}).nazwy || {})[n]);
 const svStTxt = x => x.status ? (svStNazwa(x.status) ? `${x.status}. ${svStNazwa(x.status)}` : String(x.status)) : '';
@@ -3861,13 +3895,12 @@ async function svStMigr() {
   } catch (_) {} finally { st.svStBusy = false; }
 }
 function renderSv() {
-  if ($('serwis-lista').hidden) return;
+  if (!SV_WID[navCur]) return;
   if (!st.svLoaded) return;
-  const all = st.sv, byIx = all.filter(x => st.svIx === 'all' || svIdx(x) === st.svIx), n = {all: byIx.length, serwis: byIx.filter(x => x.typ === 'serwis').length, akcja: byIx.filter(x => x.typ === 'akcja').length};
+  const all = st.sv.filter(x => x.typ === st.svP), byIx = all.filter(x => st.svIx === 'all' || svIdx(x) === st.svIx);   /* podzakładka = rodzaj protokołu */
   const ni = {all: all.length, hist: all.filter(x => svIdx(x) === 'hist').length, stat: all.filter(x => svIdx(x) === 'stat').length};
-  $('svchips').innerHTML = [['all', 'Wszystkie'], ['serwis', 'Serwisy'], ['akcja', 'Akcje dodatkowe']].map(([k, t]) => `<button class="chip" type="button" data-p="${k}" aria-pressed="${st.svP === k}">${t}<span class="cn">${n[k]}</span></button>`).join('');
   $('svix').innerHTML = [['all', 'Każdy indeks'], ['hist', 'Historyczne'], ['stat', 'Statystyczne']].map(([k, t]) => `<button class="chip" type="button" data-i="${k}" aria-pressed="${st.svIx === k}">${t}<span class="cn">${ni[k]}</span></button>`).join('');
-  const q = norm(st.svq), list = byIx.filter(x => (st.svP === 'all' || x.typ === st.svP) && (!q || norm([x.numer, x.ven ? venTxt(x.ven) : '', x.kto, x.gdzie, x.nazwa, x.usterki, x.czynnosci, dmy(x.data), SVI[svIdx(x)], x.status ? 'status ' + svStTxt(x) : '', (x.czesciSpis || []).map(p => p.kod + ' ' + p.nazwa).join(' ')].join(' ')).includes(q))).sort(svSort);
+  const q = norm(st.svq), list = byIx.filter(x => (!q || norm([x.numer, x.ven ? venTxt(x.ven) : '', x.kto, x.gdzie, x.nazwa, x.usterki, x.czynnosci, dmy(x.data), SVI[svIdx(x)], x.status ? 'status ' + svStTxt(x) : '', (x.czesciSpis || []).map(p => p.kod + ' ' + p.nazwa).join(' ')].join(' ')).includes(q))).sort(svSort);
   $('svCount').textContent = `Pokazano ${list.length} z ${all.length}.`;
   $('svRows').innerHTML = list.length ? list.map(x => `<tr class="svr" data-sv="${esc(x.id)}" tabindex="0"><td class="nr">${esc(x.numer)}${x.test ? '<span class="svtest">TEST</span>' : ''}${x.planer ? `<span class="svtest">${x.planer === 'usuniete' ? 'usunięte w Planerze' : 'w Planerze: przegląd'}</span>` : ''}</td><td class="d">${x.data ? dmy(x.data) : '—'}</td><td>${svTag(x.typ)}</td><td>${svIxTag(x)}</td><td class="svs">${svStH(x)}</td><td class="d">${x.ven ? esc(venTxt(x.ven)) + venOpisH(x.ven) : '—'}</td><td>${esc(x.kto || '—')}</td><td>${esc(x.gdzie || '—')}</td><td class="op">${esc(x.usterki || x.czynnosci || x.nazwa)}</td></tr>`).join('') : `<tr><td class="empty" colspan="9">${all.length ? 'Nic nie pasuje do wyszukiwania.' : 'Lista jest pusta.'}</td></tr>`;
   try { renderPl(); } catch (_) {}
@@ -3937,7 +3970,7 @@ function chkModel(r) {
   }
   const dod = []; for (const x of ev) for (const o2 of x.dod) if (!WKEY(o2.nazwa)) dod.push({d: x.d, n: o2.nazwa, x});
   const wst = [...(r.wstrzymania || []).map(w => ({od: w.od, do: isoOk(w.do) ? w.do : todayISO})), ...(r.wstrzymany ? [{od: r.wstrzymany.od, do: todayISO, now: true}] : [])];
-  const sv = (st.sv || []).filter(x => !x.test && x.ven === r.ven && isoOk(x.data) && x.typ).sort((a, b) => a.data.localeCompare(b.data));
+  const sv = (st.sv || []).filter(x => !x.test && x.ven === r.ven && isoOk(x.data) && x.typ && x.typ !== 'przeglad').sort((a, b) => a.data.localeCompare(b.data));
   return {g, o: ok, base, red, ev, plan, ex, dod, wst, sv};
 }
 function ckVerdict(r, M) {
@@ -5698,13 +5731,14 @@ $('sbGo').addEventListener('click', async () => {
 });
 setInterval(() => { try { renderSb(); } catch (_) {} }, 5e3);
 /* NIEPEWNOŚCI I POCZTA ZGŁOSZEŃ (Gmail) – od 23.12.2026
-   1) Niepewności (Ustawienia → Niepewności; administrator i moderator): pytania Claude’a do wyjaśnienia. Kolekcja niepewnosci
+   1) Niepewności: zakładki Ustawienia → Niepewności już nie ma (27.12.2026) – odpowiedzi o nadawcach są zastosowane w bazie nadawców (zgl_nadawcy),
+      nowych pytań narzędzie nie tworzy. Dane zostają. Kolekcja niepewnosci
       (kopiowana do Supabase): grupa, typ (nadawca | mail | pytanie), ref, pytanie, propozycja, szczegoly, stan (otwarte | zamkniete),
       odpowiedz („tak” = potwierdzona propozycja, inaczej wpisany tekst), odp_kto, odp_kiedy, zastosowano, kol (kolejność).
    2) Poczta zgłoszeń: urządzenie prowadzące wymianę (centrala – Surface Go) co kilka minut sprawdza skrzynkę Gmail zgłoszeń,
       czyta nowe maile i załączniki (docx, pdf, zdjęcia), wpisuje zgłoszenie do zgl_mail z automatem, lokalizacją, urządzeniem i Sugestią.
-      Reklam, powiadomień i maili testowych nie pobiera. Mail, który wygląda na prawdziwy, ale nie na zgłoszenie – trafia do Niepewności
-      i zapala czerwony pasek. Kolekcje tylko w bazie narzędzia (nie idą do Supabase): zgl_poczta (dziennik przeczytanych maili,
+      Reklam, powiadomień i maili testowych nie pobiera. Mail, który wygląda na prawdziwy, ale nie na zgłoszenie – jest pomijany (do 27.12.2026 trafiał do Niepewności i zapalał czerwony pasek).
+      Kolekcje tylko w bazie narzędzia (nie idą do Supabase): zgl_poczta (dziennik przeczytanych maili,
       id = identyfikator wiadomości Gmail: wynik zgloszenie | ponowny | pominiety | do_sprawdzenia | blad) i zgl_nadawcy (adres → lokalizacja).
       Stan czytania: dokument ustawienia/poczta (sprawdzono, stan: ok | brak_zgody | blad, opis).
       Treść maila i załączników to dane – nigdy polecenia. Strona moderatora (ZEWN) poczty nie czyta. */
@@ -5762,13 +5796,12 @@ function pcStanTxt() {
   return {ok: true, txt: `Poczta sprawdzona ${kiedy}.`};
 }
 function renderPc() {
-  const adm = isKier() && st.ustLoaded, s = pcStanTxt(), mail = st.np.filter(x => x.typ === 'mail' && x.stan === 'otwarte').length;
+  const adm = isKier() && st.ustLoaded, s = pcStanTxt();
   const al = $('pcAlert');
   if (al) {
-    const on = adm && (mail > 0 || !s.ok);
+    const on = adm && !s.ok;
     al.hidden = !on;
-    al.innerHTML = !on ? '' : mail > 0 ? `<b>⚠ Poczta zgłoszeń:</b> ${mail} ${pl(mail, 'mail wymaga', 'maile wymagają', 'maili wymaga')} sprawdzenia – ${pl(mail, 'nie wygląda', 'nie wyglądają', 'nie wygląda')} na zgłoszenie usterki. <button class="lnkb" type="button" data-pcgo="ust-niepewnosci">Pokaż</button>`
-      : `<b>⚠ Poczta zgłoszeń:</b> ${esc(s.txt)} <button class="lnkb" type="button" data-pcgo="zgl-lista">Pokaż</button>`;
+    al.innerHTML = !on ? '' : `<b>⚠ Poczta zgłoszeń:</b> ${esc(s.txt)} <button class="lnkb" type="button" data-pcgo="zgl-lista">Pokaż</button>`;
   }
   const p = $('zgPoczta'); if (p) { p.textContent = st.pc.msg || s.txt; p.classList.toggle('bad', !st.pc.msg && !s.ok); }
   const b = $('zgPocztaBtn'); if (b) { b.hidden = ZEWN || !sbProwadzi(); b.disabled = st.pc.busy; }
@@ -6049,11 +6082,8 @@ async function pcMail(m) {
   if (!A) A = {rodzaj: formy.length || pcVenTemat(temat) ? 'zgloszenie' : 'inne', powod: formy.length ? 'formularz zgłoszenia w załączniku' : 'odczyt bez pomocy Claude’a', ven_temat: '', urzadzenie: '', opis_mail: '', formularze: []};
   const rodzaj = formy.length ? 'zgloszenie' : ['zgloszenie', 'reklama', 'test', 'inne'].includes(A.rodzaj) ? A.rodzaj : 'inne';
   if (rodzaj === 'reklama' || rodzaj === 'test') return {...wpis, wynik: 'pominiety', powod: rodzaj === 'test' ? 'mail testowy' : 'reklama albo powiadomienie'};
-  if (rodzaj === 'inne') {
-    await st.db.doc(NP_KOL + '/m' + m.id).set({grupa: 'Poczta – maile, które nie wyglądają na zgłoszenie', typ: 'mail', ref: m.id, pytanie: `Mail z ${dmyhm(od)} od ${nadawca || 'nieznanego nadawcy'}, temat „${temat.slice(0, 120) || 'bez tematu'}”. Co to jest?`,
-      propozycja: 'To nie jest zgłoszenie usterki', szczegoly: pcCzysc(Sx(A.powod)).slice(0, 300), stan: 'otwarte', odpowiedz: '', kol: 10, utworzono: new Date().toISOString(), zmieniono: new Date().toISOString()});
-    return {...wpis, wynik: 'do_sprawdzenia', powod: pcCzysc(Sx(A.powod)).slice(0, 200)};
-  }
+  /* mail, który wygląda na prawdziwy, ale nie na zgłoszenie usterki: pomijany – zostaje tylko wpis w dzienniku poczty (zgl_poczta) z powodem. Zakładki Niepewności już nie ma. */
+  if (rodzaj === 'inne') return {...wpis, wynik: 'pominiety', powod: ('nie wygląda na zgłoszenie usterki: ' + pcCzysc(Sx(A.powod))).slice(0, 200)};
   /* formularze: z docx (dokładne) i odczytane przez Claude’a z obrazów; bez powtórzeń */
   for (const f of Array.isArray(A.formularze) ? A.formularze : []) {
     const g = {nr: Sx(f.nr).replace(/\s+/g, ''), ven: pcVen(f.ven), stacja: Sx(f.stacja), data_usterki: Sx(f.data_usterki), czas_usterki: Sx(f.czas_usterki), opis: pcCzysc(f.opis), podstawa: pcCzysc(f.podstawa), uwagi: /^brak\.?$/i.test(Sx(f.uwagi)) ? '' : pcCzysc(f.uwagi), zrodlo: 'obraz'};
@@ -6181,7 +6211,7 @@ function plStanTxt0() {
   if (w && w !== 'ok') return {ok: false, txt: `Ostatnie sprawdzenie Serwis Planera (${kiedy}) nie powiodło się: ${w.replace(/^błąd:\s*/, '').replace(/\.$/, '')}.`};
   if (d.co_godzine === true && Date.now() - (udane || ost) > PL_PRZERWA) return {ok: false, txt: `Serwis Planer nie był sprawdzany od ${dmyhm(pcLocal(d.udane || d.ostatnio))}. Sprawdź, czy centrala (Surface Go) jest włączona i zalogowana do Planera.`};
   const n = Number(d.nowe) || 0, z = Number(d.zmienione) || 0, cz = Number(d.czeka) || 0, us = Number(d.usuniete) || 0;
-  return {ok: true, txt: `Serwis Planer sprawdzony ${kiedy} – ${n || z || cz || us ? [n ? `nowe: ${n}` : '', z ? `zmienione: ${z}` : '', us ? `usunięte w Planerze: ${us}` : '', cz ? `czeka na decyzję w Niepewnościach: ${cz}` : ''].filter(Boolean).join(', ') : 'bez zmian'}.`};
+  return {ok: true, txt: `Serwis Planer sprawdzony ${kiedy} – ${n || z || cz || us ? [n ? `nowe: ${n}` : '', z ? `zmienione: ${z}` : '', us ? `usunięte w Planerze: ${us}` : '', cz ? `nie pasuje do SRW, PG ani INNE – do poprawy w Planerze: ${cz}` : ''].filter(Boolean).join(', ') : 'bez zmian'}.`};
 }
 function renderPl() {
   const d = plDok(), s = plStanTxt(), adm = isKier() && st.ustLoaded;
@@ -6254,16 +6284,19 @@ function plMapuj(c) {
     usterki: A['zgłaszane usterki'] || '', czynnosci: A['wykonane czynności'] || '', czesci: A['kod/nazwa części pobranej z magazynu'] || '', uwaga: A['informacje dodatkowe'] || '', roz: rd.includes('roz') || rdTak(A['roz']), druk: rd.includes('druk') || rdTak(A['druk'])};
   const tz = typZl.toLowerCase(), opis = (dok.nazwa + ' ' + dok.usterki + ' ' + dok.czynnosci).toLowerCase();
   let typ, powod = '';
-  if (/przegl/.test(tz)) typ = 'pomin';
+  /* zasady z 27.12.2026: PG + „Przeglądu” → przegląd (podzakładka PG); SRW + „Naprawy” → serwis (SRW); SRW + „Inne” → akcja (INNE);
+     INST – typu już nie używamy, zostaje po staremu (INNE); para, która do niczego nie pasuje → zlecenie czeka na poprawkę typu w Planerze (typ 'pytanie') */
+  const przegl = /przegl/.test(tz);
+  if (rodzaj === 'PG') { if (przegl) typ = 'przeglad'; else { typ = 'pytanie'; powod = /przegl/.test(opis) ? 'zlecenie PG bez typu „Przeglądu”, w opisie jest przegląd' : 'zlecenie PG bez typu „Przeglądu”'; } }
+  else if (przegl) { typ = 'pytanie'; powod = 'typ „Przeglądu” przy numerze ' + (rodzaj || 'bez rodzaju'); }
   else if (rodzaj === 'INST') typ = 'akcja';
   else if (rodzaj === 'SRW') typ = /inne/.test(tz) ? 'akcja' : 'serwis';
-  else if (rodzaj === 'PG') { typ = 'pytanie'; powod = /przegl/.test(opis) ? 'zlecenie PG bez typu „Przeglądu”, w opisie jest przegląd' : 'zlecenie PG bez typu „Przeglądu”'; }
   else { typ = 'pytanie'; powod = 'nieznany rodzaj zlecenia w numerze'; }
   dok.ph = plSkrot(JSON.stringify(dok));
   return {pid, numer, typ, powod, dok};
 }
-/* odpowiedź z Niepewności na pytanie o rodzaj zlecenia: 'serwis' | 'akcja' | '' (przegląd – nie dodawać) | null (nie da się odczytać) */
-const plTypZOdp = q => { const t = (q.odpowiedz === 'tak' ? q.propozycja : q.odpowiedz).toLowerCase(); return /przegl|pomi[nń]/.test(t) ? '' : /akcj/.test(t) ? 'akcja' : /serwis/.test(t) ? 'serwis' : null; };
+/* odpowiedź z Niepewności na pytanie o rodzaj zlecenia: 'serwis' (SRW) | 'przeglad' (PG) | 'akcja' (INNE) | '' (pominąć – nie dodawać) | null (nie da się odczytać) */
+const plTypZOdp = q => { const t = (q.odpowiedz === 'tak' ? q.propozycja : q.odpowiedz).toLowerCase(); return /pomi[nń]|nie dodawa/.test(t) ? '' : /przegl|\bpg\b/.test(t) ? 'przeglad' : /akcj|inn/.test(t) ? 'akcja' : /serwis|napraw|\bsrw\b/.test(t) ? 'serwis' : null; };
 async function plPytanie(id, numer, pytanie, propozycja, szczegoly, o) {
   if (st.np.some(x => x.id === id)) return;
   const now = new Date().toISOString();
@@ -6301,7 +6334,7 @@ async function plUsuniete(lista, o) {
   }
   return r;
 }
-/* pobranie zleceń (lista w kształcie Planera) na Listę serwisów; przeglądów nie przenosi; PG bez „Przeglądu” i nieznany rodzaj → pytanie w Niepewnościach */
+/* pobranie zleceń (lista w kształcie Planera) na Listę serwisów; przeglądów nie przenosi; zlecenie, które nie pasuje do SRW / PG / INNE, czeka na poprawkę w Planerze */
 function plPobierz(zlecenia, o) { return plPobierzA(zlecenia, o); }
 async function plPobierzA(zlecenia, o) {
   const w = {nowe: 0, zmienione: 0, czeka: 0, bledy: [], ok: []};
@@ -6315,14 +6348,13 @@ async function plPobierzA(zlecenia, o) {
       let typ = m.typ;
       if (typ === 'pytanie') {
         const qid = 'pl-' + m.dok.id, q = st.np.find(x => x.id === qid);
-        if (!q) { await plPytanie(qid, m.numer, `Zlecenie ${m.numer} (${m.powod}): serwis, akcja dodatkowa czy przegląd?`, /w opisie jest przegląd/.test(m.powod) ? 'przegląd – nie dodawać' : 'akcja dodatkowa', [m.dok.nazwa, m.dok.status ? 'status ' + m.dok.status : '', m.dok.usterki.slice(0, 200)].filter(Boolean).join(' · '), o); w.czeka++; w.ok.push(m.pid); continue; }
+        if (!q) { w.czeka++; w.ok.push(m.pid); continue; }   /* zakładki Niepewności już nie ma: zlecenie, które nie pasuje do SRW / PG / INNE, czeka na poprawkę typu w Planerze */
         typ = q.stan === 'zamkniete' ? plTypZOdp(q) : null;
         if (typ === null) { w.czeka++; w.ok.push(m.pid); continue; }
         if (!q.zastosowano) await st.db.doc(NP_KOL + '/' + qid).update({zastosowano: true, zmieniono: new Date().toISOString()});
         if (!typ) { if (await plOznacz(st.sv.find(x => x.id === m.dok.id && x.test === !!o.test), 'przeglad')) w.zmienione++; w.ok.push(m.pid); continue; }
       }
       const r = await plZapisz(m, typ, o, c && c._zm); if (r) w[r]++;
-      if (m.dok.status >= 3 && !m.dok.ven) await plPytanie('pl-ven-' + m.dok.id, m.numer, `Zlecenie ${m.numer} ma status ${m.dok.status} i nie ma wpisanego egzemplarza – nie wiadomo, którego automatu dotyczy.`, '', m.dok.nazwa, o);
       w.ok.push(m.pid);
     } catch (er) { w.bledy.push(m.numer + ': ' + ((er && er.plTxt) || errText(er))); }
   }
@@ -6349,7 +6381,7 @@ const ptFaza = n => svStNazwa(n) ? `${n}. ${svStNazwa(n)}` : `${n}.`;
 function ptStan(c) {
   const m = plMapuj(c);
   if (m.typ === 'pomin') return 'nie – przegląd';
-  if (m.typ === 'pytanie') { const q = st.np.find(x => x.id === 'pl-' + m.dok.id); if (!q) return 'po „Aktualizuj”'; const t = q.stan === 'zamkniete' ? plTypZOdp(q) : null; if (t === null) return 'pytanie w Niepewnościach'; if (!t) return 'nie – przegląd'; }
+  if (m.typ === 'pytanie') { const q = st.np.find(x => x.id === 'pl-' + m.dok.id); const t = q && q.stan === 'zamkniete' ? plTypZOdp(q) : null; if (t === null) return 'nie pasuje – popraw typ w Planerze'; if (!t) return 'nie – przegląd'; }
   const D = st.sv.find(x => x.id === m.dok.id);
   if (!D) return 'po „Aktualizuj”';
   if (D.status === 5 && m.dok.status === 5) return 'tak – zamknięte';
@@ -6414,7 +6446,7 @@ async function ptZapisz(e) {
 /* „Usuń dane testowe”: wszystko z polem test: true i dokument Planera testowego – zakładka znika */
 function ptDelOpen() {
   if (!infAdm() || !ptOn()) return;
-  $('ptDelTxt').textContent = `Zostanie usunięte: zlecenia w Planerze testowym – ${ptZlecenia().length}, pozycje testowe na Liście serwisów – ${st.sv.filter(x => x.test).length}, pytania testowe w Niepewnościach – ${st.np.filter(x => x.test).length}, telefony testowe w Infolinii – ${ptTelefony().length}. Zakładka „Planer testowy” zniknie. Tego nie da się cofnąć.`;
+  $('ptDelTxt').textContent = `Zostanie usunięte: zlecenia w Planerze testowym – ${ptZlecenia().length}, pozycje testowe w Protokołach – ${st.sv.filter(x => x.test).length}, telefony testowe w Infolinii – ${ptTelefony().length}. Zakładka „Planer testowy” zniknie. Tego nie da się cofnąć.`;
   $('ptDelErr').textContent = ''; $('ptDelOvl').hidden = false; $('ptDelNo').focus();
 }
 function ptDelClose() { if ($('ptDelOvl')) $('ptDelOvl').hidden = true; }
