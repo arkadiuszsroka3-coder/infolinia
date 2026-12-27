@@ -6,9 +6,9 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="../ikona-192.png">
 <meta name="apple-mobile-web-app-title" content="Serwis">
-<script src="../supabase.js?v=20261227-2230"></script>
-<script src="../config.js?v=20261227-2230"></script>
-<script src="zewn.js?v=20261227-2230"></script>
+<script src="../supabase.js?v=20261227-2335"></script>
+<script src="../config.js?v=20261227-2335"></script>
+<script src="zewn.js?v=20261227-2335"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>Serwis i Przegląd – moderator</title>
@@ -350,7 +350,7 @@ body:not(.zewn) .tylko-zewn{display:none!important}
 .fg input,.fg select{min-height:44px;padding:8px 10px;font-size:16px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-weight:400}
 .fg input:focus,.fg select:focus{border-color:var(--ink)}
 .fg input[readonly]{background:var(--zebra);color:var(--muted)}
-.hint{font-size:13px;font-weight:500;color:var(--muted)}.hint.bad{color:var(--warn)}
+.hint{font-size:13px;font-weight:500;color:var(--muted)}.hint.bad,#venInfo.bad{color:var(--warn)}
 .dact{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;align-items:center}
 .dact .sp{flex:1}
 .err{color:var(--warn);font-weight:600;font-size:14px;margin:12px 0 0;min-height:1em}
@@ -1028,6 +1028,7 @@ body.locked>*:not(#login):not(script){display:none!important}
     <div class="ust">
       <div class="ustc"><h2>Zalogowano</h2><p style="margin:0" id="mkInfo"></p><div class="row"><button class="btn" type="button" id="mkOut">Wyloguj</button><button class="btn" type="button" id="mkOutAll">Wyloguj na wszystkich urządzeniach</button></div><p class="status" id="mkStatus" aria-live="polite"></p></div>
       <div class="ustc" id="cenBox"><h2>Centrala (Surface Go)</h2><div id="cenInfo"></div><div class="row" id="cenBtns"></div><p class="status" id="cenStatus" aria-live="polite"></p></div>
+      <div class="ustc" id="venBox" hidden><h2>Wymiana z narzędziem VEN</h2><p style="margin:0" id="venInfo"></p><div class="row"><button class="btn" type="button" id="venBtn">Wymień dane między narzędziami</button></div><p class="status" id="venStatus" aria-live="polite"></p></div>
       <form class="ustc" id="mkForm" novalidate>
         <h2>Zmień swoje hasło</h2>
         <input type="text" name="username" autocomplete="username" id="mk-u" hidden>
@@ -1454,6 +1455,16 @@ body.locked>*:not(#login):not(script){display:none!important}
           <li class="tylko-narz"><b>Jak często się odświeża:</b> Surface Go wysyła sygnał co 5 minut; przeglądarkę wbudowaną i AppSheet sprawdza przenoszenie (dwa razy na dobę, przed 5:00 i przed 23:00); wymiana z Supabase – co 10 sekund; kropka na Twoim ekranie przelicza się co minutę i od razu, gdy przyjdzie nowy sygnał.</li>
           <li class="tylko-narz"><b>Karta „Centrala (Surface Go)” (Ustawienia → Moje konto):</b> pokazuje, które urządzenie jest centralą, kiedy wysłało ostatni sygnał i <b>identyfikator tego urządzenia</b>. Centrala to jedno urządzenie – Surface Go; trzeba zostawić na nim otwarte narzędzie, bo tylko ono wysyła sygnał i prowadzi wymianę z Supabase. Karta nie ma przycisków: centralę zmienia się tylko poleceniem w czacie Claude (projekt SERWIS) – podaje się wtedy identyfikator z tej karty, odczytany na nowym urządzeniu.</li>
           <li class="tylko-narz"><b>Nie pamiętasz hasła do narzędzia?</b> Na ekranie logowania właściciel narzędzia (konto claude.ai, na którym narzędzie powstało) może ustawić nowe hasło administratora.</li>
+        </ul>
+      </article>
+      <article class="exc" id="ex-ven"><h2>Wymiana z narzędziem VEN</h2>
+        <p class="exw"><span class="path">Ustawienia → Moje konto → karta „Wymiana z narzędziem VEN” (administrator i moderator)</span><button type="button" class="exgo" data-go="ust-moje">Przejdź →</button></p>
+        <ul>
+          <li><b>Co to jest:</b> narzędzie „Postoje i nocowania VEN” dostaje od nas dwie listy: miasta, które mają magazyn albo aktywnego serwisanta (z liczbą serwisantów), oraz pracowników (imię, nazwisko, lokalizacja, rola, czy aktywny). Pozycji „Zdalny” na liście miast nie ma.</li>
+          <li><b>Kto wysyła:</b> tylko centrala (Surface Go) – narzędzie musi być na niej otwarte.</li>
+          <li><b>Kiedy:</b> raz na dobę (po 3:00), po przycisku i wtedy, gdy ktoś nacisnął taki sam przycisk w narzędziu VEN (centrala sprawdza to co 5 minut).</li>
+          <li><b>Przycisk „Wymień dane między narzędziami”</b> – zapisuje prośbę; centrala wykonuje ją zwykle w ciągu 2 minut. Dopóki prośba czeka, przycisk jest nieaktywny.</li>
+          <li><b>Wiersz nad przyciskiem</b> – kiedy była ostatnia wymiana i ile poszło miast i osób. Na czerwono: wymiana się nie udała (z treścią błędu) albo prośba nie została wykonana.</li>
         </ul>
       </article>
       <article class="exc tylko-zewn" id="ex-mod"><h2>Strona moderatora</h2>
@@ -4721,6 +4732,7 @@ $('koDel').addEventListener('click', async () => {
 /* Ustawienia → Moje konto */
 function renderMoje() {
   if (!$('mkInfo') || !st.konto) return;
+  try { renderVen(); } catch (_) {}
   const k = st.konto;
   if (ZEWN) { $('mkInfo').innerHTML = `<b>${esc(ZEWN.imie || ZEWN.email)}</b> · ${esc(ZEWN.email)} · ${esc(ROLA_K[ZEWN.rola] || ZEWN.rola)}`; return; }
   $('mkInfo').innerHTML = `Login: <b>${esc(k.login)}</b> · ${esc(ROLA[k.rola])}${pracNm(k.prac) ? ` · ${esc(pracNm(k.prac))}` : ''}<br>Logowanie automatyczne na tym urządzeniu: <b>${st.sesja && st.sesja.auto ? 'włączone' : 'wyłączone'}</b>`;
@@ -6285,6 +6297,144 @@ async function plOtwarteZapisz() {
 if ($('plBtn')) $('plBtn').addEventListener('click', plPopros);
 setInterval(() => { try { renderPl(); plUruchom(); plWej(); plOtwarteZapisz(); } catch (_) {} }, 30e3);
 /* KONIEC: SERWIS PLANER */
+/* ───── WYMIANA Z NARZĘDZIEM VEN („Postoje i nocowania VEN”, projekt Supabase quattro-mapa) ─────
+   Wysyła tylko centrala (Surface Go), łącznikiem Supabase – tak samo jak wymianę z bazą Infolinii, ale osobno od niej
+   (własne wywołania, własny stan; błąd tutaj nie zatrzymuje wymiany Infolinii). W projekcie quattro-mapa wywoływane są wyłącznie
+   public.wymiana_zapisz(zestaw, lista) i public.wymiana_prosba().
+   Kiedy: raz na dobę (po VEN_GODZ), po przycisku (pole prosba – z każdego urządzenia, także ze strony moderatora), na prośbę z narzędzia VEN.
+   ustawienia/wymiana_ven: wlaczone; prosba, prosba_kto; proba (początek), ostatnio (koniec), udane (ostatni koniec bez błędu),
+   powod („przycisk” | „doba” | „VEN”), wynik {zestaw: liczba pozycji}, blad.
+   Nowy zestaw danych = nowa pozycja w VEN_ZESTAWY (i ewentualnie nowa kolekcja w venDane). */
+const VEN_PROJ = 'lrmipgtpgasjyschkddk', VEN_DOK = 'ustawienia/wymiana_ven', VEN_CO = 5 * 60e3, VEN_SW = 2 * 60e3, VEN_PO_BLEDZIE = 15 * 60e3, VEN_PONOW = 3600e3, VEN_CZEKA = 10 * 60e3, VEN_GODZ = 3;
+Object.assign(st, {venBusy: false, venZap: false, venMsg: '', venSwT: 0, venPrT: 0});
+const venDok = () => (st.ustDocs || {}).wymiana_ven || {};
+const venT = v => Date.parse(Sx(v)) || 0;
+const venWl = d => !!d && d.wlaczone === true;
+/* centrala z wczytanymi danymi; przerwa po błędzie wymiany Infolinii (sbStopDo) tej wymiany nie wstrzymuje */
+const venMoze = () => !ZEWN && sbMoze() && sbCentrala();
+/* miasta z magazynem albo z aktywnym serwisantem; nazwa miasta jak w kolekcji lokalizacje; bez „Zdalny” i bez pustych nazw */
+function venLokalizacje(prac, lok) {
+  const m = new Map(), get = n => { const k = ck(n); if (!m.has(k)) m.set(k, {miasto: String(n).trim(), magazyn: false, serwisanci: 0}); return m.get(k); };
+  lok.forEach(l => { if (!l.miasto) return; const e = get(l.miasto); e.miasto = l.miasto; if (l.magazyn) e.magazyn = true; });
+  prac.forEach(p => { if (p.aktywny && p.rola === 'serwisant' && p.lokalizacja) get(p.lokalizacja).serwisanci++; });
+  return [...m.values()].filter(x => x.miasto && ck(x.miasto) !== 'zdalny' && (x.magazyn || x.serwisanci > 0)).sort((a, b) => a.miasto.localeCompare(b.miasto, 'pl'));
+}
+function venPracownicy(prac) { return prac.map(p => ({id: p.id, imie: p.imie, nazwisko: p.nazwisko, lokalizacja: p.lokalizacja, rola: p.rola, aktywny: p.aktywny})).sort((a, b) => a.nazwisko.localeCompare(b.nazwisko, 'pl') || a.imie.localeCompare(b.imie, 'pl') || (a.id < b.id ? -1 : 1)); }
+const VEN_ZESTAWY = [
+  {zestaw: 'lokalizacje', ile: 'miast', lista: D => venLokalizacje(D.prac, D.lok)},
+  {zestaw: 'pracownicy', ile: 'osób', lista: D => venPracownicy(D.prac)},
+];
+/* dane do zestawów czytane wprost z bazy narzędzia (strona centrali w tle dostaje cudze zmiany z opóźnieniem) */
+async function venDane() {
+  const [p, l] = await Promise.all([st.dbRaw.collection('pracownicy').get(), st.dbRaw.collection('lokalizacje').get()]);
+  return {prac: ((p && p.docs) || []).map(d => cleanPrac(d.id, d.data())), lok: ((l && l.docs) || []).map(d => cleanLok(d.id, d.data()))};
+}
+/* odpowiedź łącznika → obiekt z kolumny „w” */
+function venOdp(res) {
+  const p = res ? res.payload : null;
+  let t = typeof p === 'string' ? p : p && typeof p === 'object' && typeof p.result === 'string' ? p.result : JSON.stringify(p ?? '');
+  if (res && Array.isArray(res.content)) t += '\n' + res.content.filter(c => c && c.type === 'text').map(c => String(c.text)).join('\n');
+  for (const s of [t, t.replace(/\\\\/g, '\u0001').replace(/\\"/g, '"').replace(/\u0001/g, '\\')]) {
+    const i = s.search(/"w"\s*:\s*\{/); if (i < 0) continue;
+    const a = s.indexOf('{', i); let gl = 0, q = false, e = false;
+    for (let j = a; j < s.length; j++) {
+      const c = s[j];
+      if (q) { if (e) e = false; else if (c === '\\') e = true; else if (c === '"') q = false; }
+      else if (c === '"') q = true; else if (c === '{') gl++;
+      else if (c === '}' && --gl === 0) { try { return JSON.parse(s.slice(a, j + 1)); } catch (_) { break; } }
+    }
+  }
+  const er = /ERROR:[^\n"\\]*/.exec(t); throw Object.assign(new Error(er ? er[0] : 'nieoczekiwana odpowiedź bazy narzędzia VEN'), {code: 'sql'});
+}
+async function venSql(wyr) {
+  if (!st.mcp) throw Object.assign(new Error('brak łącznika'), {code: 'server_not_connected'});
+  return venOdp(await st.mcp.callTool(SB_SRV, SB_TOOL, {project_id: VEN_PROJ, query: `select ${wyr} as w`}, {cache: false}));
+}
+function venZapytanie(zestaw, lista) {
+  const j = JSON.stringify(lista); let z;
+  do { z = '$ven' + Math.random().toString(36).slice(2, 8).replace(/[^a-z]/g, 'x') + '$'; } while (j.includes(z));
+  return `public.wymiana_zapisz('${zestaw}', ${z}${j}${z}::jsonb)`;
+}
+function venBladTxt(er) {
+  const c = er && er.code;
+  if (c === 'needs_reauth' || c === 'server_not_connected' || c === 'server_not_found') return 'łącznik Supabase w claude.ai nie jest połączony na centrali.';
+  if (c === 'not_in_manifest' || c === 'consent_required' || c === 'approval_required' || c === 'selection_required' || c === 'not_granted') return 'narzędzie na centrali nie ma zgody na łącznik Supabase.';
+  if (c === 'blocked_by_policy') return 'łącznik Supabase jest zablokowany w ustawieniach claude.ai.';
+  return String((er && (er.message || er.code)) || 'błąd łącznika').slice(0, 240);
+}
+/* tylko centrala: jedna wymiana – każdy zestaw osobno; pusty zestaw nie jest wysyłany (w narzędziu VEN zostają stare dane) */
+async function venWymien(powod) {
+  if (st.venBusy || !venMoze() || !venWl(venDok())) return;
+  st.venBusy = true; renderVen();
+  const wynik = {}, bledy = [];
+  try {
+    await st.db.doc(VEN_DOK).update({proba: new Date().toISOString()});
+    const D = await venDane();
+    for (const z of VEN_ZESTAWY) {
+      try {
+        const lista = z.lista(D);
+        if (!lista.length) throw new Error('lista jest pusta – nic nie wysłano');
+        const r = await venSql(venZapytanie(z.zestaw, lista));
+        if (!r || r.ok !== true) throw new Error(Sx(r && (r.blad || r.error || r.komunikat)) || 'baza narzędzia VEN nie potwierdziła zapisu');
+        wynik[z.zestaw] = Number.isFinite(Number(r.pozycji)) ? Number(r.pozycji) : lista.length;
+      } catch (er) { bledy.push(`${z.zestaw}: ${venBladTxt(er)}`); }
+    }
+  } catch (er) { bledy.push(venBladTxt(er)); }
+  const k = new Date().toISOString(), blad = bledy.join(' · ').slice(0, 400);
+  try { await st.db.doc(VEN_DOK).update({ostatnio: k, powod, blad, ...(blad ? {} : {udane: k, wynik})}); } catch (_) {}
+  st.venBusy = false; renderVen();
+}
+/* tylko centrala: czy trzeba wymienić teraz – prośba z przycisku, raz na dobę, prośba z narzędzia VEN */
+async function venTik() {
+  if (st.venBusy || !venMoze()) return;
+  let d = venDok(); if (!venWl(d)) return;
+  const now = Date.now();
+  if (now - st.venSwT >= VEN_SW) {   /* prośba zapisana na innym urządzeniu – świeży odczyt dokumentu stanu */
+    st.venSwT = now;
+    try { const x = await st.dbRaw.doc(VEN_DOK).get(); if (x && x.exists && !(x.metadata && x.metadata.fromCache)) d = x.data() || d; } catch (_) {}
+    if (!venWl(d) || st.venBusy) return;
+  }
+  const ost = venT(d.ostatnio), poBledzie = !!Sx(d.blad) && now - ost < VEN_PO_BLEDZIE;
+  if (venT(d.prosba) > ost) return venWymien('przycisk');
+  if (poBledzie) return;
+  const dzis = pcLocal(new Date(now).toISOString()), ud = d.udane ? pcLocal(d.udane) : '';
+  if ((!ud || (ud.slice(0, 10) < dzis.slice(0, 10) && Number(dzis.slice(11, 13)) >= VEN_GODZ)) && (!ost || now - ost >= VEN_PONOW)) return venWymien('doba');
+  if (now - st.venPrT >= VEN_CO) {
+    st.venPrT = now;
+    try { const r = await venSql('public.wymiana_prosba()'); if (r && r.czeka === true) return venWymien('VEN'); } catch (_) {}
+  }
+}
+function venStanTxt() {
+  const d = venDok(), now = Date.now(), ost = venT(d.ostatnio), pr = venT(d.prosba);
+  if (!venWl(d)) return {ok: true, czeka: false, txt: 'Wymiana z narzędziem VEN nie jest włączona.'};
+  const w = d.wynik && typeof d.wynik === 'object' ? VEN_ZESTAWY.filter(z => Number.isFinite(Number(d.wynik[z.zestaw]))).map(z => `${z.ile}: ${Number(d.wynik[z.zestaw])}`).join(', ') : '';
+  const ud = venT(d.udane) ? `Ostatnia udana wymiana: ${dmyhm(pcLocal(d.udane))}${w ? ` – ${w}` : ''}.` : 'Udanej wymiany jeszcze nie było.';
+  if (pr > ost) return now - pr < VEN_CZEKA ? {ok: true, czeka: true, txt: `Prośba o wymianę z ${dmyhm(pcLocal(d.prosba))} czeka na centralę (Surface Go). ${ud}`}
+    : {ok: false, czeka: false, txt: `Prośba o wymianę z ${dmyhm(pcLocal(d.prosba))} nie została wykonana. Sprawdź, czy narzędzie jest otwarte na centrali (Surface Go). ${ud}`};
+  if (Sx(d.blad)) return {ok: false, czeka: false, txt: `Wymiana ${dmyhm(pcLocal(d.ostatnio))} nie udała się – ${Sx(d.blad)} ${ud}`};
+  return {ok: true, czeka: false, txt: ud};
+}
+function renderVen() {
+  const box = $('venBox'); if (!box) return;
+  const adm = isKier() && st.ustLoaded; box.hidden = !adm; if (!adm) return;
+  const s = venStanTxt();
+  $('venInfo').textContent = st.venBusy ? 'Wymiana trwa…' : s.txt; $('venInfo').classList.toggle('bad', !st.venBusy && !s.ok);
+  $('venBtn').disabled = !venWl(venDok()) || !!s.czeka || st.venBusy || st.venZap;
+  $('venStatus').textContent = st.venMsg || '';
+}
+/* przycisk: zapisuje prośbę; samą wymianę robi centrala */
+async function venPopros() {
+  if (!isKier() || !venWl(venDok()) || st.venZap || st.venBusy) return;
+  st.venZap = true; st.venMsg = ''; renderVen();
+  try { await st.db.doc(VEN_DOK).update({prosba: new Date().toISOString(), prosba_kto: npKto()}); }
+  catch (er) { st.venMsg = 'Nie udało się zapisać prośby: ' + errText(er); }
+  st.venZap = false; st.venSwT = 0; renderVen();
+  try { await venTik(); } catch (_) {}
+}
+if ($('venBtn')) $('venBtn').addEventListener('click', venPopros);
+setInterval(() => { try { renderVen(); venTik().catch(() => {}); } catch (_) {} }, 30e3);
+setInterval(() => { try { if ($('ust-moje') && !$('ust-moje').hidden) renderVen(); } catch (_) {} }, 5e3);
+/* KONIEC: WYMIANA Z NARZĘDZIEM VEN */
 /* ───── SERWIS PLANER: pobieranie zleceń na listę protokołów ─────
    plMapuj zamienia zlecenie w kształcie Planera (commissionNumber, name, commissionPhase.phaseName, relations, attributes) na pozycję listy protokołów;
    plPobierz zapisuje je w kolekcji serwisy. Zleceń o id do PL_GRANICA (wczytanych wcześniej z eksportu) dotyczą zasady „stare zlecenie”. */

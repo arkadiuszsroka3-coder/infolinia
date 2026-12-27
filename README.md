@@ -10,6 +10,7 @@ Dwie strony na GitHub Pages i pliki bazy Supabase dla infolinii automatów VEN.
 | `narzedzie/` (`index.html`, `zewn.js`) | **strona moderatora** – narzędzie „Serwis i Przegląd” w wersji na zwykły adres; plik `index.html` jest budowany ze strony narzędzia i nie jest edytowany ręcznie | moderator |
 | `supabase/` | pliki SQL bazy: tabele, reguły dostępu, wyzwalacze, wymiana danych z narzędziem | administrator bazy |
 
+- Strona moderatora ma w Ustawieniach kartę „Wymiana z narzędziem VEN”: przycisk zapisuje tylko prośbę, samą wymianę robi narzędzie na centrali (ta strona z bazą narzędzia VEN się nie łączy).
 - Dane i logowanie: Supabase. Uprawnień pilnuje baza (reguły RLS i wyzwalacze), nie strona.
 - Klucz w `config.js` to publiczny klucz „anon” – może być w kodzie strony.
 - W repozytorium nie ma adresów e-mail osób, haseł ani tajnych kluczy.
