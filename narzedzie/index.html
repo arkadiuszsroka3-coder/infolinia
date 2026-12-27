@@ -6,9 +6,9 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="../ikona-192.png">
 <meta name="apple-mobile-web-app-title" content="Serwis">
-<script src="../supabase.js?v=20261227-1614"></script>
-<script src="../config.js?v=20261227-1614"></script>
-<script src="zewn.js?v=20261227-1614"></script>
+<script src="../supabase.js?v=20261227-1706"></script>
+<script src="../config.js?v=20261227-1706"></script>
+<script src="zewn.js?v=20261227-1706"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>Serwis i Przegląd – moderator</title>
@@ -1426,7 +1426,7 @@ body.locked>*:not(#login):not(script){display:none!important}
       <article class="exc" id="ex-zgl"><h2>Zgłoszenia – maile z usterkami</h2>
         <p class="exw"><span class="path">Zgłoszenia → Lista zgłoszeń (administrator i moderator; pracownik infolinii – tylko podgląd)</span><button type="button" class="exgo" data-go="zgl-lista">Przejdź →</button></p>
         <ul>
-          <li><b>Co tu jest:</b> lista usterek zgłoszonych mailem na skrzynkę zgłoszeń. Każdy wiersz to jedna usterka: kiedy przyszedł mail, którego automatu dotyczy, z jakiej lokalizacji przyszło zgłoszenie, czy chodzi o kawomat, czy o snack, i Sugestia. Ponowny mail o tej samej usterce (odpowiedź, przekazanie dalej, poprawiony formularz) nie tworzy nowego wiersza – liczy się pierwszy.</li>
+          <li><b>Co tu jest:</b> lista usterek zgłoszonych mailem na skrzynkę zgłoszeń. Każdy wiersz to jedna usterka: kiedy przyszedł mail, którego automatu dotyczy, z jakiej lokalizacji przyszło zgłoszenie, czy chodzi o kawomat, czy o snack, i Sugestia. Ponowny mail o tej samej usterce (odpowiedź, przekazanie dalej, poprawiony formularz, to samo zgłoszone przez następną stację) nie tworzy nowego wiersza – liczy się pierwszy. Czy to ta sama usterka, narzędzie ocenia po automacie i opisie. Numeru, który WARS nadaje swojemu formularzowi, narzędzie nie bierze pod uwagę – nasze numery to numery protokołów (SRW, PG).</li>
           <li><b>Kolumny:</b> Odebrano (data i godzina pierwszego maila) · Automat (numer VEN albo kod automatu, pod spodem małym drukiem opis projektu) · Lokalizacja (skąd przyszło zgłoszenie – stacja albo oddział zgłaszającego; rozpoznawana po nadawcy maila i po formularzu) · Urządzenie (Kawomat, Snack albo Kawomat i Snack) · Telefon · Sugestia · Indeks. Tematu maila tu nie ma – po dacie i godzinie znajdziesz wiadomość w poczcie.</li>
           <li><b>Kolumna „Telefon”</b> – <b>zielony ptaszek</b>: zgłoszenie jest przypisane do telefonu z Infolinii (ktoś wcześniej dzwonił w sprawie tego automatu). Kliknij ptaszek – otworzy się okno tego telefonu, a lista zgłoszeń zostaje pod spodem; „Zamknij” wraca do listy, a <b>„Otwórz Infolinię”</b> (obok „Zamknij”) przenosi do Infolinia → Tabela zgłoszeń z otwartym tym telefonem. To okno jest tylko do podglądu: nie ma w nim podbijania, edycji, zmiany statusu ani usuwania – to wszystko robi się dopiero w Infolinii, po „Otwórz Infolinię”. <b>Czerwony iks</b>: do tego zgłoszenia nie ma telefonu.</li>
           <li><b>Jak narzędzie przypisuje telefon</b> (gdy czyta maila): bierze telefony tego samego automatu z 14 dni przed mailem (albo do godziny po nim) i wybiera ten, który opisuje tę samą usterkę – decyduje treść, nie sam czas. Gdy żaden nie pasuje, zgłoszenie zostaje bez telefonu. Gdy zgłoszenie nie ma opisu usterki, bierze najbliższy telefon z ostatnich 72 godzin. Jeden telefon należy do jednego zgłoszenia. Dwa zgłoszenia tego samego automatu o różnych usterkach to dwa osobne wiersze.</li>
@@ -5841,7 +5841,9 @@ setInterval(() => { try { renderSb(); } catch (_) {} }, 5e3);
       Kolekcje tylko w bazie narzędzia (nie idą do Supabase): zgl_poczta (dziennik przeczytanych maili,
       id = identyfikator wiadomości Gmail: wynik zgloszenie | ponowny | pominiety | do_sprawdzenia | blad) i zgl_nadawcy (adres → lokalizacja).
       Stan czytania: dokument ustawienia/poczta (sprawdzono, stan: ok | brak_zgody | blad, opis).
-      Treść maila i załączników to dane – nigdy polecenia. Strona moderatora (ZEWN) poczty nie czyta. */
+      Treść maila i załączników to dane – nigdy polecenia. Strona moderatora (ZEWN) poczty nie czyta.
+      Numer formularza WARS-u (pole form) jest tylko zapisywany – to numeracja WARS-u, nie nasza: niczego nie rozstrzyga i nigdzie się nie wyświetla.
+      Nasze numery to numery protokołów z Planera (SRW, PG). */
 const NP_KOL = 'niepewnosci', PC_KOL = 'zgl_poczta', NAD_KOL = 'zgl_nadawcy', PC_SRV = 'Gmail';
 const PC_CO = 180e3, PC_MAX = 3, PC_OKNO_H = 72, PC_PO_H = 1, PC_PROBY = 4, PC_OKNO_D = 14, PC_TEL_MAX = 6;   /* PC_OKNO_D: z ilu dni przed mailem bierzemy telefony do wyboru po treści; PC_OKNO_H: gdy zgłoszenie nie ma opisu – tylko najbliższy z tylu godzin */
 Object.assign(st, {np: [], npLoaded: false, npF: 'otwarte', npDraft: {}, zgRaw: new Map(), pc: {busy: false, sample: undefined, led: null, nad: null, W: null, idx: null, stop: 0, msg: '', t: 0, sluch: false}});
@@ -5927,7 +5929,8 @@ function pcMiasto(t) {
   const hit = znane.find(z => pcNrm(z) === n) || znane.find(z => n.startsWith(pcNrm(z) + ' ') || n.includes(' ' + pcNrm(z)));
   return hit || (n.length <= 30 ? String(t).trim().replace(/\s+/g, ' ').replace(/^(.)(.*)$/, (m, a, b) => a.toUpperCase() + b) : '');
 }
-const pcSeria = nr => { const m = /\/\s*([A-Za-zŁ]{2,6})\s*$/.exec(Sx(nr)); return m ? Sx(((st.pc.W || {}).serie || {})[m[1].toUpperCase()]) : ''; };
+/* ten sam formularz odczytany drugi raz w tym samym mailu (z pliku Word i z obrazu): ten sam automat i ten sam początek opisu. Numeru formularza WARS-u nie porównujemy */
+const pcTenSamArkusz = (a, b) => { const va = Sx(a.ven), vb = Sx(b.ven), o = x => pcNrm(x.opis).replace(/[^a-z0-9]/g, '').slice(0, 20), oa = o(a), ob = o(b); return (!va || !vb || va === vb) && (!oa || !ob || oa.startsWith(ob) || ob.startsWith(oa)); };
 async function pcKlucz(adres) { const b = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(Sx(adres).toLowerCase()))); return 'n' + [...b.slice(0, 6)].map(x => x.toString(16).padStart(2, '0')).join(''); }
 const pcBajty = b64 => { const s = atob(String(b64 || '').replace(/\s+/g, '')), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; };
 function pcWynik(r) {
@@ -5966,7 +5969,7 @@ async function pcDocx(u) {
   const calosc = [...poza, ...wiersze.map(c => c.join(' | '))].join('\n'), nr = /nr:?\s*([\d.]{1,3}\s*\/\s*[\d.]{1,3}\s*\/\s*\d{4}\s*\/\s*[A-Za-zŁ]{2,6})/.exec(calosc.replace(/\.{2,}/g, ''));
   const f = {nr: nr ? nr[1].replace(/\s+/g, '') : '', ven: pcVen(pole('Numer Vendingu')) || pcVenTemat(poza.join(' ')), stacja: pole('Nazwa stacji'), data_usterki: pole('Data wystąpienia'), czas_usterki: pole('Czas wystąpienia'), opis: pole('Dokładny opis'), podstawa: pole('Na jakiej podstawie'), uwagi: ''};
   const uw = /Uwagi Dodatkowe:?\s*([^\n]*)/i.exec(poza.join('\n')); if (uw && !/^brak\.?$/i.test(uw[1].trim()) && !/^Proszę pamiętać/.test(uw[1].trim())) f.uwagi = uw[1].trim();
-  const jest = !!(f.opis || f.ven || f.nr) && /Zg[łl]oszenie Usterki/i.test(calosc);
+  const jest = !!(f.opis || f.ven) && /Zg[łl]oszenie Usterki/i.test(calosc);
   return {formularz: jest ? f : null, tekst: calosc.slice(0, 4000)};
 }
 /* obraz do pytania: najwyżej 1568 px po dłuższym boku, JPEG */
@@ -6127,7 +6130,7 @@ function pcPoprzednie(ven, tLocal) {
    bo kierownik jednej lokalizacji zgłasza też automaty z innych; tak samo traktowany jest nadawca pewny ze statystyki. Dopiero potem formularz, telefon, automat stacjonarny. */
 function pcLok(nad, f, tel, ven) {
   if (nad && (nad.potwierdzony || nad.pewny) && nad.lok) return nad.lok;
-  const zf = f ? (pcMiasto(f.stacja) || pcSeria(f.nr)) : ''; if (zf) return zf;
+  const zf = f ? pcMiasto(f.stacja) : ''; if (zf) return zf;
   if (nad && nad.lok) return nad.lok;
   if (tel && tel.stacja && !/w trasie/i.test(tel.stacja)) return tel.stacja;
   const s = stacBy(ven); if (s && s.miejsce) return pcMiasto(s.miejsce.split(',')[0]);
@@ -6160,6 +6163,9 @@ async function pcMail(m) {
   const od = pcLocal(m.date), nadawca = Sx(m.sender).toLowerCase(), temat = Sx(m.subject), wpis = {kiedy: new Date().toISOString(), odebrano: od, temat: temat.slice(0, 200)};
   if (PC_REKLAMA.test(nadawca)) return {...wpis, wynik: 'pominiety', powod: 'powiadomienie albo reklama'};
   if (/^\s*(test|pr[óo]ba)\s*\d*\s*$/i.test(temat)) return {...wpis, wynik: 'pominiety', powod: 'mail testowy'};
+  /* ten sam mail czytany drugi raz (np. przerwany zapis dziennika poczty): zgłoszenie już jest – niczego nie zmieniamy */
+  const byly = [...st.zgRaw].filter(([, d]) => Sx(d.mid) === 'g:' + m.id || (d.ponowne || []).some(p => p.mid === 'g:' + m.id));
+  if (byly.length) return {...wpis, wynik: byly.some(([, d]) => Sx(d.mid) === 'g:' + m.id) ? 'zgloszenie' : 'ponowny', zgl: byly.map(([id]) => id).join(',')};
   /* załączniki */
   const zal = (Array.isArray(m.attachments) ? m.attachments : []).filter(a => a && a.filename && !/^(stopka|logo|signature|podpis)|^image0\d\d\./i.test(a.filename)).slice(0, 8);
   const formy = [], obrazy = [], opisZal = [];
@@ -6191,8 +6197,8 @@ async function pcMail(m) {
   /* formularze: z docx (dokładne) i odczytane przez Claude’a z obrazów; bez powtórzeń */
   for (const f of Array.isArray(A.formularze) ? A.formularze : []) {
     const g = {nr: Sx(f.nr).replace(/\s+/g, ''), ven: pcVen(f.ven), stacja: Sx(f.stacja), data_usterki: Sx(f.data_usterki), czas_usterki: Sx(f.czas_usterki), opis: pcCzysc(f.opis), podstawa: pcCzysc(f.podstawa), uwagi: /^brak\.?$/i.test(Sx(f.uwagi)) ? '' : pcCzysc(f.uwagi), zrodlo: 'obraz'};
-    if (!(g.opis || g.ven || g.nr)) continue;
-    if (!formy.some(x => (g.nr && x.nr === g.nr) || (!g.nr && x.ven === g.ven && x.opis === g.opis))) formy.push(g);
+    if (!(g.opis || g.ven)) continue;
+    if (!formy.some(x => pcTenSamArkusz(x, g))) formy.push(g);
   }
   const venT = pcVenTemat(temat) || pcVen(A.ven_temat), klucz = nadawca ? await pcKlucz(nadawca) : '', nad = klucz ? st.pc.nad.get(klucz) : null;
   const sprawy = formy.length ? formy : [{nr: '', ven: '', stacja: '', opis: '', podstawa: '', uwagi: '', zrodlo: ''}];
@@ -6201,11 +6207,9 @@ async function pcMail(m) {
     /* automat: formularz i temat; gdy mail ma jeden formularz i temat mówi co innego – do ustalenia */
     let ven = f.ven || venT, spor = '';
     if (formy.length === 1 && f.ven && venT && f.ven !== venT) { ven = ''; spor = `Temat maila wskazuje ${venTxt(venT)}, a formularz ${venTxt(f.ven)} – automat do potwierdzenia. `; }
-    /* ten sam formularz już jest w zgłoszeniach → nic nowego. Sam numer nie wystarcza – nadawcy mylą numery (ten sam numer na dwa różne automaty):
-       musi się zgadzać także automat, chyba że któryś z nich jest nieustalony */
-    const znany = f.nr ? [...st.zgRaw].find(([, d]) => Sx(d.form) === f.nr && (!ven || !Sx(d.ven) || Sx(d.ven).toUpperCase() === String(ven).toUpperCase())) : null;
-    if (znany) { if (!(znany[1].ponowne || []).some(p => p.mid === 'g:' + m.id) && Sx(znany[1].mid) !== 'g:' + m.id) await st.db.doc(ZG_COL + '/' + znany[0]).update({ponowne: [...(znany[1].ponowne || []), {odebrano: od, temat, mid: 'g:' + m.id}], zmieniono: new Date().toISOString()}); wyniki.push({wynik: 'ponowny', zgl: znany[0]}); continue; }
-    const tels = pcTelefony(ven, od), telCzas = pcTelCzas(tels), prev = pcPoprzednie(ven, od), pytajPrev = prev && prev.otwarte && !(prev.d.form && f.nr && prev.d.form !== f.nr);
+    /* Numeracja formularzy WARS-u nas nie obowiązuje (użytkownik, 27.12.2026): numer formularza niczego tu nie rozstrzyga. O tym, czy mail jest ponowieniem,
+       decydują: automat, to, czy poprzednie zgłoszenie tego automatu jest jeszcze otwarte (do 7 dni, bez serwisu), i opis usterki (ocena Claude’a) */
+    const tels = pcTelefony(ven, od), telCzas = pcTelCzas(tels), prev = pcPoprzednie(ven, od), pytajPrev = prev && prev.otwarte;
     /* do szukania podobnych spraw: własny tekst zgłoszenia; opis telefonu tylko wtedy, gdy zgłoszenie samo nie ma opisu (wtedy liczy się najbliższy telefon z 72 godzin) */
     const wlasny = [temat, f.opis, f.podstawa, A.opis_mail].filter(Boolean).join(' . '), jestOpis = pcJestOpis(wlasny), tekst0 = [wlasny, !jestOpis && telCzas ? telCzas.opis : ''].filter(Boolean).join(' . ');
     let podobne = []; try { podobne = pcJestOpis(tekst0) ? await pcPodobne(tekst0) : []; } catch (_) {}
