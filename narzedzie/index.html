@@ -6,9 +6,9 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="../ikona-192.png">
 <meta name="apple-mobile-web-app-title" content="Serwis">
-<script src="../supabase.js?v=20261227-1438"></script>
-<script src="../config.js?v=20261227-1438"></script>
-<script src="zewn.js?v=20261227-1438"></script>
+<script src="../supabase.js?v=20261227-1614"></script>
+<script src="../config.js?v=20261227-1614"></script>
+<script src="zewn.js?v=20261227-1614"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>Serwis i Przegląd – moderator</title>
@@ -1143,7 +1143,7 @@ body.locked>*:not(#login):not(script){display:none!important}
           <li><b>Zgłoszenia →</b> Lista zgłoszeń (usterki zgłoszone mailem: kiedy przyszły, którego automatu dotyczą, z jakiej lokalizacji, kawomat czy snack oraz Sugestia – o co chodzi).</li>
           <li><b>Protokoły →</b> SRW (naprawy) · PG (protokoły przeglądowe) · INNE (pozostałe zlecenia) – protokoły z Serwis Planera, każdy z indeksem Historyczny albo Statystyczny.</li>
           <li><b>Panel Pracy →</b> Przypisane (protokoły przypisane pracownikom, które czekają na wykonanie).</li>
-          <li><b>Ustawienia →</b> Konta (kto może się logować do aplikacji infolinii i na stronę moderatora) · Moje konto · Objaśnienia (ta strona).</li>
+          <li><b>Ustawienia →</b> Konta (kto może się logować do aplikacji infolinii i na stronę moderatora) · Moje konto · Niepewności (pytania do wyjaśnienia) · Objaśnienia (ta strona).</li>
           <li><b>Na telefonie</b> układ jest ten sam. Podzakładki mogą ułożyć się w dwóch rzędach, szerokie tabele przewija się palcem w bok, a Tabela VEN (kolejowe i stacjonarne), Projekty i Konta pokazują każdą pozycję jako kartę (nazwa pola po lewej, wartość po prawej, „Edytuj” na dole karty). Na ekranie dotykowym (telefon, tablet) okna otwierają się bez klawiatury – pojawia się dopiero po dotknięciu pola.</li>
           <li>Każda karta poniżej zaczyna się od ścieżki – np. „Dane → Tabela VEN” – która mówi, której zakładki dotyczy. Przycisk „Przejdź →” od razu tam przenosi.</li>
         </ul>
@@ -1439,7 +1439,7 @@ body.locked>*:not(#login):not(script){display:none!important}
           <li><b>Skąd się biorą zgłoszenia:</b> narzędzie otwarte na centrali (Surface Go) samo sprawdza skrzynkę zgłoszeń co kilka minut. Czyta nowego maila razem z załącznikami (formularz w Wordzie, skan PDF, zdjęcia), ustala automat, lokalizację i urządzenie, pisze Sugestię i dopisuje wiersz. Reklam, powiadomień (np. Apple, Google) i maili testowych nie pobiera.</li>
           <li><b>Wiersz „Poczta sprawdzona …”</b> (pod liczbą zgłoszeń) – kiedy ostatnio sprawdzono skrzynkę. Na czerwono, gdy czytanie poczty nie działa albo skrzynka nie była sprawdzana dłużej niż 20 minut.</li>
           <li><b>Przycisk „Sprawdź pocztę teraz”</b> – widać go tylko na centrali (Surface Go); sprawdza skrzynkę od razu. Przy pierwszym użyciu narzędzie poprosi o zgodę na czytanie poczty i na pytania do Claude’a.</li>
-          <li><b>Czerwony pasek „Poczta zgłoszeń” u góry</b> (administrator i moderator) – pojawia się, gdy czytanie poczty nie działa. Mail, który nie wygląda na zgłoszenie usterki (np. ktoś pomylił adres), jest pomijany i nie trafia na listę.</li>
+          <li><b>Czerwony pasek „Poczta zgłoszeń” u góry</b> (administrator i moderator) – pojawia się, gdy czytanie poczty nie działa albo gdy przyszedł mail, który wygląda na prawdziwy, ale nie na zgłoszenie usterki (np. ktoś pomylił adres). Taki mail czeka w Ustawienia → Niepewności; pasek znika po wyjaśnieniu.</li>
           <li><b>Kolejność:</b> od najnowszego zgłoszenia.</li>
         </ul>
       </article>
@@ -1450,6 +1450,7 @@ body.locked>*:not(#login):not(script){display:none!important}
           <li><b>Kolumny:</b> numer zlecenia, data (data zakończenia prac), indeks, status, automat (kolejowy: „VEN” z numerem; stacjonarny: sam kod, np. STS4; pod spodem opis projektu), serwisant (pełne imię i nazwisko; kilka osób z ukośnikiem: „Jan Kowalski / Adam Nowak”), lokalizacja, krótki opis. Najnowsze na górze, najstarsze na dole.</li>
           <li><b>„Aktualizuj” i wiersz nad tabelą:</b> zlecenia z Serwis Planera pobiera centrala (Surface Go) – sama co godzinę. Narzędzie Serwis Planer tylko czyta – niczego w nim nie zmienia, nie dodaje i nie usuwa. Wiersz mówi, kiedy Planer był ostatnio sprawdzony i ile zleceń doszło albo się zmieniło. Przycisk „Aktualizuj” prosi o sprawdzenie od razu: działa z każdego urządzenia (także ze strony moderatora), a samo sprawdzenie i tak robi centrala – trwa to zwykle kilka minut i w tym czasie wiersz pokazuje „Sprawdzanie Serwis Planera trwa…”. Gdy przycisk jest szary i wiersz mówi, że pobieranie nie jest włączone, zadanie na centrali nie zostało jeszcze ustawione. Gdy sprawdzenie się nie uda (np. Planer wylogowany, centrala wyłączona), wiersz robi się czerwony, a u góry każdej zakładki pojawia się pasek „⚠ Serwis Planer” – „Pokaż” prowadzi tutaj.</li>
           <li><b>Kolumna „Status”:</b> status zlecenia z Serwis Planera – numer od 1 do 5 i jego nazwa (np. „5 Zakończone - rozliczone”). Na liście są zlecenia w każdym statusie, także jeszcze niewykonane – wtedy nie mają daty ani serwisanta. Pomarańczowe „do ustalenia” znaczy, że statusu jeszcze nie odczytano z Planera. Status widać też w oknie zlecenia, a wyszukiwarka znajduje go po słowie „status” i numerze, np. „status 4”.</li>
+          <li><b>Nic wstecz:</b> narzędzie nie dociąga z Serwis Planera niczego, co było tam przed włączeniem pobierania. Przy pierwszym sprawdzeniu aktualizuje tylko protokoły, które ma u siebie otwarte (status 1–4). Nowe protokoły pobiera od tej chwili. Protokół zamknięty (status 5) zmienia się u nas tylko wtedy, gdy ktoś zmieni go w Planerze.</li>
           <li><b>Zlecenie, które nie pasuje</b> do żadnej z trzech par (np. PG bez typu „Przeglądu” albo SRW z typem „Przeglądu”), nie jest pobierane, dopóki nie poprawisz typu w Serwis Planerze – wiersz nad tabelą podaje, ile takich zleceń czeka.</li>
           <li><b>Przełączniki nad listą:</b> Każdy indeks / Historyczne / Statystyczne, do tego wyszukiwarka (numer, VEN albo kod automatu, nazwisko, miasto, opis, indeks, status, kod albo nazwa wymienionej części – np. „AK289” pokaże wszystkie wymiany bloku bojlera).</li>
           <li><b>Zlecenia są tylko do wglądu.</b> Zmianę robi się w Serwis Planerze, a potem „Aktualizuj” – dane zaciągną się jeszcze raz (także to, w której podzakładce zlecenie jest).</li>
@@ -1488,6 +1489,16 @@ body.locked>*:not(#login):not(script){display:none!important}
           <li><b>Wyszukiwarka:</b> pracownik, numer, rodzaj, VEN albo kod automatu, miejsce, opis.</li>
           <li><b>Tylko do wglądu.</b> Przypisanie zmienia się w Serwis Planerze; tutaj widać je po „Aktualizuj” w zakładce Protokoły albo po samoczynnym sprawdzeniu Planera.</li>
           <li><b>Kto widzi:</b> administrator i moderator. Pracownicy infolinii tej zakładki nie mają.</li>
+        </ul>
+      </article>
+      <article class="exc" id="ex-niep"><h2>Niepewności – pytania do wyjaśnienia</h2>
+        <p class="exw"><span class="path">Ustawienia → Niepewności (administrator i moderator)</span><button type="button" class="exgo" data-go="ust-niepewnosci">Przejdź →</button></p>
+        <ul>
+          <li><b>Co tu jest:</b> pytania, których Claude nie umie rozstrzygnąć sam – np. z jakiej lokalizacji pisze dany nadawca zgłoszeń, czym jest mail, który nie wygląda na zgłoszenie, albo jak rozumieć coś, co wyszło przy czytaniu zgłoszeń i protokołów. Pytania są w grupach.</li>
+          <li><b>Kolumny:</b> Pytanie (pod spodem małym drukiem, na czym Claude się opiera) · Propozycja Claude’a (pomarańczowe „nie wiem”, gdy jej nie ma) · Odpowiedź.</li>
+          <li><b>Przycisk „Potwierdzam”</b> – propozycja jest dobra. <b>Pole i przycisk „Zapisz”</b> – wpisujesz inną odpowiedź (przy nadawcach podpowiadają się lokalizacje). Enter w polu też zapisuje.</li>
+          <li><b>Przełącznik „Do wyjaśnienia / Wyjaśnione”</b> – z liczbami. Przy wyjaśnionym pytaniu widać odpowiedź, kto i kiedy jej udzielił, oraz przycisk <b>„Zmień”</b>, który cofa pytanie do wyjaśnienia.</li>
+          <li><b>Co dzieje się z odpowiedzią:</b> lokalizacja nadawcy zapisuje się w bazie nadawców na centrali i odtąd zgłoszenia od niego dostają tę lokalizację – także jego dotychczasowe zgłoszenia. Pozostałe odpowiedzi czyta Claude i stosuje je w danych oraz w swojej bazie wiedzy o zgłoszeniach.</li>
         </ul>
       </article>
       <article class="exc" id="ex-konta"><h2>Logowanie i konta</h2>
@@ -2410,7 +2421,7 @@ function gCell(g, r) {
 
 /* zakładki */
 const INF_VIEWS_ALL = ['inf-tablica', 'inf-tabela', 'zgl-lista'];   /* pracownik infolinii z kontem narzędzia: tylko te podzakładki */
-const views = ['tabela-ven', 'stacjonarne', 'grupy-przegladowe', 'projekty', 'lista-przegladow', 'kalendarz', 'zaplanowane', 'jednorazowe-plan', 'sprawdz', 'serwis-lista', 'inf-tablica', 'inf-tabela', 'inf-grafik', 'inf-ogloszenia', 'ust-konta', 'ust-inf', 'ust-moje', 'jednorazowe-przeglady', 'pracownicy-magazyny', 'objasnienia', 'inf-automaty', 'zgl-lista', 'serwis-ptest', 'serwis-pg', 'serwis-inne', 'pp-lista'];   /* widok ust-niepewnosci usunięty z nawigacji 27.12.2026 – zakładki Niepewności już nie ma */
+const views = ['tabela-ven', 'stacjonarne', 'grupy-przegladowe', 'projekty', 'lista-przegladow', 'kalendarz', 'zaplanowane', 'jednorazowe-plan', 'sprawdz', 'serwis-lista', 'inf-tablica', 'inf-tabela', 'inf-grafik', 'inf-ogloszenia', 'ust-konta', 'ust-inf', 'ust-moje', 'jednorazowe-przeglady', 'pracownicy-magazyny', 'objasnienia', 'inf-automaty', 'zgl-lista', 'ust-niepewnosci', 'serwis-ptest', 'serwis-pg', 'serwis-inne', 'pp-lista'];
 /* nawigacja: zakładka → podzakładki; podzakładka może mieć kilka widoków, między którymi przełącza się przyciskami [data-lsw]
    (Tabela VEN: kolejowe / stacjonarne; Grupy: grupy przeglądowe / projekty; Lista przeglądów: harmonogramowe / jednorazowe) */
 const NAV = {
@@ -2420,7 +2431,7 @@ const NAV = {
   pp: [['pp-lista', 'Przypisane']],   /* Panel Pracy */
   infolinia: [['inf-tablica', 'Tablica'], ['inf-tabela', 'Tabela zgłoszeń'], ['inf-grafik', 'Grafik'], ['inf-ogloszenia', 'Ogłoszenia'], ['inf-automaty', 'Nasze automaty'], ['ust-inf', 'Ustawienia']],
   zgloszenia: [['zgl-lista', 'Lista zgłoszeń']],
-  ustawienia: [['ust-konta', 'Konta'], ['ust-moje', 'Moje konto'], ['objasnienia', 'Objaśnienia']]
+  ustawienia: [['ust-konta', 'Konta'], ['ust-moje', 'Moje konto'], ['ust-niepewnosci', 'Niepewności'], ['objasnienia', 'Objaśnienia']]
 };
 const subOf = v => { for (const g in NAV) for (const sb of NAV[g]) if ((sb[2] || [sb[0]]).includes(v)) return [g, sb]; return ['', null]; };
 const SV_WID = {'serwis-lista': 'serwis', 'serwis-pg': 'przeglad', 'serwis-inne': 'akcja'};   /* podzakładka Protokołów → rodzaj protokołu */
@@ -5820,13 +5831,13 @@ $('sbGo').addEventListener('click', async () => {
 });
 setInterval(() => { try { renderSb(); } catch (_) {} }, 5e3);
 /* NIEPEWNOŚCI I POCZTA ZGŁOSZEŃ (Gmail) – od 23.12.2026
-   1) Niepewności: zakładki Ustawienia → Niepewności już nie ma (27.12.2026) – odpowiedzi o nadawcach są zastosowane w bazie nadawców (zgl_nadawcy),
-      nowych pytań narzędzie nie tworzy. Dane zostają. Kolekcja niepewnosci
+   1) Niepewności (Ustawienia → Niepewności; administrator i moderator): pytania Claude’a do wyjaśnienia. Zakładka była wyłączona 27.12.2026 od 14:01
+      i wróciła tego samego dnia na polecenie użytkownika. Kolekcja niepewnosci
       (kopiowana do Supabase): grupa, typ (nadawca | mail | pytanie), ref, pytanie, propozycja, szczegoly, stan (otwarte | zamkniete),
       odpowiedz („tak” = potwierdzona propozycja, inaczej wpisany tekst), odp_kto, odp_kiedy, zastosowano, kol (kolejność).
    2) Poczta zgłoszeń: urządzenie prowadzące wymianę (centrala – Surface Go) co kilka minut sprawdza skrzynkę Gmail zgłoszeń,
       czyta nowe maile i załączniki (docx, pdf, zdjęcia), wpisuje zgłoszenie do zgl_mail z automatem, lokalizacją, urządzeniem i Sugestią.
-      Reklam, powiadomień i maili testowych nie pobiera. Mail, który wygląda na prawdziwy, ale nie na zgłoszenie – jest pomijany (do 27.12.2026 trafiał do Niepewności i zapalał czerwony pasek).
+      Reklam, powiadomień i maili testowych nie pobiera. Mail, który wygląda na prawdziwy, ale nie na zgłoszenie – trafia do Niepewności i zapala czerwony pasek.
       Kolekcje tylko w bazie narzędzia (nie idą do Supabase): zgl_poczta (dziennik przeczytanych maili,
       id = identyfikator wiadomości Gmail: wynik zgloszenie | ponowny | pominiety | do_sprawdzenia | blad) i zgl_nadawcy (adres → lokalizacja).
       Stan czytania: dokument ustawienia/poczta (sprawdzono, stan: ok | brak_zgody | blad, opis).
@@ -5885,12 +5896,13 @@ function pcStanTxt() {
   return {ok: true, txt: `Poczta sprawdzona ${kiedy}.`};
 }
 function renderPc() {
-  const adm = isKier() && st.ustLoaded, s = pcStanTxt();
+  const adm = isKier() && st.ustLoaded, s = pcStanTxt(), mail = st.np.filter(x => x.typ === 'mail' && x.stan === 'otwarte').length;
   const al = $('pcAlert');
   if (al) {
-    const on = adm && !s.ok;
+    const on = adm && (mail > 0 || !s.ok);
     al.hidden = !on;
-    al.innerHTML = !on ? '' : `<b>⚠ Poczta zgłoszeń:</b> ${esc(s.txt)} <button class="lnkb" type="button" data-pcgo="zgl-lista">Pokaż</button>`;
+    al.innerHTML = !on ? '' : mail > 0 ? `<b>⚠ Poczta zgłoszeń:</b> ${mail} ${pl(mail, 'mail wymaga', 'maile wymagają', 'maili wymaga')} sprawdzenia – ${pl(mail, 'nie wygląda', 'nie wyglądają', 'nie wygląda')} na zgłoszenie usterki. <button class="lnkb" type="button" data-pcgo="ust-niepewnosci">Pokaż</button>`
+      : `<b>⚠ Poczta zgłoszeń:</b> ${esc(s.txt)} <button class="lnkb" type="button" data-pcgo="zgl-lista">Pokaż</button>`;
   }
   const p = $('zgPoczta'); if (p) { p.textContent = st.pc.msg || s.txt; p.classList.toggle('bad', !st.pc.msg && !s.ok); }
   const b = $('zgPocztaBtn'); if (b) { b.hidden = ZEWN || !sbProwadzi(); b.disabled = st.pc.busy; }
@@ -6171,8 +6183,11 @@ async function pcMail(m) {
   if (!A) A = {rodzaj: formy.length || pcVenTemat(temat) ? 'zgloszenie' : 'inne', powod: formy.length ? 'formularz zgłoszenia w załączniku' : 'odczyt bez pomocy Claude’a', ven_temat: '', urzadzenie: '', opis_mail: '', formularze: []};
   const rodzaj = formy.length ? 'zgloszenie' : ['zgloszenie', 'reklama', 'test', 'inne'].includes(A.rodzaj) ? A.rodzaj : 'inne';
   if (rodzaj === 'reklama' || rodzaj === 'test') return {...wpis, wynik: 'pominiety', powod: rodzaj === 'test' ? 'mail testowy' : 'reklama albo powiadomienie'};
-  /* mail, który wygląda na prawdziwy, ale nie na zgłoszenie usterki: pomijany – zostaje tylko wpis w dzienniku poczty (zgl_poczta) z powodem. Zakładki Niepewności już nie ma. */
-  if (rodzaj === 'inne') return {...wpis, wynik: 'pominiety', powod: ('nie wygląda na zgłoszenie usterki: ' + pcCzysc(Sx(A.powod))).slice(0, 200)};
+  if (rodzaj === 'inne') {
+    await st.db.doc(NP_KOL + '/m' + m.id).set({grupa: 'Poczta – maile, które nie wyglądają na zgłoszenie', typ: 'mail', ref: m.id, pytanie: `Mail z ${dmyhm(od)} od ${nadawca || 'nieznanego nadawcy'}, temat „${temat.slice(0, 120) || 'bez tematu'}”. Co to jest?`,
+      propozycja: 'To nie jest zgłoszenie usterki', szczegoly: pcCzysc(Sx(A.powod)).slice(0, 300), stan: 'otwarte', odpowiedz: '', kol: 10, utworzono: new Date().toISOString(), zmieniono: new Date().toISOString()});
+    return {...wpis, wynik: 'do_sprawdzenia', powod: pcCzysc(Sx(A.powod)).slice(0, 200)};
+  }
   /* formularze: z docx (dokładne) i odczytane przez Claude’a z obrazów; bez powtórzeń */
   for (const f of Array.isArray(A.formularze) ? A.formularze : []) {
     const g = {nr: Sx(f.nr).replace(/\s+/g, ''), ven: pcVen(f.ven), stacja: Sx(f.stacja), data_usterki: Sx(f.data_usterki), czas_usterki: Sx(f.czas_usterki), opis: pcCzysc(f.opis), podstawa: pcCzysc(f.podstawa), uwagi: /^brak\.?$/i.test(Sx(f.uwagi)) ? '' : pcCzysc(f.uwagi), zrodlo: 'obraz'};
@@ -6186,8 +6201,9 @@ async function pcMail(m) {
     /* automat: formularz i temat; gdy mail ma jeden formularz i temat mówi co innego – do ustalenia */
     let ven = f.ven || venT, spor = '';
     if (formy.length === 1 && f.ven && venT && f.ven !== venT) { ven = ''; spor = `Temat maila wskazuje ${venTxt(venT)}, a formularz ${venTxt(f.ven)} – automat do potwierdzenia. `; }
-    /* ten sam formularz już jest w zgłoszeniach → nic nowego */
-    const znany = f.nr ? [...st.zgRaw].find(([, d]) => Sx(d.form) === f.nr) : null;
+    /* ten sam formularz już jest w zgłoszeniach → nic nowego. Sam numer nie wystarcza – nadawcy mylą numery (ten sam numer na dwa różne automaty):
+       musi się zgadzać także automat, chyba że któryś z nich jest nieustalony */
+    const znany = f.nr ? [...st.zgRaw].find(([, d]) => Sx(d.form) === f.nr && (!ven || !Sx(d.ven) || Sx(d.ven).toUpperCase() === String(ven).toUpperCase())) : null;
     if (znany) { if (!(znany[1].ponowne || []).some(p => p.mid === 'g:' + m.id) && Sx(znany[1].mid) !== 'g:' + m.id) await st.db.doc(ZG_COL + '/' + znany[0]).update({ponowne: [...(znany[1].ponowne || []), {odebrano: od, temat, mid: 'g:' + m.id}], zmieniono: new Date().toISOString()}); wyniki.push({wynik: 'ponowny', zgl: znany[0]}); continue; }
     const tels = pcTelefony(ven, od), telCzas = pcTelCzas(tels), prev = pcPoprzednie(ven, od), pytajPrev = prev && prev.otwarte && !(prev.d.form && f.nr && prev.d.form !== f.nr);
     /* do szukania podobnych spraw: własny tekst zgłoszenia; opis telefonu tylko wtedy, gdy zgłoszenie samo nie ma opisu (wtedy liczy się najbliższy telefon z 72 godzin) */
@@ -6336,8 +6352,17 @@ async function plUruchom() {
   try { await st.db.doc(ptOn() ? PT_DOC : 'ustawienia/planer').update({uruchomiono: new Date().toISOString(), uruchom_blad: String(blad).slice(0, 200)}); } catch (_) {}
   st.plFire = false;
 }
+/* tylko narzędzie na centrali: numery protokołów otwartych w narzędziu (status 1–4) w dokumencie stanu – skrypt zadania przy pierwszym odczycie zwraca tylko je */
+async function plOtwarteZapisz() {
+  if (ZEWN || ptOn() || st.plOtwBusy || !st.ustLoaded || !st.svLoaded || !sbProwadzi() || !canW()) return;
+  const d = (st.ustDocs || {}).planer; if (!plZadanie(d)) return;
+  const a = plOtwarte(); if (Array.isArray(d.otwarte) && JSON.stringify(d.otwarte) === JSON.stringify(a)) return;
+  st.plOtwBusy = true;
+  try { await st.db.doc('ustawienia/planer').update({otwarte: a}); } catch (_) {}
+  st.plOtwBusy = false;
+}
 if ($('plBtn')) $('plBtn').addEventListener('click', plPopros);
-setInterval(() => { try { renderPl(); plUruchom(); plWej(); ptCoGodzine(); renderPt(); } catch (_) {} }, 30e3);
+setInterval(() => { try { renderPl(); plUruchom(); plWej(); plOtwarteZapisz(); ptCoGodzine(); renderPt(); } catch (_) {} }, 30e3);
 /* KONIEC: SERWIS PLANER */
 /* ───── PLANER TESTOWY (tymczasowy) i pobieranie zleceń na Listę serwisów ─────
    Planer testowy to próbna kopia Serwis Planera do testów. Istnieje tylko, gdy jest dokument ustawienia/planer_test z wlaczony: true
@@ -6391,7 +6416,16 @@ async function plPytanie(id, numer, pytanie, propozycja, szczegoly, o) {
   const now = new Date().toISOString();
   await st.db.doc(NP_KOL + '/' + id).set({grupa: (o.test ? 'Planer testowy' : 'Serwis Planer') + ' – zlecenia do decyzji', typ: 'planer', ref: numer, pytanie, propozycja, szczegoly, stan: 'otwarte', odpowiedz: '', zastosowano: false, kol: 500, utworzono: now, zmieniono: now, ...(o.test ? {test: true} : {})});
 }
-/* zapis jednego zlecenia na Listę serwisów → 'nowe' | 'zmienione' | ''. Zlecenie sprzed granicy (wczytane wcześniej): zmienia się tylko status. */
+/* START POBIERANIA Z PRAWDZIWEGO PLANERA – NIC WSTECZ (użytkownik, 27.12.2026, 15:04).
+   Granica startu (ustawienia/planer.granica) = najwyższe id zlecenia, jakie było w Planerze przy pierwszym przyjętym odczycie (nie mniej niż PL_GRANICA).
+   – zlecenia, którego nie ma w narzędziu, a ma id ≤ granica, narzędzie nigdy nie pobiera (wynik 'sprzed');
+   – zlecenie zamknięte w narzędziu (status 5) jest ruszane tylko wtedy, gdy ktoś zmienił je w Planerze po poprzednim odczycie (lista _zm ze skryptu);
+   – zlecenie otwarte w narzędziu (status 1–4) przy pierwszym odczycie idzie za Planerem w całości (potem: status i zmienione rubryki); ich numery narzędzie na centrali podaje zadaniu w polu otwarte dokumentu stanu
+     (przy pierwszym odczycie skrypt zwraca tylko te zlecenia). */
+const plGr = o => Number(o && o.granica) || PL_GRANICA;
+const plGranica = (d, w) => Number(d && d.granica) || Math.max(PL_GRANICA, Number(w && w.max_id) || 0);
+const plOtwarte = () => [...new Set(st.sv.filter(x => !x.test && x.numer && x.status >= 1 && x.status <= 4 && x.planer !== 'usuniete').map(x => x.numer))].sort();
+/* zapis jednego zlecenia na Listę serwisów → 'nowe' | 'zmienione' | 'sprzed' | ''. Zlecenie sprzed granicy (wczytane wcześniej) ze statusem 5: zmienia się tylko status i zmienione rubryki. */
 /* rubryka Planera zmieniona od poprzedniego odczytu (lista _zm ze skryptu) → pole pozycji Listy serwisów */
 const PL_ZM = {name: 'nazwa', faza: 'status', egz: 'ven', prod: 'ven', 'a:data i godzina zakończenia prac na wagonie': 'data', 'a:imię i nazwisko serwisanta': 'kto', 'a:adres wykonywania serwisu': 'gdzie', 'a:zlecenie naprawy / przeglądu / inne': 'typZl',
   'a:zgłaszane usterki': 'usterki', 'a:wykonane czynności': 'czynnosci', 'a:kod/nazwa części pobranej z magazynu': 'czesci', 'a:informacje dodatkowe': 'uwaga', 'a:roz/druk': ['roz', 'druk'], 'a:roz': 'roz', 'a:druk': 'druk'};
@@ -6400,12 +6434,14 @@ const plSerw = () => { const a = ((st.ustDocs || {}).planer_atrybuty || {}).serw
 async function plZapisz(m, typ, o, zmP) {
   const D = st.sv.find(x => x.id === m.dok.id), now = new Date().toISOString(), stare = !o.test && m.pid <= PL_GRANICA, pola = Object.assign({}, m.dok); delete pola.id;
   const serw = m.dok.status === 2 ? plSerw() : [];
-  if (!D) { if (stare) return ''; for (const f of serw) if (f in pola) pola[f] = typeof pola[f] === 'boolean' ? false : ''; await st.db.doc('serwisy/' + m.dok.id).set({...pola, typ, zmieniono: now, ...(o.test ? {test: true} : {})}); return 'nowe'; }
+  if (!D) { if (!o.test && m.pid <= plGr(o)) return 'sprzed'; for (const f of serw) if (f in pola) pola[f] = typeof pola[f] === 'boolean' ? false : ''; await st.db.doc('serwisy/' + m.dok.id).set({...pola, typ, zmieniono: now, ...(o.test ? {test: true} : {})}); return 'nowe'; }
   if (D.test !== !!o.test) { const e = new Error('numer'); e.plTxt = o.test ? 'ten numer ma już prawdziwe zlecenie – zlecenie testowe pominięte' : 'ten numer ma zlecenie testowe – zlecenie pominięte'; throw e; }
   /* zlecenie pobrane tą drogą: wszystkie pola i rodzaj idą za Planerem. Zlecenie stare (wczytane wcześniej, z uzupełnieniami): status zawsze,
      a pozostałe pola tylko te, które ktoś zmienił w Planerze od poprzedniego odczytu; rodzaj – gdy zmieniono rubrykę „Zlecenie naprawy / przeglądu / inne”. */
   let wolno = [...PL_POLA, 'typ'];
-  if (stare) { wolno = ['status', 'pid', 'ph', ...(Array.isArray(zmP) ? zmP.flatMap(k => PL_ZM[String(k).toLowerCase()] || []) : [])]; if (wolno.includes('typZl')) wolno.push('typ'); }
+  /* wyjątek (27.12.2026): stare zlecenie otwarte w narzędziu (status 1–4), gdy nie wiadomo, co się w Planerze zmieniło (pierwszy odczyt – brak listy _zm),
+     idzie za Planerem w całości; gdy lista zmian jest – jak dotąd: status i zmienione rubryki */
+  if (stare && !(D.status >= 1 && D.status <= 4 && !Array.isArray(zmP))) { wolno = ['status', 'pid', 'ph', ...(Array.isArray(zmP) ? zmP.flatMap(k => PL_ZM[String(k).toLowerCase()] || []) : [])]; if (wolno.includes('typZl')) wolno.push('typ'); }
   if (serw.length) wolno = wolno.filter(f => !serw.includes(f));   /* status 2: serwisant wypełnia protokół na raty – jego pól jeszcze nie przejmujemy */
   const nowy = {...m.dok, typ}, zm = [...new Set(wolno)].filter(f => String(D[f] ?? '') !== String(nowy[f] ?? ''));
   if (!zm.length && !D.planer) return '';
@@ -6426,12 +6462,16 @@ async function plUsuniete(lista, o) {
 /* pobranie zleceń (lista w kształcie Planera) na Listę serwisów; przeglądów nie przenosi; zlecenie, które nie pasuje do SRW / PG / INNE, czeka na poprawkę w Planerze */
 function plPobierz(zlecenia, o) { return plPobierzA(zlecenia, o); }
 async function plPobierzA(zlecenia, o) {
-  const w = {nowe: 0, zmienione: 0, czeka: 0, bledy: [], ok: []};
+  const w = {nowe: 0, zmienione: 0, czeka: 0, sprzed: 0, rozne: 0, bledy: [], ok: []};
   for (const c of zlecenia) {
     if (o.test && !ptOn()) break;
     let m; try { m = plMapuj(c); } catch (_) { continue; }
     if (!m.pid || !m.numer) continue;
-    { const D0 = st.sv.find(x => x.id === m.dok.id && x.test === !!o.test); if (D0 && D0.status === 5 && m.dok.status === 5) { w.ok.push(m.pid); continue; } }   /* zamknięte (status 5): po pierwszym sprawdzeniu już nie ruszamy, dopóki status się nie cofnie */
+    { const D0 = st.sv.find(x => x.id === m.dok.id && x.test === !!o.test); if (D0 && D0.status === 5 && m.dok.status === 5) { w.ok.push(m.pid); continue; }   /* zamknięte (status 5): po pierwszym sprawdzeniu już nie ruszamy, dopóki status się nie cofnie */
+      /* prawdziwy Planer: u nas zamknięte, w Planerze inny status – ruszamy tylko wtedy, gdy to zmiana zrobiona w Planerze po poprzednim odczycie (nic wstecz) */
+      if (!o.test && D0 && D0.status === 5 && !(Array.isArray(c._zm) && c._zm.length)) { w.rozne++; w.ok.push(m.pid); continue; }
+      /* nie ma w narzędziu, a było w Planerze przed startem pobierania – nie pobieramy */
+      if (!o.test && !D0 && m.pid <= plGr(o)) { w.sprzed++; w.ok.push(m.pid); continue; } }
     if (m.typ === 'pomin') { try { if (await plOznacz(st.sv.find(x => x.id === m.dok.id && x.test === !!o.test), 'przeglad')) w.zmienione++; w.ok.push(m.pid); } catch (er) { w.bledy.push(m.numer + ': ' + errText(er)); } continue; }
     try {
       let typ = m.typ;
@@ -6566,24 +6606,28 @@ if ($('ptRows')) {
    Zadanie na centrali otwiera stronę Planera, uruchamia skrypt (same zapytania GET) i odkłada zmienione zlecenia – surowe, w kształcie Planera,
    każde z sumą kontrolną _s – w polu wej dokumentu stanu: {kiedy, lista, razem, max_id}. Narzędzie na centrali sprawdza sumy,
    pobiera zlecenia na Listę serwisów (plPobierz) i zapisuje raport: wej_przyjete (= wej.kiedy), wej_dobre (id zleceń przyjętych), ostatnio, wynik, nowe…
-   Zadanie zapamiętuje w przeglądarce tylko zlecenia z wej_dobre. Na razie działa tylko dla Planera testowego (prawdziwy – po sprawdzeniu 28.12). */
+   Zadanie zapamiętuje w przeglądarce tylko zlecenia z wej_dobre. Działa dla Planera testowego i – od 27.12.2026 – dla prawdziwego (dokument ustawienia/planer
+   z ustawionym zadaniem); tam raport ma też: granica i start (ustawiane raz, przy pierwszym przyjętym odczycie), sprzed, rozne. */
 const plZadanie = d => !!(d && Sx(d.zadanie) && d.wlaczone === true);
 const plKan = o => Array.isArray(o) ? o.map(plKan) : o && typeof o === 'object' ? Object.fromEntries(Object.keys(o).sort().map(k => [k, plKan(o[k])])) : o;
 async function plSuma(z) { const x = Object.assign({}, z); delete x._s; const b = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(plKan(x))))); return [...b].slice(0, 4).map(v => v.toString(16).padStart(2, '0')).join(''); }
 async function plWej() {
-  if (ZEWN || st.plWejBusy || !st.ustLoaded || !ptOn() || !sbProwadzi() || !st.svLoaded || !st.npLoaded || !canW()) return;
-  const d = ptDok(), w = d.wej;
+  if (ZEWN || st.plWejBusy || !st.ustLoaded || !sbProwadzi() || !st.svLoaded || !st.npLoaded || !canW()) return;
+  const test = ptOn(), DOC = test ? PT_DOC : 'ustawienia/planer', d = test ? ptDok() : ((st.ustDocs || {}).planer || {}), w = d.wej;
+  if (!test && !plZadanie(d)) return;
   if (!w || typeof w !== 'object' || !Sx(w.kiedy) || Sx(w.kiedy) === Sx(d.wej_przyjete)) return;
+  const o = test ? {test: true} : {test: false, granica: plGranica(d, w)};
   st.plWejBusy = true;
   let r = {nowe: 0, zmienione: 0, czeka: 0, bledy: [], ok: []}, us = {ile: 0, ok: []}; const zle = [];
   try {
     const dobre = [];
     for (const z of Array.isArray(w.lista) ? w.lista : []) { let ok = false; try { ok = !!(z && Sx(z._s) && Sx(z._s) === await plSuma(z)); } catch (_) {} if (ok) dobre.push(z); else zle.push(plN(z && z.commissionNumber) || '?'); }
-    r = await plPobierz(dobre, {test: true});
-    us = await plUsuniete(w.usuniete, {test: true});
+    r = await plPobierz(dobre, o);
+    us = await plUsuniete(w.usuniete, o);
   } catch (er) { r.bledy.push(errText(er)); }
   const bl = [...zle.map(n => `zlecenie ${n} dotarło uszkodzone`), ...r.bledy], kon = new Date().toISOString();
-  try { if (ptOn()) await st.db.doc(PT_DOC).update({wej_przyjete: Sx(w.kiedy), wej_dobre: [...r.ok, ...us.ok], usuniete: us.ile, ostatnio: kon, wynik: bl.length ? 'błąd: ' + bl[0] + (bl.length > 1 ? ` (i ${bl.length - 1} więcej)` : '') : 'ok', nowe: r.nowe, zmienione: r.zmienione, czeka: r.czeka, ...(bl.length ? {} : {udane: kon})}); } catch (_) {}
+  try { if (!test || ptOn()) await st.db.doc(DOC).update({wej_przyjete: Sx(w.kiedy), wej_dobre: [...r.ok, ...us.ok], usuniete: us.ile, ostatnio: kon, wynik: bl.length ? 'błąd: ' + bl[0] + (bl.length > 1 ? ` (i ${bl.length - 1} więcej)` : '') : 'ok', nowe: r.nowe, zmienione: r.zmienione, czeka: r.czeka,
+    ...(test ? {} : {sprzed: r.sprzed || 0, rozne: r.rozne || 0, ...(Number(d.granica) ? {} : {granica: o.granica, start: kon})}), ...(bl.length ? {} : {udane: kon})}); } catch (_) {}
   st.plWejBusy = false;
 }
 /* Planer testowy odpowiada na to samo zapytanie co Serwis Planer: GET /api/commissions?…&page[number]=N&page[limit]=L → {data, meta.page.total_count},
@@ -6683,11 +6727,11 @@ renderHead(); render();
   }, err => { if (!st.jrLoaded) $('jList').innerHTML = '<p class="noG">Nie udało się wczytać jednorazowych przeglądów z bazy. Odśwież stronę.</p>'; });
   db.collection('pracownicy').onSnapshot(snap => { dokSnap('pracownicy', snap); st.prac = snap.docs.map(d => cleanPrac(d.id, d.data())); st.pmLoaded = true; renderPM(); renderJp(); }, err => { $('pmPrac').innerHTML = '<tr><td class="empty" colspan="5">Nie udało się wczytać pracowników. Odśwież stronę.</td></tr>'; });
   db.collection('lokalizacje').onSnapshot(snap => { dokSnap('lokalizacje', snap); st.lok = snap.docs.map(d => cleanLok(d.id, d.data())); renderPM(); }, err => {});
-  db.collection('serwisy').onSnapshot(snap => { dokSnap('serwisy', snap); st.sv = snap.docs.map(d => cleanSv(d.id, d.data())); st.svLoaded = true; svSoon(); svStMigr(); }, err => { $('svRows').innerHTML = '<tr><td class="empty" colspan="9">Nie udało się wczytać serwisów z bazy. Odśwież stronę.</td></tr>'; });
+  db.collection('serwisy').onSnapshot(snap => { dokSnap('serwisy', snap); st.sv = snap.docs.map(d => cleanSv(d.id, d.data())); st.svLoaded = true; svSoon(); svStMigr(); try { plOtwarteZapisz(); } catch (_) {} }, err => { $('svRows').innerHTML = '<tr><td class="empty" colspan="9">Nie udało się wczytać serwisów z bazy. Odśwież stronę.</td></tr>'; });
   st.odsw = st.odsw || {};
   db.collection(ZG_COL).onSnapshot(st.odsw[ZG_COL] = snap => { dokSnap(ZG_COL, snap); st.zgRaw = new Map(snap.docs.map(d => [d.id, d.data() || {}])); st.zg = snap.docs.map(d => cleanZg(d.id, d.data() || {})); st.zgLoaded = true; renderZg(); }, err => { $('zgRows').innerHTML = '<tr><td class="empty" colspan="8">Nie udało się wczytać zgłoszeń z bazy. Odśwież stronę.</td></tr>'; });
   db.collection(NP_KOL).onSnapshot(st.odsw[NP_KOL] = snap => { dokSnap(NP_KOL, snap); st.np = snap.docs.map(d => cleanNp(d.id, d.data() || {})); st.npLoaded = true; try { renderNp(); renderPc(); } catch (_) {} try { renderPt(); } catch (_) {} }, err => { st.npLoaded = true; });
-  db.collection('ustawienia').onSnapshot(snap => { dokSnap('ustawienia', snap); st.ustDocs = Object.fromEntries(snap.docs.map(x => [x.id, x.data() || {}])); st.ustLoaded = true; const uk = JSON.stringify(snap.docs.filter(x => x.id !== 'centrala' && x.id !== 'supabase').map(x => [x.id, x.data()])); if (uk !== st.ustKey) { st.ustKey = uk; infSoon(); sbZmiana(); svSoon(); } svStMigr(); renderPl(); plUruchom(); plWej(); ptZmiana(); const pk = JSON.stringify((st.ustDocs.projekty || {}).lista || null); if (pk !== st.projKey) { st.projKey = pk; projZmiana(); } try { cenSygnal(); renderCDot(); renderSb(); renderGrafikT(); renderPc(); } catch (_) {} }, err => { st.svStartLoaded = true; st.ustLoaded = true; });
+  db.collection('ustawienia').onSnapshot(snap => { dokSnap('ustawienia', snap); st.ustDocs = Object.fromEntries(snap.docs.map(x => [x.id, x.data() || {}])); st.ustLoaded = true; const uk = JSON.stringify(snap.docs.filter(x => x.id !== 'centrala' && x.id !== 'supabase').map(x => [x.id, x.data()])); if (uk !== st.ustKey) { st.ustKey = uk; infSoon(); sbZmiana(); svSoon(); } svStMigr(); renderPl(); plUruchom(); plWej(); plOtwarteZapisz(); ptZmiana(); const pk = JSON.stringify((st.ustDocs.projekty || {}).lista || null); if (pk !== st.projKey) { st.projKey = pk; projZmiana(); } try { cenSygnal(); renderCDot(); renderSb(); renderGrafikT(); renderPc(); } catch (_) {} }, err => { st.svStartLoaded = true; st.ustLoaded = true; });
   db.collection('konta').onSnapshot(snap => { st.konta = snap.docs.map(d => cleanKonto(d.id, d.data())).filter(k => k.login); st.kontaLoaded = true; authCheck(); renderKonta(); infSoon(); }, err => { st.kontaLoaded = true; authUi('Nie udało się wczytać kont. Odśwież stronę.'); });
   db.collection('infolinia').onSnapshot(snap => { st.infRaw = new Map(snap.docs.map(d => [d.id, d.data() || {}])); st.infBaza = snap.docs.map(d => cleanInf(d.id, d.data())); ptInfScal(); st.infLoaded = true; infSoon(); sbZmiana(); }, err => { if (!st.infLoaded) infSay('Nie udało się wczytać zgłoszeń z bazy. Odśwież stronę.'); });
   db.collection('stacjonarne').onSnapshot(snap => { dokSnap('stacjonarne', snap); st.stacRaw = new Map(snap.docs.map(d => [d.id, d.data() || {}])); st.stac = snap.docs.map(d => cleanStac(d.id, d.data())).filter(s => s.kod); st.stacLoaded = true; infSoon(); sbZmiana(); try { renderAut(); } catch (_) {} try { renderGroups(); renderLista(); renderJr(); renderJp(); } catch (_) {} }, err => {});
