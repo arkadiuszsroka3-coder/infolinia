@@ -69,7 +69,7 @@ st.zg = []; st.zgLoaded = false; st.zgQ = ''; st.zgIx = 'all'; st.zgErr = '';
 const cleanZg = (id, d) => ({id, odebrano: isoDT(Sx(d.odebrano)) ? Sx(d.odebrano) : '', ven: Sx(d.ven).toUpperCase(), lok: Sx(d.lok).trim(), urz: ZG_URZ.includes(d.urz) ? d.urz : '', sugestia: String(d.sugestia ?? '').trim(), temat: Sx(d.temat), inf: Sx(d.inf)});
 const zgIdx = x => x.odebrano && x.odebrano >= ZG_STAT_OD ? 'stat' : 'hist';
 async function loadZg() {
-  if (!st.rola) return;
+  if (st.rola !== 'admin') return;   /* pracownik infolinii nie ma podglądu Zgłoszeń (decyzja z 27.12.2026) */
   try {
     let rows = [], from = 0;
     for (;;) { const {data, error} = await sb.from('dokumenty').select('id,dane,usuniety').eq('kolekcja', 'zgl_mail').range(from, from + 999); if (error) throw error; rows = rows.concat(data || []); if (!data || data.length < 1000) break; from += 1000; }
@@ -165,7 +165,7 @@ async function setSession(s) {
   if (data.rola === 'moderator' || (data.rola === 'admin' && /[?&]dalej=narzedzie\b/.test(location.search))) { location.replace('narzedzie/'); return; }
   const was = st.rola; st.rola = data.rola; st.imie = data.imie || st.me;
   hideLogin(); document.body.classList.toggle('adm', st.rola === 'admin');
-  $('tab-ustawienia').hidden = st.rola !== 'admin';
+  $('tab-ustawienia').hidden = st.rola !== 'admin'; $('tab-zgl').hidden = st.rola !== 'admin';
   if (!was) { showView(location.hash.slice(1) || 'inf-tablica', 'replace'); loadAll(); startLive(); loadGAlert(); loadOAlert(); }
 }
 sb.auth.onAuthStateChange((ev, s) => {
@@ -179,7 +179,7 @@ const VIEWS = ['inf-tablica', 'inf-tabela', 'grafik', 'ogloszenia', 'automaty', 
 const VTTL = {'inf-tablica': 'Tablica', 'inf-tabela': 'Tabela zgłoszeń', 'grafik': 'Grafik', 'ogloszenia': 'Ogłoszenia', 'automaty': 'Nasze automaty', 'zgl': 'Zgłoszenia', 'pomoc': 'Objaśnienia', 'ustawienia': 'Ustawienia'};
 /* jak: 'push' – nowy krok w historii (kliknięta zakładka), 'replace' – bez nowego kroku, 'none' – historia już ustawiona (przycisk Wróć) */
 function showView(v, jak = 'replace') {
-  if (!VIEWS.includes(v) || (v === 'ustawienia' && st.rola !== 'admin')) v = 'inf-tablica';
+  if (!VIEWS.includes(v) || ((v === 'ustawienia' || v === 'zgl') && st.rola !== 'admin')) v = 'inf-tablica';
   const by = st.view; st.view = v;
   VIEWS.forEach(x => { $(x).hidden = x !== v; });
   document.querySelectorAll('.tabs .tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.v === v)));

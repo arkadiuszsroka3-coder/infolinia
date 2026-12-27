@@ -63,13 +63,13 @@ create table if not exists public.grafik_tydzien (
 
 -- ── czas ───────────────────────────────────────────────────────────────────────────────
 create or replace function public.grafik_blokada(t date) returns timestamp
-language sql immutable as $$ select (t - 1) + time '18:00' $$;                  -- niedziela 18:00 przed tygodniem
+language sql immutable set search_path = '' as $$ select (t - 1) + time '18:00' $$;                  -- niedziela 18:00 przed tygodniem
 create or replace function public.grafik_przypomnienie(t date) returns timestamp
-language sql immutable as $$ select (t - 2) + time '18:00' $$;                  -- sobota 18:00 przed tygodniem
+language sql immutable set search_path = '' as $$ select (t - 2) + time '18:00' $$;                  -- sobota 18:00 przed tygodniem
 create or replace function public.grafik_start(t date, b int) returns timestamp
-language sql immutable as $$ select t + time '07:00' + b * interval '12 hours' $$;
+language sql immutable set search_path = '' as $$ select t + time '07:00' + b * interval '12 hours' $$;
 create or replace function public.grafik_tydzien_dla(ts timestamp) returns date
-language sql immutable as $$ select date_trunc('week', ts - interval '7 hours')::date $$;
+language sql immutable set search_path = '' as $$ select date_trunc('week', ts - interval '7 hours')::date $$;
 
 -- ── uprawnienia ────────────────────────────────────────────────────────────────────────
 create or replace function public.grafik_kier() returns boolean

@@ -1,6 +1,5 @@
--- Migracja „zgl_mail_podglad” (23.12.2026): pracownik infolinii może czytać (tylko czytać) zgłoszenia z poczty –
--- dokumenty kolekcji zgl_mail – oraz datę „Start systemu” (ustawienia/start), od której zależy indeks Historyczny / Statystyczny.
--- Do zakładki „Zgłoszenia” w aplikacji pracowników. Niczego nie zmienia w danych; zapisu pracownik dalej nie ma. Można uruchomić wiele razy.
+-- Migracja „zgl_mail_podglad” (23.12.2026) – WYCOFANA 27.12.2026.
+-- Dawała pracownikowi infolinii podgląd zgłoszeń z poczty (reguła dok_czytaj_prac na tabeli dokumenty).
+-- Podgląd został zabrany: zgłoszenia z poczty widzą tylko administrator i moderator (patrz migracja_porzadek_2712.sql).
+-- Plik zostaje dla porządku; uruchomiony – tylko usuwa tę regułę, jeśli jeszcze jest. Niczego nie zmienia w danych.
 drop policy if exists dok_czytaj_prac on public.dokumenty;
-create policy dok_czytaj_prac on public.dokumenty for select to authenticated
-  using (public.moja_rola() = 'infolinia' and (kolekcja = 'zgl_mail' or (kolekcja = 'ustawienia' and id = 'start')));

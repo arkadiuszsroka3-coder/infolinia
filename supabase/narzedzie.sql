@@ -38,14 +38,14 @@ end $$;
 
 -- pola, które porównuje wymiana (bez dat technicznych i bez imienia przyjmującego)
 create or replace function narzedzie.pola(z public.zgloszenia) returns jsonb
-language sql stable as $$
+language sql stable set search_path = '' as $$
   select jsonb_build_array(date_trunc('second', z.data), z.przyjal, z.status, date_trunc('second', z.data_real), date_trunc('second', z.data_zak), z.data_serw,
     z.ven, z.stacja, z.przedmiot, z.opis, z.blad_aut, z.blad_term, z.zglaszajacy, z.wyl, z.uspr,
     date_trunc('second', z.kosz_kiedy), case when z.kosz_kiedy is null then '' else coalesce(z.kosz_kto, '') end)
 $$;
 
 create or replace function narzedzie.json(z public.zgloszenia) returns jsonb
-language sql stable as $$ select to_jsonb(z) - 'dodal' - 'lista' - 'utworzono' - 'obserwacja' $$;
+language sql stable set search_path = '' as $$ select to_jsonb(z) - 'dodal' - 'lista' - 'utworzono' - 'obserwacja' $$;
 
 create or replace function narzedzie.podb(zid text) returns jsonb
 language sql stable set search_path = public as $$
@@ -54,20 +54,6 @@ language sql stable set search_path = public as $$
 $$;
 
 -- zmiany w bazie od podanego miejsca (zgłoszenia wg czasu zmiany, podbicia wg numeru) i listy wyboru
-create or replace function narzedzie.pobierz(od timestamptz, od_id text, od_p bigint, lim int) returns jsonb
-language sql stable set search_path = public as $$
-  select jsonb_build_object(
-    'teraz', now(),
-    'zgloszenia', coalesce((select jsonb_agg(narzedzie.json(q.r) || jsonb_build_object('podb', narzedzie.podb((q.r).id)) order by (q.r).zmieniono, (q.r).id) from (
-        select z as r from public.zgloszenia z
-        where od is null or (z.zmieniono, z.id) > (od, coalesce(od_id, ''))
-        order by z.zmieniono, z.id limit lim) q), '[]'::jsonb),
-    'podbicia', coalesce((select jsonb_agg(jsonb_build_object('id', p.id, 'zgl_id', p.zgl_id, 'kiedy', p.kiedy, 'tekst', p.tekst, 'kto', p.kto, 'kto_imie', p.kto_imie) order by p.id) from (
-        select * from public.podbicia p where p.id > coalesce(od_p, 0) order by p.id limit lim * 3) p), '[]'::jsonb),
-    'listy', (select jsonb_build_object('przedmioty', l.przedmioty, 'stacje', l.stacje, 'zglaszajacy', l.zglaszajacy, 'zmieniono', l.zmieniono)
-              from public.listy l where l.id = 1))
-$$;
-
 -- zapis zmian z narzędzia; późniejsza zmiana wygrywa:
 --   z_bazy – czas zmiany w bazie przy ostatniej wymianie (brak: pierwsza wymiana), zm – czas zmiany w narzędziu
 --   wynik: dodano | zapisano | bez_zmian | nadpisano (w bazie też była zmiana, ale wcześniejsza) | baza_nowsza (zostaje wersja z bazy) | blad
@@ -173,17 +159,13 @@ begin
   return out || jsonb_build_object('teraz', now());
 end $$;
 
--- wejście i wyjście jako base64 z JSON (narzędzie wywołuje tylko te dwie)
+-- wynik jako base64 z JSON (pomocnicza; używają jej funkcje …64 w pozostałych plikach)
 create or replace function narzedzie.b64(j jsonb) returns text
-language sql immutable as $$ select translate(encode(convert_to(j::text, 'UTF8'), 'base64'), E'\n', '') $$;
-create or replace function narzedzie.zapisz64(t text) returns text
-language sql set search_path = public as $$ select narzedzie.b64(narzedzie.zapisz(convert_from(decode(t, 'base64'), 'UTF8')::jsonb)) $$;
-create or replace function narzedzie.pobierz64(t text) returns text
-language sql stable set search_path = public as $$
-  select narzedzie.b64(narzedzie.pobierz(nullif(a->>'od', '')::timestamptz, coalesce(a->>'od_id', ''), coalesce((a->>'od_p')::bigint, 0),
-                                         least(greatest(coalesce((a->>'lim')::int, 100), 1), 300)))
-  from (select convert_from(decode(t, 'base64'), 'UTF8')::jsonb a) x
-$$;
+language sql immutable set search_path = '' as $$ select translate(encode(convert_to(j::text, 'UTF8'), 'base64'), E'\n', '') $$;
+-- funkcje po dawnej wymianie (zastąpione przez narzedzie.wymiana64 w wymiana.sql) – usunięte 27.12.2026
+drop function if exists narzedzie.zapisz64(text);
+drop function if exists narzedzie.pobierz64(text);
+drop function if exists narzedzie.pobierz(timestamptz, text, bigint, int);
 
 revoke all on all functions in schema narzedzie from public;
 do $$ begin execute 'revoke all on all functions in schema narzedzie from anon, authenticated'; exception when undefined_object then null; end $$;

@@ -9,7 +9,8 @@
 --   Gdy to samo zmieniono w obu miejscach, baza nie rozstrzyga – odsyła swoją wersję, a narzędzie scala zmiany po polach.
 --   wymiana_stan: kiedy narzędzie ostatnio pytało o zmiany i do jakiego miejsca je ma – kontrolka na stronie moderatora
 --   (public.wymiana_kontrola) i alarm, gdy coś czeka dłużej niż 10 s.
---   Starsze funkcje wymiany (pobierz64, zapisz64, dok_pobierz64, dok_zapisz64) zostają dla starszych wersji narzędzia.
+--   Starsze funkcje wymiany (pobierz64, zapisz64, dok_pobierz64, dok_zapisz64) usunięte 27.12.2026 – nic ich nie wywoływało.
+--   Monitor wymiany (wymiana_monitor): co minutę wiek sygnału centrali i liczba zmian czekających; wiersze trzymane 30 dni.
 
 -- podbicia: chwila zapisu w bazie (pobieranie „od ostatniego numeru” łapie też podbicia zapisane w ostatnich 10 s – mogły dostać wcześniejszy numer)
 alter table public.podbicia add column if not exists dodano timestamptz not null default now();
@@ -154,3 +155,26 @@ language sql stable set search_path = public as $$ select narzedzie.b64(narzedzi
 
 revoke all on all functions in schema narzedzie from public;
 do $$ begin execute 'revoke all on all functions in schema narzedzie from anon, authenticated'; exception when undefined_object then null; end $$;
+
+-- ── monitor wymiany: co minutę wiek sygnału centrali i liczba zgłoszeń czekających na przeniesienie do narzędzia ──
+create table if not exists public.wymiana_monitor (
+  kiedy  timestamptz primary key default now(),
+  puls   timestamptz,   -- ostatnie pytanie centrali o zmiany
+  kto    text,          -- urządzenie, które pytało
+  puls_s int,           -- wiek sygnału w sekundach
+  czeka  int            -- zgłoszenia zmienione w bazie, których narzędzie jeszcze nie ma
+);
+alter table public.wymiana_monitor enable row level security;
+revoke all on public.wymiana_monitor from anon, authenticated;
+do $$ begin
+  create extension if not exists pg_cron;
+  perform cron.unschedule(jobid) from cron.job where jobname in ('wymiana-monitor', 'wymiana-monitor-sprzataj');
+  perform cron.schedule('wymiana-monitor', '* * * * *', $j$
+    insert into public.wymiana_monitor (kiedy, puls, kto, puls_s, czeka)
+    select now(), w.puls, w.kto, floor(extract(epoch from now() - w.puls))::int,
+           (select count(*) from public.zgloszenia z where w.kz is null or z.zmieniono > w.kz)
+    from public.wymiana_stan w where w.id = 1
+    on conflict do nothing$j$);
+  -- wiersze starsze niż 30 dni usuwane raz na dobę (decyzja z 27.12.2026)
+  perform cron.schedule('wymiana-monitor-sprzataj', '17 3 * * *', $j$delete from public.wymiana_monitor where kiedy < now() - interval '30 days'$j$);
+exception when others then raise notice 'Bez pg_cron – monitora wymiany nie ma: %', sqlerrm; end $$;

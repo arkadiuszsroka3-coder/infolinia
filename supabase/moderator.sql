@@ -189,6 +189,10 @@ begin
 end $$;
 drop trigger if exists dok_przed on public.dokumenty;
 create trigger dok_przed before insert or update on public.dokumenty for each row execute function public.dok_przed();
+-- funkcje z prawami właściciela: niezalogowany (anon) nie może ich wywołać; funkcje wyzwalaczy wywołuje sama baza
+revoke execute on function public.dok_przed(), public.zgl_przed(), public.podb_przed() from public, anon, authenticated;
+revoke execute on function public.jest_kier() from public, anon;
+grant execute on function public.jest_kier() to authenticated;
 
 alter table public.dokumenty enable row level security;
 revoke all on public.dokumenty from anon;
@@ -196,10 +200,8 @@ grant select, insert, update on public.dokumenty to authenticated;
 revoke delete, truncate, references, trigger on public.dokumenty from authenticated;
 drop policy if exists dok_czytaj on public.dokumenty;
 create policy dok_czytaj on public.dokumenty for select to authenticated using (public.jest_kier());
--- pracownik infolinii: tylko podgląd zgłoszeń z poczty (kolekcja zgl_mail) i daty „Start systemu” (ustawienia/start) – zakładka „Zgłoszenia” w aplikacji
+-- pracownik infolinii nie czyta kopii danych narzędzia (podgląd zgłoszeń z poczty zabrany 27.12.2026)
 drop policy if exists dok_czytaj_prac on public.dokumenty;
-create policy dok_czytaj_prac on public.dokumenty for select to authenticated
-  using (public.moja_rola() = 'infolinia' and (kolekcja = 'zgl_mail' or (kolekcja = 'ustawienia' and id = 'start')));
 drop policy if exists dok_dodaj on public.dokumenty;
 create policy dok_dodaj on public.dokumenty for insert to authenticated with check (public.jest_kier());
 drop policy if exists dok_zmien on public.dokumenty;
@@ -328,15 +330,9 @@ begin
          from public.dostep d left join auth.users u on lower(u.email) = d.email left join public.konta_hasla h on h.email = d.email), '[]'::jsonb));
 end $$;
 
-create or replace function narzedzie.dok_pobierz64(t text) returns text
-language sql stable set search_path = public as $$
-  select narzedzie.b64(narzedzie.dok_pobierz(nullif(a->>'od', '')::timestamptz, coalesce(a->>'od_k', ''), coalesce(a->>'od_id', ''),
-                                             least(greatest(coalesce((a->>'lim')::int, 500), 1), 2000),
-                                             least(greatest(coalesce((a->>'maxb')::int, 150000), 1000), 400000)))
-  from (select convert_from(decode(t, 'base64'), 'UTF8')::jsonb a) x
-$$;
-create or replace function narzedzie.dok_zapisz64(t text) returns text
-language sql set search_path = public as $$ select narzedzie.b64(narzedzie.dok_zapisz(convert_from(decode(t, 'base64'), 'UTF8')::jsonb)) $$;
+-- funkcje po dawnej wymianie (zastąpione przez narzedzie.wymiana64 w wymiana.sql) – usunięte 27.12.2026
+drop function if exists narzedzie.dok_pobierz64(text);
+drop function if exists narzedzie.dok_zapisz64(text);
 create or replace function narzedzie.konta64(t text) returns text
 language sql set search_path = public as $$ select narzedzie.b64(narzedzie.konta(convert_from(decode(t, 'base64'), 'UTF8')::jsonb)) $$;
 

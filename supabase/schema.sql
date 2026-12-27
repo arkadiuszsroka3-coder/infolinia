@@ -41,7 +41,7 @@ language sql stable set search_path = public as $$
   select coalesce(auth.role(), '') not in ('authenticated', 'anon')
 $$;
 create or replace function public.teraz_pl() returns timestamp
-language sql stable as $$ select date_trunc('second', now() at time zone 'Europe/Warsaw') $$;
+language sql stable set search_path = '' as $$ select date_trunc('second', now() at time zone 'Europe/Warsaw') $$;
 
 -- ── listy wyboru do formularza ─────────────────────────────────────────────────────────
 create table if not exists public.listy (
@@ -197,6 +197,9 @@ grant select, insert, update, delete on all tables in schema public to authentic
 revoke truncate, references, trigger on all tables in schema public from authenticated;
 grant usage, select on all sequences in schema public to authenticated;
 grant execute on all functions in schema public to authenticated;
+-- funkcje z prawami właściciela: niezalogowany (anon) nie może ich wywołać; funkcje wyzwalaczy wywołuje sama baza
+revoke execute on function public.moja_rola(), public.jest_admin(), public.ma_dostep(), public.moje_imie() from public, anon;
+revoke execute on function public.zgl_przed(), public.podb_przed() from public, anon, authenticated;
 
 alter table public.dostep      enable row level security;
 alter table public.listy       enable row level security;

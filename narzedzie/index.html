@@ -6,9 +6,9 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="../ikona-192.png">
 <meta name="apple-mobile-web-app-title" content="Serwis">
-<script src="../supabase.js?v=20261227-2124"></script>
-<script src="../config.js?v=20261227-2124"></script>
-<script src="zewn.js?v=20261227-2124"></script>
+<script src="../supabase.js?v=20261227-2230"></script>
+<script src="../config.js?v=20261227-2230"></script>
+<script src="zewn.js?v=20261227-2230"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>Serwis i Przegląd – moderator</title>
@@ -1377,16 +1377,17 @@ body.locked>*:not(#login):not(script){display:none!important}
         </ul>
       </article>
       <article class="exc" id="ex-zgl"><h2>Zgłoszenia – maile z usterkami</h2>
-        <p class="exw"><span class="path">Zgłoszenia → Lista zgłoszeń (administrator i moderator; pracownik infolinii – tylko podgląd)</span><button type="button" class="exgo" data-go="zgl-lista">Przejdź →</button></p>
+        <p class="exw"><span class="path">Zgłoszenia → Lista zgłoszeń (administrator i moderator)</span><button type="button" class="exgo" data-go="zgl-lista">Przejdź →</button></p>
         <ul>
           <li><b>Co tu jest:</b> lista usterek zgłoszonych mailem na skrzynkę zgłoszeń. Każdy wiersz to jedna usterka: kiedy przyszedł mail, którego automatu dotyczy, z jakiej lokalizacji przyszło zgłoszenie, czy chodzi o kawomat, czy o snack, i Sugestia. Ponowny mail o tej samej usterce (odpowiedź, przekazanie dalej, poprawiony formularz, to samo zgłoszone przez następną stację) nie tworzy nowego wiersza – liczy się pierwszy. Czy to ta sama usterka, narzędzie ocenia po automacie i opisie. Numeru, który WARS nadaje swojemu formularzowi, narzędzie nie bierze pod uwagę – nasze numery to numery protokołów (SRW, PG).</li>
           <li><b>Kolumny:</b> Odebrano (data i godzina pierwszego maila) · Automat (numer VEN albo kod automatu, pod spodem małym drukiem opis projektu) · Lokalizacja (skąd przyszło zgłoszenie – stacja albo oddział zgłaszającego; rozpoznawana po nadawcy maila i po formularzu) · Urządzenie (Kawomat, Snack albo Kawomat i Snack) · Telefon · Sugestia · Indeks. Tematu maila tu nie ma – po dacie i godzinie znajdziesz wiadomość w poczcie.</li>
+          <li><b>Dopisek „ponowione N×” (pod datą w kolumnie „Odebrano”)</b> – w sprawie tej samej usterki przyszedł kolejny mail (N razy); obok data i godzina ostatniego. Inna usterka tego samego automatu to osobne zgłoszenie.</li>
           <li><b>Kolumna „Telefon”</b> – <b>zielony ptaszek</b>: zgłoszenie jest przypisane do telefonu z Infolinii (ktoś wcześniej dzwonił w sprawie tego automatu). Kliknij ptaszek – otworzy się okno tego telefonu, a lista zgłoszeń zostaje pod spodem; „Zamknij” wraca do listy, a <b>„Otwórz Infolinię”</b> (obok „Zamknij”) przenosi do Infolinia → Tabela zgłoszeń z otwartym tym telefonem. To okno jest tylko do podglądu: nie ma w nim podbijania, edycji, zmiany statusu ani usuwania – to wszystko robi się dopiero w Infolinii, po „Otwórz Infolinię”. <b>Czerwony iks</b>: do tego zgłoszenia nie ma telefonu.</li>
           <li><b>Jak narzędzie przypisuje telefon</b> (gdy czyta maila): bierze telefony tego samego automatu z 14 dni przed mailem (albo do godziny po nim) i wybiera ten, który opisuje tę samą usterkę – decyduje treść, nie sam czas. Gdy żaden nie pasuje, zgłoszenie zostaje bez telefonu. Gdy zgłoszenie nie ma opisu usterki, bierze najbliższy telefon z ostatnich 72 godzin. Jeden telefon należy do jednego zgłoszenia. Dwa zgłoszenia tego samego automatu o różnych usterkach to dwa osobne wiersze.</li>
           <li><b>Sugestia</b> – krótki opis, o co chodzi w zgłoszeniu i co najpewniej jest nie tak. Powstaje z tematu i treści maila, formularza i zdjęć, z opisu telefonu na Infolinię (gdy przed mailem był telefon w sprawie tego samego automatu) oraz z wcześniejszych podobnych zgłoszeń i tego, co przy nich naprawiono. Nie opisuje naprawy. To podpowiedź, a nie rozpoznanie – zgłoszenia piszą osoby, które nie są serwisantami.</li>
           <li><b>Pomarańczowe „do ustalenia”</b> – nie dało się ustalić automatu, lokalizacji albo urządzenia. Uzupełnia to administrator albo moderator przyciskiem „Edytuj”. Liczbę takich zgłoszeń widać nad tabelą.</li>
           <li><b>„do ustalenia” ze strzałką (kolumny „Automat”, „Lokalizacja” i „Urządzenie”)</b> – kliknięcie otwiera okno z wyborem: automat z listy automatów, lokalizacja z listy stacji albo urządzenie (Kawomat, Snack, Kawomat i Snack). Lokalizacja i urządzenie zapisują się od razu po kliknięciu, automat – po „Zapisz”. Dla administratora i moderatora – gdy z maila to nie wynika, a wiadomo skądinąd. Raz ustawioną wartość zmienia się przyciskiem „Edytuj”.</li>
-          <li><b>Przycisk „Edytuj”</b> (administrator i moderator) – okno z trzema polami: Automat (numer VEN albo kod – musi być w Tabeli VEN; puste pole = do ustalenia), Urządzenie i Lokalizacja zgłoszenia (podpowiadane są stacje z Infolinii; puste pole = do ustalenia). Pod polem „Automat” widać, co to za automat. Sugestii się tu nie zmienia. Pracownik infolinii przycisku nie ma.</li>
+          <li><b>Przycisk „Edytuj”</b> (administrator i moderator) – okno z trzema polami: Automat (numer VEN albo kod – musi być w Tabeli VEN; puste pole = do ustalenia), Urządzenie i Lokalizacja zgłoszenia (podpowiadane są stacje z Infolinii; puste pole = do ustalenia). Pod polem „Automat” widać, co to za automat. Sugestii się tu nie zmienia.</li>
           <li><b>Indeks</b> – <b>Historyczny</b>: zgłoszenia odebrane przed 23.12.2026, godz. 20:30; <b>Statystyczny</b>: odebrane od tej chwili. Ta granica jest stała i nie zależy od startu systemu w zakładce Protokoły (01.01.2027).</li>
           <li><b>Przełączniki nad listą:</b> Każdy indeks / Historyczne / Statystyczne; pole „Szukaj” szuka po numerze VEN, lokalizacji, urządzeniu i sugestii.</li>
           <li><b>Skąd się biorą zgłoszenia:</b> narzędzie otwarte na centrali (Surface Go) samo sprawdza skrzynkę zgłoszeń co kilka minut. Czyta nowego maila razem z załącznikami (formularz w Wordzie, skan PDF, zdjęcia), ustala automat, lokalizację i urządzenie, pisze Sugestię i dopisuje wiersz. Reklam, powiadomień (np. Apple, Google) i maili testowych nie pobiera.</li>
@@ -2356,7 +2357,7 @@ function gCell(g, r) {
 }
 
 /* zakładki */
-const INF_VIEWS_ALL = ['inf-tablica', 'inf-tabela', 'zgl-lista'];   /* pracownik infolinii z kontem narzędzia: tylko te podzakładki */
+const INF_VIEWS_ALL = ['inf-tablica', 'inf-tabela'];   /* pracownik infolinii z kontem narzędzia: tylko te podzakładki (bez Zgłoszeń – decyzja z 27.12.2026) */
 const views = ['tabela-ven', 'stacjonarne', 'grupy-przegladowe', 'projekty', 'lista-przegladow', 'kalendarz', 'zaplanowane', 'jednorazowe-plan', 'sprawdz', 'serwis-lista', 'inf-tablica', 'inf-tabela', 'inf-grafik', 'inf-ogloszenia', 'ust-konta', 'ust-inf', 'ust-moje', 'jednorazowe-przeglady', 'pracownicy-magazyny', 'objasnienia', 'inf-automaty', 'zgl-lista', 'ust-niepewnosci', 'serwis-pg', 'serwis-inne', 'pp-lista'];
 /* nawigacja: zakładka → podzakładki; podzakładka może mieć kilka widoków, między którymi przełącza się przyciskami [data-lsw]
    (Tabela VEN: kolejowe / stacjonarne; Grupy: grupy przeglądowe / projekty; Lista przeglądów: harmonogramowe / jednorazowe) */
@@ -3701,7 +3702,7 @@ const svSort = (a, b) => svKey(b).localeCompare(svKey(a)) || svNo(b) - svNo(a);
    Indeks: Statystyczny od ZG_STAT_OD, wcześniejsze na zawsze Historyczne (decyzja z 23.12.2026; nie zależy od „Start systemu”). */
 const ZG_COL = 'zgl_mail', ZG_URZ = ['Kawomat', 'Snack', 'Kawomat i Snack'], ZG_STAT_OD = '2026-12-23T20:30:00';
 st.zg = []; st.zgLoaded = false; st.zgQ = ''; st.zgIx = 'all'; st.zgEdit = '';
-const cleanZg = (id, d) => ({id, odebrano: isoDT(Sx(d.odebrano)) ? Sx(d.odebrano) : '', ven: Sx(d.ven).toUpperCase(), lok: Sx(d.lok).trim(), urz: ZG_URZ.includes(d.urz) ? d.urz : '', sugestia: String(d.sugestia ?? '').trim(), temat: Sx(d.temat), mid: Sx(d.mid), inf: Sx(d.inf)});
+const cleanZg = (id, d) => ({id, odebrano: isoDT(Sx(d.odebrano)) ? Sx(d.odebrano) : '', ven: Sx(d.ven).toUpperCase(), lok: Sx(d.lok).trim(), urz: ZG_URZ.includes(d.urz) ? d.urz : '', sugestia: String(d.sugestia ?? '').trim(), temat: Sx(d.temat), mid: Sx(d.mid), inf: Sx(d.inf), pon: (Array.isArray(d.ponowne) ? d.ponowne : []).map(p => Sx(p && p.odebrano)).sort()});
 const zgIdx = x => x.odebrano && x.odebrano >= ZG_STAT_OD ? 'stat' : 'hist';
 const zgBrak = '<span class="zgb">do ustalenia</span>';
 /* „do ustalenia” do kliknięcia (administrator i moderator): automat, lokalizacja, urządzenie */
@@ -3723,7 +3724,7 @@ function renderZg() {
   const list = base.filter(x => st.zgIx === 'all' || zgIdx(x) === st.zgIx).sort((a, b) => b.odebrano.localeCompare(a.odebrano) || a.id.localeCompare(b.id)), nu = list.filter(x => !x.ven || !x.lok || !x.urz || !x.sugestia).length;
   $('zgCount').textContent = st.zg.length ? `${list.length} ${pl(list.length, 'zgłoszenie', 'zgłoszenia', 'zgłoszeń')}${nu ? ` · do ustalenia: ${nu}` : ''}` : '';
   body.innerHTML = list.length ? list.map(x => { const m = x.ven ? machBy(x.ven) : null, k = zgIdx(x);
-    return `<tr data-zg="${esc(x.id)}"><td class="d">${esc(dmyhm(x.odebrano) || '—')}</td><td class="iv">${x.ven ? esc(venTxt(x.ven)) + (m ? projOpisH(m.projekt) : '<span class="popis">nie ma takiego automatu w Tabeli VEN</span>') : zgWyb(x, 'ven', ed)}</td><td>${x.lok ? esc(x.lok) : zgWyb(x, 'lok', ed)}</td><td>${x.urz ? esc(x.urz) : zgWyb(x, 'urz', ed)}</td><td class="zt">${zgTelH(x)}</td><td class="sg">${x.sugestia ? esc(x.sugestia) : zgBrak}</td><td><span class="ix ${k === 'stat' ? 's' : 'h'}">${SVI[k]}</span></td><td class="x">${ed ? `<button class="eb" type="button" data-zge="${esc(x.id)}">Edytuj</button>` : ''}</td></tr>`; }).join('')
+    return `<tr data-zg="${esc(x.id)}"><td class="d">${esc(dmyhm(x.odebrano) || '—')}${x.pon.length ? `<span class="popis zgpon">ponowione ${x.pon.length}×${isoDT(x.pon[x.pon.length - 1]) ? ' · ' + esc(dmyhm(x.pon[x.pon.length - 1])) : ''}</span>` : ''}</td><td class="iv">${x.ven ? esc(venTxt(x.ven)) + (m ? projOpisH(m.projekt) : '<span class="popis">nie ma takiego automatu w Tabeli VEN</span>') : zgWyb(x, 'ven', ed)}</td><td>${x.lok ? esc(x.lok) : zgWyb(x, 'lok', ed)}</td><td>${x.urz ? esc(x.urz) : zgWyb(x, 'urz', ed)}</td><td class="zt">${zgTelH(x)}</td><td class="sg">${x.sugestia ? esc(x.sugestia) : zgBrak}</td><td><span class="ix ${k === 'stat' ? 's' : 'h'}">${SVI[k]}</span></td><td class="x">${ed ? `<button class="eb" type="button" data-zge="${esc(x.id)}">Edytuj</button>` : ''}</td></tr>`; }).join('')
     : `<tr><td class="empty" colspan="8">${st.zg.length ? 'Brak zgłoszeń dla tego filtra.' : 'Nie ma jeszcze żadnego zgłoszenia z poczty.'}</td></tr>`;
   try { renderPc(); } catch (_) {}
 }
@@ -4574,7 +4575,7 @@ function authUi(msg) {
     return;
   }
   const adm = isAdmin();
-  document.querySelectorAll('.tabs .tab').forEach(t => { t.hidden = !adm && t.dataset.g !== 'infolinia' && t.dataset.g !== 'zgloszenia'; });
+  document.querySelectorAll('.tabs .tab').forEach(t => { t.hidden = !adm && t.dataset.g !== 'infolinia'; });
   $('tab-ustawienia').hidden = !adm; $('tabOut').hidden = adm;
   $('navBack').hidden = !adm; if (navKto !== st.konto.id) { navKto = st.konto.id; navHist.length = 0; } navBtn();
   try { renderCDot(); } catch (_) {}
@@ -5571,8 +5572,8 @@ function sbJestCoWyslac(lider) {
    obraz_blad – świeży odczyt z bazy narzędzia się nie udał (opis; najwyżej raz na minutę);
    godzina – podsumowanie godziny (wywołania, średni i najdłuższy czas, najdłuższy odstęp między pytaniami, błędy, minuty z ukrytym ekranem).
    W każdym wpisie: kiedy, typ, urz (urządzenie), nazwa (Surface Go / inne urządzenie), widoczny (czy ekran był włączony).
-   Wpisy starsze niż 60 dni usuwa raz na dobę urządzenie prowadzące. */
-const DZ_KOL = 'wymiana_dziennik', DZ_PRZERWA = 15e3, DZ_WOLNO = 8e3, DZ_DNI = 60;
+   Wpisy starsze niż 14 dni usuwa raz na dobę urządzenie prowadzące. */
+const DZ_KOL = 'wymiana_dziennik', DZ_PRZERWA = 15e3, DZ_WOLNO = 8e3, DZ_DNI = 14;
 Object.assign(st, {dz: {h: '', n: 0, msSum: 0, msMax: 0, odstepMax: 0, bledy: 0, ukrMs: 0, ukrOd: 0, ostOk: 0, blad: null, alarm: null, lider: null, start: false, sprzatane: 0}});
 const dzGodz = () => new Date().toLocaleString('sv-SE', {timeZone: 'Europe/Warsaw'}).slice(0, 13).replace(' ', 'T');
 let dzSeq = 0;
