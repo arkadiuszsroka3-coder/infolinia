@@ -6,9 +6,9 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="../ikona-192.png">
 <meta name="apple-mobile-web-app-title" content="Serwis">
-<script src="../supabase.js?v=20261227-1222"></script>
-<script src="../config.js?v=20261227-1222"></script>
-<script src="zewn.js?v=20261227-1222"></script>
+<script src="../supabase.js?v=20261227-1254"></script>
+<script src="../config.js?v=20261227-1254"></script>
+<script src="zewn.js?v=20261227-1254"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>Serwis i Przegląd – moderator</title>
@@ -185,9 +185,9 @@ body:not(.zewn) .tylko-zewn{display:none!important}
     <nav class="tabs" role="tablist" aria-label="Zakładki">
       <button class="tab" role="tab" id="tab-dane" data-g="dane" aria-selected="true">Dane</button>
       <button class="tab" role="tab" id="tab-przeglad" data-g="przeglad" aria-selected="false">Przegląd</button>
-      <button class="tab" role="tab" id="tab-serwis" data-g="serwis" aria-selected="false">Serwis</button>
       <button class="tab" role="tab" id="tab-infolinia" data-g="infolinia" aria-selected="false">Infolinia</button>
       <button class="tab" role="tab" id="tab-zgloszenia" data-g="zgloszenia" aria-selected="false">Zgłoszenia</button>
+      <button class="tab" role="tab" id="tab-serwis" data-g="serwis" aria-selected="false">Serwis Planer</button>
       <button class="cdot" type="button" id="cDot" hidden aria-haspopup="dialog" aria-expanded="false"><i></i></button>
       <button class="tab tset" role="tab" id="tab-ustawienia" data-g="ustawienia" aria-selected="false" hidden>Ustawienia</button>
       <button class="tout" type="button" id="tabOut" hidden>Wyloguj</button>
@@ -1113,9 +1113,9 @@ body.locked>*:not(#login):not(script){display:none!important}
       <span class="exg"><b>Ogólnie</b><button type="button" data-ex="ex-ogolne">Jak to jest poukładane</button></span>
       <span class="exg"><b>Dane</b><button type="button" data-ex="ex-ven">Tabela VEN – kolejowe</button><button type="button" data-ex="ex-stac">Tabela VEN – stacjonarne</button><button type="button" data-ex="ex-lok">Lokalizacje</button><button type="button" data-ex="ex-grupy">Grupy przeglądowe</button><button type="button" data-ex="ex-proj">Projekty</button></span>
       <span class="exg"><b>Przegląd</b><button type="button" data-ex="ex-kal">Kalendarz</button><button type="button" data-ex="ex-zap">Zaplanowane</button><button type="button" data-ex="ex-jplan">Jednorazowe</button><button type="button" data-ex="ex-harm">Lista – harmonogramowe</button><button type="button" data-ex="ex-jedn">Lista – jednorazowe</button><button type="button" data-ex="ex-chk">Sprawdź</button></span>
-      <span class="exg"><b>Serwis</b><button type="button" data-ex="ex-serwis">Lista serwisów</button></span>
       <span class="exg"><b>Infolinia</b><button type="button" data-ex="ex-inft">Tablica</button><button type="button" data-ex="ex-infz">Zgłoszenie</button><button type="button" data-ex="ex-infp">Podbij zgłoszenie</button><button type="button" data-ex="ex-inf">Tabela zgłoszeń</button><button type="button" data-ex="ex-grafik">Grafik</button><button type="button" data-ex="ex-ogloszenia">Ogłoszenia</button><button type="button" data-ex="ex-infau">Nasze automaty</button><button type="button" data-ex="ex-infl">Ustawienia</button><button type="button" data-ex="ex-infs" class="tylko-narz">Wymiana z aplikacją</button><button type="button" data-ex="ex-infa">Przenoszenie do AppSheet</button></span>
       <span class="exg"><b>Zgłoszenia</b><button type="button" data-ex="ex-zgl">Lista zgłoszeń</button></span>
+      <span class="exg"><b>Serwis Planer</b><button type="button" data-ex="ex-serwis">Lista serwisów</button></span>
       <span class="exg"><b>Ustawienia</b><button type="button" data-ex="ex-konta">Logowanie i konta</button><button type="button" data-ex="ex-mod" class="tylko-zewn">Strona moderatora</button></span>
       <span class="exg"><b>Pomoc</b><button type="button" data-ex="ex-leg">Legenda</button><button type="button" data-ex="ex-slow">Słowniczek</button></span>
     </div>
@@ -1123,13 +1123,13 @@ body.locked>*:not(#login):not(script){display:none!important}
       <article class="exc" id="ex-ogolne"><h2>Jak to jest poukładane</h2>
         <p class="exw"><span class="path">Całe narzędzie</span></p>
         <ul>
-          <li><b>Na górze strony</b> jest pięć zakładek: <b>Dane</b>, <b>Przegląd</b>, <b>Serwis</b>, <b>Infolinia</b> i – po prawej – <b>Ustawienia</b>. Pod nimi, w cienkim szarym pasku, są podzakładki wybranej zakładki.</li>
+          <li><b>Na górze strony</b> jest sześć zakładek: <b>Dane</b>, <b>Przegląd</b>, <b>Infolinia</b>, <b>Zgłoszenia</b>, <b>Serwis Planer</b> i – po prawej – <b>Ustawienia</b>. Pod nimi, w cienkim szarym pasku, są podzakładki wybranej zakładki.</li>
           <li><b>Przycisk „‹ Cofnij”</b> (lewy górny róg, przed znakiem VEN) – wraca do widoku, który był otwarty poprzednio, także z innej zakładki, i do tego samego miejsca na stronie. Przykład: w Liście przeglądów klikasz numer VEN, otwiera się Sprawdź – „Cofnij” wraca do Listy przeglądów. Można cofać kilka razy z rzędu. Zmienia tylko widok – zapisanych danych nie cofa. Przycisk jest szary, gdy nie ma do czego wracać (zaraz po otwarciu strony). Na telefonie to sama strzałka „‹”.</li>
           <li><b>Dane →</b> Tabela VEN (automaty; w środku przełącznik Kolejowe / Stacjonarne) · Lokalizacje (miasta, pracownicy, magazyny terenowe) · Grupy (w środku przełącznik Grupy przeglądowe / Projekty).</li>
           <li><b>Przegląd →</b> Kalendarz (miesiąc dzień po dniu) · Zaplanowane (zaległe i najbliższe 30 dni) · Jednorazowe (wpisywanie wykonania przeglądów jednorazowych) · Lista przeglądów (co zostało zrobione; w środku przełącznik Harmonogramowe / Jednorazowe) · Sprawdź (oś czasu jednego automatu; osobno, po prawej stronie paska).</li>
-          <li><b>Serwis →</b> Lista serwisów (naprawy i akcje dodatkowe, każde z indeksem Historyczny albo Statystyczny).</li>
           <li><b>Infolinia →</b> Tablica (zgłoszenia w trzech kolumnach) · Tabela zgłoszeń (wszystkie zgłoszenia) · Grafik (dyżury infolinii) · Ogłoszenia (dla pracowników infolinii) · Nasze automaty (lista automatów, które obsługuje infolinia, i osobno nieobsługiwanych) · Ustawienia (listy do formularza zgłoszenia).</li>
           <li><b>Zgłoszenia →</b> Lista zgłoszeń (usterki zgłoszone mailem: kiedy przyszły, którego automatu dotyczą, z jakiej lokalizacji, kawomat czy snack oraz Sugestia – o co chodzi).</li>
+          <li><b>Serwis Planer →</b> Lista serwisów (naprawy i akcje dodatkowe, każde z indeksem Historyczny albo Statystyczny).</li>
           <li><b>Ustawienia →</b> Konta (kto może się logować do aplikacji infolinii i na stronę moderatora) · Moje konto · Niepewności (pytania do wyjaśnienia) · Objaśnienia (ta strona).</li>
           <li><b>Na telefonie</b> układ jest ten sam. Podzakładki mogą ułożyć się w dwóch rzędach, szerokie tabele przewija się palcem w bok, a Tabela VEN (kolejowe i stacjonarne), Projekty i Konta pokazują każdą pozycję jako kartę (nazwa pola po lewej, wartość po prawej, „Edytuj” na dole karty). Na ekranie dotykowym (telefon, tablet) okna otwierają się bez klawiatury – pojawia się dopiero po dotknięciu pola.</li>
           <li>Każda karta poniżej zaczyna się od ścieżki – np. „Dane → Tabela VEN” – która mówi, której zakładki dotyczy. Przycisk „Przejdź →” od razu tam przenosi.</li>
@@ -1287,42 +1287,6 @@ body.locked>*:not(#login):not(script){display:none!important}
           <li><b>Automaty stacjonarne</b> – są w wyborze automatu pod swoim projektem, z kodem zamiast „VEN”.</li>
         </ul>
       </article>
-      <article class="exc" id="ex-serwis"><h2>Lista serwisów</h2>
-        <p class="exw"><span class="path">Serwis → Lista serwisów</span><button type="button" class="exgo" data-go="serwis-lista">Przejdź →</button></p>
-        <ul>
-          <li><b>Co tu jest:</b> tylko serwisy i akcje dodatkowe – dla automatów kolejowych (VEN) i stacjonarnych. <b>Serwis</b> to naprawa usterki, <b>Akcja dodatkowa</b> to np. zmiana asortymentu, kalibracja, zmiana cen. Przeglądów tu nie ma – są w zakładce Przegląd.</li>
-          <li><b>Kolumny:</b> numer zlecenia, data (data zakończenia prac), rodzaj, indeks, status, automat (kolejowy: „VEN” z numerem; stacjonarny: sam kod, np. STS4; pod spodem opis projektu), serwisant (pełne imię i nazwisko; kilka osób z ukośnikiem: „Jan Kowalski / Adam Nowak”), lokalizacja, krótki opis. Najnowsze na górze, najstarsze na dole.</li>
-          <li><b>„Aktualizuj” i wiersz nad tabelą:</b> zlecenia z Serwis Planera pobiera centrala (Surface Go) – sama co godzinę. Narzędzie Serwis Planer tylko czyta – niczego w nim nie zmienia, nie dodaje i nie usuwa. Wiersz mówi, kiedy Planer był ostatnio sprawdzony i ile zleceń doszło albo się zmieniło. Przycisk „Aktualizuj” prosi o sprawdzenie od razu: działa z każdego urządzenia (także ze strony moderatora), a samo sprawdzenie i tak robi centrala – trwa to zwykle kilka minut i w tym czasie wiersz pokazuje „Sprawdzanie Serwis Planera trwa…”. Gdy przycisk jest szary i wiersz mówi, że pobieranie nie jest włączone, zadanie na centrali nie zostało jeszcze ustawione. Gdy sprawdzenie się nie uda (np. Planer wylogowany, centrala wyłączona), wiersz robi się czerwony, a u góry każdej zakładki pojawia się pasek „⚠ Serwis Planer” – „Pokaż” prowadzi tutaj.</li>
-          <li><b>Kolumna „Status”:</b> status zlecenia z Serwis Planera – numer od 1 do 5 i jego nazwa (np. „5 Zakończone - rozliczone”). Na liście są zlecenia w każdym statusie, także jeszcze niewykonane – wtedy nie mają daty ani serwisanta. Pomarańczowe „do ustalenia” znaczy, że statusu jeszcze nie odczytano z Planera. Status widać też w oknie zlecenia, a wyszukiwarka znajduje go po słowie „status” i numerze, np. „status 4”.</li>
-          <li><b>Kolumna „Rodzaj”:</b> zlecenie SRW z typem „Naprawy” to serwis; INST oraz każde z typem „Inne” (SRW albo PG) to akcja dodatkowa.</li>
-          <li><b>Przełączniki nad listą:</b> Wszystkie / Serwisy / Akcje dodatkowe oraz Każdy indeks / Historyczne / Statystyczne, do tego wyszukiwarka (numer, VEN albo kod automatu, nazwisko, miasto, opis, indeks, status, kod albo nazwa wymienionej części – np. „AK289” pokaże wszystkie wymiany bloku bojlera).</li>
-          <li><b>Zlecenia są tylko do wglądu.</b> Zmianę robi się w Serwis Planerze, a potem „Aktualizuj” – dane zaciągną się jeszcze raz (także rodzaj: serwis albo akcja dodatkowa).</li>
-          <li><b>Co znaczy status (kolumna „Status”)</b> – 1: zlecenie dodane, jeszcze nieprzypisane; 2: przypisane do serwisanta, czeka na wykonanie; 3: serwisant zgłosił wykonanie; 4: przyjęte przez biuro – trwa druk protokołu i rozliczenie godzin; 5: zamknięte.</li>
-          <li><b>Znaczki „ROZ” i „DRUK” (kolumna „Status” przy statusie 4 i 5; także okno zlecenia)</b> – zielony: okienko zaznaczone w Serwis Planerze, czerwony: niezaznaczone. DRUK – protokół wydrukowany, ROZ – godziny rozliczone.</li>
-          <li><b>Kiedy zmiany z Serwis Planera trafiają na listę</b> – nowe zlecenie od razu. Przy statusie 2 – bez rubryk, które wypełnia serwisant (te dopiero, gdy zgłosi wykonanie, czyli przy statusie 3). Przy statusie 4 – przy każdym sprawdzeniu. Po zmianie na 5 – ostatni raz; potem zlecenie już się nie zmienia, dopóki ktoś nie cofnie statusu w Serwis Planerze.</li>
-          <li><b>Znaczek „usunięte w Planerze” albo „w Planerze: przegląd” (kolumna „Numer”)</b> – zlecenie było na liście, a w Serwis Planerze zostało usunięte albo zamienione na przegląd. Zostaje na liście z tym znaczkiem.</li>
-          <li><b>Okno zlecenia</b> (kliknięcie wiersza) – indeks i z czego wynika, rodzaj, status, usterki, wykonane czynności, wymienione części, wpis serwisanta o częściach i „Informacje dodatkowe” – uwaga serwisanta ze zlecenia (wiersz jest, gdy serwisant coś wpisał).</li>
-          <li><b>„Wymienione części”</b> (w oknie zlecenia) – co faktycznie wymieniono: kod części, nazwa z katalogu części i liczba sztuk, każda część w osobnym wierszu. <b>„Części – wpis serwisanta”</b> to to samo pole tak, jak wpisał je serwisant w zleceniu. Gdy zlecenie nie ma ustalonej listy części, widać tylko wpis serwisanta.</li>
-          <li><b>Kolumna „Indeks”:</b> <b>Historyczny</b> – data zlecenia przed 01.01.2027; <b>Statystyczny</b> – data 01.01.2027 albo późniejsza. System startuje 01.01.2027 o 00:01 – ta granica jest stała. Indeks wynika tylko z daty – nie da się go zmienić w pojedynczym zleceniu.</li>
-          <li><b>Statystyki</b> (jeszcze ich nie ma) będą liczone albo tylko ze zleceń statystycznych, albo ze wszystkich – zależnie od statystyki.</li>
-        </ul>
-      </article>
-      <article class="exc" id="ex-ptest" hidden><h2>Planer testowy</h2>
-        <p class="exw"><span class="path">Serwis → Planer testowy</span><button type="button" class="exgo" data-go="serwis-ptest">Przejdź →</button></p>
-        <ul>
-          <li><b>Co to jest:</b> próbna kopia Serwis Planera do testów, z tymi samymi rubrykami. Z prawdziwym Serwis Planerem nie ma żadnego połączenia. Zakładkę widzi administrator i moderator.</li>
-          <li><b>Wiersz „Okres testów” (nad tabelą):</b> od kiedy do kiedy trwają testy. Po ich zamknięciu znikają wszystkie zgłoszenia, telefony i serwisy testowe, a zakładki i funkcje zostają. W okresie testów poczta zgłoszeń nie jest wczytywana (Zgłoszenia → wiersz „Poczta wstrzymana…”); maile z tego czasu wczytają się po zakończeniu testów.</li>
-          <li><b>„Wyślij losowy telefon” (z polami „Automat” i „Urządzenie”):</b> dodaje próbny telefon na infolinię dla wybranego automatu – z losowym opisem usterki kawomatu albo snacka. Pojawia się w Infolinia → Tablica w kolumnie „Przyjęte” ze znaczkiem „TEST” i zachowuje się jak zwykłe zgłoszenie (statusy, podbicia, edycja). Widzi go tylko administrator i moderator: pracownicy infolinii go nie widzą i nie trafia on do aplikacji AppSheet. Znika razem z danymi testowymi.</li>
-          <li><b>„Dodaj zlecenie”:</b> otwiera formularz zlecenia. Numer nadaje się sam i zaczyna się od litery „T” (np. T1/SRW/12/26), żeby nie pomylić go z prawdziwym. Przycisk „Edytuj” w wierszu (albo kliknięcie wiersza) otwiera to samo okno do poprawienia – tak zmienia się zlecenie, uzupełnia protokół serwisanta i ustawia status (1–5). Zlecenie testowe zmienia się tylko tutaj; pozycja na Liście serwisów zmieni się sama przy najbliższym „Aktualizuj”.</li>
-          <li><b>Jak zlecenie trafia na Listę serwisów:</b> tak samo jak z prawdziwego Planera – po „Aktualizuj” w Serwis → Lista serwisów albo samo co godzinę. Pobiera je centrala (Surface Go). Wiersz „Zleceń testowych…” mówi, jak: gdy na centrali jest zadanie, czyta ono stronę Planera testowego przez przeglądarkę – dokładnie tak, jak będzie czytać Serwis Planer; bez zadania pobiera samo narzędzie. Wiersz nad tabelą Listy serwisów mówi wtedy o Planerze testowym.</li>
-          <li><b>Znaczek „TEST” (Serwis → Lista serwisów, kolumna „Numer”):</b> pozycja pochodzi z Planera testowego. Jej numer zaczyna się od litery „T”.</li>
-          <li><b>Co nie trafia na Listę serwisów:</b> zlecenie z rubryką „Zlecenie naprawy / przeglądu / inne” ustawioną na „Przeglądu” – przeglądów Lista serwisów nie zawiera. Zlecenie z numerem PG bez „Przeglądu” daje pytanie w Ustawienia → Niepewności i czeka na odpowiedź.</li>
-          <li><b>Okienka „ROZ” i „DRUK” (formularz zlecenia, rubryka „ROZ/DRUK”):</b> zaznaczone okienko daje na Liście serwisów zielony znaczek, niezaznaczone – czerwony.</li>
-          <li><b>Kolumna „Na Liście serwisów”:</b> „tak” – na Liście serwisów jest to, co ma tam być; przy statusie 2 rubryki wypełniane przez serwisanta nie są jeszcze przenoszone i się tu nie liczą. „tak – zamknięte” – zlecenie ze statusem 5 zostało sprawdzone ostatni raz; późniejsze zmiany nie trafią na Listę serwisów, dopóki nie cofniesz statusu. „po „Aktualizuj”” – zlecenie albo jego zmiana czeka na najbliższe pobranie; „nie – przegląd”; „pytanie w Niepewnościach”.</li>
-          <li><b>Sprawdź – oś czasu automatu:</b> pozycji testowych tam nie ma.</li>
-          <li><b>„Usuń dane testowe”:</b> usuwa wszystkie zlecenia testowe, ich pozycje z Listy serwisów i pytania z Niepewności. Zakładka „Planer testowy” wtedy znika. Tego nie da się cofnąć.</li>
-        </ul>
-      </article>
       <article class="exc" id="ex-inft"><h2>Tablica</h2>
         <p class="exw"><span class="path">Infolinia → Tablica</span><button type="button" class="exgo" data-go="inf-tablica">Przejdź →</button></p>
         <ul>
@@ -1457,13 +1421,49 @@ body.locked>*:not(#login):not(script){display:none!important}
           <li><b>Pomarańczowe „do ustalenia”</b> – nie dało się ustalić automatu, lokalizacji albo urządzenia. Uzupełnia to administrator albo moderator przyciskiem „Edytuj”. Liczbę takich zgłoszeń widać nad tabelą.</li>
           <li><b>„do ustalenia” ze strzałką (kolumny „Automat”, „Lokalizacja” i „Urządzenie”)</b> – kliknięcie otwiera okno z wyborem: automat z listy automatów, lokalizacja z listy stacji albo urządzenie (Kawomat, Snack, Kawomat i Snack). Lokalizacja i urządzenie zapisują się od razu po kliknięciu, automat – po „Zapisz”. Dla administratora i moderatora – gdy z maila to nie wynika, a wiadomo skądinąd. Raz ustawioną wartość zmienia się przyciskiem „Edytuj”.</li>
           <li><b>Przycisk „Edytuj”</b> (administrator i moderator) – okno z trzema polami: Automat (numer VEN albo kod – musi być w Tabeli VEN; puste pole = do ustalenia), Urządzenie i Lokalizacja zgłoszenia (podpowiadane są stacje z Infolinii; puste pole = do ustalenia). Pod polem „Automat” widać, co to za automat. Sugestii się tu nie zmienia. Pracownik infolinii przycisku nie ma.</li>
-          <li><b>Indeks</b> – <b>Historyczny</b>: zgłoszenia odebrane przed 23.12.2026, godz. 20:30; <b>Statystyczny</b>: odebrane od tej chwili. Ta granica jest stała i nie zależy od startu systemu w Serwisie (01.01.2027).</li>
+          <li><b>Indeks</b> – <b>Historyczny</b>: zgłoszenia odebrane przed 23.12.2026, godz. 20:30; <b>Statystyczny</b>: odebrane od tej chwili. Ta granica jest stała i nie zależy od startu systemu w zakładce Serwis Planer (01.01.2027).</li>
           <li><b>Przełączniki nad listą:</b> Każdy indeks / Historyczne / Statystyczne; pole „Szukaj” szuka po numerze VEN, lokalizacji, urządzeniu i sugestii.</li>
           <li><b>Skąd się biorą zgłoszenia:</b> narzędzie otwarte na centrali (Surface Go) samo sprawdza skrzynkę zgłoszeń co kilka minut. Czyta nowego maila razem z załącznikami (formularz w Wordzie, skan PDF, zdjęcia), ustala automat, lokalizację i urządzenie, pisze Sugestię i dopisuje wiersz. Reklam, powiadomień (np. Apple, Google) i maili testowych nie pobiera.</li>
           <li><b>Wiersz „Poczta sprawdzona …”</b> (pod liczbą zgłoszeń) – kiedy ostatnio sprawdzono skrzynkę. Na czerwono, gdy czytanie poczty nie działa albo skrzynka nie była sprawdzana dłużej niż 20 minut.</li>
           <li><b>Przycisk „Sprawdź pocztę teraz”</b> – widać go tylko na centrali (Surface Go); sprawdza skrzynkę od razu. Przy pierwszym użyciu narzędzie poprosi o zgodę na czytanie poczty i na pytania do Claude’a.</li>
           <li><b>Czerwony pasek „Poczta zgłoszeń” u góry</b> (administrator i moderator) – pojawia się, gdy czytanie poczty nie działa albo gdy przyszedł mail, który wygląda na prawdziwy, ale nie na zgłoszenie usterki (np. ktoś pomylił adres). Taki mail czeka w Ustawienia → Niepewności; pasek znika po wyjaśnieniu.</li>
           <li><b>Kolejność:</b> od najnowszego zgłoszenia.</li>
+        </ul>
+      </article>
+      <article class="exc" id="ex-serwis"><h2>Lista serwisów</h2>
+        <p class="exw"><span class="path">Serwis Planer → Lista serwisów</span><button type="button" class="exgo" data-go="serwis-lista">Przejdź →</button></p>
+        <ul>
+          <li><b>Co tu jest:</b> tylko serwisy i akcje dodatkowe – dla automatów kolejowych (VEN) i stacjonarnych. <b>Serwis</b> to naprawa usterki, <b>Akcja dodatkowa</b> to np. zmiana asortymentu, kalibracja, zmiana cen. Przeglądów tu nie ma – są w zakładce Przegląd.</li>
+          <li><b>Kolumny:</b> numer zlecenia, data (data zakończenia prac), rodzaj, indeks, status, automat (kolejowy: „VEN” z numerem; stacjonarny: sam kod, np. STS4; pod spodem opis projektu), serwisant (pełne imię i nazwisko; kilka osób z ukośnikiem: „Jan Kowalski / Adam Nowak”), lokalizacja, krótki opis. Najnowsze na górze, najstarsze na dole.</li>
+          <li><b>„Aktualizuj” i wiersz nad tabelą:</b> zlecenia z Serwis Planera pobiera centrala (Surface Go) – sama co godzinę. Narzędzie Serwis Planer tylko czyta – niczego w nim nie zmienia, nie dodaje i nie usuwa. Wiersz mówi, kiedy Planer był ostatnio sprawdzony i ile zleceń doszło albo się zmieniło. Przycisk „Aktualizuj” prosi o sprawdzenie od razu: działa z każdego urządzenia (także ze strony moderatora), a samo sprawdzenie i tak robi centrala – trwa to zwykle kilka minut i w tym czasie wiersz pokazuje „Sprawdzanie Serwis Planera trwa…”. Gdy przycisk jest szary i wiersz mówi, że pobieranie nie jest włączone, zadanie na centrali nie zostało jeszcze ustawione. Gdy sprawdzenie się nie uda (np. Planer wylogowany, centrala wyłączona), wiersz robi się czerwony, a u góry każdej zakładki pojawia się pasek „⚠ Serwis Planer” – „Pokaż” prowadzi tutaj.</li>
+          <li><b>Kolumna „Status”:</b> status zlecenia z Serwis Planera – numer od 1 do 5 i jego nazwa (np. „5 Zakończone - rozliczone”). Na liście są zlecenia w każdym statusie, także jeszcze niewykonane – wtedy nie mają daty ani serwisanta. Pomarańczowe „do ustalenia” znaczy, że statusu jeszcze nie odczytano z Planera. Status widać też w oknie zlecenia, a wyszukiwarka znajduje go po słowie „status” i numerze, np. „status 4”.</li>
+          <li><b>Kolumna „Rodzaj”:</b> zlecenie SRW z typem „Naprawy” to serwis; INST oraz każde z typem „Inne” (SRW albo PG) to akcja dodatkowa.</li>
+          <li><b>Przełączniki nad listą:</b> Wszystkie / Serwisy / Akcje dodatkowe oraz Każdy indeks / Historyczne / Statystyczne, do tego wyszukiwarka (numer, VEN albo kod automatu, nazwisko, miasto, opis, indeks, status, kod albo nazwa wymienionej części – np. „AK289” pokaże wszystkie wymiany bloku bojlera).</li>
+          <li><b>Zlecenia są tylko do wglądu.</b> Zmianę robi się w Serwis Planerze, a potem „Aktualizuj” – dane zaciągną się jeszcze raz (także rodzaj: serwis albo akcja dodatkowa).</li>
+          <li><b>Co znaczy status (kolumna „Status”)</b> – 1: zlecenie dodane, jeszcze nieprzypisane; 2: przypisane do serwisanta, czeka na wykonanie; 3: serwisant zgłosił wykonanie; 4: przyjęte przez biuro – trwa druk protokołu i rozliczenie godzin; 5: zamknięte.</li>
+          <li><b>Znaczki „ROZ” i „DRUK” (kolumna „Status” przy statusie 4 i 5; także okno zlecenia)</b> – zielony: okienko zaznaczone w Serwis Planerze, czerwony: niezaznaczone. DRUK – protokół wydrukowany, ROZ – godziny rozliczone.</li>
+          <li><b>Kiedy zmiany z Serwis Planera trafiają na listę</b> – nowe zlecenie od razu. Przy statusie 2 – bez rubryk, które wypełnia serwisant (te dopiero, gdy zgłosi wykonanie, czyli przy statusie 3). Przy statusie 4 – przy każdym sprawdzeniu. Po zmianie na 5 – ostatni raz; potem zlecenie już się nie zmienia, dopóki ktoś nie cofnie statusu w Serwis Planerze.</li>
+          <li><b>Znaczek „usunięte w Planerze” albo „w Planerze: przegląd” (kolumna „Numer”)</b> – zlecenie było na liście, a w Serwis Planerze zostało usunięte albo zamienione na przegląd. Zostaje na liście z tym znaczkiem.</li>
+          <li><b>Okno zlecenia</b> (kliknięcie wiersza) – indeks i z czego wynika, rodzaj, status, usterki, wykonane czynności, wymienione części, wpis serwisanta o częściach i „Informacje dodatkowe” – uwaga serwisanta ze zlecenia (wiersz jest, gdy serwisant coś wpisał).</li>
+          <li><b>„Wymienione części”</b> (w oknie zlecenia) – co faktycznie wymieniono: kod części, nazwa z katalogu części i liczba sztuk, każda część w osobnym wierszu. <b>„Części – wpis serwisanta”</b> to to samo pole tak, jak wpisał je serwisant w zleceniu. Gdy zlecenie nie ma ustalonej listy części, widać tylko wpis serwisanta.</li>
+          <li><b>Kolumna „Indeks”:</b> <b>Historyczny</b> – data zlecenia przed 01.01.2027; <b>Statystyczny</b> – data 01.01.2027 albo późniejsza. System startuje 01.01.2027 o 00:01 – ta granica jest stała. Indeks wynika tylko z daty – nie da się go zmienić w pojedynczym zleceniu.</li>
+          <li><b>Statystyki</b> (jeszcze ich nie ma) będą liczone albo tylko ze zleceń statystycznych, albo ze wszystkich – zależnie od statystyki.</li>
+        </ul>
+      </article>
+      <article class="exc" id="ex-ptest" hidden><h2>Planer testowy</h2>
+        <p class="exw"><span class="path">Serwis Planer → Planer testowy</span><button type="button" class="exgo" data-go="serwis-ptest">Przejdź →</button></p>
+        <ul>
+          <li><b>Co to jest:</b> próbna kopia Serwis Planera do testów, z tymi samymi rubrykami. Z prawdziwym Serwis Planerem nie ma żadnego połączenia. Zakładkę widzi administrator i moderator.</li>
+          <li><b>Wiersz „Okres testów” (nad tabelą):</b> od kiedy do kiedy trwają testy. Po ich zamknięciu znikają wszystkie zgłoszenia, telefony i serwisy testowe, a zakładki i funkcje zostają. W okresie testów poczta zgłoszeń nie jest wczytywana (Zgłoszenia → wiersz „Poczta wstrzymana…”); maile z tego czasu wczytają się po zakończeniu testów.</li>
+          <li><b>„Wyślij losowy telefon” (z polami „Automat” i „Urządzenie”):</b> dodaje próbny telefon na infolinię dla wybranego automatu – z losowym opisem usterki kawomatu albo snacka. Pojawia się w Infolinia → Tablica w kolumnie „Przyjęte” ze znaczkiem „TEST” i zachowuje się jak zwykłe zgłoszenie (statusy, podbicia, edycja). Widzi go tylko administrator i moderator: pracownicy infolinii go nie widzą i nie trafia on do aplikacji AppSheet. Znika razem z danymi testowymi.</li>
+          <li><b>„Dodaj zlecenie”:</b> otwiera formularz zlecenia. Numer nadaje się sam i zaczyna się od litery „T” (np. T1/SRW/12/26), żeby nie pomylić go z prawdziwym. Przycisk „Edytuj” w wierszu (albo kliknięcie wiersza) otwiera to samo okno do poprawienia – tak zmienia się zlecenie, uzupełnia protokół serwisanta i ustawia status (1–5). Zlecenie testowe zmienia się tylko tutaj; pozycja na Liście serwisów zmieni się sama przy najbliższym „Aktualizuj”.</li>
+          <li><b>Jak zlecenie trafia na Listę serwisów:</b> tak samo jak z prawdziwego Planera – po „Aktualizuj” w Serwis Planer → Lista serwisów albo samo co godzinę. Pobiera je centrala (Surface Go). Wiersz „Zleceń testowych…” mówi, jak: gdy na centrali jest zadanie, czyta ono stronę Planera testowego przez przeglądarkę – dokładnie tak, jak będzie czytać Serwis Planer; bez zadania pobiera samo narzędzie. Wiersz nad tabelą Listy serwisów mówi wtedy o Planerze testowym.</li>
+          <li><b>Znaczek „TEST” (Serwis Planer → Lista serwisów, kolumna „Numer”):</b> pozycja pochodzi z Planera testowego. Jej numer zaczyna się od litery „T”.</li>
+          <li><b>Co nie trafia na Listę serwisów:</b> zlecenie z rubryką „Zlecenie naprawy / przeglądu / inne” ustawioną na „Przeglądu” – przeglądów Lista serwisów nie zawiera. Zlecenie z numerem PG bez „Przeglądu” daje pytanie w Ustawienia → Niepewności i czeka na odpowiedź.</li>
+          <li><b>Okienka „ROZ” i „DRUK” (formularz zlecenia, rubryka „ROZ/DRUK”):</b> zaznaczone okienko daje na Liście serwisów zielony znaczek, niezaznaczone – czerwony.</li>
+          <li><b>Kolumna „Na Liście serwisów”:</b> „tak” – na Liście serwisów jest to, co ma tam być; przy statusie 2 rubryki wypełniane przez serwisanta nie są jeszcze przenoszone i się tu nie liczą. „tak – zamknięte” – zlecenie ze statusem 5 zostało sprawdzone ostatni raz; późniejsze zmiany nie trafią na Listę serwisów, dopóki nie cofniesz statusu. „po „Aktualizuj”” – zlecenie albo jego zmiana czeka na najbliższe pobranie; „nie – przegląd”; „pytanie w Niepewnościach”.</li>
+          <li><b>Sprawdź – oś czasu automatu:</b> pozycji testowych tam nie ma.</li>
+          <li><b>„Usuń dane testowe”:</b> usuwa wszystkie zlecenia testowe, ich pozycje z Listy serwisów i pytania z Niepewności. Zakładka „Planer testowy” wtedy znika. Tego nie da się cofnąć.</li>
         </ul>
       </article>
       <article class="exc" id="ex-niep"><h2>Niepewności – pytania do wyjaśnienia</h2>
@@ -1513,9 +1513,9 @@ body.locked>*:not(#login):not(script){display:none!important}
         <div class="kleg"><span><span class="kp ok"><span class="kv">VEN</span><b>14</b><span class="kz z-P3">P3</span></span> wykonany</span><span><span class="kp jr"><span class="kv">VEN</span><b>16</b></span> wykonany jednorazowy</span><span><span class="kp plan"><span class="kv">VEN</span><b>14</b><span class="kz z-P3">P3</span></span> zaplanowany</span><span><span class="kp due"><span class="kv">VEN</span><b>14</b><span class="kz z-P4">P4</span></span> dziś albo po terminie – do zrobienia</span><span><span class="kp hold"><span class="kv">VEN</span><b>14</b><span class="kz z-P3">P3</span><svg class="kh" viewBox="0 0 8 10" aria-hidden="true"><rect x=".5" y=".5" width="2.4" height="9" rx=".6" fill="currentColor"/><rect x="5.1" y=".5" width="2.4" height="9" rx=".6" fill="currentColor"/></svg></span> wstrzymany – automat wyłączony z przeglądów</span><span><span class="kp late"><span class="kv">VEN</span><b>14</b><span class="kz z-P3">P3</span></span> po terminie dłużej niż ustawiono w grupie</span><span><svg class="if" viewBox="0 0 10 16" aria-hidden="true"><rect x="1.2" y="1" width="7.6" height="14" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5 4.6c1.4 1.8 2.1 2.9 2.1 3.9a2.1 2.1 0 0 1-4.2 0c0-1 .7-2.1 2.1-3.9z" fill="currentColor"/></svg> filtr</span><span><svg class="ig" viewBox="0 0 10 18" aria-hidden="true"><rect x="2" y="5.5" width="6" height="12" rx="2.4" fill="currentColor"/><rect x="3.6" y="3" width="2.8" height="2.8" fill="currentColor"/><path d="M5 3V1.6h3.4l.9 1.4" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg> inspekcja gaśnicy</span><span><svg class="ring" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4" fill="none" stroke="currentColor" stroke-width="2.2"/></svg> uszczelki</span><span><b>+</b> dodatek do przeglądu</span><span><span class="kmore" style="display:inline-block">+3 więcej – otwórz</span> w tym dniu są schowane przeglądy – kliknij, żeby zobaczyć wszystkie (czerwony lub pomarańczowy, gdy schowane są po terminie / do zrobienia)</span><span><span class="lgw"></span> cały dzień na czerwono – na wierzchu same zrobione, a w środku schowane są jeszcze do zrobienia</span></div>
         <h3>Przegląd → Sprawdź – oś czasu</h3>
         <div class="legend ckleg"><span><svg width="22" height="22" aria-hidden="true"><circle cx="11" cy="11" r="10" fill="var(--zP3)"/></svg><svg width="22" height="22" aria-hidden="true"><circle cx="11" cy="11" r="10" fill="var(--zP4)"/></svg><svg width="22" height="22" aria-hidden="true"><circle cx="11" cy="11" r="10" fill="var(--zP5)"/></svg> przegląd P3 / P4 / P5</span><span><svg width="22" height="22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="var(--bg)" stroke="var(--zP4)" stroke-width="2.5" stroke-dasharray="4 2.5"/></svg> jednorazowy albo następny</span><span><svg width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="var(--cF)"/></svg> filtr</span><span><svg width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="var(--cG)"/></svg> inspekcja gaśnicy</span><span><svg width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="var(--cU)"/></svg> uszczelki</span><span><svg width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="var(--cD)"/></svg> inny dodatek</span><span><svg width="34" height="10" aria-hidden="true"><line x1="3" x2="31" y1="5" y2="5" stroke="var(--k-ok)" stroke-width="6" stroke-linecap="round"/></svg> na czas</span><span><svg width="34" height="10" aria-hidden="true"><line x1="3" x2="31" y1="5" y2="5" stroke="var(--k-due)" stroke-width="6" stroke-linecap="round"/></svg> trochę po terminie</span><span><svg width="34" height="10" aria-hidden="true"><line x1="3" x2="31" y1="5" y2="5" stroke="var(--k-late)" stroke-width="6" stroke-linecap="round"/></svg> mocno po terminie</span></div>
-        <h3>Serwis → Lista serwisów – kolumna „Indeks”</h3>
+        <h3>Serwis Planer → Lista serwisów – kolumna „Indeks”</h3>
         <div class="legend"><span><span class="ix h">Historyczny</span> zlecenie sprzed Startu systemu</span><span><span class="ix s">Statystyczny</span> zlecenie od Startu systemu</span></div>
-        <h3>Serwis → Lista serwisów – kolumna „Rodzaj”</h3>
+        <h3>Serwis Planer → Lista serwisów – kolumna „Rodzaj”</h3>
         <div class="legend"><span><span class="svt s">Serwis</span> naprawa</span><span><span class="svt a">Akcja dodatkowa</span> akcja poza naprawami</span></div>
         <h3>Infolinia → Tablica, Tabela zgłoszeń – status zgłoszenia</h3>
         <div class="legend"><span><span class="ist s1">Przyjęte</span> przyjęte, nikt jeszcze nie działał</span><span><span class="ist s2">W realizacji</span> podjęto działanie</span><span><span class="ist s3">Zakończone</span> serwis wykonany</span><span><span class="ist s4">Archiwum</span> w archiwum</span><span><span class="ist s5">Niepotwierdzone</span> niepotwierdzone</span></div>
@@ -1538,9 +1538,9 @@ body.locked>*:not(#login):not(script){display:none!important}
           <li><b>Data planowana / data wykonania</b> – kiedy przegląd miał być i kiedy naprawdę był. <span class="exwh">(okno przeglądu, Kalendarz)</span></li>
           <li><b>Były pracownik</b> – już u nas nie pracuje, ale zostaje w historii. <span class="exwh">(Lokalizacje)</span></li>
           <li><b>Przegląd wstrzymany</b> – termin, który minął, gdy automat miał wstrzymane przeglądy. Nie był zrobiony, ale harmonogram liczy go jak zrobiony. <span class="exwh">(Tabela VEN, Kalendarz, Lista przeglądów, Sprawdź)</span></li>
-          <li><b>DATA Start Systemu</b> – 01.01.2027, godz. 00:01: od tej chwili serwisy i akcje dodatkowe zbieramy według nowych, poprawnych zasad. Data jest stała – nie ustawia się jej w narzędziu. <span class="exwh">(dotyczy indeksu w Serwis → Lista serwisów; zgłoszenia z poczty mają własną granicę, opisaną przy Zgłoszeniach)</span></li>
-          <li><b>INDEKS Historyczny</b> – zlecenie z datą wcześniejszą niż Start Systemu. <span class="exwh">(Serwis → Lista serwisów, kolumna „Indeks”)</span></li>
-          <li><b>INDEKS Statystyczny</b> – zlecenie z datą od Startu Systemu (włącznie). <span class="exwh">(Serwis → Lista serwisów, kolumna „Indeks”)</span></li>
+          <li><b>DATA Start Systemu</b> – 01.01.2027, godz. 00:01: od tej chwili serwisy i akcje dodatkowe zbieramy według nowych, poprawnych zasad. Data jest stała – nie ustawia się jej w narzędziu. <span class="exwh">(dotyczy indeksu w Serwis Planer → Lista serwisów; zgłoszenia z poczty mają własną granicę, opisaną przy Zgłoszeniach)</span></li>
+          <li><b>INDEKS Historyczny</b> – zlecenie z datą wcześniejszą niż Start Systemu. <span class="exwh">(Serwis Planer → Lista serwisów, kolumna „Indeks”)</span></li>
+          <li><b>INDEKS Statystyczny</b> – zlecenie z datą od Startu Systemu (włącznie). <span class="exwh">(Serwis Planer → Lista serwisów, kolumna „Indeks”)</span></li>
           <li><b>Przyjmujący</b> – osoba z infolinii, która odebrała telefon i wpisała zgłoszenie. <span class="exwh">(Infolinia → Tablica, Tabela zgłoszeń)</span></li>
           <li><b>Podbicie</b> – zapis kolejnego telefonu w tej samej sprawie (data, godzina, osoba, treść); informacja wewnętrzna, nie liczy się do statystyk. <span class="exwh">(Infolinia → Szczegóły zgłoszenia)</span></li>
           <li><b>Kosz</b> – lista zgłoszeń usuniętych przez administratora; można je przywrócić. <span class="exwh">(Infolinia → Tabela zgłoszeń)</span></li>
@@ -2013,8 +2013,9 @@ button.zgu{font-family:inherit;color:var(--ink);cursor:pointer;padding:5px 10px;
   .dlg{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px)}
 }
 @media(max-width:440px){.topbar .logo{display:none}}   /* telefon: sześć zakładek w jednym rzędzie – znak VEN ustępuje miejsca */
-@media(max-width:400px){.tab{font-size:13.5px}}
-@media(max-width:380px){.tab{padding:8px 4px;font-size:13px}}
+@media(max-width:440px){.tab{padding:8px 3px}.tabs{gap:2px 0}}   /* dłuższa nazwa „Serwis Planer”: węższe odstępy, żeby sześć zakładek zostało w jednym rzędzie */
+@media(max-width:400px){.tab{font-size:13px}}
+@media(max-width:380px){.tab{padding:8px 2px;font-size:12.5px}}
 @media(max-width:600px){
   .tbl.stack td{padding:3px 0;padding-inline-start:130px;border:0;text-align:start}
   .tbl.stack td::before{font:400 13px/1.4 Barlow,sans-serif;text-align:start;width:122px;margin-inline-start:-130px}
@@ -6102,7 +6103,14 @@ async function pcStan(pola) {
 }
 function pcSluchaj() {
   if (st.pc.sluch) return; st.pc.sluch = true; st.pc.led = new Map(); st.pc.nad = new Map();
-  return Promise.all([[PC_KOL, 'led'], [NAD_KOL, 'nad']].map(([k, p]) => new Promise(ok => { let pierwszy = true; st.db.collection(k).onSnapshot(s => { st.pc[p] = new Map(s.docs.map(d => [d.id, d.data() || {}])); if (pierwszy) { pierwszy = false; ok(); } }, () => { if (pierwszy) { pierwszy = false; ok(); } }); })));
+  return Promise.all([[PC_KOL, 'led'], [NAD_KOL, 'nad']].map(([k, p]) => new Promise(ok => { let pierwszy = true; st.db.collection(k).onSnapshot((st.odsw = st.odsw || {})[k] = s => { st.pc[p] = new Map(s.docs.map(d => [d.id, d.data() || {}])); if (pierwszy) { pierwszy = false; ok(); } }, () => { if (pierwszy) { pierwszy = false; ok(); } }); })));
+}
+/* Przed obiegiem poczty centrala czyta te kolekcje jeszcze raz wprost z bazy. Powód: gdy narzędzie na Surface nie jest na pierwszym planie,
+   zmiany zrobione na innych urządzeniach (np. odpowiedzi w Niepewnościach, poprawki w Zgłoszeniach) dochodzą do niego z dużym opóźnieniem. */
+async function pcSwiezo() {
+  for (const k of [NP_KOL, ZG_COL, NAD_KOL, PC_KOL]) {
+    try { const s = await st.db.collection(k).get(); if (s && Array.isArray(s.docs) && !(s.metadata && s.metadata.fromCache) && st.odsw && st.odsw[k]) st.odsw[k](s); } catch (_) {}
+  }
 }
 async function pcObieg(reczny) {
   if (ptWstrzymana()) { renderPc(); return; }   /* okres testów: nie czytamy poczty */
@@ -6110,7 +6118,7 @@ async function pcObieg(reczny) {
   st.pc.busy = true; st.pc.msg = reczny ? 'Sprawdzam pocztę…' : ''; renderPc();
   let wpisano = 0;
   try {
-    await pcSluchaj(); await pcWiedza().catch(() => null);
+    await pcSluchaj(); await pcSwiezo(); await pcWiedza().catch(() => null);
     await pcOdpowiedzi();
     const r = await pcTool('search_threads', {query: 'in:inbox newer_than:3d', pageSize: 30}), nowe = [];
     for (const t of Array.isArray(r.threads) ? r.threads : []) {
@@ -6555,8 +6563,9 @@ renderHead(); render();
   db.collection('pracownicy').onSnapshot(snap => { dokSnap('pracownicy', snap); st.prac = snap.docs.map(d => cleanPrac(d.id, d.data())); st.pmLoaded = true; renderPM(); renderJp(); }, err => { $('pmPrac').innerHTML = '<tr><td class="empty" colspan="5">Nie udało się wczytać pracowników. Odśwież stronę.</td></tr>'; });
   db.collection('lokalizacje').onSnapshot(snap => { dokSnap('lokalizacje', snap); st.lok = snap.docs.map(d => cleanLok(d.id, d.data())); renderPM(); }, err => {});
   db.collection('serwisy').onSnapshot(snap => { dokSnap('serwisy', snap); st.sv = snap.docs.map(d => cleanSv(d.id, d.data())); st.svLoaded = true; svSoon(); svStMigr(); }, err => { $('svRows').innerHTML = '<tr><td class="empty" colspan="9">Nie udało się wczytać serwisów z bazy. Odśwież stronę.</td></tr>'; });
-  db.collection(ZG_COL).onSnapshot(snap => { dokSnap(ZG_COL, snap); st.zgRaw = new Map(snap.docs.map(d => [d.id, d.data() || {}])); st.zg = snap.docs.map(d => cleanZg(d.id, d.data() || {})); st.zgLoaded = true; renderZg(); }, err => { $('zgRows').innerHTML = '<tr><td class="empty" colspan="8">Nie udało się wczytać zgłoszeń z bazy. Odśwież stronę.</td></tr>'; });
-  db.collection(NP_KOL).onSnapshot(snap => { dokSnap(NP_KOL, snap); st.np = snap.docs.map(d => cleanNp(d.id, d.data() || {})); st.npLoaded = true; try { renderNp(); renderPc(); } catch (_) {} try { renderPt(); } catch (_) {} }, err => { st.npLoaded = true; });
+  st.odsw = st.odsw || {};
+  db.collection(ZG_COL).onSnapshot(st.odsw[ZG_COL] = snap => { dokSnap(ZG_COL, snap); st.zgRaw = new Map(snap.docs.map(d => [d.id, d.data() || {}])); st.zg = snap.docs.map(d => cleanZg(d.id, d.data() || {})); st.zgLoaded = true; renderZg(); }, err => { $('zgRows').innerHTML = '<tr><td class="empty" colspan="8">Nie udało się wczytać zgłoszeń z bazy. Odśwież stronę.</td></tr>'; });
+  db.collection(NP_KOL).onSnapshot(st.odsw[NP_KOL] = snap => { dokSnap(NP_KOL, snap); st.np = snap.docs.map(d => cleanNp(d.id, d.data() || {})); st.npLoaded = true; try { renderNp(); renderPc(); } catch (_) {} try { renderPt(); } catch (_) {} }, err => { st.npLoaded = true; });
   db.collection('ustawienia').onSnapshot(snap => { dokSnap('ustawienia', snap); st.ustDocs = Object.fromEntries(snap.docs.map(x => [x.id, x.data() || {}])); st.ustLoaded = true; const uk = JSON.stringify(snap.docs.filter(x => x.id !== 'centrala' && x.id !== 'supabase').map(x => [x.id, x.data()])); if (uk !== st.ustKey) { st.ustKey = uk; infSoon(); sbZmiana(); svSoon(); } svStMigr(); renderPl(); plUruchom(); plWej(); ptZmiana(); const pk = JSON.stringify((st.ustDocs.projekty || {}).lista || null); if (pk !== st.projKey) { st.projKey = pk; projZmiana(); } try { cenSygnal(); renderCDot(); renderSb(); renderGrafikT(); renderPc(); } catch (_) {} }, err => { st.svStartLoaded = true; st.ustLoaded = true; });
   db.collection('konta').onSnapshot(snap => { st.konta = snap.docs.map(d => cleanKonto(d.id, d.data())).filter(k => k.login); st.kontaLoaded = true; authCheck(); renderKonta(); infSoon(); }, err => { st.kontaLoaded = true; authUi('Nie udało się wczytać kont. Odśwież stronę.'); });
   db.collection('infolinia').onSnapshot(snap => { st.infRaw = new Map(snap.docs.map(d => [d.id, d.data() || {}])); st.infBaza = snap.docs.map(d => cleanInf(d.id, d.data())); ptInfScal(); st.infLoaded = true; infSoon(); sbZmiana(); }, err => { if (!st.infLoaded) infSay('Nie udało się wczytać zgłoszeń z bazy. Odśwież stronę.'); });
