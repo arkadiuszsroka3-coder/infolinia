@@ -6,9 +6,9 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="../ikona-192.png">
 <meta name="apple-mobile-web-app-title" content="Serwis">
-<script src="../supabase.js?v=20261227-0012"></script>
-<script src="../config.js?v=20261227-0012"></script>
-<script src="zewn.js?v=20261227-0012"></script>
+<script src="../supabase.js?v=20261227-0909"></script>
+<script src="../config.js?v=20261227-0909"></script>
+<script src="zewn.js?v=20261227-0909"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>Serwis i Przegląd – moderator</title>
@@ -1286,7 +1286,9 @@ body.locked>*:not(#login):not(script){display:none!important}
           <li><b>Kolumna „Status”:</b> status zlecenia z Serwis Planera – numer od 1 do 5 i jego nazwa (np. „5 Zakończone - rozliczone”). Na liście są zlecenia w każdym statusie, także jeszcze niewykonane – wtedy nie mają daty ani serwisanta. Pomarańczowe „do ustalenia” znaczy, że statusu jeszcze nie odczytano z Planera. Status widać też w oknie zlecenia, a wyszukiwarka znajduje go po słowie „status” i numerze, np. „status 4”.</li>
           <li><b>Kolumna „Rodzaj”:</b> zlecenie SRW z typem „Naprawy” to serwis; INST oraz każde z typem „Inne” (SRW albo PG) to akcja dodatkowa.</li>
           <li><b>Przełączniki nad listą:</b> Wszystkie / Serwisy / Akcje dodatkowe oraz Każdy indeks / Historyczne / Statystyczne, do tego wyszukiwarka (numer, VEN albo kod automatu, nazwisko, miasto, opis, indeks, status, kod albo nazwa wymienionej części – np. „AK289” pokaże wszystkie wymiany bloku bojlera).</li>
-          <li><b>Okno zlecenia</b> (kliknięcie wiersza) – indeks i z czego wynika, rodzaj z przyciskiem „Zmień na: …”, status, usterki, wykonane czynności, wymienione części, wpis serwisanta o częściach i „Informacje dodatkowe” – uwaga serwisanta ze zlecenia (wiersz jest, gdy serwisant coś wpisał).</li>
+          <li><b>Zlecenia są tylko do wglądu.</b> Zmianę robi się w Serwis Planerze, a potem „Aktualizuj” – dane zaciągną się jeszcze raz (także rodzaj: serwis albo akcja dodatkowa).</li>
+          <li><b>Znaczek „usunięte w Planerze” albo „w Planerze: przegląd” (kolumna „Numer”)</b> – zlecenie było na liście, a w Serwis Planerze zostało usunięte albo zamienione na przegląd. Zostaje na liście z tym znaczkiem.</li>
+          <li><b>Okno zlecenia</b> (kliknięcie wiersza) – indeks i z czego wynika, rodzaj, status, usterki, wykonane czynności, wymienione części, wpis serwisanta o częściach i „Informacje dodatkowe” – uwaga serwisanta ze zlecenia (wiersz jest, gdy serwisant coś wpisał).</li>
           <li><b>„Wymienione części”</b> (w oknie zlecenia) – co faktycznie wymieniono: kod części, nazwa z katalogu części i liczba sztuk, każda część w osobnym wierszu. <b>„Części – wpis serwisanta”</b> to to samo pole tak, jak wpisał je serwisant w zleceniu. Gdy zlecenie nie ma ustalonej listy części, widać tylko wpis serwisanta.</li>
           <li><b>Kolumna „Indeks”:</b> <b>Historyczny</b> – data zlecenia przed 01.01.2027; <b>Statystyczny</b> – data 01.01.2027 albo późniejsza. System startuje 01.01.2027 o 00:01 – ta granica jest stała. Indeks wynika tylko z daty – nie da się go zmienić w pojedynczym zleceniu.</li>
           <li><b>Statystyki</b> (jeszcze ich nie ma) będą liczone albo tylko ze zleceń statystycznych, albo ze wszystkich – zależnie od statystyki.</li>
@@ -3710,7 +3712,7 @@ st.sv = []; st.svLoaded = false; st.svP = 'all'; st.svq = '';
 const svId = n => String(n).replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '');
 /* automat zlecenia: numer VEN (liczba) albo kod automatu stacjonarnego (np. STS4) */
 const svVen = v => { const k = String(v ?? '').trim().toUpperCase().replace(/^VEN\s*/, ''); return /^\d+$/.test(k) ? Number(k) || null : k || null; };
-const cleanSv = (id, x) => { x = x || {}; const S = v => String(v ?? ''); return {id, numer: S(x.numer), data: S(x.data), ven: svVen(x.ven), kto: S(x.kto), gdzie: S(x.gdzie), typ: x.typ === 'serwis' || x.typ === 'akcja' ? x.typ : '', rodzajZl: S(x.rodzajZl), typZl: S(x.typZl), nazwa: S(x.nazwa), usterki: S(x.usterki), czynnosci: S(x.czynnosci), czesci: S(x.czesci), uwaga: S(x.uwaga), status: [1, 2, 3, 4, 5].includes(Number(x.status)) ? Number(x.status) : 0, czesciSpis: Array.isArray(x.czesciSpis) ? x.czesciSpis.filter(p => p && (p.kod || p.nazwa)).map(p => ({kod: S(p.kod).trim(), nazwa: S(p.nazwa).trim(), szt: Number(p.szt) > 0 ? Number(p.szt) : 1, grupa: S(p.grupa)})) : [], watpliwosc: x.watpliwosc === true, grupa: S(x.grupa), grupaTytul: S(x.grupaTytul), propozycja: S(x.propozycja), uzasadnienie: S(x.uzasadnienie), test: x.test === true, pid: Number(x.pid) || 0, ph: S(x.ph)}; };
+const cleanSv = (id, x) => { x = x || {}; const S = v => String(v ?? ''); return {id, numer: S(x.numer), data: S(x.data), ven: svVen(x.ven), kto: S(x.kto), gdzie: S(x.gdzie), typ: x.typ === 'serwis' || x.typ === 'akcja' ? x.typ : '', rodzajZl: S(x.rodzajZl), typZl: S(x.typZl), nazwa: S(x.nazwa), usterki: S(x.usterki), czynnosci: S(x.czynnosci), czesci: S(x.czesci), uwaga: S(x.uwaga), status: [1, 2, 3, 4, 5].includes(Number(x.status)) ? Number(x.status) : 0, czesciSpis: Array.isArray(x.czesciSpis) ? x.czesciSpis.filter(p => p && (p.kod || p.nazwa)).map(p => ({kod: S(p.kod).trim(), nazwa: S(p.nazwa).trim(), szt: Number(p.szt) > 0 ? Number(p.szt) : 1, grupa: S(p.grupa)})) : [], watpliwosc: x.watpliwosc === true, grupa: S(x.grupa), grupaTytul: S(x.grupaTytul), propozycja: S(x.propozycja), uzasadnienie: S(x.uzasadnienie), test: x.test === true, pid: Number(x.pid) || 0, ph: S(x.ph), planer: x.planer === 'usuniete' || x.planer === 'przeglad' ? x.planer : ''}; };
 /* wymienione części zlecenia: „KOD – nazwa × sztuki”, jedna część w wierszu */
 const svCzTxt = x => (x.czesciSpis || []).map(p => `${p.kod ? p.kod + ' – ' : ''}${p.nazwa || ''} × ${p.szt}`.replace(' –  ×', ' ×')).join('\n');
 const svKey = x => { if (x.data) return x.data; const m = /\/(\d\d)\/(\d\d)$/.exec(x.numer); return m ? `20${m[2]}-${m[1]}-00` : ''; };
@@ -3818,7 +3820,7 @@ function renderSv() {
   $('svix').innerHTML = [['all', 'Każdy indeks'], ['hist', 'Historyczne'], ['stat', 'Statystyczne']].map(([k, t]) => `<button class="chip" type="button" data-i="${k}" aria-pressed="${st.svIx === k}">${t}<span class="cn">${ni[k]}</span></button>`).join('');
   const q = norm(st.svq), list = byIx.filter(x => (st.svP === 'all' || x.typ === st.svP) && (!q || norm([x.numer, x.ven ? venTxt(x.ven) : '', x.kto, x.gdzie, x.nazwa, x.usterki, x.czynnosci, dmy(x.data), SVI[svIdx(x)], x.status ? 'status ' + svStTxt(x) : '', (x.czesciSpis || []).map(p => p.kod + ' ' + p.nazwa).join(' ')].join(' ')).includes(q))).sort(svSort);
   $('svCount').textContent = `Pokazano ${list.length} z ${all.length}.`;
-  $('svRows').innerHTML = list.length ? list.map(x => `<tr class="svr" data-sv="${esc(x.id)}" tabindex="0"><td class="nr">${esc(x.numer)}${x.test ? '<span class="svtest">TEST</span>' : ''}</td><td class="d">${x.data ? dmy(x.data) : '—'}</td><td>${svTag(x.typ)}</td><td>${svIxTag(x)}</td><td class="svs">${svStH(x)}</td><td class="d">${x.ven ? esc(venTxt(x.ven)) + venOpisH(x.ven) : '—'}</td><td>${esc(x.kto || '—')}</td><td>${esc(x.gdzie || '—')}</td><td class="op">${esc(x.usterki || x.czynnosci || x.nazwa)}</td></tr>`).join('') : `<tr><td class="empty" colspan="9">${all.length ? 'Nic nie pasuje do wyszukiwania.' : 'Lista jest pusta.'}</td></tr>`;
+  $('svRows').innerHTML = list.length ? list.map(x => `<tr class="svr" data-sv="${esc(x.id)}" tabindex="0"><td class="nr">${esc(x.numer)}${x.test ? '<span class="svtest">TEST</span>' : ''}${x.planer ? `<span class="svtest">${x.planer === 'usuniete' ? 'usunięte w Planerze' : 'w Planerze: przegląd'}</span>` : ''}</td><td class="d">${x.data ? dmy(x.data) : '—'}</td><td>${svTag(x.typ)}</td><td>${svIxTag(x)}</td><td class="svs">${svStH(x)}</td><td class="d">${x.ven ? esc(venTxt(x.ven)) + venOpisH(x.ven) : '—'}</td><td>${esc(x.kto || '—')}</td><td>${esc(x.gdzie || '—')}</td><td class="op">${esc(x.usterki || x.czynnosci || x.nazwa)}</td></tr>`).join('') : `<tr><td class="empty" colspan="9">${all.length ? 'Nic nie pasuje do wyszukiwania.' : 'Lista jest pusta.'}</td></tr>`;
   try { renderPl(); } catch (_) {}
 }
 function svDetHtml(x, short) {
@@ -3828,18 +3830,12 @@ function svDetHtml(x, short) {
 }
 function svFill() {
   const x = st.sv.find(y => y.id === st.svOpenId); if (!x) { $('svOvl').hidden = true; return; }
-  const ed = !!(st.canWrite && st.db);
   $('svT').textContent = `${x.numer}${x.test ? ' · TEST' : ''}${x.ven ? ' · ' + venTxt(x.ven) : ''}`;
   const ix = svIdx(x), ixW = !st.svStart ? 'system jeszcze nie wystartował' : ix === 'stat' ? `data od startu systemu (${dmy(st.svStart)})` : `data przed startem systemu (${dmy(st.svStart)})`;
-  $('svDet').innerHTML = `<dt>Indeks</dt><dd>${svIxTag(x)} <span class="hint">${esc(ixW)}</span></dd><dt>Rodzaj</dt><dd class="svrd">${svTag(x.typ)}${ed ? ` <span class="svch">${['serwis', 'akcja'].filter(t => t !== x.typ).map(t => `<button class="eb" type="button" data-svset="${t}">Zmień na: ${SVT[t]}</button>`).join(' ')}</span>` : ''}</dd>` + svDetHtml(x);
+  $('svDet').innerHTML = `<dt>Indeks</dt><dd>${svIxTag(x)} <span class="hint">${esc(ixW)}</span></dd><dt>Rodzaj</dt><dd class="svrd">${svTag(x.typ)}</dd>${x.planer ? `<dt>W Serwis Planerze</dt><dd>${x.planer === 'usuniete' ? 'zlecenie usunięte' : 'zlecenie oznaczone jako przegląd'}</dd>` : ''}` + svDetHtml(x);
 }
 function openSv(id) { st.svOpenId = id; svSay('svDStatus', ''); svFill(); $('svOvl').hidden = false; $('svClose').focus(); }
 const closeSv = () => { $('svOvl').hidden = true; st.svOpenId = null; };
-async function svSetType(ids, t, sayId) {
-  if (!st.db || !ids.length) return;
-  try { await Promise.all(ids.map(id => st.db.doc('serwisy/' + id).update({typ: t, zmieniono: new Date().toISOString()}))); svSay(sayId, `${ids.length === 1 ? 'Zapisano' : `Zapisano ${ids.length} ${pl(ids.length, 'zlecenie', 'zlecenia', 'zleceń')}`}: ${SVT[t]}.`); }
-  catch (er) { svSay(sayId, 'Nie udało się zapisać: ' + errText(er)); }
-}
 /* Sprawdź: oś czasu jednego automatu – odbiór, każdy przegląd, wymiany, dodatki, wstrzymania, serwisy i plan */
 const CKW = ['filtr', 'gasnica', 'uszczelki'], CKC = {filtr: 'F', gasnica: 'G', uszczelki: 'U'}, CKI = {filtr: 'f', gasnica: 'g', uszczelki: 'u'};
 const MIES3 = ['sty', 'lut', 'mar', 'kwi', 'maj', 'cze', 'lip', 'sie', 'wrz', 'paź', 'lis', 'gru'];
@@ -3991,7 +3987,6 @@ $('svRows').addEventListener('keydown', e => { const tr = e.target.closest('tr[d
 $('svClose').addEventListener('click', closeSv);
 $('svOvl').addEventListener('click', e => { if (e.target === $('svOvl')) closeSv(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('svOvl').hidden) closeSv(); });
-$('svDet').addEventListener('click', e => { const b = e.target.closest('[data-svset]'); if (b && st.svOpenId) svSetType([st.svOpenId], b.dataset.svset, 'svDStatus'); });
 $('svix').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; st.svIx = b.dataset.i; renderSv(); });
 /* INFOLINIA: Tablica (Przyjęte / W realizacji / Zakończone), Tabela zgłoszeń (VEN i Inne, listy, Kosz), Szczegóły z podbiciami, formularz zgłoszenia, Infolinia → Ustawienia (listy) */
 const INF_ST = ['Przyjęte', 'W realizacji', 'Zakończone', 'Archiwum', 'Niepotwierdzone'];
@@ -6126,8 +6121,8 @@ function plStanTxt0() {
   const w = Sx(d.wynik);
   if (w && w !== 'ok') return {ok: false, txt: `Ostatnie sprawdzenie Serwis Planera (${kiedy}) nie powiodło się: ${w.replace(/^błąd:\s*/, '').replace(/\.$/, '')}.`};
   if (d.co_godzine === true && Date.now() - (udane || ost) > PL_PRZERWA) return {ok: false, txt: `Serwis Planer nie był sprawdzany od ${dmyhm(pcLocal(d.udane || d.ostatnio))}. Sprawdź, czy centrala (Surface Go) jest włączona i zalogowana do Planera.`};
-  const n = Number(d.nowe) || 0, z = Number(d.zmienione) || 0, cz = Number(d.czeka) || 0;
-  return {ok: true, txt: `Serwis Planer sprawdzony ${kiedy} – ${n || z || cz ? [n ? `nowe: ${n}` : '', z ? `zmienione: ${z}` : '', cz ? `czeka na decyzję w Niepewnościach: ${cz}` : ''].filter(Boolean).join(', ') : 'bez zmian'}.`};
+  const n = Number(d.nowe) || 0, z = Number(d.zmienione) || 0, cz = Number(d.czeka) || 0, us = Number(d.usuniete) || 0;
+  return {ok: true, txt: `Serwis Planer sprawdzony ${kiedy} – ${n || z || cz || us ? [n ? `nowe: ${n}` : '', z ? `zmienione: ${z}` : '', us ? `usunięte w Planerze: ${us}` : '', cz ? `czeka na decyzję w Niepewnościach: ${cz}` : ''].filter(Boolean).join(', ') : 'bez zmian'}.`};
 }
 function renderPl() {
   const d = plDok(), s = plStanTxt(), adm = isKier() && st.ustLoaded;
@@ -6215,23 +6210,42 @@ async function plPytanie(id, numer, pytanie, propozycja, szczegoly, o) {
   await st.db.doc(NP_KOL + '/' + id).set({grupa: (o.test ? 'Planer testowy' : 'Serwis Planer') + ' – zlecenia do decyzji', typ: 'planer', ref: numer, pytanie, propozycja, szczegoly, stan: 'otwarte', odpowiedz: '', zastosowano: false, kol: 500, utworzono: now, zmieniono: now, ...(o.test ? {test: true} : {})});
 }
 /* zapis jednego zlecenia na Listę serwisów → 'nowe' | 'zmienione' | ''. Zlecenie sprzed granicy (wczytane wcześniej): zmienia się tylko status. */
-async function plZapisz(m, typ, o) {
+/* rubryka Planera zmieniona od poprzedniego odczytu (lista _zm ze skryptu) → pole pozycji Listy serwisów */
+const PL_ZM = {name: 'nazwa', faza: 'status', egz: 'ven', prod: 'ven', 'a:data i godzina zakończenia prac na wagonie': 'data', 'a:imię i nazwisko serwisanta': 'kto', 'a:adres wykonywania serwisu': 'gdzie', 'a:zlecenie naprawy / przeglądu / inne': 'typZl',
+  'a:zgłaszane usterki': 'usterki', 'a:wykonane czynności': 'czynnosci', 'a:kod/nazwa części pobranej z magazynu': 'czesci', 'a:informacje dodatkowe': 'uwaga'};
+async function plZapisz(m, typ, o, zmP) {
   const D = st.sv.find(x => x.id === m.dok.id), now = new Date().toISOString(), stare = !o.test && m.pid <= PL_GRANICA, pola = Object.assign({}, m.dok); delete pola.id;
   if (!D) { if (stare) return ''; await st.db.doc('serwisy/' + m.dok.id).set({...pola, typ, zmieniono: now, ...(o.test ? {test: true} : {})}); return 'nowe'; }
   if (D.test !== !!o.test) { const e = new Error('numer'); e.plTxt = o.test ? 'ten numer ma już prawdziwe zlecenie – zlecenie testowe pominięte' : 'ten numer ma zlecenie testowe – zlecenie pominięte'; throw e; }
-  const zm = (stare ? ['status', 'pid', 'ph'] : PL_POLA).filter(f => String(D[f] ?? '') !== String(m.dok[f] ?? ''));
-  if (!zm.length) return '';
-  await st.db.doc('serwisy/' + m.dok.id).update({...Object.fromEntries(zm.map(f => [f, m.dok[f]])), zmieniono: now});
-  return zm.some(f => f !== 'pid' && f !== 'ph') ? 'zmienione' : '';
+  /* zlecenie pobrane tą drogą: wszystkie pola i rodzaj idą za Planerem. Zlecenie stare (wczytane wcześniej, z uzupełnieniami): status zawsze,
+     a pozostałe pola tylko te, które ktoś zmienił w Planerze od poprzedniego odczytu; rodzaj – gdy zmieniono rubrykę „Zlecenie naprawy / przeglądu / inne”. */
+  let wolno = [...PL_POLA, 'typ'];
+  if (stare) { wolno = ['status', 'pid', 'ph', ...(Array.isArray(zmP) ? zmP.map(k => PL_ZM[String(k).toLowerCase()]).filter(Boolean) : [])]; if (wolno.includes('typZl')) wolno.push('typ'); }
+  const nowy = {...m.dok, typ}, zm = [...new Set(wolno)].filter(f => String(D[f] ?? '') !== String(nowy[f] ?? ''));
+  if (!zm.length && !D.planer) return '';
+  await st.db.doc('serwisy/' + m.dok.id).update({...Object.fromEntries(zm.map(f => [f, nowy[f]])), ...(D.planer ? {planer: ''} : {}), zmieniono: now});
+  return D.planer || zm.some(f => f !== 'pid' && f !== 'ph') ? 'zmienione' : '';
+}
+/* zlecenie, które było na liście, a w Planerze jest już przeglądem albo zostało usunięte: zostaje, ze znacznikiem */
+async function plOznacz(D, jak) { if (!D || D.planer === jak) return false; await st.db.doc('serwisy/' + D.id).update({planer: jak, zmieniono: new Date().toISOString()}); return true; }
+async function plUsuniete(lista, o) {
+  const r = {ile: 0, ok: []};
+  for (const u of Array.isArray(lista) ? lista : []) {
+    const pid = Number(u && u.id) || 0, numer = plN(u && u.numer); if (!pid && !numer) continue;
+    const D = st.sv.find(x => x.test === !!o.test && ((pid && x.pid === pid) || (numer && x.numer === numer)));
+    try { if (await plOznacz(D, 'usuniete')) r.ile++; if (pid) r.ok.push(pid); } catch (_) {}
+  }
+  return r;
 }
 /* pobranie zleceń (lista w kształcie Planera) na Listę serwisów; przeglądów nie przenosi; PG bez „Przeglądu” i nieznany rodzaj → pytanie w Niepewnościach */
-async function plPobierz(zlecenia, o) {
+function plPobierz(zlecenia, o) { return plPobierzA(zlecenia, o); }
+async function plPobierzA(zlecenia, o) {
   const w = {nowe: 0, zmienione: 0, czeka: 0, bledy: [], ok: []};
   for (const c of zlecenia) {
     if (o.test && !ptOn()) break;
     let m; try { m = plMapuj(c); } catch (_) { continue; }
     if (!m.pid || !m.numer) continue;
-    if (m.typ === 'pomin') { w.ok.push(m.pid); continue; }
+    if (m.typ === 'pomin') { try { if (await plOznacz(st.sv.find(x => x.id === m.dok.id && x.test === !!o.test), 'przeglad')) w.zmienione++; w.ok.push(m.pid); } catch (er) { w.bledy.push(m.numer + ': ' + errText(er)); } continue; }
     try {
       let typ = m.typ;
       if (typ === 'pytanie') {
@@ -6240,9 +6254,9 @@ async function plPobierz(zlecenia, o) {
         typ = q.stan === 'zamkniete' ? plTypZOdp(q) : null;
         if (typ === null) { w.czeka++; w.ok.push(m.pid); continue; }
         if (!q.zastosowano) await st.db.doc(NP_KOL + '/' + qid).update({zastosowano: true, zmieniono: new Date().toISOString()});
-        if (!typ) { w.ok.push(m.pid); continue; }
+        if (!typ) { if (await plOznacz(st.sv.find(x => x.id === m.dok.id && x.test === !!o.test), 'przeglad')) w.zmienione++; w.ok.push(m.pid); continue; }
       }
-      const r = await plZapisz(m, typ, o); if (r) w[r]++;
+      const r = await plZapisz(m, typ, o, c && c._zm); if (r) w[r]++;
       if (m.dok.status >= 3 && !m.dok.ven) await plPytanie('pl-ven-' + m.dok.id, m.numer, `Zlecenie ${m.numer} ma status ${m.dok.status} i nie ma wpisanego egzemplarza – nie wiadomo, którego automatu dotyczy.`, '', m.dok.nazwa, o);
       w.ok.push(m.pid);
     } catch (er) { w.bledy.push(m.numer + ': ' + ((er && er.plTxt) || errText(er))); }
@@ -6373,14 +6387,15 @@ async function plWej() {
   const d = ptDok(), w = d.wej;
   if (!w || typeof w !== 'object' || !Sx(w.kiedy) || Sx(w.kiedy) === Sx(d.wej_przyjete)) return;
   st.plWejBusy = true;
-  let r = {nowe: 0, zmienione: 0, czeka: 0, bledy: [], ok: []}; const zle = [];
+  let r = {nowe: 0, zmienione: 0, czeka: 0, bledy: [], ok: []}, us = {ile: 0, ok: []}; const zle = [];
   try {
     const dobre = [];
     for (const z of Array.isArray(w.lista) ? w.lista : []) { let ok = false; try { ok = !!(z && Sx(z._s) && Sx(z._s) === await plSuma(z)); } catch (_) {} if (ok) dobre.push(z); else zle.push(plN(z && z.commissionNumber) || '?'); }
     r = await plPobierz(dobre, {test: true});
+    us = await plUsuniete(w.usuniete, {test: true});
   } catch (er) { r.bledy.push(errText(er)); }
   const bl = [...zle.map(n => `zlecenie ${n} dotarło uszkodzone`), ...r.bledy], kon = new Date().toISOString();
-  try { if (ptOn()) await st.db.doc(PT_DOC).update({wej_przyjete: Sx(w.kiedy), wej_dobre: r.ok, ostatnio: kon, wynik: bl.length ? 'błąd: ' + bl[0] + (bl.length > 1 ? ` (i ${bl.length - 1} więcej)` : '') : 'ok', nowe: r.nowe, zmienione: r.zmienione, czeka: r.czeka, ...(bl.length ? {} : {udane: kon})}); } catch (_) {}
+  try { if (ptOn()) await st.db.doc(PT_DOC).update({wej_przyjete: Sx(w.kiedy), wej_dobre: [...r.ok, ...us.ok], usuniete: us.ile, ostatnio: kon, wynik: bl.length ? 'błąd: ' + bl[0] + (bl.length > 1 ? ` (i ${bl.length - 1} więcej)` : '') : 'ok', nowe: r.nowe, zmienione: r.zmienione, czeka: r.czeka, ...(bl.length ? {} : {udane: kon})}); } catch (_) {}
   st.plWejBusy = false;
 }
 /* Planer testowy odpowiada na to samo zapytanie co Serwis Planer: GET /api/commissions?…&page[number]=N&page[limit]=L → {data, meta.page.total_count},
