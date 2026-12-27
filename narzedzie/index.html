@@ -6,9 +6,9 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="../ikona-192.png">
 <meta name="apple-mobile-web-app-title" content="Serwis">
-<script src="../supabase.js?v=20261227-1023"></script>
-<script src="../config.js?v=20261227-1023"></script>
-<script src="zewn.js?v=20261227-1023"></script>
+<script src="../supabase.js?v=20261227-1222"></script>
+<script src="../config.js?v=20261227-1222"></script>
+<script src="zewn.js?v=20261227-1222"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>Serwis i Przegląd – moderator</title>
@@ -651,9 +651,10 @@ body:not(.zewn) .tylko-zewn{display:none!important}
   <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="zguT">
     <h2 id="zguT">Urządzenie w zgłoszeniu</h2>
     <p id="zguTxt" style="margin:0 0 12px"></p>
-    <div class="zguw" id="zguBtns"><button class="btn" type="button" data-zguv="Kawomat">Kawomat</button><button class="btn" type="button" data-zguv="Snack">Snack</button><button class="btn" type="button" data-zguv="Kawomat i Snack">Kawomat i Snack</button></div>
+    <div class="zguw" id="zguBtns"></div>
+    <div class="fg" id="zguSelW" hidden><label>Automat<select id="zguSel"></select></label></div>
     <p class="err" id="zguErr" role="alert"></p>
-    <div class="dact"><span class="sp"></span><button class="btn" type="button" id="zguCancel">Anuluj</button></div>
+    <div class="dact"><span class="sp"></span><button class="btn" type="button" id="zguCancel">Anuluj</button><button class="btn pri" type="button" id="zguSave" hidden>Zapisz</button></div>
   </div>
 </div>
 <div class="ovl" id="zgOvl" hidden>
@@ -1454,7 +1455,7 @@ body.locked>*:not(#login):not(script){display:none!important}
           <li><b>Jak narzędzie przypisuje telefon</b> (gdy czyta maila): bierze telefony tego samego automatu z 14 dni przed mailem (albo do godziny po nim) i wybiera ten, który opisuje tę samą usterkę – decyduje treść, nie sam czas. Gdy żaden nie pasuje, zgłoszenie zostaje bez telefonu. Gdy zgłoszenie nie ma opisu usterki, bierze najbliższy telefon z ostatnich 72 godzin. Jeden telefon należy do jednego zgłoszenia. Dwa zgłoszenia tego samego automatu o różnych usterkach to dwa osobne wiersze.</li>
           <li><b>Sugestia</b> – krótki opis, o co chodzi w zgłoszeniu i co najpewniej jest nie tak. Powstaje z tematu i treści maila, formularza i zdjęć, z opisu telefonu na Infolinię (gdy przed mailem był telefon w sprawie tego samego automatu) oraz z wcześniejszych podobnych zgłoszeń i tego, co przy nich naprawiono. Nie opisuje naprawy. To podpowiedź, a nie rozpoznanie – zgłoszenia piszą osoby, które nie są serwisantami.</li>
           <li><b>Pomarańczowe „do ustalenia”</b> – nie dało się ustalić automatu, lokalizacji albo urządzenia. Uzupełnia to administrator albo moderator przyciskiem „Edytuj”. Liczbę takich zgłoszeń widać nad tabelą.</li>
-          <li><b>„do ustalenia” w kolumnie „Urządzenie” (ze strzałką)</b> – kliknięcie otwiera okno z wyborem: Kawomat, Snack albo Kawomat i Snack. Wybór zapisuje się od razu. Dla administratora i moderatora – gdy z maila nie wynika, o które urządzenie chodzi, a wiadomo to skądinąd. Raz ustawione urządzenie zmienia się przyciskiem „Edytuj”.</li>
+          <li><b>„do ustalenia” ze strzałką (kolumny „Automat”, „Lokalizacja” i „Urządzenie”)</b> – kliknięcie otwiera okno z wyborem: automat z listy automatów, lokalizacja z listy stacji albo urządzenie (Kawomat, Snack, Kawomat i Snack). Lokalizacja i urządzenie zapisują się od razu po kliknięciu, automat – po „Zapisz”. Dla administratora i moderatora – gdy z maila to nie wynika, a wiadomo skądinąd. Raz ustawioną wartość zmienia się przyciskiem „Edytuj”.</li>
           <li><b>Przycisk „Edytuj”</b> (administrator i moderator) – okno z trzema polami: Automat (numer VEN albo kod – musi być w Tabeli VEN; puste pole = do ustalenia), Urządzenie i Lokalizacja zgłoszenia (podpowiadane są stacje z Infolinii; puste pole = do ustalenia). Pod polem „Automat” widać, co to za automat. Sugestii się tu nie zmienia. Pracownik infolinii przycisku nie ma.</li>
           <li><b>Indeks</b> – <b>Historyczny</b>: zgłoszenia odebrane przed 23.12.2026, godz. 20:30; <b>Statystyczny</b>: odebrane od tej chwili. Ta granica jest stała i nie zależy od startu systemu w Serwisie (01.01.2027).</li>
           <li><b>Przełączniki nad listą:</b> Każdy indeks / Historyczne / Statystyczne; pole „Szukaj” szuka po numerze VEN, lokalizacji, urządzeniu i sugestii.</li>
@@ -1991,7 +1992,7 @@ body{background:var(--page)}
 .ckop{font-size:13px;color:var(--muted)}
 .zgtbl td.sg{min-width:20em}.zgp{margin:2px 0 0;font-size:13px;color:var(--muted);min-height:1.5em}.zgp .bad{color:var(--warn);font-weight:600}@media(max-width:700px){#plBtn{display:block;margin:8px 0 0;font-size:13px;padding:8px 18px;min-height:44px}}.nph{margin:18px 0 6px;font-size:15px}.nptbl td{vertical-align:top}.nptbl td.npq{min-width:17em}.nptbl td.npa{white-space:nowrap}.nptbl .popis{display:block}.npi{font:inherit;padding:4px 8px;border:1px solid var(--line2);border-radius:6px;background:var(--bg);color:var(--ink);width:11em;margin:0 6px}.nptbl .eb{margin-left:8px}@media(max-width:600px){.nptbl td.npa{white-space:normal}.npi{width:100%;margin:6px 0}}.zgtbl td.d{white-space:nowrap}
 .zgt{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;padding:0;border:0;border-radius:999px;background:none;vertical-align:middle}.zgt.tak{color:var(--k-ok);cursor:pointer}.zgt.tak:hover,.zgt.tak:focus-visible{background:var(--k-ok-bg)}.zgt.nie{color:var(--k-late)}@media(max-width:700px){.zgt{width:42px;height:42px;margin:-6px 0}}
-button.zgu{font-family:inherit;color:var(--ink);cursor:pointer;padding:5px 10px;min-height:32px}button.zgu::after{content:" ▾"}button.zgu:hover,button.zgu:focus-visible{background:var(--bg);outline:2px solid var(--ink);outline-offset:1px}.zguw{display:grid;gap:10px}.zguw .btn{min-height:56px;font-size:16px}@media(max-width:700px){button.zgu{min-height:40px;padding:6px 12px}}.zgb{display:inline-block;font-size:12.5px;font-weight:700;padding:1px 8px;border-radius:999px;white-space:nowrap;border:1.5px solid var(--k-due);background:var(--k-due-bg)}
+button.zgu{font-family:inherit;color:var(--ink);cursor:pointer;padding:5px 10px;min-height:32px}button.zgu::after{content:" ▾"}button.zgu:hover,button.zgu:focus-visible{background:var(--bg);outline:2px solid var(--ink);outline-offset:1px}#zguSelW{display:block}#zguSel{width:100%}.zguw{display:grid;gap:10px}.zguw.siatka{grid-template-columns:repeat(3,minmax(0,1fr))}.zguw.siatka .btn{min-height:52px;font-size:15px;padding:6px 8px}@media(max-width:700px){.zguw.siatka{grid-template-columns:repeat(2,minmax(0,1fr))}}.zguw .btn{min-height:56px;font-size:16px}@media(max-width:700px){button.zgu{min-height:40px;padding:6px 12px}}.zgb{display:inline-block;font-size:12.5px;font-weight:700;padding:1px 8px;border-radius:999px;white-space:nowrap;border:1.5px solid var(--k-due);background:var(--k-due-bg)}
 .ltbl .vc .popis{max-width:14ch;font-size:11.5px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .ic .popis{max-width:none;margin:0 0 3px}
 .popis{display:block;margin-top:2px;max-width:30ch;font-size:12.5px;line-height:1.25;font-weight:400;color:var(--muted);white-space:normal}
@@ -3745,6 +3746,10 @@ st.zg = []; st.zgLoaded = false; st.zgQ = ''; st.zgIx = 'all'; st.zgEdit = '';
 const cleanZg = (id, d) => ({id, odebrano: isoDT(Sx(d.odebrano)) ? Sx(d.odebrano) : '', ven: Sx(d.ven).toUpperCase(), lok: Sx(d.lok).trim(), urz: ZG_URZ.includes(d.urz) ? d.urz : '', sugestia: String(d.sugestia ?? '').trim(), temat: Sx(d.temat), mid: Sx(d.mid), inf: Sx(d.inf)});
 const zgIdx = x => x.odebrano && x.odebrano >= ZG_STAT_OD ? 'stat' : 'hist';
 const zgBrak = '<span class="zgb">do ustalenia</span>';
+/* „do ustalenia” do kliknięcia (administrator i moderator): automat, lokalizacja, urządzenie */
+const ZGU = {ven: {t: 'Automat w zgłoszeniu', b: 'Wybierz automat', ok: 'Zapisano automat w zgłoszeniu.'}, lok: {t: 'Lokalizacja zgłoszenia', b: 'Wybierz lokalizację', ok: 'Zapisano lokalizację zgłoszenia.'}, urz: {t: 'Urządzenie w zgłoszeniu', b: 'Wybierz urządzenie', ok: 'Zapisano urządzenie w zgłoszeniu.'}};
+const zgWyb = (x, p, ed) => ed ? `<button class="zgb zgu" type="button" data-zgu="${esc(x.id)}" data-zgp="${p}" title="${ZGU[p].b}">do ustalenia</button>` : zgBrak;
+const zgLokLista = () => [...new Set([...infListy().stacje, ...st.zg.map(z => z.lok).filter(Boolean)])].sort((a, b) => a.localeCompare(b, 'pl'));
 /* Telefon: czy zgłoszenie jest przypisane do telefonu z Infolinii (pole inf = id zgłoszenia infolinii). Ptaszek otwiera ten telefon. */
 const ZG_SVG = d => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="${d}"/></svg>`;
 const zgTelH = x => x.inf ? `<button class="zgt tak" type="button" data-zgt="${esc(x.inf)}" title="Jest telefon z Infolinii – pokaż go" aria-label="Jest telefon z Infolinii – pokaż go">${ZG_SVG('M5 12.5l4.5 4.5L19 7.5')}</button>`
@@ -3760,7 +3765,7 @@ function renderZg() {
   const list = base.filter(x => st.zgIx === 'all' || zgIdx(x) === st.zgIx).sort((a, b) => b.odebrano.localeCompare(a.odebrano) || a.id.localeCompare(b.id)), nu = list.filter(x => !x.ven || !x.lok || !x.urz || !x.sugestia).length;
   $('zgCount').textContent = st.zg.length ? `${list.length} ${pl(list.length, 'zgłoszenie', 'zgłoszenia', 'zgłoszeń')}${nu ? ` · do ustalenia: ${nu}` : ''}` : '';
   body.innerHTML = list.length ? list.map(x => { const m = x.ven ? machBy(x.ven) : null, k = zgIdx(x);
-    return `<tr data-zg="${esc(x.id)}"><td class="d">${esc(dmyhm(x.odebrano) || '—')}</td><td class="iv">${x.ven ? esc(venTxt(x.ven)) + (m ? projOpisH(m.projekt) : '<span class="popis">nie ma takiego automatu w Tabeli VEN</span>') : zgBrak}</td><td>${x.lok ? esc(x.lok) : zgBrak}</td><td>${x.urz ? esc(x.urz) : ed ? `<button class="zgb zgu" type="button" data-zgu="${esc(x.id)}" title="Wybierz urządzenie">do ustalenia</button>` : zgBrak}</td><td class="zt">${zgTelH(x)}</td><td class="sg">${x.sugestia ? esc(x.sugestia) : zgBrak}</td><td><span class="ix ${k === 'stat' ? 's' : 'h'}">${SVI[k]}</span></td><td class="x">${ed ? `<button class="eb" type="button" data-zge="${esc(x.id)}">Edytuj</button>` : ''}</td></tr>`; }).join('')
+    return `<tr data-zg="${esc(x.id)}"><td class="d">${esc(dmyhm(x.odebrano) || '—')}</td><td class="iv">${x.ven ? esc(venTxt(x.ven)) + (m ? projOpisH(m.projekt) : '<span class="popis">nie ma takiego automatu w Tabeli VEN</span>') : zgWyb(x, 'ven', ed)}</td><td>${x.lok ? esc(x.lok) : zgWyb(x, 'lok', ed)}</td><td>${x.urz ? esc(x.urz) : zgWyb(x, 'urz', ed)}</td><td class="zt">${zgTelH(x)}</td><td class="sg">${x.sugestia ? esc(x.sugestia) : zgBrak}</td><td><span class="ix ${k === 'stat' ? 's' : 'h'}">${SVI[k]}</span></td><td class="x">${ed ? `<button class="eb" type="button" data-zge="${esc(x.id)}">Edytuj</button>` : ''}</td></tr>`; }).join('')
     : `<tr><td class="empty" colspan="8">${st.zg.length ? 'Brak zgłoszeń dla tego filtra.' : 'Nie ma jeszcze żadnego zgłoszenia z poczty.'}</td></tr>`;
   try { renderPc(); } catch (_) {}
 }
@@ -3781,26 +3786,35 @@ function zgOpen(id) {
   $('zgOvl').hidden = false; $('zg-ven').focus();
 }
 const zgClose = () => { $('zgOvl').hidden = true; st.zgEdit = ''; };
-/* Urządzenie „do ustalenia”: kliknięcie otwiera wybór (administrator i moderator); zapis od razu po wyborze */
-function zguOpen(id) {
-  const x = st.zg.find(z => z.id === id); if (!x || !infAdm() || x.urz) return;
-  st.zgUrz = id;
-  $('zguTxt').textContent = `Odebrano ${dmyhm(x.odebrano) || '—'}` + (x.ven ? ' · ' + venTxt(x.ven) : '') + (x.lok ? ' · ' + x.lok : '');
-  $('zguErr').textContent = ''; $('zguOvl').hidden = false; $('zguCancel').focus();
+/* „do ustalenia” (automat, lokalizacja, urządzenie): kliknięcie otwiera wybór – administrator i moderator. Lokalizacja i urządzenie zapisują się od razu, automat po „Zapisz”. */
+function zguOpen(id, pole) {
+  const p = ZGU[pole] ? pole : 'urz', x = st.zg.find(z => z.id === id); if (!x || !infAdm() || x[p]) return;
+  st.zgUrz = id; st.zgUrzP = p;
+  $('zguT').textContent = ZGU[p].t;
+  $('zguTxt').textContent = `Odebrano ${dmyhm(x.odebrano) || '—'}` + (x.ven ? ' · ' + venTxt(x.ven) : '') + (x.lok ? ' · ' + x.lok : '') + (x.urz ? ' · ' + x.urz : '');
+  $('zguBtns').className = 'zguw' + (p === 'lok' ? ' siatka' : ''); $('zguBtns').hidden = p === 'ven';
+  $('zguBtns').innerHTML = (p === 'urz' ? ZG_URZ : p === 'lok' ? zgLokLista() : []).map(n => `<button class="btn" type="button" data-zguv="${esc(n)}">${esc(n)}</button>`).join('');
+  $('zguSelW').hidden = $('zguSave').hidden = p !== 'ven';
+  $('zguSel').innerHTML = p === 'ven' ? '<option value="">– wybierz z listy –</option>' + mach().map(v => `<option value="${esc(v.ven)}">${esc(venTxt(v.ven) + (machOpis(v) ? ' · ' + machOpis(v) : ''))}</option>`).join('') : '';
+  $('zguErr').textContent = ''; $('zguOvl').hidden = false; st.zgUrzT = Date.now();
+  $('zguCancel').focus({preventScroll: true}); $('zguOvl').scrollTop = 0; $('zguOvl').querySelector('.dlg').scrollTop = 0;   /* okno od góry; bez klawiatury ekranowej */
 }
-const zguClose = () => { $('zguOvl').hidden = true; st.zgUrz = ''; };
+const zguClose = () => { $('zguOvl').hidden = true; st.zgUrz = ''; st.zgUrzP = ''; };
 async function zguWybierz(u) {
-  if (!infAdm() || !st.zgUrz || !ZG_URZ.includes(u)) return;
-  const bb = [...document.querySelectorAll('#zguBtns button')]; bb.forEach(b => { b.disabled = true; });
-  try { await st.db.doc(ZG_COL + '/' + st.zgUrz).update({urz: u, zmieniono: new Date().toISOString()}); zguClose(); svSay('zgStatus', 'Zapisano urządzenie w zgłoszeniu.'); }
+  const p = ZGU[st.zgUrzP] ? st.zgUrzP : 'urz'; if (!infAdm() || !st.zgUrz) return;
+  const a = p === 'ven' ? machBy(u) : null, w = p === 'urz' ? (ZG_URZ.includes(u) ? u : '') : p === 'lok' ? Sx(u).trim().replace(/\s+/g, ' ').slice(0, 60) : a ? String(a.ven).toUpperCase() : '';
+  if (!w) { $('zguErr').textContent = p === 'ven' ? 'Wybierz automat z listy.' : ''; return; }
+  const bb = [...document.querySelectorAll('#zguBtns button'), $('zguSave')]; bb.forEach(b => { b.disabled = true; });
+  try { await st.db.doc(ZG_COL + '/' + st.zgUrz).update({[p]: w, zmieniono: new Date().toISOString()}); zguClose(); svSay('zgStatus', ZGU[p].ok); }
   catch (er) { $('zguErr').textContent = 'Nie udało się zapisać: ' + errText(er); }
   finally { bb.forEach(b => { b.disabled = false; }); }
 }
-$('zguBtns').addEventListener('click', e => { const b = e.target.closest('[data-zguv]'); if (b) zguWybierz(b.dataset.zguv); });
+$('zguSave').addEventListener('click', () => zguWybierz($('zguSel').value));
+$('zguBtns').addEventListener('click', e => { const b = e.target.closest('[data-zguv]'); if (b && Date.now() - (st.zgUrzT || 0) >= 400) zguWybierz(b.dataset.zguv); });   /* 0,4 s po otwarciu: podwójne kliknięcie „do ustalenia” nie wybiera przycisku, który pojawił się pod palcem */
 $('zguCancel').addEventListener('click', zguClose);
 $('zguOvl').addEventListener('click', e => { if (e.target === $('zguOvl')) zguClose(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('zguOvl').hidden) zguClose(); });
-$('zgRows').addEventListener('click', e => { const t = e.target.closest('[data-zgt]'); if (t) { zgTel(t.dataset.zgt); return; } const u = e.target.closest('[data-zgu]'); if (u) { zguOpen(u.dataset.zgu); return; } const b = e.target.closest('[data-zge]'); if (b) zgOpen(b.dataset.zge); });
+$('zgRows').addEventListener('click', e => { const t = e.target.closest('[data-zgt]'); if (t) { zgTel(t.dataset.zgt); return; } const u = e.target.closest('[data-zgu]'); if (u) { zguOpen(u.dataset.zgu, u.dataset.zgp); return; } const b = e.target.closest('[data-zge]'); if (b) zgOpen(b.dataset.zge); });
 $('zg-ven').addEventListener('input', zgVenInfo);
 $('zgCancel').addEventListener('click', zgClose);
 $('zgOvl').addEventListener('click', e => { if (e.target === $('zgOvl')) zgClose(); });
@@ -5706,7 +5720,7 @@ function renderNp() {
   if (!st.npLoaded) { box.innerHTML = '<p class="muted">Wczytuję…</p>'; return; }
   const ile = {otwarte: st.np.filter(x => x.stan === 'otwarte').length, zamkniete: st.np.filter(x => x.stan === 'zamkniete').length}, ed = infAdm();
   $('npF').innerHTML = [['otwarte', 'Do wyjaśnienia'], ['zamkniete', 'Wyjaśnione']].map(([k, n]) => `<button class="chip" type="button" data-npf="${k}" aria-pressed="${st.npF === k}">${n}<span class="cn">${ile[k]}</span></button>`).join('');
-  const lok = [...new Set([...infListy().stacje, ...st.zg.map(z => z.lok), ...st.np.filter(x => x.typ === 'nadawca').map(npOdp)].filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pl'));
+  const lok = [...new Set([...infListy().stacje, ...st.zg.map(z => z.lok), ...st.np.filter(x => x.typ === 'nadawca').map(npOdp).filter(t => t.length <= 30)].filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pl'));
   $('npLokL').innerHTML = lok.map(n => `<option value="${esc(n)}"></option>`).join('');
   const list = st.np.filter(x => x.stan === st.npF).sort((a, b) => a.kol - b.kol || a.pytanie.localeCompare(b.pytanie, 'pl')), grupy = [...new Set(list.map(x => x.grupa))];
   box.innerHTML = list.length ? grupy.map(g => `<h3 class="nph">${esc(g)}</h3><div class="scroll"><table class="tbl nptbl stack"><thead><tr><th>Pytanie</th><th>Propozycja Claude’a</th><th>Odpowiedź</th></tr></thead><tbody>${list.filter(x => x.grupa === g).map(x => {
@@ -5974,8 +5988,10 @@ function pcPoprzednie(ven, tLocal) {
   const po = (st.sv || []).some(x => !x.test && String(x.ven).toUpperCase() === String(ven).toUpperCase() && x.typ === 'serwis' && isoOk(x.data) && x.data >= best.d.odebrano.slice(0, 10));
   return {...best, otwarte: !po};
 }
+/* skąd jest zgłoszenie. Najważniejsza jest lokalizacja nadawcy ustalona przez użytkownika w Niepewnościach (potwierdzony) – wygrywa ze stacją z formularza,
+   bo kierownik jednej lokalizacji zgłasza też automaty z innych; tak samo traktowany jest nadawca pewny ze statystyki. Dopiero potem formularz, telefon, automat stacjonarny. */
 function pcLok(nad, f, tel, ven) {
-  if (nad && nad.pewny && nad.lok) return nad.lok;
+  if (nad && (nad.potwierdzony || nad.pewny) && nad.lok) return nad.lok;
   const zf = f ? (pcMiasto(f.stacja) || pcSeria(f.nr)) : ''; if (zf) return zf;
   if (nad && nad.lok) return nad.lok;
   if (tel && tel.stacja && !/w trasie/i.test(tel.stacja)) return tel.stacja;
@@ -5990,13 +6006,14 @@ async function pcUcz(klucz, adres, lok, dzien) {
   d.zmieniono = new Date().toISOString();
   st.pc.nad.set(klucz, d); await st.db.doc(NAD_KOL + '/' + klucz).set(d);
 }
-/* odpowiedzi z Niepewności o nadawcach → baza nadawców i zgłoszenia tego nadawcy bez lokalizacji */
+/* odpowiedzi z Niepewności o nadawcach → baza nadawców i wszystkie wpisane zgłoszenia tego nadawcy (lokalizacja ustalona przez użytkownika jest najważniejsza).
+   Odpowiedź, która nie jest lokalizacją (dłuższy opis, np. „to mój adres”), niczego w bazie nadawców ani w zgłoszeniach nie zmienia – pytanie jest tylko zamykane. */
 async function pcOdpowiedzi() {
   for (const x of st.np) {
     if (x.typ !== 'nadawca' || x.stan !== 'zamkniete' || x.zastosowano || !x.ref) continue;
-    const lok = pcMiasto(npOdp(x)) || Sx(npOdp(x)), d = st.pc.nad.get(x.ref);
+    const lok = pcMiasto(npOdp(x)), d = st.pc.nad.get(x.ref);
     if (lok && d) { const n = {...d, lok, pewny: true, potwierdzony: true, zmieniono: new Date().toISOString()}; st.pc.nad.set(x.ref, n); await st.db.doc(NAD_KOL + '/' + x.ref).set(n);
-      for (const [id, z] of st.zgRaw) if (Sx(z.nad) === x.ref && !Sx(z.lok)) await st.db.doc(ZG_COL + '/' + id).update({lok, zmieniono: new Date().toISOString()}); }
+      for (const [id, z] of st.zgRaw) if (Sx(z.nad) === x.ref && Sx(z.lok) !== lok) await st.db.doc(ZG_COL + '/' + id).update({lok, zmieniono: new Date().toISOString()}); }
     await st.db.doc(NP_KOL + '/' + x.id).update({zastosowano: true, zmieniono: new Date().toISOString()});
   }
 }
