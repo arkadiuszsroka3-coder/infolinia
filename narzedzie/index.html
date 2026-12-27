@@ -6,9 +6,9 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="../ikona-192.png">
 <meta name="apple-mobile-web-app-title" content="Serwis">
-<script src="../supabase.js?v=20261227-0909"></script>
-<script src="../config.js?v=20261227-0909"></script>
-<script src="zewn.js?v=20261227-0909"></script>
+<script src="../supabase.js?v=20261227-1023"></script>
+<script src="../config.js?v=20261227-1023"></script>
+<script src="zewn.js?v=20261227-1023"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>Serwis i Przegląd – moderator</title>
@@ -647,6 +647,15 @@ body:not(.zewn) .tylko-zewn{display:none!important}
     <div class="scroll"><table class="tbl zgtbl stack"><thead><tr><th>Odebrano</th><th>Automat</th><th>Lokalizacja</th><th>Urządzenie</th><th>Telefon</th><th>Sugestia</th><th>Indeks</th><th class="x"><span class="sr">Edycja</span></th></tr></thead><tbody id="zgRows"><tr><td class="empty" colspan="8">Wczytuję…</td></tr></tbody></table></div>
   </div></div>
 </section>
+<div class="ovl" id="zguOvl" hidden>
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="zguT">
+    <h2 id="zguT">Urządzenie w zgłoszeniu</h2>
+    <p id="zguTxt" style="margin:0 0 12px"></p>
+    <div class="zguw" id="zguBtns"><button class="btn" type="button" data-zguv="Kawomat">Kawomat</button><button class="btn" type="button" data-zguv="Snack">Snack</button><button class="btn" type="button" data-zguv="Kawomat i Snack">Kawomat i Snack</button></div>
+    <p class="err" id="zguErr" role="alert"></p>
+    <div class="dact"><span class="sp"></span><button class="btn" type="button" id="zguCancel">Anuluj</button></div>
+  </div>
+</div>
 <div class="ovl" id="zgOvl" hidden>
   <form class="dlg" id="zgForm" role="dialog" aria-modal="true" aria-labelledby="zgT" novalidate>
     <h2 id="zgT">Zgłoszenie z poczty</h2>
@@ -689,7 +698,7 @@ body:not(.zewn) .tylko-zewn{display:none!important}
       <label>Poświęcony czas dodatkowy (w minutach)<input id="pt-a11" type="number" min="0" step="1" inputmode="numeric"></label>
       <label class="ptw">Informacje dodatkowe<textarea id="pt-a12" rows="3"></textarea></label>
       <label>Do wystawienia faktura<input id="pt-a13" autocomplete="off"></label>
-      <label>ROZ/DRUK<input id="pt-a14" autocomplete="off"></label></div>
+      <div class="ptw ptchk" id="pt-a14"><span>ROZ/DRUK</span><label class="ptc"><input type="checkbox" id="pt-a14-0">ROZ</label><label class="ptc"><input type="checkbox" id="pt-a14-1">DRUK</label></div></div>
     <p class="err" id="ptErr" role="alert"></p>
     <div class="dact"><span class="sp"></span><button class="btn" type="button" id="ptCancel">Anuluj</button><button class="btn pri" type="submit" id="ptSave">Zapisz</button></div>
   </form>
@@ -1287,6 +1296,9 @@ body.locked>*:not(#login):not(script){display:none!important}
           <li><b>Kolumna „Rodzaj”:</b> zlecenie SRW z typem „Naprawy” to serwis; INST oraz każde z typem „Inne” (SRW albo PG) to akcja dodatkowa.</li>
           <li><b>Przełączniki nad listą:</b> Wszystkie / Serwisy / Akcje dodatkowe oraz Każdy indeks / Historyczne / Statystyczne, do tego wyszukiwarka (numer, VEN albo kod automatu, nazwisko, miasto, opis, indeks, status, kod albo nazwa wymienionej części – np. „AK289” pokaże wszystkie wymiany bloku bojlera).</li>
           <li><b>Zlecenia są tylko do wglądu.</b> Zmianę robi się w Serwis Planerze, a potem „Aktualizuj” – dane zaciągną się jeszcze raz (także rodzaj: serwis albo akcja dodatkowa).</li>
+          <li><b>Co znaczy status (kolumna „Status”)</b> – 1: zlecenie dodane, jeszcze nieprzypisane; 2: przypisane do serwisanta, czeka na wykonanie; 3: serwisant zgłosił wykonanie; 4: przyjęte przez biuro – trwa druk protokołu i rozliczenie godzin; 5: zamknięte.</li>
+          <li><b>Znaczki „ROZ” i „DRUK” (kolumna „Status” przy statusie 4 i 5; także okno zlecenia)</b> – zielony: okienko zaznaczone w Serwis Planerze, czerwony: niezaznaczone. DRUK – protokół wydrukowany, ROZ – godziny rozliczone.</li>
+          <li><b>Kiedy zmiany z Serwis Planera trafiają na listę</b> – nowe zlecenie od razu. Przy statusie 2 – bez rubryk, które wypełnia serwisant (te dopiero, gdy zgłosi wykonanie, czyli przy statusie 3). Przy statusie 4 – przy każdym sprawdzeniu. Po zmianie na 5 – ostatni raz; potem zlecenie już się nie zmienia, dopóki ktoś nie cofnie statusu w Serwis Planerze.</li>
           <li><b>Znaczek „usunięte w Planerze” albo „w Planerze: przegląd” (kolumna „Numer”)</b> – zlecenie było na liście, a w Serwis Planerze zostało usunięte albo zamienione na przegląd. Zostaje na liście z tym znaczkiem.</li>
           <li><b>Okno zlecenia</b> (kliknięcie wiersza) – indeks i z czego wynika, rodzaj, status, usterki, wykonane czynności, wymienione części, wpis serwisanta o częściach i „Informacje dodatkowe” – uwaga serwisanta ze zlecenia (wiersz jest, gdy serwisant coś wpisał).</li>
           <li><b>„Wymienione części”</b> (w oknie zlecenia) – co faktycznie wymieniono: kod części, nazwa z katalogu części i liczba sztuk, każda część w osobnym wierszu. <b>„Części – wpis serwisanta”</b> to to samo pole tak, jak wpisał je serwisant w zleceniu. Gdy zlecenie nie ma ustalonej listy części, widać tylko wpis serwisanta.</li>
@@ -1304,7 +1316,8 @@ body.locked>*:not(#login):not(script){display:none!important}
           <li><b>Jak zlecenie trafia na Listę serwisów:</b> tak samo jak z prawdziwego Planera – po „Aktualizuj” w Serwis → Lista serwisów albo samo co godzinę. Pobiera je centrala (Surface Go). Wiersz „Zleceń testowych…” mówi, jak: gdy na centrali jest zadanie, czyta ono stronę Planera testowego przez przeglądarkę – dokładnie tak, jak będzie czytać Serwis Planer; bez zadania pobiera samo narzędzie. Wiersz nad tabelą Listy serwisów mówi wtedy o Planerze testowym.</li>
           <li><b>Znaczek „TEST” (Serwis → Lista serwisów, kolumna „Numer”):</b> pozycja pochodzi z Planera testowego. Jej numer zaczyna się od litery „T”.</li>
           <li><b>Co nie trafia na Listę serwisów:</b> zlecenie z rubryką „Zlecenie naprawy / przeglądu / inne” ustawioną na „Przeglądu” – przeglądów Lista serwisów nie zawiera. Zlecenie z numerem PG bez „Przeglądu” daje pytanie w Ustawienia → Niepewności i czeka na odpowiedź.</li>
-          <li><b>Kolumna „Na Liście serwisów”:</b> „tak” – na Liście serwisów jest to samo, co tutaj; „po „Aktualizuj”” – zlecenie albo jego zmiana czeka na najbliższe pobranie; „nie – przegląd”; „pytanie w Niepewnościach”.</li>
+          <li><b>Okienka „ROZ” i „DRUK” (formularz zlecenia, rubryka „ROZ/DRUK”):</b> zaznaczone okienko daje na Liście serwisów zielony znaczek, niezaznaczone – czerwony.</li>
+          <li><b>Kolumna „Na Liście serwisów”:</b> „tak” – na Liście serwisów jest to, co ma tam być; przy statusie 2 rubryki wypełniane przez serwisanta nie są jeszcze przenoszone i się tu nie liczą. „tak – zamknięte” – zlecenie ze statusem 5 zostało sprawdzone ostatni raz; późniejsze zmiany nie trafią na Listę serwisów, dopóki nie cofniesz statusu. „po „Aktualizuj”” – zlecenie albo jego zmiana czeka na najbliższe pobranie; „nie – przegląd”; „pytanie w Niepewnościach”.</li>
           <li><b>Sprawdź – oś czasu automatu:</b> pozycji testowych tam nie ma.</li>
           <li><b>„Usuń dane testowe”:</b> usuwa wszystkie zlecenia testowe, ich pozycje z Listy serwisów i pytania z Niepewności. Zakładka „Planer testowy” wtedy znika. Tego nie da się cofnąć.</li>
         </ul>
@@ -1441,6 +1454,7 @@ body.locked>*:not(#login):not(script){display:none!important}
           <li><b>Jak narzędzie przypisuje telefon</b> (gdy czyta maila): bierze telefony tego samego automatu z 14 dni przed mailem (albo do godziny po nim) i wybiera ten, który opisuje tę samą usterkę – decyduje treść, nie sam czas. Gdy żaden nie pasuje, zgłoszenie zostaje bez telefonu. Gdy zgłoszenie nie ma opisu usterki, bierze najbliższy telefon z ostatnich 72 godzin. Jeden telefon należy do jednego zgłoszenia. Dwa zgłoszenia tego samego automatu o różnych usterkach to dwa osobne wiersze.</li>
           <li><b>Sugestia</b> – krótki opis, o co chodzi w zgłoszeniu i co najpewniej jest nie tak. Powstaje z tematu i treści maila, formularza i zdjęć, z opisu telefonu na Infolinię (gdy przed mailem był telefon w sprawie tego samego automatu) oraz z wcześniejszych podobnych zgłoszeń i tego, co przy nich naprawiono. Nie opisuje naprawy. To podpowiedź, a nie rozpoznanie – zgłoszenia piszą osoby, które nie są serwisantami.</li>
           <li><b>Pomarańczowe „do ustalenia”</b> – nie dało się ustalić automatu, lokalizacji albo urządzenia. Uzupełnia to administrator albo moderator przyciskiem „Edytuj”. Liczbę takich zgłoszeń widać nad tabelą.</li>
+          <li><b>„do ustalenia” w kolumnie „Urządzenie” (ze strzałką)</b> – kliknięcie otwiera okno z wyborem: Kawomat, Snack albo Kawomat i Snack. Wybór zapisuje się od razu. Dla administratora i moderatora – gdy z maila nie wynika, o które urządzenie chodzi, a wiadomo to skądinąd. Raz ustawione urządzenie zmienia się przyciskiem „Edytuj”.</li>
           <li><b>Przycisk „Edytuj”</b> (administrator i moderator) – okno z trzema polami: Automat (numer VEN albo kod – musi być w Tabeli VEN; puste pole = do ustalenia), Urządzenie i Lokalizacja zgłoszenia (podpowiadane są stacje z Infolinii; puste pole = do ustalenia). Pod polem „Automat” widać, co to za automat. Sugestii się tu nie zmienia. Pracownik infolinii przycisku nie ma.</li>
           <li><b>Indeks</b> – <b>Historyczny</b>: zgłoszenia odebrane przed 23.12.2026, godz. 20:30; <b>Statystyczny</b>: odebrane od tej chwili. Ta granica jest stała i nie zależy od startu systemu w Serwisie (01.01.2027).</li>
           <li><b>Przełączniki nad listą:</b> Każdy indeks / Historyczne / Statystyczne; pole „Szukaj” szuka po numerze VEN, lokalizacji, urządzeniu i sugestii.</li>
@@ -1936,7 +1950,7 @@ body{background:var(--page)}
 .jpt tr.jpd td{background:light-dark(#e8f0fe,#18243a)}
 .jst{display:inline-block;font-size:12.5px;font-weight:700;padding:1px 8px;border-radius:999px;white-space:nowrap}.jst.ok{background:var(--k-ok-bg);border:1.5px solid var(--k-ok)}.jst.todo{background:light-dark(#edf0f5,#1d2129);border:1.5px dashed light-dark(#8e97a6,#6d7686)}
 .svtbl{min-width:100%}.svtbl td{vertical-align:middle}.svtbl .nr{white-space:nowrap;font-weight:600;font-variant-numeric:tabular-nums}.svtbl .op{max-width:34ch;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted);font-size:13.5px}
-.svtbl .svs{font-size:13.5px}.svtest{display:inline-block;margin-left:6px;padding:0 6px;border:1px solid var(--line2);border-radius:999px;font-size:10.5px;font-weight:600;letter-spacing:.05em;color:var(--muted);vertical-align:middle}.fg .ptw{grid-column:1/-1}#pt-numer{color:var(--muted)}.pttbl td{vertical-align:middle}.pttbl .nr{white-space:nowrap;font-weight:600;font-variant-numeric:tabular-nums}.pttbl .svs{font-size:13.5px}.pttbl .svr{cursor:pointer}.pttbl .svr:hover td,.pttbl .svr:focus td{background:var(--hl)}.pttbl .svr:focus{outline:none}.svst b{font-weight:650;font-variant-numeric:tabular-nums}
+.svtbl .svs{font-size:13.5px}.svtest{display:inline-block;margin-left:6px;padding:0 6px;border:1px solid var(--line2);border-radius:999px;font-size:10.5px;font-weight:600;letter-spacing:.05em;color:var(--muted);vertical-align:middle}.fg .ptw{grid-column:1/-1}#pt-numer{color:var(--muted)}.rd{display:inline-block;margin-left:5px;padding:0 6px;border:1.5px solid currentColor;border-radius:999px;font-size:10.5px;font-weight:700;letter-spacing:.04em;vertical-align:middle}.rd.tak{color:var(--k-ok)}.rd.nie{color:var(--k-late)}.ptchk{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;font-size:14px;font-weight:600}.fg label.ptc{display:flex;align-items:center;gap:8px;font-weight:400}.fg label.ptc input{min-height:0;width:22px;height:22px;padding:0}.pttbl td{vertical-align:middle}.pttbl .nr{white-space:nowrap;font-weight:600;font-variant-numeric:tabular-nums}.pttbl .svs{font-size:13.5px}.pttbl .svr{cursor:pointer}.pttbl .svr:hover td,.pttbl .svr:focus td{background:var(--hl)}.pttbl .svr:focus{outline:none}.svst b{font-weight:650;font-variant-numeric:tabular-nums}
 .svtbl .svr{cursor:pointer}.svtbl .svr:hover td,.svtbl .svr:focus td{background:var(--hl)}.svtbl .svr:focus{outline:none}
 .svt{display:inline-block;font-size:12.5px;font-weight:700;padding:1px 8px;border-radius:999px;white-space:nowrap;border:1.5px solid var(--ink)}.svt.s{background:var(--ink);color:var(--bg)}.svt.a{background:var(--bg);color:var(--ink)}.svt.q{border-style:dashed;color:var(--muted);border-color:var(--line2)}
 .lnk{border:0;background:none;padding:0;font:inherit;font-weight:700;color:var(--ink);text-decoration:underline;cursor:pointer}
@@ -1977,7 +1991,7 @@ body{background:var(--page)}
 .ckop{font-size:13px;color:var(--muted)}
 .zgtbl td.sg{min-width:20em}.zgp{margin:2px 0 0;font-size:13px;color:var(--muted);min-height:1.5em}.zgp .bad{color:var(--warn);font-weight:600}@media(max-width:700px){#plBtn{display:block;margin:8px 0 0;font-size:13px;padding:8px 18px;min-height:44px}}.nph{margin:18px 0 6px;font-size:15px}.nptbl td{vertical-align:top}.nptbl td.npq{min-width:17em}.nptbl td.npa{white-space:nowrap}.nptbl .popis{display:block}.npi{font:inherit;padding:4px 8px;border:1px solid var(--line2);border-radius:6px;background:var(--bg);color:var(--ink);width:11em;margin:0 6px}.nptbl .eb{margin-left:8px}@media(max-width:600px){.nptbl td.npa{white-space:normal}.npi{width:100%;margin:6px 0}}.zgtbl td.d{white-space:nowrap}
 .zgt{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;padding:0;border:0;border-radius:999px;background:none;vertical-align:middle}.zgt.tak{color:var(--k-ok);cursor:pointer}.zgt.tak:hover,.zgt.tak:focus-visible{background:var(--k-ok-bg)}.zgt.nie{color:var(--k-late)}@media(max-width:700px){.zgt{width:42px;height:42px;margin:-6px 0}}
-.zgb{display:inline-block;font-size:12.5px;font-weight:700;padding:1px 8px;border-radius:999px;white-space:nowrap;border:1.5px solid var(--k-due);background:var(--k-due-bg)}
+button.zgu{font-family:inherit;color:var(--ink);cursor:pointer;padding:5px 10px;min-height:32px}button.zgu::after{content:" ▾"}button.zgu:hover,button.zgu:focus-visible{background:var(--bg);outline:2px solid var(--ink);outline-offset:1px}.zguw{display:grid;gap:10px}.zguw .btn{min-height:56px;font-size:16px}@media(max-width:700px){button.zgu{min-height:40px;padding:6px 12px}}.zgb{display:inline-block;font-size:12.5px;font-weight:700;padding:1px 8px;border-radius:999px;white-space:nowrap;border:1.5px solid var(--k-due);background:var(--k-due-bg)}
 .ltbl .vc .popis{max-width:14ch;font-size:11.5px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .ic .popis{max-width:none;margin:0 0 3px}
 .popis{display:block;margin-top:2px;max-width:30ch;font-size:12.5px;line-height:1.25;font-weight:400;color:var(--muted);white-space:normal}
@@ -3712,7 +3726,7 @@ st.sv = []; st.svLoaded = false; st.svP = 'all'; st.svq = '';
 const svId = n => String(n).replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '');
 /* automat zlecenia: numer VEN (liczba) albo kod automatu stacjonarnego (np. STS4) */
 const svVen = v => { const k = String(v ?? '').trim().toUpperCase().replace(/^VEN\s*/, ''); return /^\d+$/.test(k) ? Number(k) || null : k || null; };
-const cleanSv = (id, x) => { x = x || {}; const S = v => String(v ?? ''); return {id, numer: S(x.numer), data: S(x.data), ven: svVen(x.ven), kto: S(x.kto), gdzie: S(x.gdzie), typ: x.typ === 'serwis' || x.typ === 'akcja' ? x.typ : '', rodzajZl: S(x.rodzajZl), typZl: S(x.typZl), nazwa: S(x.nazwa), usterki: S(x.usterki), czynnosci: S(x.czynnosci), czesci: S(x.czesci), uwaga: S(x.uwaga), status: [1, 2, 3, 4, 5].includes(Number(x.status)) ? Number(x.status) : 0, czesciSpis: Array.isArray(x.czesciSpis) ? x.czesciSpis.filter(p => p && (p.kod || p.nazwa)).map(p => ({kod: S(p.kod).trim(), nazwa: S(p.nazwa).trim(), szt: Number(p.szt) > 0 ? Number(p.szt) : 1, grupa: S(p.grupa)})) : [], watpliwosc: x.watpliwosc === true, grupa: S(x.grupa), grupaTytul: S(x.grupaTytul), propozycja: S(x.propozycja), uzasadnienie: S(x.uzasadnienie), test: x.test === true, pid: Number(x.pid) || 0, ph: S(x.ph), planer: x.planer === 'usuniete' || x.planer === 'przeglad' ? x.planer : ''}; };
+const cleanSv = (id, x) => { x = x || {}; const S = v => String(v ?? ''); return {id, numer: S(x.numer), data: S(x.data), ven: svVen(x.ven), kto: S(x.kto), gdzie: S(x.gdzie), typ: x.typ === 'serwis' || x.typ === 'akcja' ? x.typ : '', rodzajZl: S(x.rodzajZl), typZl: S(x.typZl), nazwa: S(x.nazwa), usterki: S(x.usterki), czynnosci: S(x.czynnosci), czesci: S(x.czesci), uwaga: S(x.uwaga), status: [1, 2, 3, 4, 5].includes(Number(x.status)) ? Number(x.status) : 0, czesciSpis: Array.isArray(x.czesciSpis) ? x.czesciSpis.filter(p => p && (p.kod || p.nazwa)).map(p => ({kod: S(p.kod).trim(), nazwa: S(p.nazwa).trim(), szt: Number(p.szt) > 0 ? Number(p.szt) : 1, grupa: S(p.grupa)})) : [], watpliwosc: x.watpliwosc === true, grupa: S(x.grupa), grupaTytul: S(x.grupaTytul), propozycja: S(x.propozycja), uzasadnienie: S(x.uzasadnienie), test: x.test === true, pid: Number(x.pid) || 0, ph: S(x.ph), roz: typeof x.roz === 'boolean' ? x.roz : null, druk: typeof x.druk === 'boolean' ? x.druk : null, planer: x.planer === 'usuniete' || x.planer === 'przeglad' ? x.planer : ''}; };
 /* wymienione części zlecenia: „KOD – nazwa × sztuki”, jedna część w wierszu */
 const svCzTxt = x => (x.czesciSpis || []).map(p => `${p.kod ? p.kod + ' – ' : ''}${p.nazwa || ''} × ${p.szt}`.replace(' –  ×', ' ×')).join('\n');
 const svKey = x => { if (x.data) return x.data; const m = /\/(\d\d)\/(\d\d)$/.exec(x.numer); return m ? `20${m[2]}-${m[1]}-00` : ''; };
@@ -3746,7 +3760,7 @@ function renderZg() {
   const list = base.filter(x => st.zgIx === 'all' || zgIdx(x) === st.zgIx).sort((a, b) => b.odebrano.localeCompare(a.odebrano) || a.id.localeCompare(b.id)), nu = list.filter(x => !x.ven || !x.lok || !x.urz || !x.sugestia).length;
   $('zgCount').textContent = st.zg.length ? `${list.length} ${pl(list.length, 'zgłoszenie', 'zgłoszenia', 'zgłoszeń')}${nu ? ` · do ustalenia: ${nu}` : ''}` : '';
   body.innerHTML = list.length ? list.map(x => { const m = x.ven ? machBy(x.ven) : null, k = zgIdx(x);
-    return `<tr data-zg="${esc(x.id)}"><td class="d">${esc(dmyhm(x.odebrano) || '—')}</td><td class="iv">${x.ven ? esc(venTxt(x.ven)) + (m ? projOpisH(m.projekt) : '<span class="popis">nie ma takiego automatu w Tabeli VEN</span>') : zgBrak}</td><td>${x.lok ? esc(x.lok) : zgBrak}</td><td>${x.urz ? esc(x.urz) : zgBrak}</td><td class="zt">${zgTelH(x)}</td><td class="sg">${x.sugestia ? esc(x.sugestia) : zgBrak}</td><td><span class="ix ${k === 'stat' ? 's' : 'h'}">${SVI[k]}</span></td><td class="x">${ed ? `<button class="eb" type="button" data-zge="${esc(x.id)}">Edytuj</button>` : ''}</td></tr>`; }).join('')
+    return `<tr data-zg="${esc(x.id)}"><td class="d">${esc(dmyhm(x.odebrano) || '—')}</td><td class="iv">${x.ven ? esc(venTxt(x.ven)) + (m ? projOpisH(m.projekt) : '<span class="popis">nie ma takiego automatu w Tabeli VEN</span>') : zgBrak}</td><td>${x.lok ? esc(x.lok) : zgBrak}</td><td>${x.urz ? esc(x.urz) : ed ? `<button class="zgb zgu" type="button" data-zgu="${esc(x.id)}" title="Wybierz urządzenie">do ustalenia</button>` : zgBrak}</td><td class="zt">${zgTelH(x)}</td><td class="sg">${x.sugestia ? esc(x.sugestia) : zgBrak}</td><td><span class="ix ${k === 'stat' ? 's' : 'h'}">${SVI[k]}</span></td><td class="x">${ed ? `<button class="eb" type="button" data-zge="${esc(x.id)}">Edytuj</button>` : ''}</td></tr>`; }).join('')
     : `<tr><td class="empty" colspan="8">${st.zg.length ? 'Brak zgłoszeń dla tego filtra.' : 'Nie ma jeszcze żadnego zgłoszenia z poczty.'}</td></tr>`;
   try { renderPc(); } catch (_) {}
 }
@@ -3767,7 +3781,26 @@ function zgOpen(id) {
   $('zgOvl').hidden = false; $('zg-ven').focus();
 }
 const zgClose = () => { $('zgOvl').hidden = true; st.zgEdit = ''; };
-$('zgRows').addEventListener('click', e => { const t = e.target.closest('[data-zgt]'); if (t) { zgTel(t.dataset.zgt); return; } const b = e.target.closest('[data-zge]'); if (b) zgOpen(b.dataset.zge); });
+/* Urządzenie „do ustalenia”: kliknięcie otwiera wybór (administrator i moderator); zapis od razu po wyborze */
+function zguOpen(id) {
+  const x = st.zg.find(z => z.id === id); if (!x || !infAdm() || x.urz) return;
+  st.zgUrz = id;
+  $('zguTxt').textContent = `Odebrano ${dmyhm(x.odebrano) || '—'}` + (x.ven ? ' · ' + venTxt(x.ven) : '') + (x.lok ? ' · ' + x.lok : '');
+  $('zguErr').textContent = ''; $('zguOvl').hidden = false; $('zguCancel').focus();
+}
+const zguClose = () => { $('zguOvl').hidden = true; st.zgUrz = ''; };
+async function zguWybierz(u) {
+  if (!infAdm() || !st.zgUrz || !ZG_URZ.includes(u)) return;
+  const bb = [...document.querySelectorAll('#zguBtns button')]; bb.forEach(b => { b.disabled = true; });
+  try { await st.db.doc(ZG_COL + '/' + st.zgUrz).update({urz: u, zmieniono: new Date().toISOString()}); zguClose(); svSay('zgStatus', 'Zapisano urządzenie w zgłoszeniu.'); }
+  catch (er) { $('zguErr').textContent = 'Nie udało się zapisać: ' + errText(er); }
+  finally { bb.forEach(b => { b.disabled = false; }); }
+}
+$('zguBtns').addEventListener('click', e => { const b = e.target.closest('[data-zguv]'); if (b) zguWybierz(b.dataset.zguv); });
+$('zguCancel').addEventListener('click', zguClose);
+$('zguOvl').addEventListener('click', e => { if (e.target === $('zguOvl')) zguClose(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('zguOvl').hidden) zguClose(); });
+$('zgRows').addEventListener('click', e => { const t = e.target.closest('[data-zgt]'); if (t) { zgTel(t.dataset.zgt); return; } const u = e.target.closest('[data-zgu]'); if (u) { zguOpen(u.dataset.zgu); return; } const b = e.target.closest('[data-zge]'); if (b) zgOpen(b.dataset.zge); });
 $('zg-ven').addEventListener('input', zgVenInfo);
 $('zgCancel').addEventListener('click', zgClose);
 $('zgOvl').addEventListener('click', e => { if (e.target === $('zgOvl')) zgClose(); });
@@ -3795,7 +3828,8 @@ let svRT; function svSoon() { clearTimeout(svRT); svRT = setTimeout(() => { rend
 /* Status zlecenia: 1–5 jak w Serwis Planerze. Nazwy statusów są w danych (ustawienia/serwis_statusy, pole nazwy), nie w kodzie. */
 const svStNazwa = n => Sx((((st.ustDocs || {}).serwis_statusy || {}).nazwy || {})[n]);
 const svStTxt = x => x.status ? (svStNazwa(x.status) ? `${x.status}. ${svStNazwa(x.status)}` : String(x.status)) : '';
-const svStH = x => x.status ? `<span class="svst"><b>${x.status}</b>${svStNazwa(x.status) ? ' ' + esc(svStNazwa(x.status)) : ''}</span>` : '<span class="zgb">do ustalenia</span>';
+const svRdP = x => ['roz', 'druk'].map(k => `<span class="rd ${x[k] ? 'tak' : 'nie'}" title="${k.toUpperCase()}: ${x[k] ? 'zaznaczone' : 'niezaznaczone'} w Serwis Planerze">${k.toUpperCase()}</span>`).join('');
+const svStH = x => x.status ? `<span class="svst"><b>${x.status}</b>${svStNazwa(x.status) ? ' ' + esc(svStNazwa(x.status)) : ''}</span>${x.status >= 4 && x.roz !== null ? svRdP(x) : ''}` : '<span class="zgb">do ustalenia</span>';
 /* jednorazowo (administrator): zlecenia sprzed wprowadzenia statusów dostają status 5 – tak było w Planerze 23.12.2026 (wyjątki wpisane wcześniej w danych) */
 async function svStMigr() {
   if (ZEWN) return;
@@ -3825,7 +3859,7 @@ function renderSv() {
 }
 function svDetHtml(x, short) {
   const row = (k, v) => v ? `<dt>${k}</dt><dd>${esc(v)}</dd>` : '';
-  return (short ? '' : row('Status', svStTxt(x) || 'do ustalenia') + row('Data zakończenia', x.data ? dmy(x.data) : 'brak') + row('Automat', x.ven ? venTxt(x.ven) : '') + row('Serwisant', x.kto || '—') + row('Lokalizacja', x.gdzie || '—'))
+  return (short ? '' : row('Status', svStTxt(x) || 'do ustalenia') + (x.roz !== null ? `<dt>ROZ / DRUK</dt><dd>${svRdP(x)}</dd>` : '') + row('Data zakończenia', x.data ? dmy(x.data) : 'brak') + row('Automat', x.ven ? venTxt(x.ven) : '') + row('Serwisant', x.kto || '—') + row('Lokalizacja', x.gdzie || '—'))
     + row('Typ zlecenia', [x.rodzajZl, x.typZl].filter(Boolean).join(' · ')) + row('Nazwa', x.nazwa) + row('Zgłoszone usterki', x.usterki) + row('Wykonane czynności', x.czynnosci) + row('Wymienione części', svCzTxt(x)) + row('Części – wpis serwisanta', x.czesci) + row('Informacje dodatkowe', x.uwaga);
 }
 function svFill() {
@@ -6175,8 +6209,8 @@ function ptOn() { const d = ptDok(); return !!(d && d.wlaczony === true); }
 function ptOkres() { if (!ptOn()) return null; const d = ptDok(), a = Date.parse(String(d.start || '')), b = Date.parse(String(d.koniec || '')); return a && b ? {a, b, trwa: Date.now() >= a && Date.now() < b} : null; }
 function ptWstrzymana() { const o = ptOkres(); return !!(o && o.trwa); }
 const PT_DOC = 'ustawienia/planer_test', PT_CO = 3600e3, PL_GRANICA = 1920;
-const PT_ATR = [['Typ zlecenia', 'sel', ['Normalne', 'Priorytetowe']], ['Zlecenie naprawy / przeglądu / inne', 'sel', ['Naprawy', 'Przeglądu', 'Inne']], ['Data i godzina przyjęcia zgłoszenia', 'dt'], ['Adres wykonywania serwisu', 'txt'], ['Zgłaszane usterki', 'area'], ['Imię i nazwisko Serwisanta', 'txt'], ['Data i godzina rozpoczęcia prac na wagonie', 'dt'], ['Data i godzina zakończenia prac na wagonie', 'dt'], ['Wykonane czynności ', 'area'], ['Kod/Nazwa części pobranej z magazynu ', 'txt'], ['Zużyte części', 'txt'], ['Poświęcony czas dodatkowy (w minutach)', 'num'], ['Informacje dodatkowe', 'area'], ['Do wystawienia faktura', 'txt'], ['ROZ/DRUK', 'txt']];
-const PL_POLA = ['status', 'data', 'ven', 'kto', 'gdzie', 'rodzajZl', 'typZl', 'nazwa', 'usterki', 'czynnosci', 'czesci', 'uwaga', 'pid', 'ph'];
+const PT_ATR = [['Typ zlecenia', 'sel', ['Normalne', 'Priorytetowe']], ['Zlecenie naprawy / przeglądu / inne', 'sel', ['Naprawy', 'Przeglądu', 'Inne']], ['Data i godzina przyjęcia zgłoszenia', 'dt'], ['Adres wykonywania serwisu', 'txt'], ['Zgłaszane usterki', 'area'], ['Imię i nazwisko Serwisanta', 'txt'], ['Data i godzina rozpoczęcia prac na wagonie', 'dt'], ['Data i godzina zakończenia prac na wagonie', 'dt'], ['Wykonane czynności ', 'area'], ['Kod/Nazwa części pobranej z magazynu ', 'txt'], ['Zużyte części', 'txt'], ['Poświęcony czas dodatkowy (w minutach)', 'num'], ['Informacje dodatkowe', 'area'], ['Do wystawienia faktura', 'txt'], ['ROZ/DRUK', 'chk', ['ROZ', 'DRUK']]];
+const PL_POLA = ['status', 'data', 'ven', 'kto', 'gdzie', 'rodzajZl', 'typZl', 'nazwa', 'usterki', 'czynnosci', 'czesci', 'uwaga', 'roz', 'druk', 'pid', 'ph'];
 const plN = t => String(t ?? '').replace(/\s+/g, ' ').trim();
 const plWart = v => { if (v == null) return ''; if (Array.isArray(v)) return v.filter(o => o && (o.selected === true || o.selected === 1 || o.selected === '1')).map(o => typeof o === 'object' ? plN(o.name ?? o.label ?? o.value ?? o.title ?? '') : plN(o)).filter(Boolean).join(', '); if (typeof v === 'object') return plN(v.name ?? v.label ?? v.value ?? ''); return String(v).replace(/\r\n?/g, '\n').trim(); };
 const plData = v => { const s = plN(v); let m = /(\d{4})-(\d{2})-(\d{2})/.exec(s); if (m) return `${m[1]}-${m[2]}-${m[3]}`; m = /(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{4})/.exec(s); return m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : ''; };
@@ -6189,9 +6223,10 @@ function plMapuj(c) {
   for (const a of c.attributes || []) if (a) A[plN(a.name).toLowerCase()] = plWart(a.value);
   const faza = plN(c.commissionPhase && c.commissionPhase.phaseName), status = Number((/^(\d)/.exec(faza) || [])[1]) || 0;
   const rodzaj = (numer.split('/')[1] || '').toUpperCase(), typZl = plN(A['zlecenie naprawy / przeglądu / inne']);
+  const rd = (A['roz/druk'] || '').toLowerCase().split(',').map(s => s.trim()), rdTak = v => !!v && !/^(nie|false|0)$/i.test(v);   /* lista ROZ/DRUK: zaznaczone okienka */
   const dok = {id: numer.replace(/\//g, '-'), numer, pid, status: status >= 1 && status <= 5 ? status : 0, data: plData(A['data i godzina zakończenia prac na wagonie']), ven: plVenZ(c),
     kto: (A['imię i nazwisko serwisanta'] || '').split(/\s*[\/;,]\s*/).map(plN).filter(Boolean).join(' / '), gdzie: plN(A['adres wykonywania serwisu']), rodzajZl: rodzaj, typZl, nazwa: plN(c.name),
-    usterki: A['zgłaszane usterki'] || '', czynnosci: A['wykonane czynności'] || '', czesci: A['kod/nazwa części pobranej z magazynu'] || '', uwaga: A['informacje dodatkowe'] || ''};
+    usterki: A['zgłaszane usterki'] || '', czynnosci: A['wykonane czynności'] || '', czesci: A['kod/nazwa części pobranej z magazynu'] || '', uwaga: A['informacje dodatkowe'] || '', roz: rd.includes('roz') || rdTak(A['roz']), druk: rd.includes('druk') || rdTak(A['druk'])};
   const tz = typZl.toLowerCase(), opis = (dok.nazwa + ' ' + dok.usterki + ' ' + dok.czynnosci).toLowerCase();
   let typ, powod = '';
   if (/przegl/.test(tz)) typ = 'pomin';
@@ -6212,15 +6247,19 @@ async function plPytanie(id, numer, pytanie, propozycja, szczegoly, o) {
 /* zapis jednego zlecenia na Listę serwisów → 'nowe' | 'zmienione' | ''. Zlecenie sprzed granicy (wczytane wcześniej): zmienia się tylko status. */
 /* rubryka Planera zmieniona od poprzedniego odczytu (lista _zm ze skryptu) → pole pozycji Listy serwisów */
 const PL_ZM = {name: 'nazwa', faza: 'status', egz: 'ven', prod: 'ven', 'a:data i godzina zakończenia prac na wagonie': 'data', 'a:imię i nazwisko serwisanta': 'kto', 'a:adres wykonywania serwisu': 'gdzie', 'a:zlecenie naprawy / przeglądu / inne': 'typZl',
-  'a:zgłaszane usterki': 'usterki', 'a:wykonane czynności': 'czynnosci', 'a:kod/nazwa części pobranej z magazynu': 'czesci', 'a:informacje dodatkowe': 'uwaga'};
+  'a:zgłaszane usterki': 'usterki', 'a:wykonane czynności': 'czynnosci', 'a:kod/nazwa części pobranej z magazynu': 'czesci', 'a:informacje dodatkowe': 'uwaga', 'a:roz/druk': ['roz', 'druk'], 'a:roz': 'roz', 'a:druk': 'druk'};
+/* pola wypełniane przez serwisanta (nazwy atrybutów Planera w ustawienia/planer_atrybuty.serwisanta): przy statusie 2 nie są przejmowane */
+const plSerw = () => { const a = ((st.ustDocs || {}).planer_atrybuty || {}).serwisanta; return Array.isArray(a) ? [...new Set(a.flatMap(n => PL_ZM['a:' + plN(n).toLowerCase()] || []))] : []; };
 async function plZapisz(m, typ, o, zmP) {
   const D = st.sv.find(x => x.id === m.dok.id), now = new Date().toISOString(), stare = !o.test && m.pid <= PL_GRANICA, pola = Object.assign({}, m.dok); delete pola.id;
-  if (!D) { if (stare) return ''; await st.db.doc('serwisy/' + m.dok.id).set({...pola, typ, zmieniono: now, ...(o.test ? {test: true} : {})}); return 'nowe'; }
+  const serw = m.dok.status === 2 ? plSerw() : [];
+  if (!D) { if (stare) return ''; for (const f of serw) if (f in pola) pola[f] = typeof pola[f] === 'boolean' ? false : ''; await st.db.doc('serwisy/' + m.dok.id).set({...pola, typ, zmieniono: now, ...(o.test ? {test: true} : {})}); return 'nowe'; }
   if (D.test !== !!o.test) { const e = new Error('numer'); e.plTxt = o.test ? 'ten numer ma już prawdziwe zlecenie – zlecenie testowe pominięte' : 'ten numer ma zlecenie testowe – zlecenie pominięte'; throw e; }
   /* zlecenie pobrane tą drogą: wszystkie pola i rodzaj idą za Planerem. Zlecenie stare (wczytane wcześniej, z uzupełnieniami): status zawsze,
      a pozostałe pola tylko te, które ktoś zmienił w Planerze od poprzedniego odczytu; rodzaj – gdy zmieniono rubrykę „Zlecenie naprawy / przeglądu / inne”. */
   let wolno = [...PL_POLA, 'typ'];
-  if (stare) { wolno = ['status', 'pid', 'ph', ...(Array.isArray(zmP) ? zmP.map(k => PL_ZM[String(k).toLowerCase()]).filter(Boolean) : [])]; if (wolno.includes('typZl')) wolno.push('typ'); }
+  if (stare) { wolno = ['status', 'pid', 'ph', ...(Array.isArray(zmP) ? zmP.flatMap(k => PL_ZM[String(k).toLowerCase()] || []) : [])]; if (wolno.includes('typZl')) wolno.push('typ'); }
+  if (serw.length) wolno = wolno.filter(f => !serw.includes(f));   /* status 2: serwisant wypełnia protokół na raty – jego pól jeszcze nie przejmujemy */
   const nowy = {...m.dok, typ}, zm = [...new Set(wolno)].filter(f => String(D[f] ?? '') !== String(nowy[f] ?? ''));
   if (!zm.length && !D.planer) return '';
   await st.db.doc('serwisy/' + m.dok.id).update({...Object.fromEntries(zm.map(f => [f, nowy[f]])), ...(D.planer ? {planer: ''} : {}), zmieniono: now});
@@ -6245,6 +6284,7 @@ async function plPobierzA(zlecenia, o) {
     if (o.test && !ptOn()) break;
     let m; try { m = plMapuj(c); } catch (_) { continue; }
     if (!m.pid || !m.numer) continue;
+    { const D0 = st.sv.find(x => x.id === m.dok.id && x.test === !!o.test); if (D0 && D0.status === 5 && m.dok.status === 5) { w.ok.push(m.pid); continue; } }   /* zamknięte (status 5): po pierwszym sprawdzeniu już nie ruszamy, dopóki status się nie cofnie */
     if (m.typ === 'pomin') { try { if (await plOznacz(st.sv.find(x => x.id === m.dok.id && x.test === !!o.test), 'przeglad')) w.zmienione++; w.ok.push(m.pid); } catch (er) { w.bledy.push(m.numer + ': ' + errText(er)); } continue; }
     try {
       let typ = m.typ;
@@ -6287,7 +6327,9 @@ function ptStan(c) {
   if (m.typ === 'pytanie') { const q = st.np.find(x => x.id === 'pl-' + m.dok.id); if (!q) return 'po „Aktualizuj”'; const t = q.stan === 'zamkniete' ? plTypZOdp(q) : null; if (t === null) return 'pytanie w Niepewnościach'; if (!t) return 'nie – przegląd'; }
   const D = st.sv.find(x => x.id === m.dok.id);
   if (!D) return 'po „Aktualizuj”';
-  return PL_POLA.some(f => f !== 'ph' && String(D[f] ?? '') !== String(m.dok[f] ?? '')) ? 'zmiana – po „Aktualizuj”' : 'tak';
+  if (D.status === 5 && m.dok.status === 5) return 'tak – zamknięte';
+  const bez = m.dok.status === 2 ? plSerw() : [];
+  return PL_POLA.some(f => f !== 'ph' && !bez.includes(f) && String(D[f] ?? '') !== String(m.dok[f] ?? '')) ? 'zmiana – po „Aktualizuj”' : 'tak';
 }
 function renderPt() {
   const on = ptOn(), ex = $('ex-ptest'); if (ex) ex.hidden = !on;
@@ -6325,7 +6367,7 @@ function ptOpen(pid) {
   $('pt-prod').value = c ? plN(((((c.relations || {}).products) || [])[0] || {}).name) : '';
   $('pt-egz').value = c ? ptEgz(c).replace(/^VEN\s*/i, '') : '';
   $('ptEgzL').innerHTML = mach().map(r => `<option value="${esc(String(r.ven))}"></option>`).join('');
-  PT_ATR.forEach(([nazwa, rodz], i) => { const v = c ? ptAtrW(c, nazwa) : ''; $('pt-a' + i).value = rodz === 'dt' ? v.replace(' ', 'T').slice(0, 16) : v; });
+  PT_ATR.forEach(([nazwa, rodz, opcje], i) => { const v = c ? ptAtrW(c, nazwa) : ''; if (rodz === 'chk') { const zazn = v.split(',').map(s => s.trim().toLowerCase()); opcje.forEach((x, j) => { $('pt-a' + i + '-' + j).checked = zazn.includes(x.toLowerCase()); }); return; } $('pt-a' + i).value = rodz === 'dt' ? v.replace(' ', 'T').slice(0, 16) : v; });
   $('ptErr').textContent = ''; $('ptOvl').hidden = false; $('ptCancel').focus();
 }
 function ptClose() { if ($('ptOvl')) $('ptOvl').hidden = true; st.ptEdit = 0; }
@@ -6336,7 +6378,7 @@ async function ptZapisz(e) {
   if (wpis && !a) { $('ptErr').textContent = 'Nie ma takiego automatu w Tabeli VEN. Popraw egzemplarz albo zostaw pole puste.'; return; }
   const egz = a ? (/^\d+$/.test(String(a.ven)) ? 'VEN ' + a.ven : String(a.ven).toUpperCase()) : '', prod = Sx($('pt-prod').value) || egz;
   const now = new Date().toISOString(), pid = stary ? Number(stary.id) : ptNowyId(), numer = stary ? stary.commissionNumber : ptNumer($('pt-rodzaj').value), n = Number($('pt-status').value) || 1;
-  const attributes = PT_ATR.map(([nazwa, rodz, opcje], i) => { const v = $('pt-a' + i).value; return {name: nazwa, value: rodz === 'sel' ? opcje.map(x => ({name: x, selected: x === v})) : rodz === 'dt' ? (v ? v.replace('T', ' ').slice(0, 16) + ':00' : '') : rodz === 'num' ? (v === '' ? '' : String(Math.max(0, Math.round(Number(v) || 0)))) : v.trim()}; });
+  const attributes = PT_ATR.map(([nazwa, rodz, opcje], i) => { if (rodz === 'chk') return {name: nazwa, value: opcje.map((x, j) => ({name: x, selected: $('pt-a' + i + '-' + j).checked}))}; const v = $('pt-a' + i).value; return {name: nazwa, value: rodz === 'sel' ? opcje.map(x => ({name: x, selected: x === v})) : rodz === 'dt' ? (v ? v.replace('T', ' ').slice(0, 16) + ':00' : '') : rodz === 'num' ? (v === '' ? '' : String(Math.max(0, Math.round(Number(v) || 0)))) : v.trim()}; });
   const z = {id: pid, commissionNumber: numer, name: Sx($('pt-nazwa').value), commissionPhase: {phaseName: ptFaza(n)}, relations: {products: prod ? [{name: prod}] : [], servicedProducts: egz ? [{fullName: egz}] : []}, attributes,
     utworzono: stary ? Sx(stary.utworzono) : now, utworzyl: stary ? Sx(stary.utworzyl) : npKto(), zmieniono: now, zmienil: npKto()};
   $('ptSave').disabled = true;
