@@ -6,9 +6,9 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="../ikona-192.png">
 <meta name="apple-mobile-web-app-title" content="Serwis">
-<script src="../supabase.js?v=20261227-2335"></script>
-<script src="../config.js?v=20261227-2335"></script>
-<script src="zewn.js?v=20261227-2335"></script>
+<script src="../supabase.js?v=20261230-1259"></script>
+<script src="../config.js?v=20261230-1259"></script>
+<script src="zewn.js?v=20261230-1259"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>Serwis i Przegląd – moderator</title>
@@ -573,6 +573,28 @@ body:not(.zewn) .tylko-zewn{display:none!important}
 .kleg .kp{cursor:default}
 .kinfo{display:grid;grid-template-columns:max-content 1fr;gap:6px 16px;margin:0 0 6px;font-size:15px}
 .kinfo dt{color:var(--muted)}.kinfo dd{margin:0;font-weight:600;white-space:pre-line}
+/* okno potwierdzenia przeglądu: przyciski zawsze widoczne na dole okna; od 640 px układ zwarty, od 700 px cztery pola w jednym wierszu (bez przewijania na MacBooku Air) */
+#kForm{padding:18px 20px 0}
+#kForm .kfoot{position:sticky;bottom:0;z-index:2;margin:10px -20px 0;padding:0 20px 14px;background:var(--panel);border-top:1px solid var(--line2)}
+#kForm .kfoot .err{margin:8px 0 0;min-height:0}
+#kForm .kfoot .dact{margin-top:10px}
+#kForm .kdod .qa{margin-top:0}
+@media(min-width:640px){
+  #kForm .kinfo{grid-template-columns:max-content 1fr max-content 1fr;gap:4px 14px}
+}
+@media(min-width:700px){
+  #kBody>.fg:first-child{grid-template-columns:126px 1fr 1.35fr 1.45fr;gap:10px 12px}
+}
+@media(min-width:800px){
+  #kForm{width:min(900px,100%)}
+}
+@media(min-width:640px) and (hover:hover) and (pointer:fine){
+  #kForm h2{margin-bottom:8px}
+  #kForm .sec{margin:7px 0 4px}
+  #kForm .seg label,#kForm .ckrow label{min-height:36px;padding:3px 10px}
+  #kForm #k-uw{height:40px;min-height:40px}
+  #kForm #kBody>.fg:last-child{margin-top:8px!important}
+}
 .kst{display:inline-block;padding:1px 10px;border-radius:999px;font-weight:700;font-size:13px;border:2px solid}
 .kst.plan,.kst.hold{border-style:dashed;border-color:var(--muted)}.kst.due{border-color:var(--k-due);background:var(--k-due-bg)}.kst.late{border-color:var(--k-late);background:var(--k-late-bg);color:var(--k-late-t)}
 .kdod{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}
@@ -702,12 +724,11 @@ body:not(.zewn) .tylko-zewn{display:none!important}
       <div class="ckrow"><label><input type="checkbox" id="k-f"> Wymiana filtra</label><label><input type="checkbox" id="k-g"> Inspekcja gaśnicy</label><label><input type="checkbox" id="k-u"> Wymiana uszczelek</label></div>
       <div class="sec">Dodatkowe elementy przeglądu</div>
       <div class="kdod" id="kDod"></div>
-      <div class="kdod"><input id="kDodName" placeholder="Nazwa, np. Czyszczenie bojlera" autocomplete="off" style="min-height:40px;padding:6px 10px;font-size:15px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);flex:1;min-width:12em"><button class="btn" type="button" id="kDodAdd">Dodaj</button></div>
-      <div class="qa" id="kDodQ"><button type="button" data-kq="Filtr">+ Filtr</button><button type="button" data-kq="Inspekcja gaśnicy">+ Inspekcja gaśnicy</button><button type="button" data-kq="Uszczelki">+ Uszczelki</button></div>
+      <div class="kdod"><input id="kDodName" placeholder="Nazwa, np. Czyszczenie bojlera" autocomplete="off" style="min-height:40px;padding:6px 10px;font-size:15px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);flex:1;min-width:12em"><button class="btn" type="button" id="kDodAdd">Dodaj</button><div class="qa" id="kDodQ"><button type="button" data-kq="Filtr">+ Filtr</button><button type="button" data-kq="Inspekcja gaśnicy">+ Inspekcja gaśnicy</button><button type="button" data-kq="Uszczelki">+ Uszczelki</button></div></div>
       <div class="fg" style="margin-top:14px"><label class="w2">Uwagi<textarea id="k-uw" rows="2"></textarea></label></div>
     </div>
-    <p class="err" id="kErr" role="alert"></p>
-    <div class="dact"><button class="btn" type="button" id="kHold" hidden>Wstrzymaj przeglądy</button><span class="sp"></span><button class="btn" type="button" id="kCancel">Anuluj</button><button class="btn pri" type="submit" id="kSave">Potwierdź wykonanie</button></div>
+    <div class="kfoot"><p class="err" id="kErr" role="alert"></p>
+    <div class="dact"><button class="btn" type="button" id="kHold" hidden>Wstrzymaj przeglądy</button><span class="sp"></span><button class="btn" type="button" id="kCancel">Anuluj</button><button class="btn pri" type="submit" id="kSave">Potwierdź wykonanie</button></div></div>
   </form>
 </div>
 <style>
