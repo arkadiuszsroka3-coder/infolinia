@@ -6,9 +6,9 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="../ikona-192.png">
 <meta name="apple-mobile-web-app-title" content="Serwis">
-<script src="../supabase.js?v=20261230-1259"></script>
-<script src="../config.js?v=20261230-1259"></script>
-<script src="zewn.js?v=20261230-1259"></script>
+<script src="../supabase.js?v=20270101-0959"></script>
+<script src="../config.js?v=20270101-0959"></script>
+<script src="zewn.js?v=20270101-0959"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>Serwis i Przegląd – moderator</title>
@@ -1326,6 +1326,7 @@ body.locked>*:not(#login):not(script){display:none!important}
           <li><b>Dwa razy na dobę – gotowe przed 5:00 i przed 23:00</b> (start 4:52 i 22:52) do aplikacji infolinii w AppSheet trafiają tylko cztery rzeczy: <b>nowe zgłoszenie</b> (ze wszystkimi polami), zmiana statusu <b>Przyjęte → W realizacji</b> i <b>W realizacji → Zakończone</b> (z datą wykonania serwisu) oraz zmiana pola <b>„Usprawiono maszynę?”</b> w zgłoszeniu ze statusem Przyjęte – w AppSheet zgłoszenie przechodzi wtedy między „Tablicą zgłoszeń” a „Usprawnieniami zdalnymi”, tak jak w narzędziu. Pozostałe poprawki pól, cofnięcia statusu i Kosz zostają tylko w narzędziu; do Archiwum i do Niepotwierdzonych AppSheet przenosi sam.</li>
           <li><b>Przedmiot zgłoszenia w AppSheet:</b> AppSheet ma własną, krótszą listę, więc przy dodawaniu zgłoszenia „Inne” trafia tam jako „Inna”, a „Terminal - Kawomat” i „Terminal - Snack” jako „Terminal”. W narzędziu zostają dokładne wartości. Zgłoszenie z pozycją, której AppSheet nie ma i dla której nie ma zamiany, nie zostanie tam dodane – widać to w ostrzeżeniu nad Tablicą; zamianę dopisuje się poleceniem w czacie Claude (projekt SERWIS).</li>
           <li><b>Nie są przenoszone</b> funkcje, których AppSheet nie ma: podbicia, lista Kosz, listy z Ustawień.</li>
+          <li><b>Automat, którego nie ma w AppSheet:</b> jego zgłoszenia nie są tam przenoszone i narzędzie nie pokazuje z tego powodu ostrzeżenia. W narzędziu zgłoszenie jest normalnie.</li>
           <li><b>W AppSheet</b> data zgłoszenia, przyjmujący i godziny zmian statusu to chwila przeniesienia i konto, na którym działa przenoszenie – tych pól nie da się tam wpisać (da się tylko datę wykonania serwisu). Dzięki przenoszeniu przed 23:00 zmiany z danego dnia mają w AppSheet datę tego samego dnia.</li>
           <li><b>Tylko w jedną stronę:</b> z AppSheet nic nie jest pobierane. Gdy ktoś zmieni coś bezpośrednio w AppSheet, administrator widzi nad Tablicą i Tabelą zgłoszeń ostrzeżenie <b>„Nieproszone zmiany w aplikacji infolinii”</b> (VEN, co zmieniono, kiedy wykryto) i dostaje powiadomienie na telefon. Tam też widać, czego nie udało się przenieść. Gdy nie uda się dodać zgłoszenia, przenieść statusu albo pola „Usprawiono maszynę?”, przenoszenie próbuje ponownie za każdym razem, aż się uda – wtedy wpis sam znika. Przycisk <b>„Widziałem – ukryj”</b> chowa ostrzeżenie; przenoszenie i tak wraca do zgłoszenia, którego nie udało się przenieść, a gdy znów się nie uda, ostrzeżenie pojawia się ponownie.</li>
           <li><b>Automatyczne przeniesienia w AppSheet</b> nie są nieproszonymi zmianami – nie pojawiają się w ostrzeżeniu i przenoszenie ich nie cofa. AppSheet sam przenosi wcześnie rano: <b>Zakończone → Archiwum</b> w 4. dniu po zakończeniu oraz <b>Przyjęte → Niepotwierdzone</b>, gdy „Usprawiono maszynę?” = Nie i nikt nie podjął działania – w 11. dniu od zgłoszenia. Narzędzie przenosi w tych samych terminach; różnica między narzędziem a AppSheet wynosi najwyżej dobę.</li>
@@ -1410,7 +1411,7 @@ body.locked>*:not(#login):not(script){display:none!important}
           <li><b>Pomarańczowe „do ustalenia”</b> – nie dało się ustalić automatu, lokalizacji albo urządzenia. Uzupełnia to administrator albo moderator przyciskiem „Edytuj”. Liczbę takich zgłoszeń widać nad tabelą.</li>
           <li><b>„do ustalenia” ze strzałką (kolumny „Automat”, „Lokalizacja” i „Urządzenie”)</b> – kliknięcie otwiera okno z wyborem: automat z listy automatów, lokalizacja z listy stacji albo urządzenie (Kawomat, Snack, Kawomat i Snack). Lokalizacja i urządzenie zapisują się od razu po kliknięciu, automat – po „Zapisz”. Dla administratora i moderatora – gdy z maila to nie wynika, a wiadomo skądinąd. Raz ustawioną wartość zmienia się przyciskiem „Edytuj”.</li>
           <li><b>Przycisk „Edytuj”</b> (administrator i moderator) – okno z trzema polami: Automat (numer VEN albo kod – musi być w Tabeli VEN; puste pole = do ustalenia), Urządzenie i Lokalizacja zgłoszenia (podpowiadane są stacje z Infolinii; puste pole = do ustalenia). Pod polem „Automat” widać, co to za automat. Sugestii się tu nie zmienia.</li>
-          <li><b>Indeks</b> – <b>Historyczny</b>: zgłoszenia odebrane przed 23.12.2026, godz. 20:30; <b>Statystyczny</b>: odebrane od tej chwili. Ta granica jest stała i nie zależy od startu systemu w zakładce Protokoły (01.01.2027).</li>
+          <li><b>Indeks</b> – <b>Historyczny</b>: zgłoszenia odebrane przed 23.12.2026, godz. 20:30; <b>Statystyczny</b>: odebrane od tej chwili. Ta granica jest stała i nie zależy od startu systemu w zakładce Protokoły (08.01.2027).</li>
           <li><b>Przełączniki nad listą:</b> Każdy indeks / Historyczne / Statystyczne; pole „Szukaj” szuka po numerze VEN, lokalizacji, urządzeniu i sugestii.</li>
           <li><b>Skąd się biorą zgłoszenia:</b> narzędzie otwarte na centrali (Surface Go) samo sprawdza skrzynkę zgłoszeń co kilka minut. Czyta nowego maila razem z załącznikami (formularz w Wordzie, skan PDF, zdjęcia), ustala automat, lokalizację i urządzenie, pisze Sugestię i dopisuje wiersz. Reklam, powiadomień (np. Apple, Google) i maili testowych nie pobiera.</li>
           <li><b>Wiersz „Poczta sprawdzona …”</b> (pod liczbą zgłoszeń) – kiedy ostatnio sprawdzono skrzynkę. Na czerwono, gdy czytanie poczty nie działa albo skrzynka nie była sprawdzana dłużej niż 20 minut.</li>
@@ -1436,7 +1437,7 @@ body.locked>*:not(#login):not(script){display:none!important}
           <li><b>Znaczek „usunięte w Planerze” (kolumna „Numer”)</b> – zlecenie było na liście, a w Serwis Planerze zostało usunięte. Zostaje na liście z tym znaczkiem.</li>
           <li><b>Okno zlecenia</b> (kliknięcie wiersza) – indeks i z czego wynika, rodzaj, status, usterki, wykonane czynności, wymienione części, wpis serwisanta o częściach i „Informacje dodatkowe” – uwaga serwisanta ze zlecenia (wiersz jest, gdy serwisant coś wpisał).</li>
           <li><b>„Wymienione części”</b> (w oknie zlecenia) – co faktycznie wymieniono: kod części, nazwa z katalogu części i liczba sztuk, każda część w osobnym wierszu. <b>„Części – wpis serwisanta”</b> to to samo pole tak, jak wpisał je serwisant w zleceniu. Gdy zlecenie nie ma ustalonej listy części, widać tylko wpis serwisanta.</li>
-          <li><b>Kolumna „Indeks”:</b> <b>Historyczny</b> – data zlecenia przed 01.01.2027; <b>Statystyczny</b> – data 01.01.2027 albo późniejsza. System startuje 01.01.2027 o 00:01 – ta granica jest stała. Indeks wynika tylko z daty – nie da się go zmienić w pojedynczym zleceniu.</li>
+          <li><b>Kolumna „Indeks”:</b> <b>Historyczny</b> – data zlecenia przed 08.01.2027; <b>Statystyczny</b> – data 08.01.2027 albo późniejsza. System startuje 08.01.2027 o 00:01 – ta granica jest stała. Indeks wynika tylko z daty – nie da się go zmienić w pojedynczym zleceniu.</li>
           <li><b>Statystyki</b> (jeszcze ich nie ma) będą liczone albo tylko ze zleceń statystycznych, albo ze wszystkich – zależnie od statystyki.</li>
         </ul>
       </article>
@@ -1531,7 +1532,7 @@ body.locked>*:not(#login):not(script){display:none!important}
           <li><b>Data planowana / data wykonania</b> – kiedy przegląd miał być i kiedy naprawdę był. <span class="exwh">(okno przeglądu, Kalendarz)</span></li>
           <li><b>Były pracownik</b> – już u nas nie pracuje, ale zostaje w historii. <span class="exwh">(Lokalizacje)</span></li>
           <li><b>Przegląd wstrzymany</b> – termin, który minął, gdy automat miał wstrzymane przeglądy. Nie był zrobiony, ale harmonogram liczy go jak zrobiony. <span class="exwh">(Tabela VEN, Kalendarz, Lista przeglądów, Sprawdź)</span></li>
-          <li><b>DATA Start Systemu</b> – 01.01.2027, godz. 00:01: od tej chwili serwisy i akcje dodatkowe zbieramy według nowych, poprawnych zasad. Data jest stała – nie ustawia się jej w narzędziu. <span class="exwh">(dotyczy indeksu w Protokoły; zgłoszenia z poczty mają własną granicę, opisaną przy Zgłoszeniach)</span></li>
+          <li><b>DATA Start Systemu</b> – 08.01.2027, godz. 00:01: od tej chwili serwisy i akcje dodatkowe zbieramy według nowych, poprawnych zasad. Data jest stała – nie ustawia się jej w narzędziu. <span class="exwh">(dotyczy indeksu w Protokoły; zgłoszenia z poczty mają własną granicę, opisaną przy Zgłoszeniach)</span></li>
           <li><b>INDEKS Historyczny</b> – zlecenie z datą wcześniejszą niż Start Systemu. <span class="exwh">(Protokoły, kolumna „Indeks”)</span></li>
           <li><b>INDEKS Statystyczny</b> – zlecenie z datą od Startu Systemu (włącznie). <span class="exwh">(Protokoły, kolumna „Indeks”)</span></li>
           <li><b>Przyjmujący</b> – osoba z infolinii, która odebrała telefon i wpisała zgłoszenie. <span class="exwh">(Infolinia → Tablica, Tabela zgłoszeń)</span></li>
@@ -3819,9 +3820,9 @@ $('zgForm').addEventListener('submit', async e => {
   catch (er) { $('zgErr').textContent = 'Nie udało się zapisać: ' + errText(er); }
   finally { $('zgSave').disabled = false; }
 });
-/* Start systemu – stała data (decyzja z 23.12.2026): system startuje 01.01.2027 o 00:01. Zlecenia z datą od 01.01.2027 mają INDEKS Statystyczny,
+/* Start systemu – stała data (decyzja z 01.01.2027, przełożona o tydzień): system startuje 08.01.2027 o 00:01. Zlecenia z datą od 08.01.2027 mają INDEKS Statystyczny,
    wcześniejsze – Historyczny (wyliczane tylko z daty, bez wyjątków). Przycisku i okna „Start systemu” nie ma; dokument ustawienia/start nie jest czytany. */
-const SV_START = '2027-01-01';
+const SV_START = '2027-01-08';
 st.svStart = SV_START; st.svStartLoaded = true; st.svIx = 'all';
 const SVI = {hist: 'Historyczny', stat: 'Statystyczny'};
 const svIdx = x => st.svStart && isoOk(x.data) && x.data >= st.svStart ? 'stat' : 'hist';
